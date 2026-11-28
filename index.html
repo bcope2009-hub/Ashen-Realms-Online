@@ -5100,7 +5100,7 @@ function dropLoot(e) {
     if (dgs && tr === 2 && rnd() < .5) toss("gold", ri(8, 14) * e.level);
     if (dgs && tr === 2 && rnd() < .2) { const pc = makeSetPiece(pick(SETSLOTS), (dgs === 1 ? 11 : 21) + (e.ilvlBonus || 0), player.cls, 0, dgs, 2); if (pc) toss("gear", pc); } }
   // quest items go straight into your quest counter, no need to open the corpse
-  for (let k = items.length - 1; k >= 0; k--) if (items[k].kind === "brand" || items[k].kind === "qitem") { const it = items.splice(k, 1)[0]; try { collect(it); } catch (err) {} }
+  for (let k = items.length - 1; k >= 0; k--) if (items[k].kind === "brand" || items[k].kind === "qitem" || items[k].kind === "gold") { const it = items.splice(k, 1)[0]; try { collect(it); } catch (err) {} }
   if (items.length) loots.push({ kind: "corpse", items, x: e.x, y: e.y, z: 0, vz: 0, t: 0, name: e.name, boss: !!e.boss });
 }
 
