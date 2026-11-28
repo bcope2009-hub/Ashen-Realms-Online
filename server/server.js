@@ -279,7 +279,7 @@ function cleanPresence(p) {
   if ("z" in p) o.z = p.z === null ? null : str(p.z, 24).replace(/[^a-z0-9-]/gi, "");
   if ("o" in p) o.o = p.o ? 1 : 0;
   if ("h" in p) o.h = num(p.h, 0, 100) | 0;
-  if ("s" in p) o.s = num(p.s, 0, 255) | 0;
+  if ("s" in p) o.s = num(p.s, 0, 4095) | 0;
   if (p.app && typeof p.app === "object") { o.app = {}; for (const k of APP_KEYS) o.app[k] = num(p.app[k], 0, 9) | 0; }
   if (p.gl && typeof p.gl === "object") {
     // worn gear (colours and shapes): short text values only
