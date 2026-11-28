@@ -548,8 +548,25 @@ const ENEMIES = {
              look: { skin: "#b07f62", tunic: "#3a2e2a", trim: "#b3322b", pants: "#2b2420", boots: "#1d1714", helm: "horned", armor: "#5d5550", weapon: "axe", cape: "#7d1c17" } },
 };
 
+Object.assign(ENEMIES, {
+  boar:  { name: "Tuskback Boar", hp: 62, damage: 8, speed: 150, xp: 30, radius: 24, gear: 0.05, kind: "boar" },
+  bear:  { name: "Cinder Bear", hp: 105, damage: 11, speed: 128, xp: 64, radius: 32, gear: 0.08, kind: "bear", scale: 1.3 },
+  spider: { name: "Mire Spider", poison: 1, hp: 62, damage: 8, speed: 160, xp: 44, radius: 22, gear: 0.07, kind: "spider" },
+  bat:   { name: "Gloom Bat", hp: 26, damage: 5, speed: 185, xp: 22, radius: 16, gear: 0.03, kind: "bat" },
+  golem: { name: "Ruin Golem", hp: 135, damage: 12, speed: 95, xp: 100, radius: 32, gear: 0.12, kind: "golem", scale: 1.45 },
+  frostgolem: { name: "Rime Golem", chill: 1, hp: 270, damage: 16, speed: 95, xp: 140, radius: 32, gear: 0.14, kind: "golem", scale: 1.5, fur: "#a9c9dc" },
+});
 // Where enemies live, in tile coordinates.
 const SPAWNS = [
+  { type: "boar",    tile: [33, 22], r: 2.5, n: 3, lv: [3, 4], respawn: 18 },
+  { type: "boar",    tile: [28, 47], r: 2.5, n: 3, lv: [5, 6], respawn: 18 },
+  { type: "bear",    tile: [53, 45], r: 2.5, n: 2, lv: [8, 8], respawn: 24 },
+  { type: "bear",    tile: [62, 40], r: 2.5, n: 2, lv: [8, 9], respawn: 24 },
+  { type: "spider",  tile: [92, 14], r: 2.5, n: 4, lv: [10, 11], respawn: 20 },
+  { type: "spider",  tile: [86, 25], r: 2.5, n: 3, lv: [10, 11], respawn: 20 },
+  { type: "spider",  tile: [105, 33], r: 2.5, n: 3, lv: [12, 13], respawn: 24 },
+  { type: "golem",   tile: [108, 27], r: 2.5, n: 2, lv: [15, 16], respawn: 30 },
+  { type: "golem",   tile: [115, 24], r: 2.5, n: 2, lv: [16, 17], respawn: 30 },
   { type: "wolf",    tile: [17, 8],  r: 3, n: 5, lv: [1, 2], respawn: 15 },
   { type: "wolf",    tile: [17, 23], r: 3, n: 5, lv: [1, 2], respawn: 15 },
   { type: "wolf",    tile: [24, 10], r: 3, n: 5, lv: [2, 3], respawn: 15 },
@@ -660,6 +677,7 @@ const RAIDAI = {
     death: "Kaer lowers his sword. “Oath… kept.” The First Oath unspools into light, and the Hall of the First Oath falls still." },
 };
 const LIB_SPAWNS = [
+  { area: "library", type: "bat", tile: [20.5, 14.5], r: 2.5, n: 3, lv: [18, 19], respawn: 0 },
   { area: "library", type: "acolyte", tile: [8.0, 13.5], r: 1, n: 2, lv: [18, 18], respawn: 0 },
   { area: "library", type: "acolyte", tile: [8.0, 17.0], r: 1, n: 2, lv: [18, 18], respawn: 0 },
   { area: "library", type: "drowned", tile: [17.5, 10.5], r: 1.5, n: 2, lv: [18, 19], respawn: 0 },
@@ -676,6 +694,7 @@ const LIB_SPAWNS = [
   { area: "library", type: "archivist", tile: [36.5, 15], r: 0, n: 1, lv: [20, 20], respawn: 0 },
 ];
 const CELLAR_SPAWNS = [
+  { area: "cellars", type: "bat", tile: [19, 13], r: 3, n: 3, lv: [6, 7], respawn: 0 },
   { area: "cellars", type: "bandit",  tile: [8.3, 13.5], r: 1, n: 2, lv: [5, 6],   respawn: 0 },
   { area: "cellars", type: "bandit",  tile: [19, 13],   r: 3,   n: 5, lv: [6, 7],   respawn: 0 },
   { area: "cellars", type: "cultist", tile: [19, 2.5],  r: 1.2, n: 3, lv: [7, 8],   respawn: 0 },
@@ -1015,6 +1034,7 @@ Object.assign(ENEMIES, {
             look: { skin: "#b9c9d6", tunic: "#3a4a60", trim: "#bfe6ff", pants: "#26303c", boots: "#1a222c", helm: "horned", armor: "#5a7088", weapon: "axe", cape: "#8ab4d8", eyes: "#6ad0ff" } }
 });
 SPAWNS.push(
+  { type: "frostgolem", tile: [205, 45], r: 2.5, n: 2, lv: [24, 25], respawn: 30 }, { type: "frostgolem", tile: [186, 88], r: 2.5, n: 2, lv: [24, 25], respawn: 30 },
   { type: "frostwolf", tile: [166, 30],  r: 3, n: 4, lv: [20, 21], respawn: 22 }, { type: "frostwolf", tile: [151, 33],  r: 3, n: 5, lv: [20, 21], respawn: 22 },
   { type: "frostwolf", tile: [146, 43],  r: 3, n: 5, lv: [20, 22], respawn: 22 }, { type: "rimefang",  tile: [150, 52],  r: 1, n: 1, lv: [24, 24], respawn: 300 },
   { type: "frostwolf", tile: [172, 44],  r: 3, n: 5, lv: [21, 22], respawn: 22 }, { type: "raider",    tile: [184, 51],  r: 3, n: 5, lv: [22, 23], respawn: 25 },
@@ -1875,6 +1895,101 @@ function drawWolf(ctx, x, y, st) {
   ctx.strokeStyle = C(fur, -.55); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(10, -10.5); ctx.lineTo(17, -7.6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(19, -6.5); ctx.lineTo(24, -6); ctx.stroke();
   ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = eye.replace(",1)", ",.95)"); ctx.beginPath(); ctx.ellipse(13.5, -8.4, 2.4, 1.4, .35, 0, 7); ctx.fill(); ctx.fillStyle = eye.replace(",1)", ",.3)"); ctx.beginPath(); ctx.arc(13.5, -8.4, 4.6, 0, 7); ctx.fill(); ctx.restore();
   ctx.restore();
+  ctx.restore();
+}
+
+// ---------- More monster shapes (v2 art) ----------
+function bStart(ctx, x, y, st, rw, k) {
+  const s = (st.scale || 1) * (k || 1.1); ctx.save(); ctx.translate(x, y);
+  if (st.dead > 0) ctx.globalAlpha = Math.max(0, 1 - Math.max(0, st.dead - .5) * 2);
+  ctx.fillStyle = "rgba(10,6,3,.38)"; ctx.beginPath(); ctx.ellipse(0, 0, rw * s, rw * .27 * s, 0, 0, 7); ctx.fill();
+  ctx.scale((st.fx < 0 ? -1 : 1) * s, s); if (st.dead > 0) { ctx.translate(0, -4); ctx.rotate(Math.min(1, st.dead * 2) * 1.5); }
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; const F = st.flash > 0 ? .55 : 0;
+  return { C: (c, k2 = 0) => shade(c, Math.min(1, k2 + F)), mv: st.moving ? 1 : 0, ph: (st.walk || 0) * 1.5, a: st.atk, F };
+}
+function leg2(ctx, C, col, hx, hy, ph, mv, far, len, thick, foot) {
+  const sw = Math.sin(ph) * mv, lift = Math.max(0, Math.cos(ph)) * mv * 4, fx = hx + sw * 7, ky = hy + len * .5;
+  cel2(ctx, col, C, c => limb2(c, hx, hy, hx + sw * 3 + 2, ky, thick, thick * .8), { cx: hx, w: thick, flat: far, lw: 1.5, k: far ? -.4 : 0 });
+  cel2(ctx, col, C, c => limb2(c, hx + sw * 3 + 2, ky, fx, -2 - lift, thick * .8, thick * .6), { cx: fx, w: thick, flat: far, lw: 1.5, k: far ? -.4 : 0 });
+  cel2(ctx, foot || "#2a211b", C, c => c.ellipse(fx + 1.5, -1.6 - lift, thick * .62, 2.4, 0, 0, 7), { flat: true, lw: 1.3, k: far ? -.2 : 0 });
+}
+function drawBoar(ctx, x, y, st) {
+  const { C, mv, ph, a } = bStart(ctx, x, y, st, 30, 1.1), fur = st.fur || "#6a4a38", wag = Math.sin(st.t * 4) * 1.5;
+  const crouch = a >= 0 && a < .3 ? 1 : 0, lunge = a < 0 || a == null ? 0 : a < .3 ? -4 : a < .65 ? 16 * ez2((a - .3) / .35) : 16 * (1 - eio2((a - .65) / .35));
+  ctx.translate(lunge, mv ? -Math.abs(Math.sin(ph)) * 1.2 : 0);
+  leg2(ctx, C, fur, -16, -17, Math.PI, mv, 1, 17, 7); leg2(ctx, C, fur, 14, -17, 0, mv, 1, 17, 7);
+  cel2(ctx, fur, C, c => { c.moveTo(-26, -26); c.quadraticCurveTo(-27, -37, -14, -38); c.quadraticCurveTo(0, -43, 14, -40); c.quadraticCurveTo(30, -36, 29, -24); c.quadraticCurveTo(26, -12, 8, -12); c.quadraticCurveTo(-12, -11, -22, -15); c.quadraticCurveTo(-29, -19, -26, -26); c.closePath(); }, { cx: 0, w: 56, lw: 2, slant: 5 });
+  ctx.fillStyle = C(fur, -.3); ctx.strokeStyle = OL2; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-23, -34); for (let q = 0; q < 8; q++) { ctx.lineTo(-23 + q * 5.2 + 2.2, -41 - (q % 2) * 4 - (q > 2 && q < 6 ? 3 : 0)); ctx.lineTo(-23 + q * 5.2 + 5.2, -37.5); } ctx.lineTo(10, -39); ctx.lineTo(-20, -30); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = C(fur, -.2); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-26, -27); ctx.quadraticCurveTo(-34, -33 + wag, -31, -40 + wag); ctx.stroke(); ctx.strokeStyle = OL2; ctx.lineWidth = .8; ctx.stroke();
+  leg2(ctx, C, fur, -12, -18, 0, mv, 0, 17, 7.6); leg2(ctx, C, fur, 11, -18, Math.PI, mv, 0, 17, 7.6);
+  ctx.save(); ctx.translate(24, -28); ctx.rotate(crouch ? .25 : a >= .3 && a < .65 ? -.2 : 0);
+  cel2(ctx, fur, C, c => { c.moveTo(-6, -11); c.quadraticCurveTo(4, -14, 12, -8); c.lineTo(22, -2); c.quadraticCurveTo(24, 2, 20, 4); c.lineTo(8, 6); c.quadraticCurveTo(-4, 8, -8, -2); c.closePath(); }, { cx: 6, w: 26, lw: 1.9, slant: 3 });
+  cel2(ctx, C(fur, .1), C, c => c.ellipse(22, 0, 4.4, 4.2, 0, 0, 7), { cx: 22, w: 9, flat: true, lw: 1.5 }); ctx.fillStyle = "#1a1210"; for (const q of [-1.4, 1.6]) { ctx.beginPath(); ctx.arc(23.4, q, .9, 0, 7); ctx.fill(); }
+  ctx.fillStyle = "#f0e6cc"; ctx.strokeStyle = OL2; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, 4); ctx.quadraticCurveTo(22, 7, 23, -4); ctx.quadraticCurveTo(19, 1, 12, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+  cel2(ctx, fur, C, c => { c.moveTo(-4, -10); c.lineTo(-1, -19); c.lineTo(5, -10); c.closePath(); }, { cx: 0, w: 8, lw: 1.4, k: -.15 });
+  ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = "rgba(255,70,50,.95)"; ctx.beginPath(); ctx.arc(10, -3.5, 1.5, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(255,70,50,.3)"; ctx.beginPath(); ctx.arc(10, -3.5, 4.2, 0, 7); ctx.fill(); ctx.restore();
+  ctx.restore(); ctx.restore();
+}
+function drawBear(ctx, x, y, st) {
+  const { C, mv, ph, a } = bStart(ctx, x, y, st, 34, 1.05), fur = st.fur || "#5e4330", rear = a >= 0 && a < .55 ? ez2(Math.min(1, a / .3)) : a >= 0 ? 1 - eio2((a - .55) / .45) : 0;
+  const slam = a >= .3 && a < .6 ? ez2((a - .3) / .3) : 0; ctx.translate(0, mv ? -Math.abs(Math.sin(ph)) * 1.5 : Math.sin(st.t * 1.6) * .6);
+  ctx.translate(0, -20); ctx.rotate(-rear * .22 + Math.sin(ph) * .03 * mv); ctx.translate(0, 20);
+  leg2(ctx, C, fur, -17, -22, Math.PI, mv, 1, 22, 11, "#1e1612"); leg2(ctx, C, fur, 13, -24, 0, mv, 1, 22, 11, "#1e1612");
+  cel2(ctx, fur, C, c => { c.moveTo(-26, -30); c.quadraticCurveTo(-26, -42, -10, -44); c.quadraticCurveTo(4, -60, 20, -50); c.quadraticCurveTo(32, -42, 28, -26); c.quadraticCurveTo(24, -14, 6, -14); c.quadraticCurveTo(-14, -13, -23, -18); c.quadraticCurveTo(-30, -23, -26, -30); c.closePath(); }, { cx: 0, w: 58, lw: 2.2, slant: 6 });
+  ctx.fillStyle = C(fur, .3); ctx.strokeStyle = OL2; ctx.lineWidth = 1.3; for (let q = 0; q < 5; q++) { const bx = -8 + q * 6; ctx.beginPath(); ctx.moveTo(bx, -48 + Math.abs(q - 2) * 2); ctx.lineTo(bx + 2.2, -54 + Math.abs(q - 2) * 2.4); ctx.lineTo(bx + 4.6, -48 + Math.abs(q - 2) * 2); ctx.fill(); }
+  leg2(ctx, C, fur, -13, -24, 0, mv, 0, 22, 12.4, "#1e1612"); leg2(ctx, C, fur, 15, -26, Math.PI, mv, 0, 22, 12.4, "#1e1612");
+  if (rear > .1 || slam) { ctx.fillStyle = "#efe6d2"; ctx.strokeStyle = OL2; ctx.lineWidth = .8; for (const q of [0, 3, 6]) { ctx.beginPath(); ctx.moveTo(26 + q * .3, -14 - q * .5); ctx.lineTo(30 + q * .3, -8 - q * .5); ctx.lineTo(28 + q * .3, -15 - q * .5); ctx.fill(); } }
+  ctx.save(); ctx.translate(24, -45); ctx.rotate(rear * .1 + (a >= .3 && a < .6 ? .2 : 0));
+  cel2(ctx, fur, C, c => c.ellipse(0, 0, 12, 11, 0, 0, 7), { cx: 0, w: 24, lw: 2, slant: 3 });
+  cel2(ctx, fur, C, c => c.ellipse(-6, -10, 4.6, 4.2, 0, 0, 7), { cx: -6, w: 9, lw: 1.5, k: -.1 }); cel2(ctx, fur, C, c => c.ellipse(4.5, -10.6, 4.2, 4, 0, 0, 7), { cx: 4.5, w: 9, lw: 1.5, k: -.1 });
+  const op = a >= 0 ? Math.sin(Math.min(1, a / .6) * Math.PI) : 0; cel2(ctx, C(fur, .25), C, c => { c.moveTo(6, -1); c.quadraticCurveTo(16, -2, 21, 2 + op * 2); c.lineTo(20, 6 + op * 5); c.quadraticCurveTo(12, 8 + op * 6, 6, 5); c.closePath(); }, { cx: 13, w: 14, lw: 1.7 });
+  ctx.fillStyle = "#14100e"; ctx.beginPath(); ctx.ellipse(20.5, 1.8 + op * 2, 2.6, 2, 0, 0, 7); ctx.fill();
+  if (op > .15) { ctx.fillStyle = "#b8404a"; ctx.beginPath(); ctx.moveTo(8, 4); ctx.quadraticCurveTo(14, 5 + op * 5, 19, 5 + op * 3); ctx.lineTo(18, 7 + op * 4); ctx.quadraticCurveTo(12, 8 + op * 5, 8, 6); ctx.fill(); ctx.fillStyle = "#f4ecd8"; for (const q of [10, 14, 18]) { ctx.beginPath(); ctx.moveTo(q - 1.2, 4); ctx.lineTo(q, 7.4); ctx.lineTo(q + 1.2, 4); ctx.fill(); } }
+  ctx.strokeStyle = C(fur, -.55); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(1, -4.2); ctx.lineTo(8.4, -2.2); ctx.stroke();
+  ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = "rgba(255,160,50,.95)"; ctx.beginPath(); ctx.arc(5, -1, 1.5, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(255,160,50,.3)"; ctx.beginPath(); ctx.arc(5, -1, 4.6, 0, 7); ctx.fill(); ctx.restore();
+  ctx.restore(); ctx.restore();
+}
+function drawSpider(ctx, x, y, st) {
+  const { C, mv, ph, a } = bStart(ctx, x, y, st, 30, 1.12), body = st.fur || "#2c2236", glow = st.glow || "rgba(150,255,90,", bob = mv ? Math.abs(Math.sin(ph * 1.3)) * 1.5 : Math.sin(st.t * 2) * .6;
+  const lunge = a == null || a < 0 ? 0 : a < .3 ? -4 : a < .6 ? -4 + 18 * ez2((a - .3) / .3) : 14 * (1 - eio2((a - .6) / .4)); ctx.translate(lunge, 0);
+  const legs = (far) => { for (let i = 0; i < 4; i++) { const sw = Math.sin(ph * 1.4 + i * 1.6 + (far ? 1.6 : 0)) * mv, lift = Math.max(0, Math.cos(ph * 1.4 + i * 1.6 + (far ? 1.6 : 0))) * mv * 4, base = [-6, 0, 6, 12][i] * .8, fx = [-38, -20, 14, 34][i] + sw * 5 + (far ? 5 : 0), kx = (4 + base * .3) + (fx - 4 - base * .3) * .55, ky = -44 - (i % 2) * 3;
+      cel2(ctx, body, C, c => limb2(c, 4 + base * .3, -24 - bob, kx, ky - bob, 4, 3.2), { cx: kx, w: 4, flat: true, lw: 1.4, k: far ? -.4 : -.1 }); cel2(ctx, body, C, c => limb2(c, kx, ky - bob, fx, -1 - lift, 3.2, 1.8), { cx: fx, w: 3, flat: true, lw: 1.3, k: far ? -.4 : -.1 }); } };
+  legs(true);
+  cel2(ctx, body, C, c => c.ellipse(-14, -23 - bob, 15, 12.5, 0, 0, 7), { cx: -14, w: 30, lw: 2, slant: 3 });
+  ctx.fillStyle = C("#c8402a"); ctx.strokeStyle = OL2; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-18, -32 - bob); ctx.lineTo(-10, -32 - bob); ctx.lineTo(-14, -24 - bob); ctx.lineTo(-10, -15 - bob); ctx.lineTo(-18, -15 - bob); ctx.lineTo(-14, -24 - bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+  cel2(ctx, body, C, c => c.ellipse(6, -22 - bob, 9, 8.2, 0, 0, 7), { cx: 6, w: 18, lw: 1.9, k: .05 });
+  cel2(ctx, body, C, c => c.ellipse(15, -20 - bob, 6.4, 6, 0, 0, 7), { cx: 15, w: 13, lw: 1.8, k: .1 });
+  const op = a != null && a >= 0 ? Math.sin(Math.min(1, a / .6) * Math.PI) : 0; ctx.fillStyle = "#e9e0c8"; ctx.strokeStyle = OL2; ctx.lineWidth = 1.1; for (const q of [-1, 1]) { ctx.beginPath(); ctx.moveTo(19 + q * 1.8, -17 - bob); ctx.quadraticCurveTo(23 + q * 2 + op * 2, -12 - bob + op * 2, 20 + q * 3, -8 - bob + op * 4); ctx.lineTo(19 + q * 3, -14 - bob); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  legs(false);
+  ctx.save(); ctx.globalCompositeOperation = "lighter"; for (const [ex, ey, er] of [[16.5, -23, 1.3], [19.4, -21.8, 1.3], [13.6, -24.4, 1.0], [18, -25.4, 1.0]]) { ctx.fillStyle = glow + ".95)"; ctx.beginPath(); ctx.arc(ex, ey - bob, er, 0, 7); ctx.fill(); ctx.fillStyle = glow + ".25)"; ctx.beginPath(); ctx.arc(ex, ey - bob, er * 3, 0, 7); ctx.fill(); } ctx.restore();
+  ctx.restore();
+}
+function drawBat(ctx, x, y, st) {
+  const s0 = (st.scale || 1); ctx.save(); ctx.fillStyle = "rgba(10,6,3,.3)"; ctx.beginPath(); ctx.ellipse(x, y, 13 * s0, 4 * s0, 0, 0, 7); ctx.fill(); ctx.restore();
+  const { C, a } = bStart(ctx, x, y - 34 - Math.sin(st.t * 3) * 3, st, 0, 1.15), body = st.fur || "#3a2c46", fl = Math.sin(st.t * 16 + (st.walk || 0) * 2), lunge = a == null || a < 0 ? 0 : Math.sin(a * Math.PI) * 12; ctx.translate(lunge, 0); ctx.rotate(-lunge * .01);
+  const wing = (k, dark) => { const up = fl * .55 * k, tipx = -20 - Math.abs(fl) * 0, tipy = -4 + Math.sin(up) * -18 - 6; ctx.fillStyle = C(body, dark ? -.35 : -.05); ctx.strokeStyle = OL2; ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(-2, -4); ctx.quadraticCurveTo(-12, tipy - 6, -28, tipy + 2 * fl); ctx.lineTo(-22, tipy + 10 + fl * 3); ctx.quadraticCurveTo(-18, 2 + fl * 5, -14, 4 + fl * 3); ctx.quadraticCurveTo(-9, 4 + fl * 2, -6, 8 + fl * 2); ctx.quadraticCurveTo(-3, 4, -2, 3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.strokeStyle = C(body, -.55); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-2, -4); ctx.lineTo(-22, tipy + 10 + fl * 3); ctx.moveTo(-2, -4); ctx.lineTo(-14, 4 + fl * 3); ctx.stroke(); };
+  wing(1, true);
+  cel2(ctx, body, C, c => c.ellipse(0, 2, 8, 10, .2, 0, 7), { cx: 0, w: 16, lw: 1.8 });
+  cel2(ctx, body, C, c => { c.moveTo(-3, -8); c.lineTo(-2, -20); c.lineTo(3, -12); c.lineTo(8, -20); c.lineTo(10, -8); c.quadraticCurveTo(10, -1, 3, -1); c.quadraticCurveTo(-4, -2, -3, -8); c.closePath(); }, { cx: 3, w: 14, lw: 1.8, k: .08 });
+  ctx.fillStyle = "#f2ead6"; ctx.strokeStyle = OL2; ctx.lineWidth = .8; for (const q of [1.6, 5.6]) { ctx.beginPath(); ctx.moveTo(q, -3); ctx.lineTo(q + 1, 2.4); ctx.lineTo(q + 2, -3); ctx.fill(); ctx.stroke(); }
+  ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = "rgba(255,60,60,.95)"; for (const ex of [2.2, 6.8]) { ctx.beginPath(); ctx.arc(ex, -7.2, 1.2, 0, 7); ctx.fill(); } ctx.fillStyle = "rgba(255,60,60,.25)"; ctx.beginPath(); ctx.arc(4.5, -7.2, 5, 0, 7); ctx.fill(); ctx.restore();
+  wing(-1, false);
+  ctx.restore();
+}
+function drawGolem(ctx, x, y, st) {
+  const { C, mv, ph, a } = bStart(ctx, x, y, st, 26, 1.1), stone = st.fur || "#7d766a", rgbv = hex(stone), icy = rgbv[2] > rgbv[0] + 10, rune = icy ? "rgba(120,220,255," : "rgba(255,140,50,";
+  const wind = a >= 0 && a != null ? (a < .35 ? eio2(a / .35) : a < .6 ? 1 - ez2((a - .35) / .25) * 1.15 : -.15 * (1 - eio2((a - .6) / .4))) : 0;
+  ctx.translate(0, mv ? -Math.abs(Math.sin(ph * .7)) * 1.6 : Math.sin(st.t * 1.3) * .5); ctx.translate(wind * -4, -20); ctx.rotate(-wind * .13 + Math.sin(ph * .7) * .03 * mv); ctx.translate(0, 20);
+  for (const [lx, far] of [[-8, 1], [8, 0]]) { const sw = Math.sin(ph * .7 + (far ? Math.PI : 0)) * mv * 5; cel2(ctx, stone, C, c => c.roundRect(lx - 7 + sw, -22, 14, 21, 3), { cx: lx + sw, w: 14, flat: !!far, lw: 2, k: far ? -.3 : 0 }); cel2(ctx, stone, C, c => c.roundRect(lx - 9 + sw, -6, 18, 6, 2), { cx: lx + sw, w: 18, flat: true, lw: 1.8, k: far ? -.4 : -.15 }); }
+  const arm = (far) => { const ax = far ? -17 : 17, ang = far ? .3 - wind * .4 : -.2 - wind * 2.1, ex = ax + Math.sin(ang) * 20 * (far ? -1 : 1), ey = -40 + Math.cos(ang) * 20; ctx.save(); cel2(ctx, stone, C, c => limb2(c, ax, -42, ex, ey, 11, 10), { cx: ax, w: 11, flat: far, lw: 2, k: far ? -.3 : 0 }); cel2(ctx, stone, C, c => c.roundRect(ex - 7, ey - 4, 14, 15, 4), { cx: ex, w: 14, flat: far, lw: 2, k: far ? -.35 : -.05 }); ctx.restore(); };
+  arm(true);
+  cel2(ctx, stone, C, c => { c.moveTo(-14, -24); c.lineTo(-18, -44); c.lineTo(-10, -52); c.lineTo(10, -52); c.lineTo(18, -44); c.lineTo(14, -24); c.closePath(); }, { cx: 0, w: 36, lw: 2.3, slant: 4 });
+  ctx.strokeStyle = C(stone, -.45); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-9, -48); ctx.lineTo(-4, -38); ctx.lineTo(-10, -30); ctx.moveTo(10, -46); ctx.lineTo(6, -36); ctx.stroke();
+  ctx.save(); ctx.globalCompositeOperation = "lighter"; const pu = .75 + Math.sin(st.t * 3) * .2; ctx.fillStyle = rune + pu + ")"; ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(5, -38); ctx.lineTo(0, -31); ctx.lineTo(-5, -38); ctx.closePath(); ctx.fill(); ctx.fillStyle = rune + ".16)"; ctx.beginPath(); ctx.arc(0, -38, 9, 0, 7); ctx.fill(); ctx.restore();
+  cel2(ctx, stone, C, c => { c.moveTo(-13, -54); c.lineTo(-9, -62); c.lineTo(9, -62); c.lineTo(13, -54); c.lineTo(11, -48); c.lineTo(-11, -48); c.closePath(); }, { cx: 0, w: 26, lw: 2, k: .06 });
+  cel2(ctx, stone, C, c => { c.moveTo(-17, -46); c.quadraticCurveTo(-24, -52, -14, -56); c.lineTo(-10, -46); c.closePath(); }, { flat: true, lw: 1.6, k: .1 });
+  ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = rune + ".95)"; ctx.fillRect(1, -57, 7, 2.6); ctx.fillStyle = rune + ".3)"; ctx.beginPath(); ctx.arc(5, -55.7, 7, 0, 7); ctx.fill(); ctx.restore();
+  arm(false);
   ctx.restore();
 }
 
@@ -3109,7 +3224,7 @@ function hurtEnemy(e, dmg, crit) {
   if (e.shieldHp > 0) { e.shieldHp -= dmg; e.flash = .06; floatText(e.x, e.y - 60 * (e.d.scale || 1), "Shielded", "#9fd8ff"); if (e.shieldHp <= 0) { e.shieldHp = 0; e.stun = 3; log(`${e.name}'s shield shatters!`, "quest"); burst(e.x, e.y, 40, 30, [180, 230, 255], 160, .7, 3); shake = 8; } return; }
   e.hp -= dmg; e.flash = .12; e.state = "chase"; if (player && mod("leech")) heal(player, dmg * mod("leech")); if (player && (!target || target.dead)) target = e;
   floatText(e.x, e.y - 60 * (e.d.scale || 1), Math.round(dmg) + (crit ? "!" : ""), crit ? "#ffd65a" : "#fff", crit);
-  burst(e.x, e.y, 30, crit ? 10 : 5, e.d.kind === "wolf" ? [180, 170, 160] : [200, 40, 30], 110, .4, 2, false);
+  burst(e.x, e.y, 30, crit ? 10 : 5, ({ wolf: [180, 170, 160], boar: [180, 150, 130], bear: [170, 140, 110], spider: [120, 200, 90], bat: [140, 110, 170], golem: [170, 165, 155] }[e.d.kind] || [200, 40, 30]), 110, .4, 2, false);
   if (e.hp <= 0) killEnemy(e);
 }
 function killEnemy(e, by) {
@@ -3748,10 +3863,10 @@ function lookOf(d) {
 }
 function drawEnemy(e) {
   const st = { fx: e.fx, fy: e.fy, walk: e.walk, moving: e.moving, atk: e.atkT, flash: e.flash, dead: e.dead ? Math.min(1, e.dead) : 0, scale: e.d.scale || 1, t: e.t, fur: e.d.fur };
-  if (e.d.kind === "wolf") drawWolf(ctx, e.x, e.y, st); else drawHumanoid(ctx, e.x, e.y, lookOf(e.d), st);
+  const BDRAW = { wolf: drawWolf, boar: drawBoar, bear: drawBear, spider: drawSpider, bat: drawBat, golem: drawGolem }, bd = BDRAW[e.d.kind]; if (bd) bd(ctx, e.x, e.y, st); else drawHumanoid(ctx, e.x, e.y, lookOf(e.d), st);
   if (e.d.flame && !e.dead && rnd() < .3) particles.push({ x: e.x + e.fx * 12, y: e.y, z: 34, vx: rr(-8, 8), vy: 0, vz: rr(30, 60), life: .6, max: .6, col: [255, 140, 40], size: 2, add: true });
   if (e.dead) return;
-  const top = e.y - (e.d.kind === "wolf" ? 54 : 76) * (e.d.scale || 1);
+  const top = e.y - ({ wolf: 54, boar: 48, bear: 72, spider: 40, bat: 78, golem: 84 }[e.d.kind] || 76) * (e.d.scale || 1);
   nameplate(e.x, top, `Lv ${e.level}  ${e.name}`, e.boss ? "#ffcf5a" : (e.level > player.level + 2 ? "#ff6a5a" : e.level < player.level - 2 ? "#a8a8a8" : "#ffb08a"), (e.hp < e.maxHp || e.state === "chase") ? e.hp / e.maxHp : null, e.boss);
 }
 function nameplate(x, y, text, col, frac, big) {
@@ -3871,10 +3986,10 @@ function updateTarget(p, set) {
   const e = target, tf = $("tf");
   if (!e) { tf.hidden = true; tfKey = null; return; }
   tf.hidden = false;
-  if (tfKey !== e.type) { tfKey = e.type; paintPortrait($("tfPort"), e.d.kind === "wolf" ? { wolf: true } : { look: lookOf(e.d) }); }
+  if (tfKey !== e.type) { tfKey = e.type; paintPortrait($("tfPort"), e.d.kind !== "human" ? { beast: e.d } : { look: lookOf(e.d) }); }
   set("tName", e.name); set("tLvl", e.level >= p.level + 5 ? "??" : String(e.level));
   $("tLvl").style.color = e.level > p.level + 2 ? "#ff7a6a" : e.level < p.level - 2 ? "#a8a8a8" : "#ffe2a0";
-  set("tSub", e.boss ? "Boss" : e.state === "return" ? "Evading" : e.d.kind === "wolf" ? "Beast" : "Humanoid");
+  set("tSub", e.boss ? "Boss" : e.state === "return" ? "Evading" : ({ wolf: "Beast", boar: "Beast", bear: "Beast", spider: "Arachnid", bat: "Beast", golem: "Construct" }[e.d.kind] || "Humanoid"));
   $("tHpFill").style.transform = `scaleX(${Math.max(0, e.hp / e.maxHp)})`; set("tHpText", `${Math.ceil(Math.max(0, e.hp))} / ${Math.round(e.maxHp)}`);
   tf.classList.toggle("boss", !!e.boss);
 }
@@ -3882,7 +3997,7 @@ function paintPortrait(cv, who) {
   const g = cv.getContext("2d"), S = cv.width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S);
   const bg = g.createRadialGradient(S / 2, S * .45, 4, S / 2, S / 2, S * .7); bg.addColorStop(0, "#4a3a2e"); bg.addColorStop(1, "#15100d"); g.fillStyle = bg; g.fillRect(0, 0, S, S);
   g.save();
-  if (who.wolf) { g.translate(S / 2, S * .74); g.scale(S / 92, S / 92); drawWolf(g, 0, 0, { fx: 1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1, t: 0 }); }
+  if (who.wolf || who.beast) { const bk = who.beast ? who.beast.kind : "wolf", bf = { wolf: drawWolf, boar: drawBoar, bear: drawBear, spider: drawSpider, bat: drawBat, golem: drawGolem }[bk] || drawWolf; g.translate(S / 2, S * (bk === "bat" ? 1.0 : .74)); g.scale(S / 92 * (bk === "bear" || bk === "golem" ? .8 : 1), S / 92 * (bk === "bear" || bk === "golem" ? .8 : 1)); bf(g, 0, 0, { fx: 1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1, t: 0, fur: who.beast ? who.beast.fur : undefined }); }
   else { const k = S * .034; g.translate(S / 2, S * .56 + 49 * k); g.scale(k, k); drawHumanoid(g, 0, 0, who.look, { fx: 1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1, t: 0 }); }
   g.restore();
 }
@@ -4271,7 +4386,7 @@ function mpSetHost(hostId, myId) {
 function mpPuppetHit(e, dmg, crit) {
   e.hp = Math.max(1, e.hp - dmg); e.flash = .12; if (player && mod("leech")) heal(player, dmg * mod("leech")); if (player && (!target || target.dead)) target = e;
   floatText(e.x, e.y - 60 * (e.d.scale || 1), Math.round(dmg) + (crit ? "!" : ""), crit ? "#ffd65a" : "#fff", crit);
-  burst(e.x, e.y, 30, crit ? 10 : 5, e.d.kind === "wolf" ? [180, 170, 160] : [200, 40, 30], 110, .4, 2, false);
+  burst(e.x, e.y, 30, crit ? 10 : 5, ({ wolf: [180, 170, 160], boar: [180, 150, 130], bear: [170, 140, 110], spider: [120, 200, 90], bat: [140, 110, 170], golem: [170, 165, 155] }[e.d.kind] || [200, 40, 30]), 110, .4, 2, false);
   MP.dmgQ.set(e.id, (MP.dmgQ.get(e.id) || 0) + dmg);
 }
 function mpPuppetUpdate(e, dt) {
