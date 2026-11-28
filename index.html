@@ -5218,7 +5218,7 @@ function killRewards(e) {
 function dropLoot(e) {
   const items = [], toss = (kind, value) => items.push({ kind, value });
   toss("gold", ri(1, 4) * e.level);
-  if (rnd() < .25 || e.boss) toss("potion", 1);
+  if (rnd() < (e.boss ? .4 : .1)) toss("potion", 1);
   { const q = curQuest(); if (q && quest.state === "active" && q.kind === "item" && e.type === q.type && rnd() < .6) toss("brand", 1); }
   for (const q of SIDE) if (q.kind === "item" && q.type === e.type && sideState(q.id) === "active" && rnd() < .55) toss("qitem", q.id);
   if (e.raid && e.boss && RAIDSLOT[e.type]) { const pc = makeSetPiece(RAIDSLOT[e.type], e.level + 1 + (e.ilvlBonus || 0), player.cls, 0, undefined, instance ? Math.max(0, DIFFS.indexOf(instance.diff)) : 0); if (pc) toss("gear", pc); }
