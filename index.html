@@ -1677,7 +1677,8 @@ function limb2(ctx, ax, ay, bx, by, wa, wb) {
 }
 function drawFace2(ctx, L, front, C) {
   const full = L.helm === "plate" || L.helm === "horned"; const hood = L.helm === "hood";
-  if (front && !full) {
+  if (L.skull && front && !full) { ctx.fillStyle = "#0c0808"; for (const ex of [2.4, 6.6]) { ctx.beginPath(); ctx.ellipse(ex, -50.5, 1.9, 2.4, 0, 0, 7); ctx.fill(); } ctx.fillStyle = "#0c0808"; ctx.beginPath(); ctx.moveTo(5.2, -48.2); ctx.lineTo(6.4, -46); ctx.lineTo(4.2, -46); ctx.fill(); ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = L.ghost ? "rgba(120,210,255,.95)" : "rgba(150,255,120,.95)"; for (const ex of [2.6, 6.8]) { ctx.beginPath(); ctx.arc(ex, -50.4, .9, 0, 7); ctx.fill(); ctx.fillStyle = L.ghost ? "rgba(120,210,255,.25)" : "rgba(150,255,120,.25)"; ctx.beginPath(); ctx.arc(ex, -50.4, 3.2, 0, 7); ctx.fill(); ctx.fillStyle = L.ghost ? "rgba(120,210,255,.95)" : "rgba(150,255,120,.95)"; } ctx.restore(); ctx.strokeStyle = "#0c0808"; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(1, -43.6); ctx.lineTo(8.4, -43.8); ctx.stroke(); for (let q = 2; q < 8; q += 1.7) { ctx.beginPath(); ctx.moveTo(q, -44.4); ctx.lineTo(q, -42.8); ctx.stroke(); } }
+  else if (front && !full) {
     if (hood) { ctx.fillStyle = "rgba(10,6,8,.45)"; ctx.beginPath(); ctx.ellipse(2.5, -51, 6.5, 6, 0, 0, 7); ctx.fill(); }
     for (const ex of [2.6, 6.6]) { ctx.fillStyle = "#f4efe6"; ctx.beginPath(); ctx.ellipse(ex, -50.5, 1.5, 1.8, 0, 0, 7); ctx.fill(); ctx.strokeStyle = OL2; ctx.lineWidth = .7; ctx.stroke(); ctx.fillStyle = L.eyes || "#2a1c14"; ctx.beginPath(); ctx.arc(ex + .6, -50.3, 1.0, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillRect(ex + .5, -51.1, .7, .7); }
     ctx.strokeStyle = C((hairOn(L) && hairOn(L).color) || "#3a2a1a", -.2); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(.4, -54); ctx.lineTo(4, -53.4); ctx.moveTo(5, -53.4); ctx.lineTo(8.4, -54.2); ctx.stroke();
@@ -1716,7 +1717,8 @@ function drawHumanoid(ctx, x, y, look, st) {
   const spiky = L.helm === "horned" || !!L.sv;
   ctx.save(); ctx.translate(0, -bob * .5);
   // legs (planted)
-  for (const k of [-1, 1]) {
+  if (L.ghost) { const fl = Math.sin(st.t * 2.4) * 2; ctx.save(); ctx.globalAlpha *= .8; cel2(ctx, L.tunic, C, c => { c.moveTo(-9, -26); c.quadraticCurveTo(-13, -14, -9 + fl, -3); c.lineTo(-5 + fl, -9); c.lineTo(-2 + fl, 1); c.lineTo(2 - fl, -8); c.lineTo(6 - fl, 0); c.lineTo(9 - fl, -9); c.quadraticCurveTo(13, -16, 9, -26); c.closePath(); }, { cx: 0, w: 22, sh: .2 }); ctx.restore(); }
+  else for (const k of [-1, 1]) {
     const sp = k * sw * 7, hx = k * 3.4, fx = k * 4.4 + sp, lift = Math.max(0, k * Math.cos(st.walk || 0)) * (st.moving ? 3 : 0), kx = hx + sp * .5 + 1.5, ky = -12 - lift * .4;
     const col = L.pants, bc = L.boots;
     cel2(ctx, col, C, c => limb2(c, hx, -22, kx, ky, 8, 6.6), { cx: (hx + kx) / 2, w: 7 });
@@ -1725,7 +1727,7 @@ function drawHumanoid(ctx, x, y, look, st) {
     ctx.fillStyle = C(bc, .3); ctx.fillRect(fx - 3.6, -9.4 - lift, 7.2, 1.6);
   }
   if (L.sv) drawSetFx(ctx, L, front, st, sw, "back");
-  ctx.translate(0, -bob);
+  ctx.translate(0, -bob - (L.ghost ? 5 + Math.sin(st.t * 2.4) * 2.5 : 0));
   // cape
   if (L.cape) { const wv = Math.sin(st.t * 3 + (st.walk || 0)) * 1.5 + sw * 3; cel2(ctx, L.cape, C, c => { c.moveTo(-9, -41); c.lineTo(9, -41); c.quadraticCurveTo(15 + wv, -22, 14 + wv * 1.4, -4); c.lineTo(9 + wv, -7); c.lineTo(4 + wv, -3); c.lineTo(-1 + wv, -7); c.lineTo(-6 + wv, -3); c.lineTo(-13 + wv, -6); c.quadraticCurveTo(-12, -22, -9, -41); c.closePath(); }, { cx: 0, w: 22, slant: 4 }); }
   if (L.quiver) { ctx.save(); ctx.translate(-2, -30); ctx.rotate(.35); cel2(ctx, "#6a4426", C, c => c.roundRect(-3.5, -16, 7, 24, 2), { cx: 0, w: 7 }); ctx.fillStyle = "#e8dfc6"; ctx.strokeStyle = OL2; ctx.lineWidth = .8; for (const q of [-2, 0, 2]) { ctx.beginPath(); ctx.moveTo(q, -16); ctx.lineTo(q + 1.5, -23 + Math.abs(q)); ctx.lineTo(q - 1.5, -22); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }
@@ -3733,9 +3735,16 @@ function drawDecal(d) {
     const grd = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, 160); grd.addColorStop(0, `rgba(255,90,20,${.25 * k})`); grd.addColorStop(1, "rgba(255,60,10,0)"); ctx.fillStyle = grd; ctx.beginPath(); ctx.ellipse(d.x, d.y, 160, 80, 0, 0, 7); ctx.fill(); ctx.restore(); }
 }
 
+const UNDEAD_T = { ghost: ["icewraith", "choirwraith", "pactshade", "veyra", "morwen"], skull: ["hollowguard", "revenant", "drowned", "warden", "edrik", "kaer", "forgethrall", "ulfgar"] };
+function lookOf(d) {
+  if (!d || !d.look) return d && d.look; if (d._lx) return d._lx; const key = Object.keys(ENEMIES).find(k => ENEMIES[k] === d);
+  const g = UNDEAD_T.ghost.includes(key), k = UNDEAD_T.skull.includes(key);
+  d._lx = g ? Object.assign({}, d.look, { ghost: 1, skull: 1, skin: "#9fc4da", helm: d.look.helm === "plate" ? "plate" : "none", hair: null, beard: null, mark: 0 }) : k ? Object.assign({}, d.look, { skull: 1, skin: "#d8d0b8", hair: null, beard: null, mark: 0 }) : d.look;
+  return d._lx;
+}
 function drawEnemy(e) {
   const st = { fx: e.fx, fy: e.fy, walk: e.walk, moving: e.moving, atk: e.atkT, flash: e.flash, dead: e.dead ? Math.min(1, e.dead) : 0, scale: e.d.scale || 1, t: e.t, fur: e.d.fur };
-  if (e.d.kind === "wolf") drawWolf(ctx, e.x, e.y, st); else drawHumanoid(ctx, e.x, e.y, e.d.look, st);
+  if (e.d.kind === "wolf") drawWolf(ctx, e.x, e.y, st); else drawHumanoid(ctx, e.x, e.y, lookOf(e.d), st);
   if (e.d.flame && !e.dead && rnd() < .3) particles.push({ x: e.x + e.fx * 12, y: e.y, z: 34, vx: rr(-8, 8), vy: 0, vz: rr(30, 60), life: .6, max: .6, col: [255, 140, 40], size: 2, add: true });
   if (e.dead) return;
   const top = e.y - (e.d.kind === "wolf" ? 54 : 76) * (e.d.scale || 1);
@@ -3858,7 +3867,7 @@ function updateTarget(p, set) {
   const e = target, tf = $("tf");
   if (!e) { tf.hidden = true; tfKey = null; return; }
   tf.hidden = false;
-  if (tfKey !== e.type) { tfKey = e.type; paintPortrait($("tfPort"), e.d.kind === "wolf" ? { wolf: true } : { look: e.d.look }); }
+  if (tfKey !== e.type) { tfKey = e.type; paintPortrait($("tfPort"), e.d.kind === "wolf" ? { wolf: true } : { look: lookOf(e.d) }); }
   set("tName", e.name); set("tLvl", e.level >= p.level + 5 ? "??" : String(e.level));
   $("tLvl").style.color = e.level > p.level + 2 ? "#ff7a6a" : e.level < p.level - 2 ? "#a8a8a8" : "#ffe2a0";
   set("tSub", e.boss ? "Boss" : e.state === "return" ? "Evading" : e.d.kind === "wolf" ? "Beast" : "Humanoid");
