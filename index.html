@@ -1703,6 +1703,9 @@ function drawFace2(ctx, L, front, C) {
   ctx.fillStyle = C(h.color, .25); ctx.beginPath(); ctx.ellipse(-2.5, -58.5, 3.4, 1.2, -.3, 0, 7); ctx.fill();
   if (h.style === 5) { ctx.fillStyle = C(h.color); ctx.beginPath(); ctx.arc(-1, -61, 4.4, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = C(L.tunic); ctx.fillRect(-4, -58.5, 6, 1.7); }
 }
+const ez2 = t => 1 - (1 - t) * (1 - t) * (1 - t), eio2 = t => t * t * (3 - 2 * t);
+function swing2(p, base) { if (p < .28) return base + (-2.9 - base) * eio2(p / .28); if (p < .58) return -2.9 + 3.2 * ez2((p - .28) / .3); return .3 + (base - .3) * eio2((p - .58) / .42); }
+function lean2(p) { if (p < 0) return 0; if (p < .28) return -.1 * eio2(p / .28); if (p < .58) return -.1 + .27 * ez2((p - .28) / .3); return .17 * (1 - eio2((p - .58) / .42)); }
 function drawHumanoid(ctx, x, y, look, st) {
   const s = (st.scale || 1) * 1.18;
   ctx.save(); ctx.translate(x, y);
@@ -1727,6 +1730,7 @@ function drawHumanoid(ctx, x, y, look, st) {
     ctx.fillStyle = C(bc, .3); ctx.fillRect(fx - 3.6, -9.4 - lift, 7.2, 1.6);
   }
   if (L.sv) drawSetFx(ctx, L, front, st, sw, "back");
+  { const ln = lean2(atk) + (st.moving ? .06 : 0) - (st.flash > 0 ? .1 : 0), br = Math.sin(st.t * 2.2) * (st.moving ? .004 : .014); ctx.translate(ln * 14, -22); ctx.rotate(ln); ctx.scale(1 - br * .5, 1 + br); ctx.translate(0, 22); }
   ctx.translate(0, -bob - (L.ghost ? 5 + Math.sin(st.t * 2.4) * 2.5 : 0));
   // cape
   if (L.cape) { const wv = Math.sin(st.t * 3 + (st.walk || 0)) * 1.5 + sw * 3; cel2(ctx, L.cape, C, c => { c.moveTo(-9, -41); c.lineTo(9, -41); c.quadraticCurveTo(15 + wv, -22, 14 + wv * 1.4, -4); c.lineTo(9 + wv, -7); c.lineTo(4 + wv, -3); c.lineTo(-1 + wv, -7); c.lineTo(-6 + wv, -3); c.lineTo(-13 + wv, -6); c.quadraticCurveTo(-12, -22, -9, -41); c.closePath(); }, { cx: 0, w: 22, slant: 4 }); }
@@ -1736,7 +1740,7 @@ function drawHumanoid(ctx, x, y, look, st) {
   cel2(ctx, L.tunic, C, c => limb2(c, -9, -39, ex, ey, 6.4, 5.4), { cx: -9, w: 6, flat: true }); ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.arc(ex, ey, 3, 0, 7); ctx.fill();
   cel2(ctx, L.armor ? L.armor : L.tunic, C, c => limb2(c, ex, ey, hx0, hy0, 5.4, 5), { cx: ex, w: 5, flat: true });
   if (L.shield) { ctx.save(); ctx.translate(front ? -12 : 10, -27); cel2(ctx, L.shieldCol || L.armor || "#8b919a", C, c => { c.moveTo(-9, -11); c.quadraticCurveTo(0, -14, 9, -11); c.lineTo(9, 1); c.quadraticCurveTo(7, 9, 0, 13); c.quadraticCurveTo(-7, 9, -9, 1); c.closePath(); }, { cx: 0, w: 18, lw: 2 }); ctx.strokeStyle = C(L.trim || "#c9a24c"); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, 11); ctx.moveTo(-7, -2); ctx.lineTo(7, -2); ctx.stroke(); ctx.fillStyle = C(L.trim || "#c9a24c", .1); ctx.beginPath(); ctx.arc(0, -2, 2.4, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
-  if (L.off) { const o = L.off; ctx.save(); ctx.translate(hx0, hy0); { const wa2 = atk >= 0 ? -2.0 + Math.sin(atk * Math.PI) * 2.8 : -2.3; ctx.rotate(wa2); weapon2(ctx, o.type, o, C, st, atk, true, wa2); } ctx.restore(); }
+  if (L.off) { const o = L.off; ctx.save(); ctx.translate(hx0, hy0); { const wa2 = atk >= 0 ? swing2(atk, -2.3) + .2 : -2.3; ctx.rotate(wa2); weapon2(ctx, o.type, o, C, st, atk, true, wa2); } ctx.restore(); }
   // torso
   const tcol = L.armor ? L.armor : L.tunic;
   if (L.robe) {
@@ -1783,7 +1787,7 @@ function drawHumanoid(ctx, x, y, look, st) {
   // front arm + weapon
   let wa;
   if (L.weapon === "bow") wa = 0; else if (L.weapon === "staff" || L.weapon === "flame") wa = -1.2; else wa = -1.0;
-  if (atk >= 0) { if (L.weapon === "sword" || L.weapon === "axe" || L.weapon === "dagger") wa = -2.2 + Math.sin(atk * Math.PI) * 3.0; else if (L.weapon === "staff" || L.weapon === "flame") wa = -1.2 + Math.sin(atk * Math.PI) * 1.0; }
+  if (atk >= 0) { if (L.weapon === "sword" || L.weapon === "axe" || L.weapon === "dagger") wa = swing2(atk, -1.0); else if (L.weapon === "staff" || L.weapon === "flame") wa = -1.2 + Math.sin(atk * Math.PI) * 1.0; }
   const hx = 9 + Math.cos(wa + 1.3) * 4, hy = -32 + Math.sin(wa + 1.3) * 6 + (st.moving ? sw * 2 : 0), mx = (9 + hx) / 2 + 2.5, my = (-37 + hy) / 2 + 1.5;
   cel2(ctx, L.tunic, C, c => limb2(c, 9, -38.5, mx, my, 7, 6), { cx: mx, w: 6, flat: true });
   cel2(ctx, L.armor ? L.armor : L.tunic, C, c => limb2(c, mx, my, hx, hy, 6, 5.4), { cx: mx, w: 6, flat: true });
@@ -1833,9 +1837,9 @@ function drawWolf(ctx, x, y, st) {
   const F = st.flash > 0 ? .55 : 0, fur = st.fur || "#7d776f", C = (c, k = 0) => shade(c, Math.min(1, k + F));
   const rgbv = hex(fur), lum = (rgbv[0] + rgbv[1] + rgbv[2]) / 3, green = rgbv[1] > rgbv[0] + 6 && rgbv[1] > rgbv[2] + 6;
   const eye = lum > 190 ? "rgba(120,210,255,1)" : green ? "rgba(150,255,90,1)" : "rgba(255,170,50,1)";
-  const mv = st.moving ? 1 : 0, ph = st.walk * 1.5, lunge = st.atk >= 0 ? Math.sin(st.atk * Math.PI) * 9 : 0, open = st.atk >= 0 ? Math.sin(st.atk * Math.PI) * .6 : .12;
+  const mv = st.moving ? 1 : 0, ph = st.walk * 1.5, lunge = st.atk < 0 ? 0 : st.atk < .3 ? -5 * eio2(st.atk / .3) : st.atk < .6 ? -5 + 24 * ez2((st.atk - .3) / .3) : 19 * (1 - eio2((st.atk - .6) / .4)), open = st.atk >= 0 ? (st.atk < .3 ? .15 : Math.sin(Math.min(1, (st.atk - .25) / .5) * Math.PI) * .7) : .12;
   const bob = mv ? Math.abs(Math.sin(ph)) * 1.4 : Math.sin(st.t * 2) * .5, wag = Math.sin(st.t * 3) * 2.5 + (mv ? Math.sin(ph) * 3 : 0);
-  ctx.translate(lunge, -bob); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.translate(lunge, -bob + (st.atk >= 0 && st.atk < .3 ? 2.5 : 0)); ctx.translate(0, -20); ctx.rotate(Math.sin(ph) * .035 * mv + (st.atk >= 0 && st.atk < .3 ? .1 : st.atk >= .3 && st.atk < .6 ? -.12 : 0) + (st.flash > 0 ? -.08 : 0)); ctx.translate(0, 20); ctx.lineCap = "round"; ctx.lineJoin = "round";
   const leg = (hx, back, p0, far) => {
     const sw = Math.sin(ph + p0) * mv, lift = Math.max(0, Math.cos(ph + p0)) * mv * 4.5, fx = hx + sw * 8, kx = back ? hx - 6 + sw * 3 : hx + 3 + sw * 3, ky = back ? -11 : -12 - lift * .3, col = far ? C(fur, -.4) : C(fur, -.1);
     cel2(ctx, fur, C, c => limb2(c, hx, -21, kx, ky, 9, 6.2), { cx: hx, w: 8, flat: far, lw: 1.5, k: far ? -.4 : 0 });
