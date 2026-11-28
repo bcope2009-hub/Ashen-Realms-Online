@@ -1213,6 +1213,68 @@ function drawSword(r, v) {
   for (let r = 0; r < 5; r++) for (let v = 0; v < 5; v++) sprite(r, v);
   return { sprite, names, look };
 })();
+
+// ---------------------------------------------------------------- axes: 5 rarities x 5 looks, drawn as vector sprites
+const AXES = (() => {
+const OLC = '#0b0807';
+const RA = [
+  { n: 'Common', c: '#8b8378', glow: 0, sub: 'Chopping tools from the village. Different heads and woods, no decoration.' },
+  { n: 'Uncommon', c: '#4f9a4a', glow: 0, sub: 'Tinted steel heads with a small gem set into the socket.' },
+  { n: 'Rare', c: '#3f7fd0', glow: 1, sub: 'Blackened heads with a glowing edge, rune marks and a metal-banded haft.' },
+  { n: 'Epic', c: '#9a4fd0', glow: 2, sub: 'Spiked, horned and skull-topped, with a burning rim of light.' },
+  { n: 'Legendary', c: '#e8892a', glow: 3, sub: 'Huge, flaming war-axes with a halo of light.' }
+];
+// [name, desc, shape, head, edge, metal, haft, pommel, flames]
+const AV = [
+  [['Woodcutter\'s Axe','Plain single bit.','felling','#9a9a9e',null,'#5a5a60','#6a4a2a','none',0],['Bearded Axe','Long beard, sweeping edge.','bearded','#8f959c',null,'#5a5a62','#7a6040','ball',0],['Butcher\'s Cleaver','Heavy square blade.','cleaver','#a0a0a4',null,'#5a5a60','#4a3322','none',0],['Twin Bit Axe','Two cutting edges.','double','#8c7a6a',null,'#6a5a4a','#5a4026','ball',0],['Pike Axe','Spike on the end and a hook.','halberd','#9a9a98',null,'#5a5a5e','#6a4a2a','none',0]],
+  [['Verdant Hewer','Green steel felling axe.','felling','#a9b8a2','#c8e8c0','#6a7a60','#3a3020','gem',0],['Teal Splitter','Teal twin bit.','double','#6f9f94','#a8e8d8','#4a6a62','#2e2a22','gem',0],['Ranger\'s Beard','Olive bearded blade.','bearded','#8d9a62','#d0e090','#6a7040','#3a3320','gem',0],['Briar Cleaver','Mossy heavy cleaver.','cleaver','#9aa88a','#e0f0c0','#5a6a50','#33281c','gem',0],['Moss Pike','Sage pike axe.','halberd','#7fa070','#b8f0a0','#5a7a50','#2a3020','gem',0]],
+  [['Nightglass','Dark steel, blue edge.','felling','#5a6a8a','#9fb8dc','#2a3248','#1c1822','ball',0],['Frostbite','Icy bearded blade.','bearded','#7a9ab8','#bfe4ff','#34506a','#1c2430','ball',0],['Stormcaller','Twin bit, storm-lit.','double','#4a5a80','#8fd0ff','#222a44','#1a1e2a','ball',0],['Tidebreaker','Heavy teal cleaver.','cleaver','#3a6a78','#80e0f0','#1c3a44','#14202a','ball',0],['Indigo Fang','Halberd blade.','halberd','#4a4a7a','#a8a8ff','#24244a','#1a1a30','ball',0]],
+  [['Voidwhisper','Heavy cleaver, skull pommel.','cleaver','#4a3a62','#c3aee0','#2a1c3c','#17121f','skull',0],['Plague Fang','Wide twin bit, gem.','double','#4c3a5a','#e0a8ff','#2c1c3a','#1a1428','skull',0],['Crypt Reaver','Bearded, skull pommel.','bearded','#3c2c4c','#b080ff','#241838','#161020','skull',0],['Wraith Edge','Halberd, pink fire.','halberd','#4a2c4a','#ff80d0','#2a1428','#1a1020','skull',0],['Bone Choir','Felling axe, bone haft.','felling','#3a3454','#a0a0ff','#222038','#d8d0b8','skull',0]],
+  [['Dawnbreaker','Gold war-axe, burning.','double','#f0e0b0','#ffd060','#b08a30','#2a1c10','gem',1],['Emberwake','Flaming halberd.','halberd','#6a2a20','#ff7a3a','#2a1210','#1a0c0c','skull',1],['Moonreaver','White-gold felling axe.','felling','#e8e8f0','#fff2c8','#a09878','#14121a','gem',0],['Gravemother','Heavy cleaver, red fire.','cleaver','#4a2028','#ff5a4a','#2a1018','#180c10','skull',1],['Soulsaw','Emerald bearded axe.','bearded','#24503a','#7fffa8','#142018','#0e1612','gem',1]]
+];
+const AX_PATH = {
+  felling: 'M88 36L76 22Q70 12 72 6Q96 -4 122 6Q124 14 118 22L102 36Z',
+  bearded: 'M88 36L78 26Q64 22 60 8Q90 -6 114 4L118 20L102 36Z',
+  double: 'M88 36L76 22Q70 12 72 6Q96 -4 122 6Q124 14 118 22L102 36Z',
+  cleaver: 'M84 36L80 6L120 4L122 36Z',
+  halberd: 'M90 36L80 24Q76 14 80 8Q96 0 112 10Q114 18 106 26L102 36Z'
+};
+const AX_EDGE = { felling: 'M72 6Q96 -4 122 6', bearded: 'M60 8Q90 -6 114 4', double: 'M72 6Q96 -4 122 6', cleaver: 'M80 6L120 4', halberd: 'M80 8Q96 0 112 10' };
+const AX_TOP = { felling: 2, bearded: 0, double: 2, cleaver: 4, halberd: 5 };
+function drawAxe(r, v) {
+  const [, , shape, head, edge, metal, haft, pommel, flames] = v, G = RA[r].glow, ac = edge || '#fff', d = AX_PATH[shape], ed = AX_EDGE[shape], dbl = shape === 'double';
+  const mir = x => dbl ? `<g transform="translate(0 80) scale(1 -1)">${x}</g>` : '';
+  let s = '';
+  const blade = () => { let t = `<path d="${d}" fill="${head}" stroke="${OLC}" stroke-width="2.300" stroke-linejoin="round"/>`;
+    if (shape === 'cleaver') t += `<circle cx="102" cy="20" r="5" fill="${OLC}"/>`;
+    t += `<path d="M90 34L80 22Q76 14 78 10" fill="none" stroke="#000" stroke-width="1.200" opacity=".25"/>`;
+    if (G && edge) t += `<path d="${ed}" fill="none" stroke="${edge}" stroke-width="${G >= 3 ? 2.400 : 1.700}" stroke-linecap="round"/>`; else t += `<path d="${ed}" fill="none" stroke="#fff" stroke-width="1.300" opacity=".55" stroke-linecap="round"/>`;
+    if (G) t += `<path d="M96 14l4 4-4 4M96 22l4 4-4 4" fill="none" stroke="${edge}" stroke-width="1.300" stroke-linecap="round" opacity=".95"/>`;
+    return t; };
+  if (G) { s += `<path d="${d}" fill="${ac}" opacity="${G >= 3 ? .6 : .4}" filter="url(#bl)"/>`; if (dbl) s += mir(`<path d="${d}" fill="${ac}" opacity="${G >= 3 ? .6 : .4}" filter="url(#bl)"/>`); }
+  s += `<rect x="2" y="37.500" width="102" height="5" rx="2.500" fill="${haft}" stroke="${OLC}" stroke-width="2"/>`;
+  for (let x = 8; x < 36; x += 6) s += `<path d="M${x} 37.500l3 5" stroke="#000" stroke-width="1.200" opacity=".5"/>`;
+  if (G) for (const x of [46, 62]) s += `<rect x="${x}" y="36.500" width="4" height="7" rx="1" fill="${metal}" stroke="${OLC}" stroke-width="1.200"/>`;
+  const P = { ball: `<circle cx="3" cy="40" r="5" fill="${metal}" stroke="${OLC}" stroke-width="1.800"/>`, none: '', gem: `<path d="M-3 40l5-6 6 6-6 6z" fill="${edge || '#d9b24c'}" stroke="${OLC}" stroke-width="1.600"/>`,
+    skull: `<ellipse cx="3" cy="40" rx="5.500" ry="5" fill="#e6dfcc" stroke="${OLC}" stroke-width="1.500"/><circle cx="1" cy="39.500" r="1.300" fill="${edge || '#222'}"/><circle cx="5.500" cy="39.500" r="1.300" fill="${edge || '#222'}"/>` };
+  s += P[pommel];
+  if (shape === 'halberd') s += `<path d="M104 37L138 40 104 43Z" fill="${head}" stroke="${OLC}" stroke-width="1.900" stroke-linejoin="round"/><path d="M90 44L72 60 92 54Z" fill="${head}" stroke="${OLC}" stroke-width="1.800" stroke-linejoin="round"/>`;
+  if (shape === 'felling') s += `<path d="M90 44h12v8H90z" fill="${head}" stroke="${OLC}" stroke-width="1.800" stroke-linejoin="round"/>`;
+  s += blade() + mir(blade());
+  s += `<rect x="86" y="34" width="18" height="12" rx="2.500" fill="${metal}" stroke="${OLC}" stroke-width="1.800"/><circle cx="95" cy="40" r="2.800" fill="${edge || '#d9b24c'}" stroke="${OLC}" stroke-width="1.200"/>`;
+  if (flames) { const fl = (x, y, dir) => `<path d="M${x} ${y}q-4 ${-5 * dir} 0 ${-12 * dir} q1 ${5 * dir} 4 ${5 * dir} q2 ${-3 * dir} 0 ${-7 * dir} q6 ${6 * dir} 0 ${14 * dir}z" fill="${ac}" opacity=".9" stroke="${OLC}" stroke-width=".6"/>`;
+    const y = AX_TOP[shape]; for (const x of [84, 96, 108]) { s += fl(x, y, 1); if (dbl) s += fl(x, 80 - y, -1); } }
+  return s;
+}
+
+  const names = AV.map(r => r.map(x => x[0])), cache = {};
+  const svg = (r, v) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -12 148 104" width="592" height="416"><defs><filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>${drawAxe(r, AV[r][v])}</svg>`;
+  const clamp = (x, n) => Math.max(0, Math.min(n, (+x | 0) || 0));
+  function sprite(r, v) { r = clamp(r, 4); v = clamp(v, 4); const k = r * 5 + v; let e = cache[k]; if (!e) { e = cache[k] = new Image(); e.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg(r, v)); } return e.complete && e.naturalWidth ? e : null; }
+  const look = it => it.vis && it.vis.v != null ? clamp(it.vis.v, 4) : (([...String(it.id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 13) >>> 0) % 5);
+  for (let r = 0; r < 5; r++) for (let v = 0; v < 5; v++) sprite(r, v);
+  return { sprite, names, look };
+})();
 const EQSLOTS = [["head", "Head"], ["cloak", "Cloak"], ["chest", "Chest"], ["legs", "Legs"], ["boots", "Boots"], ["weapon", "Weapon"], ["offhand", "Off hand"], ["ring1", "Ring"], ["ring2", "Ring"]];
 const SLOTHP = { head: .9, cloak: .6, chest: 1.5, legs: 1.1, boots: .8 };
 const NOUN = {
@@ -1243,7 +1305,7 @@ function makeItem(slot, rar, ilvl, cls, o = {}) {
   let [noun, type] = slot === "weapon" ? pick(NOUN.weapon[cls]) : isArm ? pick(ARMOR[mat][slot]) : pick(NOUN[slot]);
   if (o.type) type = o.type;
   const it = { id: Math.random().toString(36).slice(2, 9), slot, rar, ilvl, req: Math.max(1, ilvl - 2), st: {}, vis: { type }, mat: isArm ? mat : null, cls: slot === "weapon" || slot === "offhand" ? cls : null };
-  if (slot === "weapon" && (type === "scythe" || type === "sword")) it.vis.v = Math.floor(rnd() * 5);
+  if (slot === "weapon" && (type === "scythe" || type === "sword" || type === "axe")) it.vis.v = Math.floor(rnd() * 5);
   if (slot === "weapon") it.st.attack = Math.max(1, Math.round(b * .45));
   else if (slot === "offhand") { it.st.hp = Math.max(2, Math.round(b * .8)); it.st.dr = Math.round((.01 + ilvl * .002) * R.m * 1000) / 1000; }
   else if (slot === "ring") { it.st.attack = Math.max(1, Math.round(b * .12)); it.st.hp = Math.max(1, Math.round(b * .35)); }
@@ -1261,6 +1323,7 @@ function makeItem(slot, rar, ilvl, cls, o = {}) {
   if (o.fixed) it.st = Object.assign({}, o.fixed);
   const best = keys[0] || (slot === "weapon" ? "attack" : "hp");
   if (o.name) it.name = o.name.replace("{n}", noun);
+  else if (slot === "weapon" && type === "axe") { const vn = AXES.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn}` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (slot === "weapon" && type === "sword") { const vn = SWORDS.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn}` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (slot === "weapon" && type === "scythe") { const vn = SCYTHES.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn} Scythe` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (rar === 4) { const L = LEGEND[slot]; it.name = slot === "weapon" ? L[cls] : L; it.lore = pick(LEGEND_LORE); }
@@ -1541,7 +1604,7 @@ function gearLook(p) {
   if (E.legs) L.pants = E.legs.vis.col;
   if (E.boots) L.boots = E.boots.vis.col;
   if (E.cloak) L.cape = E.cloak.vis.col;
-  if (E.weapon) { const w = E.weapon, v = w.vis; L.weapon = v.type; if (v.type === "staff" || v.type === "bow") L.wood = v.col; else if (v.type === "scythe") { L.wood = v.col; L.wcol = RMETAL[w.rar]; L.scr = String(w.rar); L.scv = String(SCYTHES.look(w)); } else L.wcol = v.col; L.wcol2 = v.col2; L.wglow = w.rar >= 2 ? RCOL[w.rar] : null; if (v.type === "sword") { L.scr = String(w.rar); L.scv = String(SWORDS.look(w)); } }
+  if (E.weapon) { const w = E.weapon, v = w.vis; L.weapon = v.type; if (v.type === "staff" || v.type === "bow") L.wood = v.col; else if (v.type === "scythe") { L.wood = v.col; L.wcol = RMETAL[w.rar]; L.scr = String(w.rar); L.scv = String(SCYTHES.look(w)); } else L.wcol = v.col; L.wcol2 = v.col2; L.wglow = w.rar >= 2 ? RCOL[w.rar] : null; if (v.type === "sword") { L.scr = String(w.rar); L.scv = String(SWORDS.look(w)); } else if (v.type === "axe") { L.scr = String(w.rar); L.scv = String(AXES.look(w)); } }
   if (p.equip) { const c = setCounts(p), sid = SETIDS.find(i => c[i]); if (sid) { const S = SETS[sid]; L.sv = { id: sid, head: !!(E.head && E.head.set), chest: !!(E.chest && E.chest.set), legs: !!(E.legs && E.legs.set), boots: !!(E.boots && E.boots.set), cloak: !!(E.cloak && E.cloak.set), n: c[sid] }; if (L.sv.chest) L.trim = S.trim; } }
   if (E.offhand) { const o = E.offhand, v = o.vis; if (v.type === "shield") { L.shield = true; L.shieldCol = v.col; L.shieldTrim = RCOL[o.rar]; } else if (isBerserker(p)) L.off = { type: v.type, col: v.col, col2: v.col2, glow: o.rar >= 2 ? RCOL[o.rar] : null }; }
   return L;
@@ -2730,6 +2793,8 @@ function weapon2(ctx, type, o, C, st, atk, off, wa) {
     cel2(ctx, wc2 || "#d9b24c", C, c => { c.moveTo(3, -6); c.lineTo(6, -5); c.lineTo(6, 5); c.lineTo(3, 6); c.closePath(); }, { cx: 4.5, w: 3, flat: true, lw: 1.3 });
     cel2(ctx, wc || "#dfe5ea", C, c => { c.moveTo(6, -3); c.lineTo(31, -2.6); c.lineTo(38, 0); c.lineTo(31, 2.6); c.lineTo(6, 3); c.closePath(); }, { cx: 20, w: 6, lw: 1.5 });
     ctx.strokeStyle = C(wc || "#dfe5ea", -.35); ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(33, 0); ctx.stroke();
+  } else if (type === "axe" && o.scr != null && AXES.sprite(o.scr, o.scv)) {
+    ctx.drawImage(AXES.sprite(o.scr, o.scv), -13.7, -23.9, 68.1, 47.8);
   } else if (type === "axe") {
     cel2(ctx, "#5a3a22", C, c => c.roundRect(-10, -1.8, 52, 3.6, 1.6), { cx: 16, w: 52, flat: true, lw: 1.4 });
     cel2(ctx, wc || "#aeb4ba", C, c => { c.moveTo(26, -2); c.quadraticCurveTo(26, -17, 41, -19); c.quadraticCurveTo(46, -9, 38, -2); c.lineTo(38, 2); c.quadraticCurveTo(46, 9, 41, 19); c.quadraticCurveTo(26, 17, 26, 2); c.closePath(); }, { cx: 33, w: 18, lw: 1.8 });
@@ -5303,6 +5368,7 @@ function drawItemIcon(g, it) {
     g.rotate(-Math.PI / 4);
     if (v.type === "sword" && SWORDS.sprite(it.rar, SWORDS.look(it))) { g.drawImage(SWORDS.sprite(it.rar, SWORDS.look(it)), -35.2, -15.4, 72.6, 30.8); }
     else if (v.type === "sword") { g.fillStyle = "#4a3320"; g.fillRect(-26, -2.5, 16, 5); g.beginPath(); g.moveTo(-8, -3.5); g.lineTo(26, -3.5); g.lineTo(36, 0); g.lineTo(26, 3.5); g.lineTo(-8, 3.5); g.closePath(); fillStroke(v.col); g.fillStyle = rc; g.fillRect(-10, -11, 5, 22); g.strokeRect(-10, -11, 5, 22); }
+    else if (v.type === "axe" && AXES.sprite(it.rar, AXES.look(it))) { g.drawImage(AXES.sprite(it.rar, AXES.look(it)), -35, -26, 74, 52); }
     else if (v.type === "axe") { g.beginPath(); g.moveTo(-28, 0); g.lineTo(28, 0); g.lineWidth = 5; g.strokeStyle = "#4a3320"; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; g.beginPath(); g.moveTo(10, -2); g.quadraticCurveTo(14, -24, 32, -20); g.quadraticCurveTo(26, 0, 32, 20); g.quadraticCurveTo(14, 24, 10, 2); g.closePath(); fillStroke(v.col); }
     else if (v.type === "staff") { g.beginPath(); g.moveTo(-32, 0); g.lineTo(22, 0); g.lineWidth = 5; g.strokeStyle = v.col; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; const og = g.createRadialGradient(28, 0, 1, 28, 0, 12); og.addColorStop(0, "#fff"); og.addColorStop(.45, rc); og.addColorStop(1, sh(rc, -.5)); g.beginPath(); g.arc(28, 0, 9, 0, 7); fillStroke(og); }
     else if (v.type === "scythe" && SCYTHES.sprite(it.rar, SCYTHES.look(it))) { g.drawImage(SCYTHES.sprite(it.rar, SCYTHES.look(it)), -42.9, -26.5, 104.5, 65.5); }
