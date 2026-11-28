@@ -4061,16 +4061,16 @@ function draw() {
     else if (it.k === 1) drawEnemy(o);
     else if (it.k === 2) drawLoot(o);
     else if (it.k === 3) drawProjectile(o);
-    else if (it.k === 4) { drawHumanoid(ctx, o.x, o.y, o.look, { fx: -1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1.05, t: gameT }); nameplate(o.x, o.y - 76, "Captain Maren", "#9fd0ff", null); questMarker(o.x, o.y - 100); }
+    else if (it.k === 4) { drawBody(ctx, o.x, o.y, o.look, { fx: -1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1.05, t: gameT }); nameplate(o.x, o.y - 76, "Captain Maren", "#9fd0ff", null); questMarker(o.x, o.y - 100); }
     else if (it.k === 10) nameplate(o.x, o.y, o.text, "#ffd88a", null, true);
-    else if (it.k === 9) { drawHumanoid(ctx, o.x, o.y, o.look, { fx: 1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1.05, t: gameT }); nameplate(o.x, o.y - 76, o.name, "#9fd0ff", null); }
-    else if (it.k === 8) { drawHumanoid(ctx, o.x, o.y, o.look, { fx: -1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1.04, t: gameT }); nameplate(o.x, o.y - 76, o.name, "#9fd0ff", null); const mk = npcMarker(it.id); if (mk) drawMarkerChar(o.x, o.y - 100, mk[0], mk[1]); }
+    else if (it.k === 9) { drawBody(ctx, o.x, o.y, o.look, { fx: 1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1.05, t: gameT }); nameplate(o.x, o.y - 76, o.name, "#9fd0ff", null); }
+    else if (it.k === 8) { drawBody(ctx, o.x, o.y, o.look, { fx: -1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1.04, t: gameT }); nameplate(o.x, o.y - 76, o.name, "#9fd0ff", null); const mk = npcMarker(it.id); if (mk) drawMarkerChar(o.x, o.y - 100, mk[0], mk[1]); }
     else if (it.k === 7) { ctx.fillStyle = "rgba(10,6,3,.3)"; ctx.fillRect(o.x + 20, o.y - 4, 46, 6); ctx.fillStyle = "#5a3d22"; ctx.fillRect(o.x + 22, o.y - 20, 42, 18); ctx.fillStyle = "#8a6238"; ctx.fillRect(o.x + 20, o.y - 26, 46, 7);
       for (const [dx, c] of [[28, "#c0392b"], [38, "#3b6aa8"], [48, "#d8b04a"], [58, "#6a9a48"]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(o.x + dx, o.y - 30, 4, 0, 7); ctx.fill(); }
-      drawHumanoid(ctx, o.x, o.y, o.look, { fx: 1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1.02, t: gameT }); nameplate(o.x, o.y - 80, "Quartermaster Brannoch", "#ffd36b", null); }
+      drawBody(ctx, o.x, o.y, o.look, { fx: 1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1.02, t: gameT }); nameplate(o.x, o.y - 80, "Quartermaster Brannoch", "#ffd36b", null); }
     else if (it.k === 11) drawRemote(it.o);
-    else if (it.k === 6) { if (!o.dead || o.dead < 1e9) drawHumanoid(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: o.atkT, flash: o.flash, dead: o.dead ? .49 : 0, scale: 1.05, t: o.t }); if (!o.dead) { nameplate(o.x, o.y - 82, o.name, "#8fd0ff", o.hp / o.maxHp); ctx.fillStyle = ROLES[o.role][1]; ctx.beginPath(); ctx.arc(o.x - 34, o.y - 86, 4, 0, 7); ctx.fill(); } }
-    else if (it.k === 5) { if (!o.dead || o.dead < 1.2) drawHumanoid(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: o.atkT, flash: o.flash, dead: o.dead ? Math.min(.49, o.dead) : 0, scale: 1.05, t: o.t }); if (!o.dead) nameplate(o.x, o.y - 82, o.name, "#bfe3a5", null); }
+    else if (it.k === 6) { if (!o.dead || o.dead < 1e9) drawBody(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: o.atkT, flash: o.flash, dead: o.dead ? .49 : 0, scale: 1.05, t: o.t }); if (!o.dead) { nameplate(o.x, o.y - 82, o.name, "#8fd0ff", o.hp / o.maxHp); ctx.fillStyle = ROLES[o.role][1]; ctx.beginPath(); ctx.arc(o.x - 34, o.y - 86, 4, 0, 7); ctx.fill(); } }
+    else if (it.k === 5) { if (!o.dead || o.dead < 1.2) drawBody(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: o.atkT, flash: o.flash, dead: o.dead ? Math.min(.49, o.dead) : 0, scale: 1.05, t: o.t }); if (!o.dead) nameplate(o.x, o.y - 82, o.name, "#bfe3a5", null); }
     if (lf) ctx.restore();
   }
   // effects on top
@@ -4151,9 +4151,43 @@ function lookOf(d) {
   d._lx = g ? Object.assign({}, d.look, { ghost: 1, skull: 1, skin: "#9fc4da", helm: d.look.helm === "plate" ? "plate" : "none", hair: null, beard: null, mark: 0 }) : k ? Object.assign({}, d.look, { skull: 1, skin: "#d8d0b8", hair: null, beard: null, mark: 0 }) : d.look;
   return d._lx;
 }
+// ---------------------------------------------------------------- pre-drawn character frames
+// Walking / standing characters are drawn once per pose and then reused as images, which is much cheaper than redrawing them every frame.
+const FRAME_CACHE = new Map(); let frameScale = 0, frameTmp = null;
+function cachedFrame(fn, look, st) {
+  const sc = st.scale || 1, cs = Math.round(Math.min(3, DPR * zoom) * 4) / 4;
+  if (cs !== frameScale) { FRAME_CACHE.clear(); frameScale = cs; frameTmp = null; }
+  const flip = st.fx < 0 ? -1 : 1, front = st.fy > -.25 ? 1 : -1, P = 6.2832;
+  const wb = st.moving ? Math.round((((st.walk % P) + P) % P) / P * 8) % 8 : -1, nt = st.moving ? 1 : 4, tb = Math.floor((((st.t % 3.1416) + 3.1416) % 3.1416) / 3.1416 * nt);
+  const key = fn.name + (look ? JSON.stringify(look) : "") + "|" + sc + "|" + st.fur + "|" + flip + front + "|" + wb + "|" + tb;
+  let e = FRAME_CACHE.get(key);
+  if (e) { FRAME_CACHE.delete(key); FRAME_CACHE.set(key, e); return e; }
+  const TW2 = Math.ceil(300 * sc * cs), ox = 150 * sc * cs, oy = 235 * sc * cs;
+  if (!frameTmp || frameTmp.width < TW2) { frameTmp = mkCanvas(Math.ceil(300 * 1.4 * cs), Math.ceil(300 * 1.4 * cs)); frameTmp.g = frameTmp.getContext("2d", { willReadFrequently: true }); }
+  const g = frameTmp.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, frameTmp.width, frameTmp.height);
+  g.scale(cs, cs); g.translate(150 * sc, 235 * sc);
+  const s2 = { ...st, fx: flip, fy: front, walk: wb >= 0 ? wb / 8 * P : 0, t: (tb + .5) * 3.1416 / nt, atk: -1, flash: 0, dead: 0 };
+  if (look) fn(g, 0, 0, look, s2); else fn(g, 0, 0, s2);
+  const W = Math.ceil(300 * sc * cs), H = W, d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) { const r = y * W * 4; for (let x = 0; x < W; x++) if (d[r + x * 4 + 3] > 6) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } }
+  if (x1 < 0) { x0 = y0 = 0; x1 = y1 = 0; }
+  x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(W - 1, x1 + 1); y1 = Math.min(H - 1, y1 + 1);
+  const c = mkCanvas(x1 - x0 + 1, y1 - y0 + 1); c.getContext("2d").drawImage(frameTmp, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+  e = { c, ax: (ox - x0) / cs, ay: (oy - y0) / cs, w: c.width / cs, h: c.height / cs }; FRAME_CACHE.set(key, e);
+  if (FRAME_CACHE.size > 700) FRAME_CACHE.delete(FRAME_CACHE.keys().next().value);
+  return e;
+}
+function drawBody(g, x, y, look, st) {
+  if (g !== ctx || st.atk >= 0 || st.flash > 0 || st.dead > 0 || (st.scale || 1) > 1.4) return drawHumanoid(g, x, y, look, st);
+  const e = cachedFrame(drawHumanoid, look, st); g.drawImage(e.c, x - e.ax, y - e.ay, e.w, e.h);
+}
+function drawBeast(fn, g, x, y, st) {
+  if (g !== ctx || st.atk >= 0 || st.flash > 0 || st.dead > 0 || (st.scale || 1) > 1.4) return fn(g, x, y, st);
+  const e = cachedFrame(fn, null, st); g.drawImage(e.c, x - e.ax, y - e.ay, e.w, e.h);
+}
 function drawEnemy(e) {
   const st = { fx: e.fx, fy: e.fy, walk: e.walk, moving: e.moving, atk: e.atkT, flash: e.flash, dead: e.dead ? Math.min(1, e.dead) : 0, scale: e.d.scale || 1, t: e.t, fur: e.d.fur };
-  const BDRAW = { wolf: drawWolf, boar: drawBoar, bear: drawBear, spider: drawSpider, bat: drawBat, golem: drawGolem }, bd = BDRAW[e.d.kind]; if (bd) bd(ctx, e.x, e.y, st); else drawHumanoid(ctx, e.x, e.y, lookOf(e.d), st);
+  const BDRAW = { wolf: drawWolf, boar: drawBoar, bear: drawBear, spider: drawSpider, bat: drawBat, golem: drawGolem }, bd = BDRAW[e.d.kind]; if (bd) drawBeast(bd, ctx, e.x, e.y, st); else drawBody(ctx, e.x, e.y, lookOf(e.d), st);
   if (e.d.flame && !e.dead && rnd() < .3) particles.push({ x: e.x + e.fx * 12, y: e.y, z: 34, vx: rr(-8, 8), vy: 0, vz: rr(30, 60), life: .6, max: .6, col: [255, 140, 40], size: 2, add: true });
   if (e.dead) return;
   const top = e.y - ({ wolf: 54, boar: 48, bear: 72, spider: 40, bat: 78, golem: 84 }[e.d.kind] || 76) * (e.d.scale || 1);
@@ -5013,7 +5047,7 @@ function sendChat() {
 function drawRemote(o) {
   if (!o.look || !o.cls || o.dead) return;
   if (o === healTarget) { ctx.save(); ctx.strokeStyle = "rgba(120,255,150,.9)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 24, 12, 0, 0, 7); ctx.stroke(); ctx.restore(); }
-  drawHumanoid(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: -1, flash: 0, dead: 0, scale: 1.05, t: o.t });
+  drawBody(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: -1, flash: 0, dead: 0, scale: 1.05, t: o.t });
   nameplate(o.x, o.y - 82, `${inMyParty(o.peer) ? "★ " : ""}${o.name} · ${o.level}`, inMyParty(o.peer) ? "#ffe08a" : (CLS_COL[o.cls] || "#9fe08f"), null);
   if (o.guild) nameplate(o.x, o.y - 96, "<" + o.guild + ">", "#6fe08a", null);
   if (o.sayT > 0 && o.say) { ctx.save(); ctx.font = '600 15px "Alegreya Sans", sans-serif'; ctx.textAlign = "center"; const w = Math.min(260, ctx.measureText(o.say).width + 16); ctx.globalAlpha = Math.min(1, o.sayT); ctx.fillStyle = "rgba(14,10,8,.85)"; ctx.strokeStyle = "#c9a24c"; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(o.x - w / 2, o.y - 128, w, 24, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#f3e4c8"; ctx.fillText(o.say, o.x, o.y - 111, 244); ctx.restore(); }
