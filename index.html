@@ -4583,7 +4583,7 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (running) { if (!paused) update(dt); draw(); updateHud(); drawMinimap();
     // automatic quality: if the game runs slowly, draw at a lower resolution until it feels smooth
-    if (!paused && dprCap > 1 && DPR > 1) { perfT += Math.min(.25, (now - (frame.p || now)) / 1000); perfN++; if (perfN >= 90) { if (perfT / perfN > .024) { dprCap = Math.max(1, Math.min(DPR, dprCap) - .25); resize(); } perfN = 0; perfT = 0; } } frame.p = now; }
+    if (!paused && dprCap > .7 && DPR > .7) { perfT += Math.min(.25, (now - (frame.p || now)) / 1000); perfN++; if (perfN >= 60) { if (perfT / perfN > (DPR > 1 ? .024 : .03)) { dprCap = Math.max(.7, Math.min(DPR, dprCap) - (DPR > 1 ? .25 : .15)); resize(); } perfN = 0; perfT = 0; } } frame.p = now; }
   else { gameT += dt; drawAttract(dt); drawPreviews(gameT); }
   requestAnimationFrame(frame);
 }
