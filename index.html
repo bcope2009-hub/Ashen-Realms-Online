@@ -446,7 +446,7 @@ body.touch #prompt { left: 40%; bottom: calc(10px + env(safe-area-inset-bottom, 
 body.touch #zone { top: 62px; } body.touch #zone .title { font-size: 20px; }
 body.touch #chill { top: 62px; left: auto; right: 8px; width: 126px; font-size: 11px; }
 body.touch #touchnote { display: none; }
-@media (orientation: portrait) { body.touch #rotate { display: grid; position: fixed; inset: 0; z-index: 100; place-items: center; text-align: center; background: #120e0b; color: #ffd88a; font: 22px var(--display); padding: 30px; } }
+body.touch.portrait #rotate { display: grid; position: fixed; inset: 0; z-index: 100; place-items: center; text-align: center; background: #120e0b; color: #ffd88a; font: 22px var(--display); padding: 30px; }
 @media (prefers-reduced-motion: reduce) { #zone.flash .title, #log div { animation: none; } .card { transition: none; } }
 
 
@@ -4363,6 +4363,11 @@ const cam = { x: 0, y: 0 };
 let dprCap = 2, perfN = 0, perfT = 0;
 function resize() { DPR = Math.min(dprCap, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; canvas.width = W * DPR; canvas.height = H * DPR; zoom = Math.max(.62, Math.min(1.25, Math.min(W / 1280, H / 760) * 1.05)); }
 addEventListener("resize", resize);
+// iPhones report the screen turning late (and the CSS orientation query can stick), so decide portrait/landscape here from the real window size
+function fixOrient() { const p = innerHeight > innerWidth * 1.02; document.body.classList.toggle("portrait", p); if (W !== innerWidth || H !== innerHeight) resize(); }
+for (const ev of ["resize", "orientationchange"]) addEventListener(ev, () => { fixOrient(); setTimeout(fixOrient, 150); setTimeout(fixOrient, 500); setTimeout(fixOrient, 1200); });
+if (window.visualViewport) visualViewport.addEventListener("resize", fixOrient);
+setInterval(fixOrient, 1500); fixOrient();
 addEventListener("keydown", e => { if (document.activeElement && /^(trGold|gName|gMotd)$/.test(document.activeElement.id)) { if (e.code === "Enter" || e.code === "Escape") document.activeElement.blur(); return; } if (e.code === "Escape" && !$("guildWin").hidden && !e.repeat) { closeGuild(); e.preventDefault(); return; } if (e.code === "Escape" && MP.trade && !e.repeat) { mpTrade("cancel"); tradeEnd("Trade cancelled."); e.preventDefault(); return; } if (document.activeElement === $("chatIn")) { if (e.code === "Enter") { sendChat(); e.preventDefault(); } else if (e.code === "Escape") { closeChat(); e.preventDefault(); } return; } keys[e.code] = true; if (running && paused) { if (e.code === "Escape" && !e.repeat) closePause(); e.preventDefault(); return; } if (running && !e.repeat) { if (e.code === "KeyF") interact(); else if (e.code === "Enter") { openChat(); e.preventDefault(); } else if (e.code === "KeyP") toggleParty(); else if (e.code === "KeyG") toggleGuild(); else if (e.code === "KeyN" && document.activeElement !== $("ccName")) toggleTalents(); else if (e.code === "KeyH") startHearth(); else if (e.code === "Slash" || e.code === "F1") toggleHelp(); else if (e.code === "KeyI" || e.code === "KeyB") toggleInv(); else if (e.code === "KeyO") toggleArmory(); else if (e.code === "Tab") cycleTarget();
     else if (/^Digit[0-9]$/.test(e.code)) castSlot((+e.code.slice(5) + 9) % 10);
     else if (e.code === "Escape") { if (talkOpen || !$("talents").hidden || !$("inv").hidden || !$("shrine").hidden || !$("vendor").hidden || !$("clear").hidden || !$("partyWin").hidden) { closeTalk(); closeTalents(); closeInv(); closeShrine(); closeVendor(); closeClear(); closeParty(); } else if (!$("lootWin").hidden) closeLoot(); else if (!$("armory").hidden) closeArmory(); else { target = null; openPause(); } } } if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && running) e.preventDefault(); });
