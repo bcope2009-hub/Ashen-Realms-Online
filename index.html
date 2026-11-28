@@ -891,13 +891,12 @@ function tileImage(b, ash, v) {
   const key = b + "," + ash + "," + v;
   if (tileCache[key]) return tileCache[key];
   const R = mulberry(b * 977 + ash * 131 + v * 17 + 3);
-  const c = mkCanvas(TW + 2, TH + 2), g = c.getContext("2d");
-  g.translate(1, 1);
-  g.beginPath(); g.moveTo(HW, 0); g.lineTo(TW, HH); g.lineTo(HW, TH); g.lineTo(0, HH); g.closePath(); g.clip();
+  const c = mkCanvas(TW + 12, TH + 8), g = c.getContext("2d");
+  g.translate(6, 4);
+  g.beginPath(); g.moveTo(HW, -2.5); g.lineTo(TW + 5, HH); g.lineTo(HW, TH + 2.5); g.lineTo(-5, HH); g.closePath(); g.clip();
   let base = BIOME_COL[b]; base = mix(base, ASH, ash * 0.12);
   g.fillStyle = rgb(base); g.fillRect(-2, -2, TW + 4, TH + 4);
   // mottling
-  for (let k = 0; k < 14; k++) { g.fillStyle = rgb(mix(base, R() < .5 ? [0, 0, 0] : [255, 230, 190], R() * .06), .3); g.beginPath(); g.ellipse(R() * TW, R() * TH, 8 + R() * 18, 4 + R() * 9, 0, 0, 7); g.fill(); }
   // speckles
   for (let k = 0; k < 260; k++) { const t = (R() - .5) * .28; g.fillStyle = rgb(mix(base, t < 0 ? [0, 0, 0] : [255, 245, 220], Math.abs(t))); g.fillRect(R() * TW, R() * TH, 1 + R() * 1.6, 1 + R() * 1.2); }
   if (b === B.GRASS || b === B.FOREST || b === B.MIRE) {
@@ -1006,7 +1005,7 @@ function detailImage(b, v) {
   return detailCache[key] = c;
 }
 const DETAIL_P = { [B.GRASS]: .34, [B.FIELD]: .26, [B.FOREST]: .4, [B.MIRE]: .36, [B.DIRT]: .3, [B.ROAD]: .16, [B.SCORCH]: .3, [B.SNOW]: .3, [B.SNOWPATH]: .13, [B.STONE]: .1, [B.PLAZA]: .08 };
-function groundPolish(i, j, b, s) {
+function groundPolish(i, j, b, s, ctx) {
   if (b !== B.WATER && b !== B.ICE && b !== B.ROCK && b !== B.STONE && b !== B.WOOD && b !== B.VOID) {
     const n = Math.sin(i * .17 + Math.cos(j * .11) * 2) + Math.cos(j * .21 - i * .07 + 1) + Math.sin((i + j) * .09) * .8 + Math.sin(i * .43) * Math.cos(j * .39) * .5, a = Math.min(.14, Math.abs(n) * .05);
     if (a > .012) { ctx.fillStyle = n < 0 ? `rgba(8,10,6,${a})` : (b === B.SNOW || b === B.SNOWPATH ? `rgba(255,255,255,${a * .8})` : `rgba(255,236,190,${a * .75})`); ctx.beginPath(); ctx.moveTo(s.x, s.y - HH - 1); ctx.lineTo(s.x + HW + 1, s.y); ctx.lineTo(s.x, s.y + HH + 1); ctx.lineTo(s.x - HW - 1, s.y); ctx.fill(); }
@@ -1014,6 +1013,41 @@ function groundPolish(i, j, b, s) {
   const h = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) >>> 0, p = DETAIL_P[b];
   if (p && (h % 1000) / 1000 < p) { const v = (h >>> 10) % 6, ox = ((h >>> 4) % 50) - 25, oy = ((h >>> 14) % 22) - 11, img = detailImage(b, v); ctx.drawImage(img, s.x + ox - 28, s.y + oy - 20); }
   for (let d = 0; d < 4; d++) { const a = d < 2 ? (d ? -1 : 1) : 0, c2 = d < 2 ? 0 : (d === 2 ? 1 : -1), nb = biome[i + a] && biome[i + a][j + c2]; if (nb === undefined || nb === b || b === B.WATER || nb === B.ROCK || nb === B.VOID) continue; ctx.drawImage(edgeImage(nb, d, h & 1), s.x - HW - 1, s.y - HH - 1); }
+}
+
+// ---------------------------------------------------------------- ground chunks: the whole ground is pre-drawn in big blocks, so each frame is only a few images
+const CH = 12, chunkCache = new Map(); let chunkClock = 0;
+function buildChunk(ci, cj) {
+  const i0 = ci * CH, j0 = cj * CH, i1 = Math.min(MAP_W, i0 + CH), j1 = Math.min(MAP_H, j0 + CH), ox = (i0 - (j0 + CH - 1)) * HW - HW - 4, oy = (i0 + j0) * HH - 4;
+  const cv = mkCanvas(CH * TW + 8, CH * TH + 8), g = cv.getContext("2d");
+  const smooth = (i, j) => { let t = 0, n = 0; for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) { const r = ashLv[i + a] && ashLv[i + a][j + c]; if (r !== undefined) { t += r; n++; } } return n ? t / n : 0; };
+  for (let i = i0; i < i1; i++) for (let j = j0; j < j1; j++) {
+    const b = biome[i][j], s = toScreen(i + .5, j + .5), lx = s.x - ox, ly = s.y - oy;
+    g.fillStyle = rgb(BIOME_COL[b]); g.beginPath(); g.moveTo(lx, ly - HH - 2); g.lineTo(lx + HW + 3, ly); g.lineTo(lx, ly + HH + 2); g.lineTo(lx - HW - 3, ly); g.fill();
+    g.drawImage(tileImage(b, 0, (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) >>> 7 & 0), lx - HW - 6, ly - HH - 4);
+    if (b !== B.WATER && b !== B.ICE && b !== B.ROCK && b !== B.SNOW && b !== B.SNOWPATH) { const a = smooth(i, j) * .12; if (a > .01) { g.fillStyle = `rgba(143,138,132,${a})`; g.beginPath(); g.moveTo(lx, ly - HH - 1); g.lineTo(lx + HW + 2, ly); g.lineTo(lx, ly + HH + 1); g.lineTo(lx - HW - 2, ly); g.fill(); } }
+  }
+  for (let i = i0; i < i1; i++) for (let j = j0; j < j1; j++) {
+    const b = biome[i][j], s = toScreen(i + .5, j + .5), p = { x: s.x - ox, y: s.y - oy }; let edge = false;
+    for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nb = biome[i + a] && biome[i + a][j + c]; if (nb !== undefined && nb !== b) edge = true; }
+    if (edge) { const img = blendImage(b, 0); g.drawImage(img, p.x - img.width / 2, p.y - img.height / 2); }
+    groundPolish(i, j, b, p, g);
+  }
+  return { cv, ox, oy, u: chunkClock };
+}
+function getChunk(ci, cj, build) {
+  const key = ci + "," + cj; let e = chunkCache.get(key);
+  if (e) { e.u = chunkClock; return e; }
+  if (!build) return null;
+  if (chunkCache.size >= 34) { let ok = null, ou = 1e18; for (const [k, v] of chunkCache) if (v.u < ou) { ou = v.u; ok = k; } chunkCache.delete(ok); }
+  e = buildChunk(ci, cj); chunkCache.set(key, e); return e;
+}
+function drawGroundChunks(iMin, iMax, jMin, jMax, x0, y0, x1, y1) {
+  chunkClock++;
+  const c0 = Math.floor(iMin / CH), c1 = Math.floor(iMax / CH), d0 = Math.floor(jMin / CH), d1 = Math.floor(jMax / CH);
+  for (let ci = c0; ci <= c1; ci++) for (let cj = d0; cj <= d1; cj++) { const e = getChunk(ci, cj, true); if (e.ox > x1 || e.ox + e.cv.width < x0 || e.oy > y1 || e.oy + e.cv.height < y0) continue; ctx.drawImage(e.cv, e.ox, e.oy); }
+  // quietly prepare the next block over, one per frame
+  for (let ci = c0 - 1; ci <= c1 + 1; ci++) for (let cj = d0 - 1; cj <= d1 + 1; cj++) { if (ci < 0 || cj < 0 || ci * CH >= MAP_W || cj * CH >= MAP_H || chunkCache.has(ci + "," + cj)) continue; getChunk(ci, cj, true); return; }
 }
 
 // =====================================================================
@@ -2147,22 +2181,22 @@ function drawAtmosphere() {
   // fog drifting over the marshes (and a thin cold mist in the mountains)
   const fogK = t.i >= FROST_I0 ? "f" : t.i > 72 ? "m" : t.i > 28 && t.i < 44 ? "w" : null;
   if (fogK) { const spr = fogSprite(fogK, fogK === "m" ? "150,170,150" : fogK === "f" ? "225,238,250" : "190,200,180"), a = fogK === "w" ? .45 : fogK === "m" ? .9 : .6; ctx.save(); ctx.globalAlpha = a * (1 - dk * .4);
-    for (let k = 0; k < 7; k++) { const sp = 6 + k * 2.3, x = ((k * 211 + gameT * sp - cam.x * .35) % (W + 520) + W + 520) % (W + 520) - 520, y = ((k * 137 + 40) % H) + Math.sin(gameT * .15 + k) * 14, s = 1.1 + (k % 3) * .35; ctx.drawImage(spr, x, y - 120 * s * .5, 520 * s, 240 * s); }
+    for (let k = 0; k < 5; k++) { const sp = 6 + k * 2.3, x = ((k * 211 + gameT * sp - cam.x * .35) % (W + 520) + W + 520) % (W + 520) - 520, y = ((k * 137 + 40) % H) + Math.sin(gameT * .15 + k) * 14, s = 1.1 + (k % 3) * .35; ctx.drawImage(spr, x, y - 120 * s * .5, 520 * s, 240 * s); }
     ctx.restore(); }
   if (dk < .02) return;
   // aurora over the mountains at night
   if (t.i >= FROST_I0) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (let k = 0; k < 3; k++) { const y0 = 20 + k * 36, gr = ctx.createLinearGradient(0, y0 - 30, 0, y0 + 50); gr.addColorStop(0, "rgba(80,255,170,0)"); gr.addColorStop(.5, `rgba(${k === 1 ? "170,110,255" : "80,255,190"},${.16 * dk})`); gr.addColorStop(1, "rgba(80,255,170,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(0, y0 + 50); for (let x = 0; x <= W; x += 40) ctx.lineTo(x, y0 + Math.sin(x * .008 + gameT * .25 + k * 2) * 22 + Math.sin(x * .021 - gameT * .4) * 7); ctx.lineTo(W, y0 + 50); ctx.closePath(); ctx.fill(); } ctx.restore(); }
   // night: a dark wash with holes cut for fires and the hero's lantern
-  const nw = Math.ceil(W * DPR), nh = Math.ceil(H * DPR);
+  const Q = .5, nw = Math.ceil(W * DPR * Q), nh = Math.ceil(H * DPR * Q);
   if (!nightC) { nightC = document.createElement("canvas"); nightG = nightC.getContext("2d"); }
   if (nightC.width !== nw || nightC.height !== nh) { nightC.width = nw; nightC.height = nh; }
   const g = nightG; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, nw, nh);
   g.fillStyle = `rgba(9,14,38,${.58 * dk})`; g.fillRect(0, 0, nw, nh);
   g.globalCompositeOperation = "destination-out";
-  const hole = (wx, wy, r, a) => { const sx = ((wx - cam.x) * zoom + W / 2) * DPR, sy = ((wy - cam.y) * zoom + H / 2) * DPR, rr2 = r * tz; if (sx < -rr2 || sx > nw + rr2 || sy < -rr2 || sy > nh + rr2) return; const gr = g.createRadialGradient(sx, sy, rr2 * .08, sx, sy, rr2); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(.55, `rgba(0,0,0,${a * .55})`); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, rr2, 0, 7); g.fill(); };
+  const hole = (wx, wy, r, a) => { const sx = ((wx - cam.x) * zoom + W / 2) * DPR * Q, sy = ((wy - cam.y) * zoom + H / 2) * DPR * Q, rr2 = r * tz * Q; if (sx < -rr2 || sx > nw + rr2 || sy < -rr2 || sy > nh + rr2) return; const gr = g.createRadialGradient(sx, sy, rr2 * .08, sx, sy, rr2); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(.55, `rgba(0,0,0,${a * .55})`); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, rr2, 0, 7); g.fill(); };
   for (const f of fireList) hole(f.x, f.y - (f.fire && f.fire.h || 0) * .5, 270 * ((f.fire && f.fire.size) || 1), .92);
   hole(player.x, player.y - 30, 190, .8);
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(nightC, 0, 0); ctx.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(nightC, 0, 0, nw / Q, nh / Q); ctx.restore();
   // warm glow at dusk and dawn
   const warm = 4 * dk * (1 - dk); if (warm > .02) { ctx.fillStyle = `rgba(255,130,50,${.09 * warm})`; ctx.fillRect(0, 0, W, H); }
 }
@@ -2847,7 +2881,8 @@ const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
 const keys = {}, mouse = { x: 0, y: 0, wx: 0, wy: 0, down: false };
 let W = 0, H = 0, DPR = 1, zoom = 1, shake = 0, gameT = 0, running = false, lastZone = "";
 const cam = { x: 0, y: 0 };
-function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; canvas.width = W * DPR; canvas.height = H * DPR; zoom = Math.max(.62, Math.min(1.25, Math.min(W / 1280, H / 760) * 1.05)); }
+let dprCap = 2, perfN = 0, perfT = 0;
+function resize() { DPR = Math.min(dprCap, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; canvas.width = W * DPR; canvas.height = H * DPR; zoom = Math.max(.62, Math.min(1.25, Math.min(W / 1280, H / 760) * 1.05)); }
 addEventListener("resize", resize);
 addEventListener("keydown", e => { if (document.activeElement && /^(trGold|gName|gMotd)$/.test(document.activeElement.id)) { if (e.code === "Enter" || e.code === "Escape") document.activeElement.blur(); return; } if (e.code === "Escape" && !$("guildWin").hidden && !e.repeat) { closeGuild(); e.preventDefault(); return; } if (e.code === "Escape" && MP.trade && !e.repeat) { mpTrade("cancel"); tradeEnd("Trade cancelled."); e.preventDefault(); return; } if (document.activeElement === $("chatIn")) { if (e.code === "Enter") { sendChat(); e.preventDefault(); } else if (e.code === "Escape") { closeChat(); e.preventDefault(); } return; } keys[e.code] = true; if (running && paused) { if (e.code === "Escape" && !e.repeat) closePause(); e.preventDefault(); return; } if (running && !e.repeat) { if (e.code === "KeyF") interact(); else if (e.code === "Enter") { openChat(); e.preventDefault(); } else if (e.code === "KeyP") toggleParty(); else if (e.code === "KeyG") toggleGuild(); else if (e.code === "KeyN" && document.activeElement !== $("ccName")) toggleTalents(); else if (e.code === "KeyH") startHearth(); else if (e.code === "Slash" || e.code === "F1") toggleHelp(); else if (e.code === "KeyI" || e.code === "KeyB") toggleInv(); else if (e.code === "Tab") cycleTarget();
     else if (/^Digit[0-9]$/.test(e.code)) castSlot((+e.code.slice(5) + 9) % 10);
@@ -2945,15 +2980,16 @@ function draw() {
   const corners = [toTile(x0, y0), toTile(x1, y0), toTile(x0, y1), toTile(x1, y1)];
   const iMin = Math.max(0, Math.floor(Math.min(...corners.map(c => c.i))) - 1), iMax = Math.min(MAP_W - 1, Math.ceil(Math.max(...corners.map(c => c.i))) + 1);
   const jMin = Math.max(0, Math.floor(Math.min(...corners.map(c => c.j))) - 1), jMax = Math.min(MAP_H - 1, Math.ceil(Math.max(...corners.map(c => c.j))) + 1);
-  for (let i = iMin; i <= iMax; i++) for (let j = jMin; j <= jMax; j++) {
+  const useChunks = area === "world"; if (useChunks) drawGroundChunks(iMin, iMax, jMin, jMax, x0, y0, x1, y1);
+  if (!useChunks) for (let i = iMin; i <= iMax; i++) for (let j = jMin; j <= jMax; j++) {
     const s = toScreen(i + .5, j + .5); if (s.x < x0 - TW || s.x > x1 + TW || s.y < y0 - TH || s.y > y1 + TH) continue;
-    ctx.drawImage(tileImage(biome[i][j], ashLv[i][j], (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) >>> 7 & 7), s.x - HW - 1, s.y - HH - 1);
+    ctx.drawImage(tileImage(biome[i][j], ashLv[i][j], (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) >>> 7 & 0), s.x - HW - 6, s.y - HH - 4);
   }
-  for (let i = iMin; i <= iMax; i++) for (let j = jMin; j <= jMax; j++) {
+  if (!useChunks) for (let i = iMin; i <= iMax; i++) for (let j = jMin; j <= jMax; j++) {
     const b = biome[i][j]; let edge = false; for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nb = biome[i + a] && biome[i + a][j + c]; if (nb !== undefined && nb !== b) edge = true; }
     if (area !== "world") continue; const s = toScreen(i + .5, j + .5); if (s.x < x0 - TW || s.x > x1 + TW || s.y < y0 - TH || s.y > y1 + TH) continue;
     if (edge) { const img = blendImage(b, ashLv[i][j]); ctx.drawImage(img, s.x - img.width / 2, s.y - img.height / 2); }
-    groundPolish(i, j, b, s);
+    groundPolish(i, j, b, s, ctx);
   }
   // scorched glow and ground decals
   for (const d of decals) { if (d.x < x0 - 300 || d.x > x1 + 300 || d.y < y0 - 200 || d.y > y1 + 200) continue; drawDecal(d); }
@@ -3453,7 +3489,9 @@ function start(cls, saved, app) {
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (running) { if (!paused) update(dt); draw(); updateHud(); drawMinimap(); }
+  if (running) { if (!paused) update(dt); draw(); updateHud(); drawMinimap();
+    // automatic quality: if the game runs slowly, draw at a lower resolution until it feels smooth
+    if (!paused && dprCap > 1 && DPR > 1) { perfT += Math.min(.25, (now - (frame.p || now)) / 1000); perfN++; if (perfN >= 90) { if (perfT / perfN > .024) { dprCap = Math.max(1, Math.min(DPR, dprCap) - .25); resize(); } perfN = 0; perfT = 0; } } frame.p = now; }
   else { gameT += dt; drawAttract(dt); drawPreviews(gameT); }
   requestAnimationFrame(frame);
 }
