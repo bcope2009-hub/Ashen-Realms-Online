@@ -137,7 +137,15 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 #partyWin .prow em { font-style: normal; font-size: 12px; color: var(--ash); } #partyWin .prow .none { color: var(--ash); font-size: 13px; }
 #partyWin button.pb { cursor: pointer; font: 13px var(--body); color: var(--bone); background: linear-gradient(#2a211b, #17120f); border: 1px solid #5a4630; border-radius: 4px; padding: 3px 10px; } #partyWin button.pb:hover { border-color: #c9a24c; }
 #pinvite { top: calc(120px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); padding: 10px 14px; display: flex; gap: 10px; align-items: center; pointer-events: auto; z-index: 6; background: #1b1511; border-color: #c9a24c; font-size: 15px; }
-#pinvite[hidden], #partyWin[hidden] { display: none; }
+#tradeWin { top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; pointer-events: auto; padding: 14px 16px; display: grid; gap: 8px; z-index: 7; background: #1b1511; border-color: #5a4630; }
+#tradeWin h4 { margin: 4px 0 2px; font-family: var(--display); font-weight: 400; font-size: 17px; color: #f3d9b0; }
+#tradeWin .tgrid { display: flex; flex-wrap: wrap; gap: 5px; min-height: 52px; padding: 5px; background: #231b16; border: 1px solid #3a302a; border-radius: 5px; }
+#tradeWin .tc { width: 48px; height: 48px; border: 2px solid #3a302a; border-radius: 5px; cursor: pointer; padding: 0; background: #120d0a; } #tradeWin .tc canvas { width: 44px; height: 44px; display: block; }
+#tradeWin .tc.r1 { border-color: #7bd06b; } #tradeWin .tc.r2 { border-color: #5aa0f0; } #tradeWin .tc.r3 { border-color: #b070f0; } #tradeWin .tc.r4 { border-color: #ff9a3c; } #tradeWin .tc.off { opacity: .35; }
+#tradeWin .trow { display: flex; gap: 8px; align-items: center; font-size: 14px; } #tradeWin input { width: 90px; font: 14px var(--body); background: #120d0a; color: var(--bone); border: 1px solid #5a4630; border-radius: 4px; padding: 3px 6px; }
+#tradeWin .tstat { font-size: 13px; color: var(--ash); } #tradeWin .tstat.ok { color: #9fe8a8; }
+#tradeWin button.pb { cursor: pointer; font: 13px var(--body); color: var(--bone); background: linear-gradient(#2a211b, #17120f); border: 1px solid #5a4630; border-radius: 4px; padding: 4px 12px; } #tradeWin button.pb:hover { border-color: #c9a24c; } #tradeWin button.pb:disabled { opacity: .5; cursor: not-allowed; }
+#pinvite[hidden], #partyWin[hidden], #tradeWin[hidden] { display: none; }
 #chatIn { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(172px + env(safe-area-inset-bottom, 0px)); width: clamp(160px, calc(50vw - 375px), 400px); box-sizing: border-box; padding: 6px 10px; background: rgba(14,10,8,.88); border: 1px solid #c9a24c; border-radius: 6px; color: #f3e4c8; font: 15px var(--body); outline: none; z-index: 20; pointer-events: auto; user-select: text; -webkit-user-select: text; }
 #chatIn[hidden] { display: none; }
 #tip { width: 250px; padding: 8px 10px; z-index: 6; }
@@ -180,7 +188,7 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 .sh-role { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--ash); } #shRoles { display: flex; gap: 8px; }
 .rchip { all: unset; cursor: pointer; padding: 5px 14px; border-radius: 6px; border: 2px solid #3a302a; background: #15110f; color: var(--bone); font-size: 14px; }
 .rchip.on { border-color: var(--c); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 50%, transparent); } .rchip:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
-.sh-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.sh-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .shc { display: grid; gap: 9px; align-content: start; padding: 12px; border: 2px solid #3a302a; border-radius: 8px; background: #15110f; }
 .shc h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 22px; color: #f3d9b0; } .shc p { margin: 0; font-size: 14px; line-height: 1.45; color: #d8ccba; } .shc p.m, .shc .m { font-size: 12.5px; color: var(--ash); } .shc .m.bad { color: #ff8a7a; }
 .shc ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 14px; color: var(--bone); } .shc.off { opacity: .7; } .shc button.go { padding: 7px 10px; font-size: 15px; } .shc button.go:disabled { opacity: .6; cursor: not-allowed; }
@@ -339,6 +347,7 @@ button.mini { all: unset; cursor: pointer; font-family: var(--body); font-size: 
 <div class="hud panel" id="log" aria-live="polite" hidden></div>
 <div class="hud panel" id="partyWin" hidden></div>
 <div class="hud panel" id="pinvite" hidden></div>
+<div class="hud panel" id="tradeWin" hidden></div>
 <input id="chatIn" maxlength="120" placeholder="Say something… (Enter to send, Esc to cancel)" autocomplete="off" hidden>
 <div class="hud panel" id="tip" hidden></div>
 <div class="hud panel" id="talents" hidden>
@@ -1701,17 +1710,21 @@ function renderShrine() {
   const pn = MP.party ? MP.party.members.length : 1, canParty = MP.mode === "ws" && MP.party && MP.party.leader === MP.myId, sc = instScale({ mode: "party", diff: shrineDiff });
   const partyCard = canParty ? `<div class="shc"><h3>Enter with party</h3><p>Lead your party into a shared run. Each member gets an invite to join you. Enemy strength scales with the size of your party.</p><ul><li>${pn} party members</li><li>Enemy health ${pc(sc.hm)} · damage ${pc(sc.dm)}</li></ul>${lv}<button class="go" data-m="party">Enter with party · ${D.n}</button></div>`
     : `<div class="shc off"><h3>Enter with party</h3><p>${MP.mode !== "ws" ? "Needs your own website link with the online server." : MP.party ? "Only the party leader can start a run." : "Press P to invite players and form a party first."}</p><ul><li>Up to five real players</li><li>The leader picks the difficulty</li></ul><button class="go" disabled>${MP.party ? "Leader only" : "No party yet"}</button></div>`;
+  const g = MP.gf, ws = MP.mode === "ws", gfBusy = !!MP.party;
+  const gfCard = g ? `<div class="shc"><h3>Group Finder</h3><p>Searching for players for <b>${escHtml(DUNGEONS[g.dg].name)}</b> (${escHtml(DIFF[g.diff].n)}) as <b style="color:${ROLES[MP.gfRole || shrineRole][1]}">${ROLES[MP.gfRole || shrineRole][0]}</b>.</p><ul><li>${g.n} player${g.n === 1 ? "" : "s"} waiting</li><li>Waited ${g.w} seconds</li></ul><p class="m">A group forms when five are ready, or when two or more have waited a little while. A tank and healer are picked first. You can walk around while you wait.</p><button class="go" data-m="gfleave">Leave the queue</button></div>`
+    : `<div class="shc${ws && !gfBusy ? "" : " off"}"><h3>Group Finder</h3><p>${ws ? "Queue up with your chosen role and difficulty. Other players looking for the same dungeon are matched into a party for you." : "Needs your own website link with the online server."}</p><ul><li>Role <b style="color:${ROLES[role][1]}">${ROLES[role][0]}</b></li><li>${escHtml(DG.name)} · ${D.n}</li></ul>${lv}<button class="go" data-m="gfjoin" ${ws && !gfBusy ? "" : "disabled"}>${gfBusy ? "Leave your party first" : "Find a group · " + D.n}</button></div>`;
   $("shCards").innerHTML = `
     <div class="shc"><h3>Enter alone</h3><p>Take on ${DG.short} by yourself. Enemies are weakened to compensate.</p><ul><li>Enemy health ${pc(.75 * D.hp)}</li><li>Enemy damage ${pc(.85 * D.dmg)}</li></ul>${lv}<button class="go" data-m="solo">Enter alone · ${D.n}</button></div>
     <div class="shc"><h3>Party with bots</h3><p>Fill out a five-player party with companions who follow you, fight and heal. They cover every role you are not playing.</p><ul>${need.map(r => `<li><b style="color:${ROLES[r][1]}">${ROLES[r][0]}</b> bot</li>`).join("")}</ul><p class="m">Enemy health ${pc(1.6 * D.hp)} · damage ${pc(1.1 * D.dmg)}</p>${lv}<button class="go" data-m="bots">Enter with bots · ${D.n}</button></div>
-    ${partyCard}`;
+    ${partyCard}
+    ${gfCard}`;
 }
 function enterInstance(mode) { closeShrine(); const pi = { mode, role: shrineRole || defaultRole(player), diff: shrineDiff }; if (mode === "party") { pi.z = String(MP.myId || "l").toLowerCase().replace(/[^a-z0-9]/g, "") + "-" + Date.now().toString(36); pi.owner = true; } pendingInst = pi; goTo(shrineDg === "library" ? AREAS.world.stairs2 : AREAS.world.stairs); }
 function wireShrine() {
   $("shClose").addEventListener("click", closeShrine);
   $("shRoles").addEventListener("click", e => { const b = e.target.closest(".rchip"); if (b) { shrineRole = b.dataset.r; renderShrine(); } });
   $("shDiff").addEventListener("click", e => { const b = e.target.closest(".rchip"); if (!b) return; const k = b.dataset.d; if (!diffOpen(player, k)) { log(`Clear ${k === "heroic" ? "Normal" : "Heroic"} first to unlock ${DIFF[k].n}.`, "bad"); return; } shrineDiff = k; renderShrine(); });
-  $("shCards").addEventListener("click", e => { const b = e.target.closest(".go"); if (b && b.dataset.m) enterInstance(b.dataset.m); });
+  $("shCards").addEventListener("click", e => { const b = e.target.closest(".go"); if (!b || !b.dataset.m) return; if (b.dataset.m === "gfjoin") gfJoin(); else if (b.dataset.m === "gfleave") gfLeave(); else enterInstance(b.dataset.m); });
 }
 function shrineImg() { return painted("shrine", 90, 130, 45, 110, (g) => {
   groundShadow(g, 30, 10);
@@ -2355,7 +2368,7 @@ let W = 0, H = 0, DPR = 1, zoom = 1, shake = 0, gameT = 0, running = false, last
 const cam = { x: 0, y: 0 };
 function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; canvas.width = W * DPR; canvas.height = H * DPR; zoom = Math.max(.62, Math.min(1.25, Math.min(W / 1280, H / 760) * 1.05)); }
 addEventListener("resize", resize);
-addEventListener("keydown", e => { if (document.activeElement === $("chatIn")) { if (e.code === "Enter") { sendChat(); e.preventDefault(); } else if (e.code === "Escape") { closeChat(); e.preventDefault(); } return; } keys[e.code] = true; if (running && paused) { if (e.code === "Escape" && !e.repeat) closePause(); e.preventDefault(); return; } if (running && !e.repeat) { if (e.code === "KeyF") interact(); else if (e.code === "Enter") { openChat(); e.preventDefault(); } else if (e.code === "KeyP") toggleParty(); else if (e.code === "KeyN" && document.activeElement !== $("ccName")) toggleTalents(); else if (e.code === "KeyH") startHearth(); else if (e.code === "Slash" || e.code === "F1") toggleHelp(); else if (e.code === "KeyI" || e.code === "KeyB") toggleInv(); else if (e.code === "Tab") cycleTarget();
+addEventListener("keydown", e => { if (document.activeElement && document.activeElement.id === "trGold") { if (e.code === "Enter" || e.code === "Escape") document.activeElement.blur(); return; } if (e.code === "Escape" && MP.trade && !e.repeat) { mpTrade("cancel"); tradeEnd("Trade cancelled."); e.preventDefault(); return; } if (document.activeElement === $("chatIn")) { if (e.code === "Enter") { sendChat(); e.preventDefault(); } else if (e.code === "Escape") { closeChat(); e.preventDefault(); } return; } keys[e.code] = true; if (running && paused) { if (e.code === "Escape" && !e.repeat) closePause(); e.preventDefault(); return; } if (running && !e.repeat) { if (e.code === "KeyF") interact(); else if (e.code === "Enter") { openChat(); e.preventDefault(); } else if (e.code === "KeyP") toggleParty(); else if (e.code === "KeyN" && document.activeElement !== $("ccName")) toggleTalents(); else if (e.code === "KeyH") startHearth(); else if (e.code === "Slash" || e.code === "F1") toggleHelp(); else if (e.code === "KeyI" || e.code === "KeyB") toggleInv(); else if (e.code === "Tab") cycleTarget();
     else if (/^Digit[0-9]$/.test(e.code)) castSlot((+e.code.slice(5) + 9) % 10);
     else if (e.code === "Escape") { if (talkOpen || !$("talents").hidden || !$("inv").hidden || !$("shrine").hidden || !$("vendor").hidden || !$("clear").hidden || !$("partyWin").hidden) { closeTalk(); closeTalents(); closeInv(); closeShrine(); closeVendor(); closeClear(); closeParty(); } else { target = null; openPause(); } } } if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && running) e.preventDefault(); });
 addEventListener("keyup", e => { keys[e.code] = false; });
@@ -2963,7 +2976,7 @@ function wsRoom(url) {
       else if (m.t === "pres") { peers.set(m.id, m.p); emitPeers(); }
       else if (m.t === "left") { peers.delete(m.id); emitPeers(); }
       else if (m.t === "host") { for (const f of hl) f(m.id, myId); }
-      else if (m.t === "party" || m.t === "pinv" || m.t === "pdg" || m.t === "note") { for (const f of rl) f(m); }
+      else if (/^(party|pinv|pdg|note|treq|tstart|tstate|tdone|tend|gfs|gfound)$/.test(m.t)) { for (const f of rl) f(m); }
       else if (m.t === "ev") { for (const f of ev[m.topic] || []) f({ topic: m.topic, data: m.d, peer: m.id, isMe: m.id === myId, sameTab: m.id === myId }); } };
     ws.onclose = () => { peers.clear(); emitPeers(); setTimeout(connect, Math.min(15000, 1000 * Math.pow(2, tries++))); };
     ws.onerror = () => {};
@@ -3150,6 +3163,61 @@ function updatePartyReal(box) {
   if (box.dataset.sig !== sig) { box.dataset.sig = sig; box.innerHTML = mem.map(m => `<div class="pm"><span class="rl" style="background:${CLS_COL[m.c] || "#9fe08f"}">${m.id === MP.party.leader ? "★" : ""}</span><span class="n">${escHtml(m.n)} <em>${escHtml(m.c)} ${m.l | 0}</em></span><div class="bar hp"><i></i></div></div>`).join(""); }
   mem.forEach((m, i) => { const r = box.children[i]; if (!r) return; const pr = MP.peers.get(m.id); r.classList.toggle("dead", !pr || !!pr.dead); r.querySelector("i").style.transform = `scaleX(${pr ? pr.h / 100 : 0})`; });
 }
+// ---------------------------------------------------------------- multiplayer, stage 5: trading and group finder
+MP.trade = null; MP.treqs = []; MP.gf = null; MP.gfFound = null; MP.gfRole = null;
+const HEXC = /^#[0-9a-f]{6}$/i;
+function cleanItem(o) {
+  if (!o || typeof o !== "object") return null;
+  const slot = String(o.slot); if (!["head", "cloak", "chest", "legs", "boots", "weapon", "offhand", "ring"].includes(slot)) return null;
+  const nm = (v, a, b) => Math.max(a, Math.min(b, +v || 0)), tx = (v, n) => String(v == null ? "" : v).replace(/[^\p{L}\p{N} '\-,.]/gu, "").slice(0, n);
+  const st = {}; for (const k of ["attack", "hp", "dmg", "crit", "haste", "speed", "dr", "leech"]) if (o.st && +o.st[k]) st[k] = nm(o.st[k], 0, 9999);
+  const rar = nm(o.rar, 0, 4) | 0, ilvl = nm(o.ilvl, 1, 60) | 0, v = o.vis || {};
+  const it = { id: Math.random().toString(36).slice(2, 9), slot, rar, ilvl, req: nm(o.req, 1, 60) | 0, st, vis: { type: tx(v.type, 14), col: HEXC.test(v.col) ? v.col : "#888888", col2: HEXC.test(v.col2) ? v.col2 : "#cccccc" },
+    mat: ["cloth", "leather", "plate"].includes(o.mat) ? o.mat : null, cls: ["Warrior", "Mage", "Ranger"].includes(o.cls) ? o.cls : null, name: tx(o.name, 40) || "Item", sell: nm(o.sell, 1, 99999) | 0 };
+  if (o.lore) it.lore = tx(o.lore, 90); return it;
+}
+function itemSummary(it) { return `${it.name} (${RAR[it.rar].n}, item level ${it.ilvl}) ` + STATORDER.filter(k => it.st[k]).map(k => statStr(k, it.st[k])).join(", "); }
+function mpTrade(op, extra) { if (!MP.room || MP.mode !== "ws" || !MP.room.send) { log("Trading needs the online server. Open the game from your own website link.", "quest"); return; } MP.room.send(Object.assign({ t: "trade", op }, extra || {})); }
+function tradeSendOffer() { const T = MP.trade; if (!T) return; T.mine.items = T.mine.items.filter(id => player.bag.some(b => b.id === id)); T.mine.g = Math.max(0, Math.min(player.gold, T.mine.g | 0)); T.okMe = false; T.okThem = false; mpTrade("offer", { g: T.mine.g, items: T.mine.items.map(id => player.bag.find(b => b.id === id)).filter(Boolean) }); renderTrade(); }
+function tradeStart(m) { MP.trade = { with: String(m.with), n: String(m.n || "Player").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || "Player", mine: { g: 0, items: [] }, theirs: { g: 0, items: [] }, okMe: false, okThem: false }; MP.treqs = []; closeTalents(); closeInv(); closeShrine(); closeVendor(); closeParty(); renderTrade(); $("tradeWin").hidden = false; renderInvite(); }
+function tradeEnd(why) { if (MP.trade) { MP.trade = null; if (why) log(escHtml(why), "quest"); } $("tradeWin").hidden = true; }
+function tradeSpace() { const T = MP.trade; return !T || player.bag.length - T.mine.items.length + T.theirs.items.length <= BAG_MAX; }
+function renderTrade() {
+  const T = MP.trade, w = $("tradeWin"); if (!T || !player) { w.hidden = true; return; }
+  const cell = (it, a) => `<button class="tc r${it.rar}${a.off ? " off" : ""}" ${a.attr} title="${escHtml(itemSummary(it))}"><canvas width="64" height="64"></canvas></button>`;
+  const mineIt = T.mine.items.map(id => player.bag.find(b => b.id === id)).filter(Boolean);
+  let h = `<div class="tl-head"><div><div class="tl-title">Trade with ${escHtml(T.n)}</div><div class="tl-free">Both of you must accept the same offer. Changing an offer clears both accepts.</div></div></div>`;
+  h += `<h4>Your offer</h4><div class="trow">Gold <input id="trGold" type="number" min="0" max="${player.gold}" value="${T.mine.g}"> <span class="tstat">of ${player.gold}</span></div><div class="tgrid">${mineIt.length ? mineIt.map(it => cell(it, { attr: `data-trx="${it.id}"` })).join("") : '<span class="tstat">Click an item in your bags below to offer it.</span>'}</div>`;
+  h += `<h4>${escHtml(T.n)} offers</h4><div class="trow">Gold <b>${T.theirs.g}</b></div><div class="tgrid">${T.theirs.items.length ? T.theirs.items.map((it, i) => cell(it, { attr: `data-trt="${i}"` })).join("") : '<span class="tstat">Nothing yet.</span>'}</div>`;
+  h += `<h4>Your bags</h4><div class="tgrid">${player.bag.length ? player.bag.map(it => cell(it, { off: T.mine.items.includes(it.id), attr: `data-trb="${it.id}"` })).join("") : '<span class="tstat">Your bags are empty.</span>'}</div>`;
+  const space = tradeSpace();
+  h += `<div class="trow"><span class="tstat ${T.okMe ? "ok" : ""}">You: ${T.okMe ? "accepted" : "not accepted"}</span><span class="tstat ${T.okThem ? "ok" : ""}">${escHtml(T.n)}: ${T.okThem ? "accepted" : "not accepted"}</span></div>${space ? "" : '<div class="tstat" style="color:#ff8a7a">Your bags would be too full for this trade. Remove an offer or free some space.</div>'}`;
+  h += `<div class="trow"><button class="pb" id="trOk" ${space ? "" : "disabled"}>${T.okMe ? "Withdraw accept" : "Accept trade"}</button><button class="pb" id="trNo">Cancel trade</button></div>`;
+  w.innerHTML = h;
+  const cs = w.querySelectorAll(".tc"), all = [...mineIt, ...T.theirs.items, ...player.bag]; cs.forEach((c, i) => paintCell(c.querySelector("canvas"), all[i]));
+}
+function tradeDone(m) {
+  const T = MP.trade; if (!T) return; const p = player;
+  const mine = T.mine.items.map(id => p.bag.find(b => b.id === id)).filter(Boolean); for (const it of mine) p.bag.splice(p.bag.indexOf(it), 1);
+  const gOut = Math.min(p.gold, T.mine.g | 0), gIn = Math.max(0, Math.min(1e9, Math.floor(+m.g) || 0)); p.gold = p.gold - gOut + gIn;
+  const got = (Array.isArray(m.items) ? m.items.slice(0, 6) : []).map(cleanItem).filter(Boolean);
+  for (const it of got) { if (p.bag.length < BAG_MAX) { p.bag.push(it); } else giveItem(it); }
+  log(`Trade complete with <b>${escHtml(T.n)}</b>. ${got.length ? "You received " + got.map(itemLink).join(", ") + (gIn ? " and " + gIn + " gold" : "") + "." : gIn ? "You received " + gIn + " gold." : "You received nothing."}`, "loot");
+  MP.trade = null; $("tradeWin").hidden = true; save(); if (!$("inv").hidden) renderInv();
+}
+function wireTrade() {
+  const w = $("tradeWin");
+  w.addEventListener("click", e => {
+    const T = MP.trade; if (!T) return;
+    if (e.target.closest("#trNo")) { mpTrade("cancel"); tradeEnd("Trade cancelled."); return; }
+    if (e.target.closest("#trOk")) { if (!tradeSpace()) return; T.okMe = !T.okMe; mpTrade("ok", { v: T.okMe }); renderTrade(); return; }
+    const x = e.target.closest("[data-trx]"); if (x) { T.mine.items = T.mine.items.filter(id => id !== x.dataset.trx); tradeSendOffer(); return; }
+    const b = e.target.closest("[data-trb]"); if (b) { const id = b.dataset.trb; if (T.mine.items.includes(id)) T.mine.items = T.mine.items.filter(i => i !== id); else if (T.mine.items.length < 6) T.mine.items.push(id); tradeSendOffer(); }
+  });
+  w.addEventListener("change", e => { if (e.target.id === "trGold" && MP.trade) { MP.trade.mine.g = Math.max(0, Math.min(player.gold, Math.floor(+e.target.value) || 0)); tradeSendOffer(); } });
+}
+function gfJoin() { if (!MP.room || MP.mode !== "ws") { log("The Group Finder needs your own website link with the online server.", "quest"); return; } if (MP.party) { log("Leave your party before queuing.", "quest"); return; } if (!diffOpen(player, shrineDiff)) return; MP.gfRole = shrineRole || defaultRole(player); MP.room.send({ t: "gf", op: "join", role: MP.gfRole, dg: shrineDg, diff: shrineDiff }); MP.gf = { q: 1, n: 1, w: 0, dg: shrineDg, diff: shrineDiff }; renderShrine(); }
+function gfLeave() { if (MP.room && MP.mode === "ws") MP.room.send({ t: "gf", op: "leave" }); MP.gf = null; renderShrine(); }
 function mpParty(op, to) { if (!MP.room || MP.mode !== "ws" || !MP.room.send) { log("Parties need the online server. Open the game from your own website link.", "quest"); return; } MP.room.send({ t: "party", op, to }); }
 function mpRaw(m) {
   if (m.t === "party") {
@@ -3164,6 +3232,19 @@ function mpRaw(m) {
     MP.dgInv = { from: String(m.from), n: String(m.n || "Your leader").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || "Your leader", dg, diff, z: String(m.z || "").replace(/[^a-z0-9-]/gi, "").slice(0, 24), exp: Date.now() + 180000 };
     if (MP.dgInv.z) { renderInvite(); log(`<b>${escHtml(MP.dgInv.n)}</b> is entering ${escHtml(DUNGEONS[dg].name)}. Accept to join the run.`, "party"); } else MP.dgInv = null;
   } else if (m.t === "note") log(escHtml(String(m.m || "").slice(0, 120)), "party");
+  else if (m.t === "treq") {
+    MP.treqs = MP.treqs.filter(i => i.from !== m.from); MP.treqs.push({ from: String(m.from), n: String(m.n || "Someone").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || "Someone", exp: Date.now() + 60000 });
+    renderInvite(); log(`<b>${escHtml(MP.treqs[MP.treqs.length - 1].n)}</b> wants to trade with you.`, "party");
+  } else if (m.t === "tstart") tradeStart(m);
+  else if (m.t === "tstate") { const T = MP.trade; if (!T) return; T.theirs = { g: Math.max(0, Math.floor(+m.g) || 0), items: (Array.isArray(m.items) ? m.items.slice(0, 6) : []).map(cleanItem).filter(Boolean) }; T.okMe = !!m.me; T.okThem = !!m.them; renderTrade(); }
+  else if (m.t === "tdone") tradeDone(m);
+  else if (m.t === "tend") tradeEnd(String(m.why || "Trade cancelled.").slice(0, 80));
+  else if (m.t === "gfs") { MP.gf = m.q ? { q: 1, n: m.n | 0, w: m.w | 0, dg: MP.gf ? MP.gf.dg : shrineDg, diff: MP.gf ? MP.gf.diff : shrineDiff } : null; if (!$("shrine").hidden) renderShrine(); }
+  else if (m.t === "gfound") {
+    const dg = m.dg === "library" ? "library" : "cellars", diff = DIFF[m.diff] ? m.diff : "normal"; MP.gf = null; MP.gfRole = ROLES[m.role] ? m.role : MP.gfRole;
+    MP.gfFound = { dg, diff, lead: !!m.lead, role: MP.gfRole, exp: Date.now() + 240000 }; renderInvite(); if (!$("shrine").hidden) renderShrine();
+    log(`<b>Group found!</b> ${m.lead ? "You are the party leader. Enter " + escHtml(DUNGEONS[dg].name) + " from the open world." : "Your leader will start the run for " + escHtml(DUNGEONS[dg].name) + "."}`, "party");
+  }
 }
 function mpPChat(m) {
   const d = m && m.data && typeof m.data === "object" ? m.data : {}; const t = String(d.t || "").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 120); if (!t) return;
@@ -3171,16 +3252,18 @@ function mpPChat(m) {
   log(`[Party] <b>${escHtml(n)}</b>: ${escHtml(t)}`, "party");
 }
 function renderInvite() {
-  const now = Date.now(); MP.invites = MP.invites.filter(i => i.exp > now); if (MP.dgInv && MP.dgInv.exp < now) MP.dgInv = null;
-  const b = $("pinvite"), i = MP.invites[0], g = MP.dgInv;
-  if (!i && !g) { b.hidden = true; return; } b.hidden = false;
+  const now = Date.now(); MP.invites = MP.invites.filter(i => i.exp > now); MP.treqs = MP.treqs.filter(i => i.exp > now); if (MP.dgInv && MP.dgInv.exp < now) MP.dgInv = null; if (MP.gfFound && MP.gfFound.exp < now) MP.gfFound = null;
+  const b = $("pinvite"), i = MP.invites[0], g = MP.dgInv, tq = MP.trade ? null : MP.treqs[0], gf = MP.gfFound;
+  if (!i && !g && !tq && !gf) { b.hidden = true; return; } b.hidden = false;
+  if (!i && !g && tq) { b.innerHTML = `<span><b>${escHtml(tq.n)}</b> wants to trade</span><button class="pb" data-ta="accept" data-id="${escHtml(tq.from)}">Accept</button><button class="pb" data-ta="decline" data-id="${escHtml(tq.from)}">Decline</button>`; return; }
+  if (!i && !g && gf) { b.innerHTML = gf.lead ? `<span><b>Group found!</b> ${escHtml(DUNGEONS[gf.dg].name)} (${escHtml(DIFF[gf.diff].n)})</span><button class="pb" data-pa="gfenter">Enter with group</button><button class="pb" data-pa="gfno">Later</button>` : `<span><b>Group found!</b> Waiting for your leader to enter ${escHtml(DUNGEONS[gf.dg].name)}.</span><button class="pb" data-pa="gfno">Okay</button>`; return; }
   b.innerHTML = i ? `<span><b>${escHtml(i.n)}</b> invites you to a party</span><button class="pb" data-pa="accept" data-id="${escHtml(i.from)}">Accept</button><button class="pb" data-pa="decline" data-id="${escHtml(i.from)}">Decline</button>`
     : `<span><b>${escHtml(g.n)}</b> is entering ${escHtml(DUNGEONS[g.dg].name)} (${escHtml(DIFF[g.diff].n)})</span><button class="pb" data-pa="join">Enter</button><button class="pb" data-pa="dismiss">Not now</button>`;
 }
 function joinPartyDungeon() {
   const g = MP.dgInv; if (!g) return;
   if (area !== "world") { log("Return to the open world first, then accept the invite.", "quest"); return; } if (fade) return;
-  MP.dgInv = null; renderInvite(); pendingInst = { mode: "party", role: defaultRole(player), diff: g.diff, z: g.z, owner: false }; closeParty();
+  MP.dgInv = null; renderInvite(); pendingInst = { mode: "party", role: MP.gfRole || defaultRole(player), diff: g.diff, z: g.z, owner: false }; MP.gfFound = null; closeParty();
   goTo(g.dg === "library" ? AREAS.world.stairs2 : AREAS.world.stairs);
 }
 const AREA_LBL = { world: "Overworld", inn: "In the inn", null: "In a dungeon" };
@@ -3192,16 +3275,17 @@ function renderParty() {
   else h += `<div class="prow"><span class="none">You are not in a party.</span><span></span></div>`;
   h += "<h4>Players online</h4>";
   const others = [...MP.peers.values()].filter(r => r.cls);
-  h += others.length ? others.map(r => `<div class="prow"><span><b>${escHtml(r.name)}</b> <em>${escHtml(r.cls)} ${r.level} · ${AREA_LBL[r.area] || "In a dungeon"}</em></span>${inMyParty(r.peer) ? "<span><em>In your party</em></span>" : (!P || lead) ? `<button class="pb" data-pa="invite" data-id="${escHtml(r.peer)}">Invite</button>` : "<span></span>"}</div>`).join("") : `<div class="prow"><span class="none">Nobody else is online right now.</span><span></span></div>`;
+  h += others.length ? others.map(r => `<div class="prow"><span><b>${escHtml(r.name)}</b> <em>${escHtml(r.cls)} ${r.level} · ${AREA_LBL[r.area] || "In a dungeon"}</em></span><span>${inMyParty(r.peer) ? "<em>In your party</em> " : (!P || lead) ? `<button class="pb" data-pa="invite" data-id="${escHtml(r.peer)}">Invite</button> ` : ""}${r.area === "world" || r.area === "inn" ? `<button class="pb" data-pa="trade" data-id="${escHtml(r.peer)}">Trade</button>` : ""}</span></div>`).join("") : `<div class="prow"><span class="none">Nobody else is online right now.</span><span></span></div>`;
   w.innerHTML = h;
 }
 function toggleParty() { if (!player) return; if ($("partyWin").hidden) { closeTalents(); closeInv(); closeShrine(); closeVendor(); renderParty(); $("partyWin").hidden = false; } else closeParty(); }
 function closeParty() { $("partyWin").hidden = true; }
 function wireParty() {
   $("partyBtn").addEventListener("click", toggleParty);
-  $("partyWin").addEventListener("click", e => { if (e.target.id === "pwClose") { closeParty(); return; } const b = e.target.closest("[data-pa]"); if (!b) return; mpParty(b.dataset.pa, b.dataset.id); });
-  $("pinvite").addEventListener("click", e => { const b = e.target.closest("[data-pa]"); if (!b) return; if (b.dataset.pa === "join") { joinPartyDungeon(); return; } if (b.dataset.pa === "dismiss") { MP.dgInv = null; renderInvite(); return; } mpParty(b.dataset.pa, b.dataset.id); MP.invites = MP.invites.filter(i => i.from !== b.dataset.id); renderInvite(); });
-  setInterval(() => { if (MP.invites.length) renderInvite(); if (!$("partyWin").hidden) renderParty(); }, 1500);
+  $("partyWin").addEventListener("click", e => { if (e.target.id === "pwClose") { closeParty(); return; } const b = e.target.closest("[data-pa]"); if (!b) return; if (b.dataset.pa === "trade") { mpTrade("req", { to: b.dataset.id }); return; } mpParty(b.dataset.pa, b.dataset.id); });
+  wireTrade();
+  $("pinvite").addEventListener("click", e => { const t = e.target.closest("[data-ta]"); if (t) { mpTrade(t.dataset.ta, { to: t.dataset.id }); MP.treqs = MP.treqs.filter(i => i.from !== t.dataset.id); renderInvite(); return; } const b = e.target.closest("[data-pa]"); if (!b) return; if (b.dataset.pa === "join") { joinPartyDungeon(); return; } if (b.dataset.pa === "dismiss") { MP.dgInv = null; renderInvite(); return; } if (b.dataset.pa === "gfno") { MP.gfFound = null; renderInvite(); return; } if (b.dataset.pa === "gfenter") { const f = MP.gfFound; if (!f) return; if (area !== "world" || fade) { log("Return to the open world first, then press Enter with group.", "quest"); return; } shrineDg = f.dg; shrineDiff = f.diff; shrineRole = f.role || defaultRole(player); MP.gfFound = null; renderInvite(); if (!MP.party || MP.party.leader !== MP.myId) { log("Only the party leader can start the run.", "quest"); return; } enterInstance("party"); return; } mpParty(b.dataset.pa, b.dataset.id); MP.invites = MP.invites.filter(i => i.from !== b.dataset.id); renderInvite(); });
+  setInterval(() => { if (MP.invites.length || MP.treqs.length || MP.gfFound || MP.dgInv) renderInvite(); if (!$("partyWin").hidden) renderParty(); }, 1500);
 }
 function openChat() { const c = $("chatIn"); if (!c || !running || paused) return; c.hidden = false; c.value = ""; for (const k in keys) keys[k] = false; c.focus(); }
 function closeChat() { const c = $("chatIn"); c.hidden = true; c.blur(); }

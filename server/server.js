@@ -28,7 +28,7 @@ function frame(opcode, payload) {
 }
 function send(c, obj) { if (c.open) { try { c.sock.write(frame(1, Buffer.from(JSON.stringify(obj)))); } catch (e) {} } }
 function closeClient(c, code) {
-  if (!c.open) return; c.open = false; { const rm = rooms.get(c.room); if (rm) leaveParty(c, rm); }
+  if (!c.open) return; c.open = false; c.gf = null; { const rm = rooms.get(c.room); if (rm) { leaveParty(c, rm); endTrade(c, rm, "The other player left."); } }
   try { const b = Buffer.alloc(2); b.writeUInt16BE(code || 1000); c.sock.write(frame(8, b)); c.sock.end(); } catch (e) {}
   const room = rooms.get(c.room); if (room) { room.delete(c.id); for (const o of room.values()) send(o, { t: "left", id: c.id }); if (!room.size) rooms.delete(c.room); else elect(c.room); }
 }
@@ -42,7 +42,7 @@ server.on("upgrade", (req, sock) => {
   const accept = crypto.createHash("sha1").update(key + GUID).digest("base64");
   sock.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n");
   sock.setNoDelay(true);
-  const n = nextId++; const c = { n, id: "p" + n, sock, room: name, open: true, pres: {}, buf: Buffer.alloc(0), frag: [], tokens: 150, alive: true, chatT: 0, party: null, inv: new Map(), host: null };
+  const n = nextId++; const c = { n, id: "p" + n, sock, room: name, open: true, pres: {}, buf: Buffer.alloc(0), frag: [], tokens: 150, alive: true, chatT: 0, party: null, inv: new Map(), host: null, gf: null, trade: null, treq: new Map() };
   room.set(c.id, c);
   send(c, { t: "hello", id: c.id, host: null, peers: [...room.values()].filter(o => o !== c && o.pres.a).map(o => ({ id: o.id, p: o.pres })) });
   sock.on("data", d => { c.buf = Buffer.concat([c.buf, d]); if (c.buf.length > MAX_MSG * 4) return closeClient(c, 1009); parse(c); });
@@ -89,6 +89,75 @@ function partyOp(c, room, m) {
     leaveParty(o, room); note(o, "You were removed from the party.");
   }
 }
+
+// ---------- player trading (two players offer items and gold; both must accept the same offer) ----------
+const cleanOffer = m => {
+  const g = Math.max(0, Math.min(1e9, Math.floor(+m.g) || 0)); const items = [];
+  if (Array.isArray(m.items)) for (const it of m.items.slice(0, 6)) { if (it && typeof it === "object") { const j = JSON.stringify(it); if (j.length <= 1600) items.push(JSON.parse(j)); } }
+  return { g, items };
+};
+function endTrade(c, room, why) {
+  const t = c.trade; if (!t) return; c.trade = null;
+  const o = room.get(t.a === c.id ? t.b : t.a); if (o && o.trade === t) { o.trade = null; send(o, { t: "tend", why: why || "Trade cancelled." }); }
+}
+function tradeSend(room, t) {
+  for (const id of [t.a, t.b]) { const o = room.get(id); if (!o) continue; const oth = id === t.a ? t.b : t.a; send(o, { t: "tstate", g: t.off[oth].g, items: t.off[oth].items, me: !!t.ok[id], them: !!t.ok[oth] }); }
+}
+function tradeOp(c, room, m) {
+  const op = m.op, me = c.pres.n || "Someone";
+  if (op === "req") {
+    const o = room.get(String(m.to)); if (!o || o === c || !o.open) return;
+    if (c.trade || o.trade) return note(c, c.trade ? "Finish your current trade first." : (o.pres.n || "That player") + " is busy trading.");
+    o.treq.set(c.id, Date.now() + 60000); send(o, { t: "treq", from: c.id, n: me }); note(c, "Trade request sent to " + (o.pres.n || "player") + ".");
+  } else if (op === "accept") {
+    const key = String(m.to), exp = c.treq.get(key); c.treq.delete(key); const o = room.get(key);
+    if (!exp || exp < Date.now() || !o || !o.open || c.trade || o.trade) return note(c, "That trade request has expired.");
+    const t = { a: o.id, b: c.id, off: { [o.id]: { g: 0, items: [] }, [c.id]: { g: 0, items: [] } }, ok: {} }; o.trade = t; c.trade = t;
+    send(o, { t: "tstart", with: c.id, n: c.pres.n || "Player" }); send(c, { t: "tstart", with: o.id, n: o.pres.n || "Player" });
+  } else if (op === "decline") {
+    const o = room.get(String(m.to)); c.treq.delete(String(m.to)); if (o) note(o, me + " declined your trade.");
+  } else if (op === "offer") {
+    const t = c.trade; if (!t) return; t.off[c.id] = cleanOffer(m); t.ok = {}; tradeSend(room, t);
+  } else if (op === "ok") {
+    const t = c.trade; if (!t) return; t.ok[c.id] = m.v === false ? false : true;
+    if (t.ok[t.a] && t.ok[t.b]) {
+      const A = room.get(t.a), B = room.get(t.b); c.trade = null; const o = t.a === c.id ? B : A; if (o) o.trade = null;
+      if (A) send(A, { t: "tdone", g: t.off[t.b].g, items: t.off[t.b].items }); if (B) send(B, { t: "tdone", g: t.off[t.a].g, items: t.off[t.a].items });
+    } else tradeSend(room, t);
+  } else if (op === "cancel") { endTrade(c, room, me + " cancelled the trade."); send(c, { t: "tend", why: "Trade cancelled." }); }
+}
+
+// ---------- group finder (queue for a dungeon; players are matched into a party) ----------
+const GF_WAIT = +process.env.GF_WAIT || 30000;
+function gfOp(c, room, m) {
+  if (m.op === "leave") { c.gf = null; send(c, { t: "gfs", q: 0 }); return; }
+  if (m.op !== "join") return;
+  if (c.party) return note(c, "Leave your party before using the Group Finder.");
+  const role = ["tank", "healer", "dps"].includes(m.role) ? m.role : "dps";
+  const dg = m.dg === "library" ? "library" : "cellars", diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal";
+  c.gf = { role, dg, diff, since: Date.now() }; send(c, { t: "gfs", q: 1, n: 1, w: 0 });
+}
+function gfTick() {
+  const now = Date.now();
+  for (const [name, room] of rooms) {
+    const buckets = new Map();
+    for (const c of room.values()) { if (!c.gf) continue; if (c.party || !c.open) { c.gf = null; send(c, { t: "gfs", q: 0 }); continue; } const k = c.gf.dg + "|" + c.gf.diff; if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(c); }
+    for (const list of buckets.values()) {
+      list.sort((x, y) => x.gf.since - y.gf.since);
+      while (list.length >= 2 && (list.length >= 5 || now - list[0].gf.since >= GF_WAIT)) {
+        const pick = []; const take = c => { if (c && !pick.includes(c) && pick.length < 5) pick.push(c); };
+        take(list.find(c => c.gf.role === "tank")); take(list.find(c => c.gf.role === "healer")); for (const c of list) take(c);
+        for (const c of pick) list.splice(list.indexOf(c), 1);
+        const lead = pick.find(c => c.gf.role === "tank") || pick[0];
+        const p = { id: nextParty++, leader: lead.id, members: new Set(pick.map(c => c.id)) }; parties.set(p.id, p);
+        for (const c of pick) c.party = p.id; sendParty(room, p);
+        for (const c of pick) { send(c, { t: "gfound", dg: c.gf.dg, diff: c.gf.diff, role: c.gf.role, lead: c === lead }); c.gf = null; send(c, { t: "gfs", q: 0 }); }
+      }
+      for (const c of list) send(c, { t: "gfs", q: 1, n: list.length, w: Math.floor((now - c.gf.since) / 1000) });
+    }
+  }
+}
+setInterval(gfTick, 2000);
 // The domain a player is in: the open world, or one party's dungeon run (dungeons you enter alone have no host).
 const dom = c => c.pres.a === "world" ? "world" : (c.pres.a === "dg" && c.pres.z ? "dg:" + c.pres.z : null);
 // The host of a domain is the run's owner if present, otherwise the lowest-numbered player there. If they leave, the next takes over.
@@ -144,6 +213,8 @@ function handle(c, text) {
   if (!m || typeof m !== "object") return;
   const room = rooms.get(c.room); if (!room) return;
   if (m.t === "party") { partyOp(c, room, m); return; }
+  if (m.t === "trade") { tradeOp(c, room, m); return; }
+  if (m.t === "gf") { gfOp(c, room, m); return; }
   if (m.t === "pres" && m.p && typeof m.p === "object") {
     const clean = cleanPresence(m.p);
     const before = c.pres.a + "|" + c.pres.z + "|" + c.pres.o;
