@@ -4007,6 +4007,7 @@ let lastCam = { x: 0, y: 0 };
 // draw only the part of a big prebuilt sprite that is on screen
 function blit(img, dx, dy, x0, y0, x1, y1) { const sx = Math.max(0, Math.floor(x0 - dx)), sy = Math.max(0, Math.floor(y0 - dy)), ex = Math.min(img.width, Math.ceil(x1 - dx)), ey = Math.min(img.height, Math.ceil(y1 - dy)); if (ex <= sx || ey <= sy) return; ctx.drawImage(img, sx, sy, ex - sx, ey - sy, dx + sx, dy + sy, ex - sx, ey - sy); }
 function draw() {
+  frameBudget = 2;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = "#16120f"; ctx.fillRect(0, 0, W, H);
   const sx = shake > 0 ? rr(-shake, shake) * .5 : 0, sy = shake > 0 ? rr(-shake, shake) * .5 : 0;
@@ -4044,8 +4045,9 @@ function draw() {
   // sorted world objects
   const list = [];
   for (const p of props) { const c = p.cull; if (c ? (p.x - c.l < x1 && p.x + c.r > x0 && p.cy - c.t < y1 && p.cy + c.b > y0) : (p.x > x0 - 200 && p.x < x1 + 200 && p.y > y0 - 40 && p.y < y1 + 320)) list.push({ y: p.y, k: 0, o: p }); }
-  for (const e of enemies) list.push({ y: e.y, k: 1, o: e });
-  for (const l of loots) list.push({ y: l.y, k: 2, o: l });
+  const vis = o => o.x > x0 - 220 && o.x < x1 + 220 && o.y > y0 - 120 && o.y < y1 + 260;
+  for (const e of enemies) if (vis(e)) list.push({ y: e.y, k: 1, o: e });
+  for (const l of loots) if (vis(l)) list.push({ y: l.y, k: 2, o: l });
   for (const pr of projectiles) list.push({ y: pr.y, k: 3, o: pr });
   if (area === "inn") list.push({ y: innk.y, k: 9, o: innk });
   for (const d of decals) if (d.type === "label") list.push({ y: 1e9, k: 10, o: d });
@@ -4154,22 +4156,26 @@ function lookOf(d) {
 // ---------------------------------------------------------------- pre-drawn character frames
 // Walking / standing characters are drawn once per pose and then reused as images, which is much cheaper than redrawing them every frame.
 const FRAME_CACHE = new Map(); let frameScale = 0, frameTmp = null;
+let frameBudget = 1;
 function cachedFrame(fn, look, st) {
   const sc = st.scale || 1, cs = Math.round(Math.min(3, DPR * zoom) * 4) / 4;
   if (cs !== frameScale) { FRAME_CACHE.clear(); frameScale = cs; frameTmp = null; }
   const flip = st.fx < 0 ? -1 : 1, front = st.fy > -.25 ? 1 : -1, P = 6.2832;
   const wb = st.moving ? Math.round((((st.walk % P) + P) % P) / P * 8) % 8 : -1, nt = st.moving ? 1 : 4, tb = Math.floor((((st.t % 3.1416) + 3.1416) % 3.1416) / 3.1416 * nt);
-  const key = fn.name + (look ? JSON.stringify(look) : "") + "|" + sc + "|" + st.fur + "|" + flip + front + "|" + wb + "|" + tb;
+  const ab = st.atk >= 0 ? Math.floor(st.atk * 16) : -1, fl = st.flash > 0 ? 1 : 0;
+  const key = fn.name + (look ? JSON.stringify(look) : "") + "|" + sc + "|" + st.fur + "|" + flip + front + "|" + wb + "|" + tb + "|" + ab + fl;
   let e = FRAME_CACHE.get(key);
   if (e) { FRAME_CACHE.delete(key); FRAME_CACHE.set(key, e); return e; }
+  if (frameBudget <= 0) return null; frameBudget--;
   const TW2 = Math.ceil(300 * sc * cs), ox = 150 * sc * cs, oy = 235 * sc * cs;
   if (!frameTmp || frameTmp.width < TW2) { frameTmp = mkCanvas(Math.ceil(300 * 1.4 * cs), Math.ceil(300 * 1.4 * cs)); frameTmp.g = frameTmp.getContext("2d", { willReadFrequently: true }); }
   const g = frameTmp.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, frameTmp.width, frameTmp.height);
   g.scale(cs, cs); g.translate(150 * sc, 235 * sc);
-  const s2 = { ...st, fx: flip, fy: front, walk: wb >= 0 ? wb / 8 * P : 0, t: (tb + .5) * 3.1416 / nt, atk: -1, flash: 0, dead: 0 };
+  const s2 = { ...st, fx: flip, fy: front, walk: wb >= 0 ? wb / 8 * P : 0, t: (tb + .5) * 3.1416 / nt, atk: ab >= 0 ? (ab + .5) / 16 : -1, flash: fl ? .1 : 0, dead: 0 };
   if (look) fn(g, 0, 0, look, s2); else fn(g, 0, 0, s2);
   const W = Math.ceil(300 * sc * cs), H = W, d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
-  for (let y = 0; y < H; y++) { const r = y * W * 4; for (let x = 0; x < W; x++) if (d[r + x * 4 + 3] > 6) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } }
+  for (let y = 0; y < H; y += 2) { const r = y * W * 4; for (let x = 0; x < W; x += 2) if (d[r + x * 4 + 3] > 6) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } }
+  x0 -= 2; y0 -= 2; x1 += 2; y1 += 2;
   if (x1 < 0) { x0 = y0 = 0; x1 = y1 = 0; }
   x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(W - 1, x1 + 1); y1 = Math.min(H - 1, y1 + 1);
   const c = mkCanvas(x1 - x0 + 1, y1 - y0 + 1); c.getContext("2d").drawImage(frameTmp, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
@@ -4178,12 +4184,12 @@ function cachedFrame(fn, look, st) {
   return e;
 }
 function drawBody(g, x, y, look, st) {
-  if (g !== ctx || st.atk >= 0 || st.flash > 0 || st.dead > 0 || (st.scale || 1) > 1.4) return drawHumanoid(g, x, y, look, st);
-  const e = cachedFrame(drawHumanoid, look, st); g.drawImage(e.c, x - e.ax, y - e.ay, e.w, e.h);
+  if (g !== ctx || st.atk > 1.5 || st.dead > 0 || (st.scale || 1) > 1.4) return drawHumanoid(g, x, y, look, st);
+  const e = cachedFrame(drawHumanoid, look, st); if (!e) return drawHumanoid(g, x, y, look, st); g.drawImage(e.c, x - e.ax, y - e.ay, e.w, e.h);
 }
 function drawBeast(fn, g, x, y, st) {
-  if (g !== ctx || st.atk >= 0 || st.flash > 0 || st.dead > 0 || (st.scale || 1) > 1.4) return fn(g, x, y, st);
-  const e = cachedFrame(fn, null, st); g.drawImage(e.c, x - e.ax, y - e.ay, e.w, e.h);
+  if (g !== ctx || st.atk > 1.5 || st.dead > 0 || (st.scale || 1) > 1.4) return fn(g, x, y, st);
+  const e = cachedFrame(fn, null, st); if (!e) return fn(g, x, y, st); g.drawImage(e.c, x - e.ax, y - e.ay, e.w, e.h);
 }
 function drawEnemy(e) {
   const st = { fx: e.fx, fy: e.fy, walk: e.walk, moving: e.moving, atk: e.atkT, flash: e.flash, dead: e.dead ? Math.min(1, e.dead) : 0, scale: e.d.scale || 1, t: e.t, fur: e.d.fur };
@@ -4193,8 +4199,16 @@ function drawEnemy(e) {
   const top = e.y - ({ wolf: 54, boar: 48, bear: 72, spider: 40, bat: 78, golem: 84 }[e.d.kind] || 76) * (e.d.scale || 1);
   nameplate(e.x, top, `Lv ${e.level}  ${e.name}`, e.boss ? "#ffcf5a" : (e.level > player.level + 2 ? "#ff6a5a" : e.level < player.level - 2 ? "#a8a8a8" : "#ffb08a"), (e.hp < e.maxHp || e.state === "chase") ? e.hp / e.maxHp : null, e.boss);
 }
+const PLATES = new Map();
 function nameplate(x, y, text, col, frac, big) {
-  ctx.textAlign = "center"; ctx.font = `${big ? 700 : 500} ${big ? 15 : 12.5}px "Alegreya Sans", sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.fillStyle = col; ctx.strokeText(text, x, y); ctx.fillText(text, x, y);
+  const cs = Math.round(Math.min(3, DPR * zoom) * 4) / 4, pk = cs + "|" + big + "|" + col + "|" + text;
+  let pe = PLATES.get(pk);
+  if (!pe) {
+    const g0 = ctx; ctx.font = `${big ? 700 : 500} ${big ? 15 : 12.5}px "Alegreya Sans", sans-serif`; const w = Math.ceil(ctx.measureText(text).width) + 10, h = 26;
+    const c = mkCanvas(w * cs, h * cs), g = c.getContext("2d"); g.scale(cs, cs); g.textAlign = "center"; g.font = ctx.font; g.lineWidth = 3; g.lineJoin = "round"; g.strokeStyle = "rgba(0,0,0,.85)"; g.fillStyle = col; g.strokeText(text, w / 2, 19); g.fillText(text, w / 2, 19);
+    pe = { c, w, h }; PLATES.set(pk, pe); if (PLATES.size > 400) PLATES.delete(PLATES.keys().next().value);
+  }
+  ctx.drawImage(pe.c, x - pe.w / 2, y - 19, pe.w, pe.h); ctx.textAlign = "center";
   if (frac !== null && frac !== undefined) { const w = big ? 90 : 52; ctx.fillStyle = "rgba(0,0,0,.75)"; ctx.fillRect(x - w / 2 - 1, y + 4, w + 2, 6); ctx.fillStyle = "#c23a2e"; ctx.fillRect(x - w / 2, y + 5, w * Math.max(0, frac), 4); }
 }
 function speech(x, y, text) {
