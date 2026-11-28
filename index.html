@@ -5079,7 +5079,7 @@ function dropLoot(e) {
   if (rnd() < .25 || e.boss) toss("potion", 1);
   { const q = curQuest(); if (q && quest.state === "active" && q.kind === "item" && e.type === q.type && rnd() < .6) toss("brand", 1); }
   for (const q of SIDE) if (q.kind === "item" && q.type === e.type && sideState(q.id) === "active" && rnd() < .55) toss("qitem", q.id);
-  if (e.raid && e.boss && RAIDSLOT[e.type]) { const pc = makeSetPiece(RAIDSLOT[e.type], e.level + 1 + (e.ilvlBonus || 0), player.cls); if (pc) toss("gear", pc); }
+  if (e.raid && e.boss && RAIDSLOT[e.type]) { const pc = makeSetPiece(RAIDSLOT[e.type], e.level + 1 + (e.ilvlBonus || 0), player.cls, 0, undefined, instance ? Math.max(0, DIFFS.indexOf(instance.diff)) : 0); if (pc) toss("gear", pc); }
   if (rnd() < Math.min(1, e.d.gear * 1.7)) toss("gear", rollDrop(e));
   if (e.boss) for (let k = 1; k < (instance ? BOSS_DROPS[instance.diff] : 2); k++) toss("gear", rollDrop(e));
   { const dgs = e.type === "garrick" ? 1 : e.type === "archivist" ? 2 : 0; if (dgs) { const sid = setMapOf(dgs)[player.cls], have = new Set([...Object.values(player.equip || {}), ...(player.bag || [])].filter(i => i && i.set === sid).map(i => i.slot)), free = SETSLOTS.filter(sl => !have.has(sl)), pool = free.length ? free : SETSLOTS;
@@ -6336,7 +6336,7 @@ function setDestroy(on) { destroyMode = on; destroyIdx = -1; $("destroyBtn").cla
 function askDestroy(idx) { const it = player.bag[idx]; if (!it) return; destroyIdx = idx; $("destroyBar").hidden = false; $("destroyBar").innerHTML = `Destroy ${itemLink(it)}? This cannot be undone. <button class="go" id="dYes">Destroy</button> <button id="dNo">Keep</button>`; $("dYes").onclick = () => { const i = destroyIdx, t = player.bag[i]; if (t) { player.bag.splice(i, 1); log(`Destroyed ${itemLink(t)}.`, "loot"); save(); } destroyIdx = -1; renderInv(); setDestroy(destroyMode); }; $("dNo").onclick = () => { destroyIdx = -1; setDestroy(destroyMode); }; }
 // ---------------------------------------------------------------- armory: the class sets and where to get them
 const SLOTNAME = { head: "Head", chest: "Chest", legs: "Legs", boots: "Boots", cloak: "Cloak", offhand: "Shield", weapon: "Weapon" };
-let arSel = 0, arFace = 1, arRaf = 0, arMode = "wardrobe", arSlot = "head", arPrevLook = null, arPend = {}, arHide = {}, arRarSel = 4, arPick = null, jrSrc = "world", jrSlot = "head", jrPick = null;
+let arTier = 0, arSel = 0, arFace = 1, arRaf = 0, arMode = "wardrobe", arSlot = "head", arPrevLook = null, arPend = {}, arHide = {}, arRarSel = 4, arPick = null, jrSrc = "world", jrSlot = "head", jrPick = null;
 const wSlots = () => WSLOTS.filter(s => s !== "offhand" || player.cls === "Warrior");
 const wSlotName = { head: "Helmets and hoods", chest: "Chest armour", legs: "Legs", boots: "Boots", cloak: "Cloaks", offhand: "Shields", weapon: "Weapons" };
 function lookName(slot, mat, r, v, ty) { if (slot === "weapon") return ty === "staff" ? STAFFS.names(r, v + (player.cls === "Priest" ? 5 : 0)) : ty === "scythe" ? (r === 4 ? SCYTHES.names[r][v] : SCYTHES.names[r][v] + " Scythe") : WPN[ty].names[r][v]; return slot === "head" ? ARM.names.head(mat, r, v) : slot === "chest" ? CHEST.name(mat, r, v) : slot === "legs" || slot === "boots" ? LB.name(slot, mat, r, v) : slot === "cloak" ? ARM.names.cloak(r, v) : ARM.names.offhand(r, v); }
@@ -6418,8 +6418,9 @@ function renderSets() {
     return `<div class="ar-pc ${st ? "have" : "no"}"><span class="sl">${SLOTNAME[sl]}</span><span><b>${S.names[sl]}</b>${bn ? `<small>Dropped by ${bn}</small>` : ""}</span><span class="st">${st === "eq" ? "Equipped" : st === "bag" ? "In your bags" : "Not found yet"}</span></div>`; }).join("");
   const bon = S.bon.map(([n, , t]) => `<div class="${cnt >= n ? "on" : ""}"><b>${n} pieces</b>${t}</div>`).join("");
   $("arMain").style.setProperty("--c", S.glow);
-  $("arMain").innerHTML = `<div class="ar-top"><div><canvas id="arChar" width="200" height="270"></canvas><div class="ar-turn"><button class="mini" id="arL" aria-label="Face left">◀</button><button class="mini" id="arR" aria-label="Face right">▶</button></div></div><div class="ar-info"><div class="ar-name">${S.name}</div><div class="ar-lore">${S.lore}</div><h3>How to get it</h3><div class="ar-how">${how}</div></div></div><div class="ar-sec"><h3>Pieces · ${x.rarity}, item level ${x.ilvl}+</h3><div class="ar-pieces">${rows}</div></div><div class="ar-sec"><h3>Set bonuses · ${cnt} of 5 worn</h3><div class="ar-bon">${bon}</div></div>`;
+  $("arMain").innerHTML = `<div class="ar-top"><div><canvas id="arChar" width="200" height="270"></canvas><div class="ar-turn"><button class="mini" id="arL" aria-label="Face left">◀</button><button class="mini" id="arR" aria-label="Face right">▶</button></div></div><div class="ar-info"><div class="ar-name">${S.name}</div><div class="ar-lore">${S.lore}</div><h3>How to get it</h3><div class="ar-how">${how}</div><div class="ar-tiers">${DTIER.map((t, i) => `<button class="mini${i === arTier ? " on" : ""}" data-tier="${i}" style="${i === arTier ? "border-color:" + t.c + ";color:" + t.c : ""}">${t.n}</button>`).join("")}</div></div></div><div class="ar-sec"><h3>Pieces · ${x.rarity}, item level ${x.ilvl}+</h3><div class="ar-pieces">${rows}</div></div><div class="ar-sec"><h3>Set bonuses · ${cnt} of 5 worn</h3><div class="ar-bon">${bon}</div></div>`;
   $("arL").onclick = () => { arFace = -1; }; $("arR").onclick = () => { arFace = 1; };
+  document.querySelectorAll("#arMain .ar-tiers button").forEach(b => b.onclick = () => { arTier = +b.dataset.tier; renderSets(); });
 }
 function renderArmory() { if (!player) return; if (arMode === "wardrobe") renderWardrobe(); else if (arMode === "journal") renderJournal(); else renderSets(); }
 function armoryLoop() {
@@ -6428,7 +6429,7 @@ function armoryLoop() {
   if (cv && x) { const g = cv.getContext("2d"), glow = arMode === "sets" ? SETS[x.id].glow : arMode === "journal" && jrPick ? RCOL[jrPick.r] : "#c9a24a"; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 200, 270);
     const gr = g.createRadialGradient(100, 235, 6, 100, 215, 150); gr.addColorStop(0, rgbaOf(glow, .35)); gr.addColorStop(1, rgbaOf(glow, 0)); g.fillStyle = gr; g.fillRect(0, 0, 200, 270);
     g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(100, 246, 52, 12, 0, 0, 7); g.fill();
-    const L = arMode !== "sets" && arPrevLook ? arPrevLook : setLookFromCode(buildLook(player.cls, player.app), (SETIDS.indexOf(x.id) + 1) * 32 + 31);
+    const L = arMode !== "sets" && arPrevLook ? arPrevLook : setLookFromCode(buildLook(player.cls, player.app), (SETIDS.indexOf(x.id) + 1) * 32 + 31 + (arMode === "sets" ? arTier * 1024 : 0));
     g.save(); g.translate(100, 244); g.scale(2.7, 2.7); drawHumanoid(g, 0, 0, L, { fx: arFace, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1, t: performance.now() / 1000 }); g.restore(); }
   arRaf = requestAnimationFrame(armoryLoop);
 }
