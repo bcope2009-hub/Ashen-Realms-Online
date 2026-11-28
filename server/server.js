@@ -312,6 +312,7 @@ function handle(c, text) {
     }
     const isHost = !!c.host && c.host === c.id, d = dom(c);
     if ((m.topic === "es" || m.topic === "ed" || m.topic === "kill" || m.topic === "bfx") && isHost) { for (const o of room.values()) if (o !== c && dom(o) === d) send(o, { t: "ev", id: c.id, topic: m.topic, d: m.d }); }
+    else if (m.topic === "fx" && d && JSON.stringify(m.d).length < 3500) { for (const o of room.values()) if (o !== c && dom(o) === d) send(o, { t: "ev", id: c.id, topic: "fx", d: m.d }); }
     else if (m.topic === "dmg" && c.host && !isHost) { const h = room.get(c.host); if (h) send(h, { t: "ev", id: c.id, topic: "dmg", d: m.d }); }
     else if (m.topic === "hit" && isHost) { const o = room.get(String(m.d.to)); if (o && dom(o) === d) send(o, { t: "ev", id: c.id, topic: "hit", d: m.d }); }
   }

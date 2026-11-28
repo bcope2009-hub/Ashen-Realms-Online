@@ -2902,6 +2902,36 @@ function drawWorldMap() {
   for (const [n, i, j] of places) { const [x, y] = tp(i, j); g.fillStyle = "#ffd88a"; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.strokeText(n, x, y - 9); g.fillText(n, x, y - 9); }
   if (area === "world" && player) { const [x, y] = P(player.x, player.y); g.fillStyle = "#fff"; g.strokeStyle = "#e8702a"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#fff"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.85)"; g.strokeText("You", x, y - 12); g.fillText("You", x, y - 12); }
 }
+
+// ---------------------------------------------------------------- other players' spell visuals
+// Each cast records the effects it creates and sends a light copy to players in the same area, who replay it as harmless visuals.
+let fxDepth = 0;
+function fxWrap(fn) { return function (...args) {
+  if (fxDepth > 0 || !MP.room || !shareArea()) { fxDepth++; try { return fn.apply(this, args); } finally { fxDepth--; } }
+  const cap = { e: [], p: [], g: [], t: [] }, arrs = [effects, projectiles, groundFx, particles], keys = ["e", "p", "g", "t"], orig = arrs.map(a => a.push);
+  arrs.forEach((a, k) => { a.push = function (...x) { for (const o of x) cap[keys[k]].push(o); return orig[k].apply(this, x); }; });
+  fxDepth++;
+  try { return fn.apply(this, args); } finally { fxDepth--; arrs.forEach(a => { delete a.push; }); try { mpSendFx(cap); } catch (e) {} }
+}; }
+const fxPack = (o, maxN) => { const r = {}; let n = 0; for (const k in o) { const v = o[k]; if (typeof v === "number" && isFinite(v)) r[k] = Math.round(v * 10) / 10; else if (typeof v === "string" && v.length <= 48) r[k] = v; else if (k === "dir" && v && typeof v.x === "number") r.dir = { x: Math.round(v.x * 100) / 100, y: Math.round(v.y * 100) / 100 }; else if (k === "col" && Array.isArray(v) && v.length === 3) r.col = v.map(c => Math.round(c)); else continue; if (++n > maxN) break; } return r; };
+function mpSendFx(cap) {
+  if (!MP.room || !shareArea()) return;
+  const d = { dm: myDomain(), e: cap.e.slice(0, 6).map(o => fxPack(o, 14)), p: cap.p.slice(0, 8).map(o => fxPack(o, 16)), g: cap.g.filter(o => o.kind !== "trap").slice(0, 3).map(o => fxPack(o, 12)), t: cap.t.slice(0, 40).map(o => fxPack(o, 12)) };
+  if (!d.e.length && !d.p.length && !d.g.length && !d.t.length) return;
+  MP.room.emit("fx", d).catch(() => {});
+}
+function mpOnFx(m) {
+  if (m.isMe || !domOk(m) || !player || !m.data) return; const D = m.data;
+  const num = v => typeof v === "number" && isFinite(v) ? Math.max(-1e6, Math.min(1e6, v)) : 0;
+  const clean = (o, extra) => { const r = {}; if (!o || typeof o !== "object") return null; for (const k in o) { const v = o[k]; if (typeof v === "number") r[k] = num(v); else if (typeof v === "string" && v.length <= 48) r[k] = v; else if (k === "dir" && v && typeof v.x === "number") r.dir = { x: num(v.x), y: num(v.y) }; else if (k === "col" && Array.isArray(v) && v.length === 3) r.col = v.map(num); } return Object.assign(r, extra); };
+  const first = (D.e && D.e[0]) || (D.p && D.p[0]) || (D.t && D.t[0]); if (!first || typeof first.x !== "number" || typeof first.y !== "number") return;
+  if (dist(first.x, first.y, player.x, player.y) > 1500) return;
+  for (const o of (Array.isArray(D.e) ? D.e : []).slice(0, 6)) { const c = clean(o, { t: 0 }); if (c && typeof c.type === "string" && c.max > 0 && c.max < 8) effects.push(c); }
+  for (const o of (Array.isArray(D.p) ? D.p : []).slice(0, 8)) { const c = clean(o, { dmg: 0, vis: true, t: 0, hit: [], pierce: 0 }); if (c && typeof c.kind === "string" && c.left > 0 && c.left < 4000) projectiles.push(c); }
+  for (const o of (Array.isArray(D.g) ? D.g : []).slice(0, 3)) { const c = clean(o, { dmg: 0, vis: true, t: 0, acc: 0 }); if (c && c.max > 0 && c.max < 12) groundFx.push(c); }
+  for (const o of (Array.isArray(D.t) ? D.t : []).slice(0, 40)) { const c = clean(o, {}); if (c && c.life > 0 && c.life < 3) particles.push(c); }
+}
+castSlot = fxWrap(castSlot); basicAttack = fxWrap(basicAttack);
 function toggleWorldMap() { const el = $("wmap"); if (el.hidden) { el.hidden = false; drawWorldMap(); } else el.hidden = true; }
 addEventListener("keydown", e => { if (!running || paused || e.repeat) return; if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; if (e.code === "KeyM") { toggleWorldMap(); e.preventDefault(); } }, true);
 addEventListener("keydown", e => { if (e.code === "Escape" && !$("wmap").hidden) { $("wmap").hidden = true; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
@@ -2926,6 +2956,7 @@ function update(dt) {
   for (const pr of projectiles) {
     pr.t += dt; const sx = pr.vx * dt, sy = pr.vy * dt; pr.x += sx; pr.y += sy; pr.left -= Math.hypot(sx, sy * 2);
     if (pr.kind === "bolt" && rnd() < .7) particles.push({ x: pr.x, y: pr.y, z: pr.z, vx: rr(-10, 10), vy: rr(-5, 5), vz: rr(-10, 20), life: .35, max: .35, col: [255, rr(90, 160), 30], size: rr(2, 4), add: true });
+    if (pr.vis) continue;
     for (const e of enemies) { if (e.dead || (pr.hit && pr.hit.includes(e))) continue;
       if (dist(pr.x, pr.y, e.x, e.y) < e.radius + 14) {
         hurtEnemy(e, pr.dmg, pr.crit); if (pr.slow && !e.dead) { e.slow = 4; floatText(e.x, e.y - 70, "Slowed", "#9fd8ff"); } if (pr.ignite && !e.dead) e.burn = { t: 4, dps: pr.dmg * .2, tick: 0 };
@@ -2953,7 +2984,7 @@ function update(dt) {
   if (player) { const tx = player.x, ty = player.y - 40; cam.x += (tx - cam.x) * Math.min(1, dt * 6); cam.y += (ty - cam.y) * Math.min(1, dt * 6); }
   shake = Math.max(0, shake - dt * 30);
   if (target && (target.dead || !enemies.includes(target) || !player || dist(player.x, player.y, target.x, target.y) > 1100)) target = null;
-  for (const g of groundFx) { g.t += dt; if (g.kind) { zoneTick(g, dt); continue; }
+  for (const g of groundFx) { g.t += dt; if (g.vis) { if (!g.kind && !g.done && g.t >= g.max) { g.done = true; effects.push({ type: "quake", x: g.x, y: g.y, t: 0, max: .6 }); burst(g.x, g.y, 10, 30, [255, 140, 40], 200, .7, 3); } continue; } if (g.kind) { zoneTick(g, dt); continue; }
     if (!g.done && g.t >= g.max) { g.done = true;
       for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < 130 + e.radius) { hurtEnemy(e, g.dmg, g.crit); if (!e.dead) e.burn = { t: 3, dps: g.dmg * .25, tick: 0 }; }
       effects.push({ type: "quake", x: g.x, y: g.y, t: 0, max: .6 }); burst(g.x, g.y, 10, 30, [255, 140, 40], 200, .7, 3); shake = 12; } }
@@ -3537,7 +3568,7 @@ function wsRoom(url) {
 function mpInit() {
   const url = (new URLSearchParams(location.search).get("server") || MP_SERVER || "").trim();
   const use = (room) => { MP.room = room; room.onPeers(mpPeers); room.on("chat", mpChat);
-    if (room.shared) { MP.mode = "ws"; room.onHost(mpSetHost); room.onRaw(mpRaw); room.on("pchat", mpPChat); room.on("gchat", mpGChat); room.on("ed", mpOnDefs); room.on("es", mpOnState); room.on("kill", mpOnKill); room.on("dmg", mpOnDmg); room.on("hit", mpOnHit); room.on("bfx", mpOnBfx); } };
+    if (room.shared) { MP.mode = "ws"; room.onHost(mpSetHost); room.onRaw(mpRaw); room.on("pchat", mpPChat); room.on("gchat", mpGChat); room.on("ed", mpOnDefs); room.on("es", mpOnState); room.on("kill", mpOnKill); room.on("dmg", mpOnDmg); room.on("hit", mpOnHit); room.on("bfx", mpOnBfx); room.on("fx", mpOnFx); } };
   if (/^wss?:\/\//.test(url)) { use(wsRoom(url + (url.includes("?") ? "&" : "?") + "room=main")); return; }
   try {
     if (!window.claude || !window.claude.use) return;
