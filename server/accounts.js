@@ -45,6 +45,8 @@ const okPass = p => typeof p === "string" && p.length >= 6 && p.length <= 100;
 function cleanSlots(s) {
   if (!Array.isArray(s)) return null; const out = [];
   for (let i = 0; i < MAX_SLOTS; i++) { const h = s[i]; out.push(h && typeof h === "object" && typeof h.cls === "string" && h.cls.length < 20 ? h : null); }
+  const w = s[5] && typeof s[5] === "object" && s[5].ward; // account-wide wardrobe: { "family:slot": bitmask }
+  if (w && typeof w === "object") { const o = {}; for (const k of Object.keys(w).slice(0, 40)) if (/^[a-z]{3,6}(:[a-z]{3,6})?$/.test(k)) o[k] = Math.max(0, Math.min(33554431, +w[k] | 0)); if (Object.keys(o).length) out.push({ ward: o }); }
   return out;
 }
 const tries = new Map(); // ip -> [count, resetAt]

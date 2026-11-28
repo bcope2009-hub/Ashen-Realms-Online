@@ -188,6 +188,15 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 #arChar { width: 100%; height: auto; aspect-ratio: 200 / 270; border: 2px solid #3f3328; border-radius: 6px; display: block; background: radial-gradient(ellipse at 50% 80%, #3d2f24, #14100d); }
 .ar-turn { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
 .ar-mode { display: flex; gap: 6px; margin-bottom: 2px; } .ar-mode button { all: unset; cursor: pointer; flex: 1; text-align: center; padding: 7px 6px; border: 1px solid #4a3a2e; border-radius: 8px; background: #120f0d; font-size: 13px; color: var(--ash); } .ar-mode button.on { border-color: #c9a24c; color: #f1e6cf; background: #2a2018; }
+.wd { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 14px; align-items: start; } .wd-ring { display: grid; grid-template-columns: 62px 200px 62px; gap: 6px; justify-content: center; align-items: center; } .wd-col { display: grid; gap: 8px; align-content: center; }
+.wd-sl { all: unset; cursor: pointer; box-sizing: border-box; display: grid; justify-items: center; gap: 1px; padding: 3px; border: 1px solid #4a3a2e; border-radius: 8px; background: #120f0d; } .wd-sl canvas { width: 52px; height: 52px; border-radius: 5px; } .wd-sl span { font-size: 10px; color: var(--ash); } .wd-sl:hover { border-color: #8a5a3a; } .wd-sl.on { border-color: #e0b84c; box-shadow: 0 0 0 1px #e0b84c; } .wd-sl.chg { border-color: #b66bff; box-shadow: 0 0 8px #b66bff88; } .wd-sl.empty canvas { opacity: .25; } .wd-sl.setp { cursor: default; opacity: .8; }
+.wd-h { font-family: var(--display); font-size: 20px; color: #ffd88a; margin-bottom: 4px; } .wd-warn { font-size: 13px; color: #e0a070; margin-bottom: 6px; }
+.wd-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 8px; } .wd-chip { all: unset; cursor: pointer; padding: 4px 9px; border: 1px solid #4a3a2e; border-radius: 14px; background: #120f0d; font-size: 12.5px; color: var(--c); } .wd-chip small { margin-left: 5px; color: var(--ash); } .wd-chip.on { border-color: var(--c); background: #261c14; } .wd-chip:hover { border-color: #8a5a3a; }
+.wd-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; } .wd-grid.off { opacity: .45; } .wd-c { all: unset; cursor: pointer; position: relative; box-sizing: border-box; display: grid; gap: 3px; justify-items: center; padding: 5px 3px; border: 1px solid #3a2e24; border-radius: 8px; background: #120f0d; text-align: center; } .wd-c canvas { width: 56px; height: 56px; border-radius: 6px; } .wd-c span { font-size: 11px; line-height: 1.15; color: #d8cdb8; } .wd-c i { position: absolute; top: 2px; left: 2px; font-size: 9px; font-style: normal; background: #3a2e24; color: #ffd88a; padding: 0 4px; border-radius: 6px; } .wd-c.lock canvas { filter: brightness(.06) saturate(0); } .wd-c.lock span { color: #6d645a; } .wd-c.pk { border-color: var(--c); } .wd-c.on { border-color: #b66bff; box-shadow: 0 0 8px #b66bff88; }
+.wd-info { margin-top: 10px; } .wd-side { display: grid; gap: 6px; margin-top: 8px; } .wd-side h3 { margin: 6px 0 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ash); font-weight: 500; } .wd-ck { font-size: 14px; color: #e2d8c6; display: flex; gap: 6px; align-items: center; cursor: pointer; } .wd-side select, .wd-side input[type=text], #wdOutN { background: #120f0d; color: #e2d8c6; border: 1px solid #4a3a2e; border-radius: 6px; padding: 5px 6px; font: inherit; font-size: 13px; min-width: 0; } .wd-row { display: flex; gap: 6px; } .wd-row input { flex: 1 1 0; width: 0; } .wd-side select { width: 100%; box-sizing: border-box; } #arTabs { min-width: 0; } .wd-row button { all: unset; box-sizing: border-box; cursor: pointer; text-align: center; padding: 5px 8px; border: 1px solid #4a3a2e; border-radius: 6px; background: #120f0d; font-size: 13px; color: #e2d8c6; flex: 0 0 auto; } .wd-row button:hover { border-color: #8a5a3a; } .wd-row button.go { border-color: #c9a24a; background: #3a2a14; color: #ffd88a; flex: 1; } .wd-row button:disabled { opacity: .4; cursor: default; }
+.wd-cost { padding: 8px 10px; border-radius: 8px; background: #120f0d; border: 1px solid #4a3a2e; font-size: 14px; color: #e2d8c6; } .wd-cost b { color: #ffd88a; } .wd-cost small { display: block; color: var(--ash); font-size: 12px; } .wd-cost.no b { color: #e07060; } .wd-note { color: var(--ash); font-size: 12px; line-height: 1.35; }
+.lk i { font-size: 10px; font-style: normal; } .lk i.ok { color: #7fd47f; } .lk i.new { color: #c996ff; }
+@media (max-width: 760px) { .wd { grid-template-columns: 1fr; } }
 .lk-sec { margin-top: 4px; } .lk-sec h4 { margin: 8px 0 4px; font-family: var(--display); font-weight: 400; font-size: 16px; }
 .lk-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .lk { all: unset; cursor: pointer; box-sizing: border-box; display: grid; gap: 3px; justify-items: center; padding: 5px 3px; border: 1px solid #3a2e24; border-radius: 8px; background: #120f0d; text-align: center; } .lk:hover { border-color: #8a5a3a; } .lk.on { border-color: #e0b84c; background: #241b13; }
@@ -2108,19 +2117,22 @@ function drawSetFx(ctx, L, front, st, sw, layer) {
   }
 }
 function gearLook(p) {
-  const L = buildLook(p.cls, p.app), E = p.equip || {};
+  const L = buildLook(p.cls, p.app), E = p.equip || {}, H = p.hide || {};
+  const A = (sl, it, nv) => { const t = p.tm && p.tm[sl]; return t && !it.set && Array.isArray(t) && t[0] >= 0 && t[0] <= 4 && t[1] >= 0 && t[1] <= 4 ? [t[0] | 0, t[1] | 0] : [it.rar, nv]; };
   if (E.head) { const v = E.head.vis; L.helm = v.type; if (v.type === "hood") L.hood = v.col; if (v.type === "bandana") L.bandana = v.col; L.helmCol = v.col2 || v.col; }
-  if (E.chest) { const v = E.chest.vis; L.tunic = v.col; if (E.chest.rar > 0) L.trim = RAR[E.chest.rar].c; if (v.type === "plate") L.armor = v.col2; if (!E.chest.set) { const it = E.chest, f = CHEST.fam(it), cv = CHEST.look(it), pl = CHEST.pal(it.rar, cv); L.chf = f; L.chr = String(it.rar); L.chv = String(cv); L.tunic = pl[0]; if (f === "plate") L.armor = pl[0]; else delete L.armor; } }
+  if (E.chest) { const v = E.chest.vis; L.tunic = v.col; if (E.chest.rar > 0) L.trim = RAR[E.chest.rar].c; if (v.type === "plate") L.armor = v.col2; if (!E.chest.set) { const it = E.chest, f = CHEST.fam(it), ap = A("chest", it, CHEST.look(it)), cv = ap[1], pl = CHEST.pal(ap[0], cv); if (ap[0] !== it.rar) L.trim = ap[0] > 0 ? RAR[ap[0]].c : buildLook(p.cls, p.app).trim; L.chf = f; L.chr = String(ap[0]); L.chv = String(cv); L.tunic = pl[0]; if (f === "plate") L.armor = pl[0]; else delete L.armor; } }
   if (E.legs) L.pants = E.legs.vis.col;
   if (E.boots) L.boots = E.boots.vis.col;
-  if (E.legs && !E.legs.set) { const it = E.legs, v = LB.look(it); L.lgf = LB.fam(it); L.lgr = String(it.rar); L.lgv = String(v); L.pants = LB.pal(it.rar, v)[0]; }
-  if (E.boots && !E.boots.set) { const it = E.boots, v = LB.look(it); L.bof = LB.fam(it); L.bor = String(it.rar); L.bov = String(v); L.boots = LB.pal(it.rar, v)[0]; }
+  if (E.legs && !E.legs.set) { const it = E.legs, ap = A("legs", it, LB.look(it)), v = ap[1]; L.lgf = LB.fam(it); L.lgr = String(ap[0]); L.lgv = String(v); L.pants = LB.pal(ap[0], v)[0]; }
+  if (E.boots && !E.boots.set) { const it = E.boots, ap = A("boots", it, LB.look(it)), v = ap[1]; L.bof = LB.fam(it); L.bor = String(ap[0]); L.bov = String(v); L.boots = LB.pal(ap[0], v)[0]; }
   if (E.cloak) L.cape = E.cloak.vis.col;
-  if (E.head && !E.head.set) { const it = E.head, f = ARM.fam(it), v = ARM.look(it), pl = ARM.pal(it.rar, v); L.hf = f; L.hr = String(it.rar); L.hv = String(v); L.helm = f === "plate" ? (v >= 3 ? "horned" : "plate") : f === "cloth" ? "hood" : (v === 0 ? "bandana" : "hood"); L.helmCol = pl[0]; if (L.helm === "hood") L.hood = pl[0]; if (L.helm === "bandana") L.bandana = pl[0]; }
-  if (E.cloak && !E.cloak.set) { const it = E.cloak, v = ARM.look(it); L.cape = ARM.pal(it.rar, v)[0]; L.cr = String(it.rar); L.cv = String(v); }
+  if (E.head && !E.head.set) { const it = E.head, f = ARM.fam(it), ap = A("head", it, ARM.look(it)), v = ap[1], pl = ARM.pal(ap[0], v); L.hf = f; L.hr = String(ap[0]); L.hv = String(v); L.helm = f === "plate" ? (v >= 3 ? "horned" : "plate") : f === "cloth" ? "hood" : (v === 0 ? "bandana" : "hood"); L.helmCol = pl[0]; if (L.helm === "hood") L.hood = pl[0]; if (L.helm === "bandana") L.bandana = pl[0]; }
+  if (E.cloak && !E.cloak.set) { const it = E.cloak, ap = A("cloak", it, ARM.look(it)), v = ap[1]; L.cape = ARM.pal(ap[0], v)[0]; L.cr = String(ap[0]); L.cv = String(v); }
   if (E.weapon) { const w = E.weapon, v = w.vis; L.weapon = v.type; if (v.type === "staff" || v.type === "bow") L.wood = v.col; else if (v.type === "scythe") { L.wood = v.col; L.wcol = RMETAL[w.rar]; L.scr = String(w.rar); L.scv = String(SCYTHES.look(w)); } else L.wcol = v.col; L.wcol2 = v.col2; L.wglow = w.rar >= 2 ? RCOL[w.rar] : null; if (v.type === "sword") { L.scr = String(w.rar); L.scv = String(SWORDS.look(w)); } else if (v.type === "axe") { L.scr = String(w.rar); L.scv = String(AXES.look(w)); } else if (v.type === "bow") { L.scr = String(w.rar); L.scv = String(BOWS.look(w)); } else if (v.type === "staff") { L.scr = String(w.rar); L.scv = String(STAFFS.look(w)); } }
   if (p.equip) { const c = setCounts(p), sid = SETIDS.find(i => c[i]); if (sid) { const S = SETS[sid]; L.sv = { id: sid, head: !!(E.head && E.head.set), chest: !!(E.chest && E.chest.set), legs: !!(E.legs && E.legs.set), boots: !!(E.boots && E.boots.set), cloak: !!(E.cloak && E.cloak.set), n: c[sid] }; if (L.sv.chest) L.trim = S.trim; } }
-  if (E.offhand) { const o = E.offhand, v = o.vis; if (v.type === "shield") { L.shield = true; L.shieldCol = v.col; L.shieldTrim = RCOL[o.rar]; if (!o.set) { const sv = ARM.look(o); L.shr = String(o.rar); L.shv = String(sv); L.shieldCol = ARM.pal(o.rar, sv)[0]; } } else if (isBerserker(p)) L.off = { type: v.type, col: v.col, col2: v.col2, glow: o.rar >= 2 ? RCOL[o.rar] : null }; }
+  if (E.offhand) { const o = E.offhand, v = o.vis; if (v.type === "shield") { L.shield = true; L.shieldCol = v.col; L.shieldTrim = RCOL[o.rar]; if (!o.set) { const ap = A("offhand", o, ARM.look(o)), sv = ap[1]; L.shr = String(ap[0]); L.shv = String(sv); L.shieldCol = ARM.pal(ap[0], sv)[0]; } } else if (isBerserker(p)) L.off = { type: v.type, col: v.col, col2: v.col2, glow: o.rar >= 2 ? RCOL[o.rar] : null }; }
+  if (H.head) { L.helm = "none"; for (const k of ["hf", "hr", "hv", "hood", "bandana", "helmCol"]) delete L[k]; if (L.sv) L.sv.head = false; }
+  if (H.cloak) { for (const k of ["cape", "cr", "cv"]) delete L[k]; if (L.sv) L.sv.cloak = false; }
   return L;
 }
 const KILL_XP = 0.5;
@@ -5986,25 +5998,66 @@ let destroyMode = false, destroyIdx = -1;
 function setDestroy(on) { destroyMode = on; destroyIdx = -1; $("destroyBtn").classList.toggle("on", on); $("destroyBtn").textContent = on ? "Cancel destroy" : "Destroy items"; $("inv").classList.toggle("destroying", on); $("destroyBar").hidden = true; if (on) { $("destroyBar").hidden = false; $("destroyBar").innerHTML = "Click an item in your bags to destroy it."; } }
 function askDestroy(idx) { const it = player.bag[idx]; if (!it) return; destroyIdx = idx; $("destroyBar").hidden = false; $("destroyBar").innerHTML = `Destroy ${itemLink(it)}? This cannot be undone. <button class="go" id="dYes">Destroy</button> <button id="dNo">Keep</button>`; $("dYes").onclick = () => { const i = destroyIdx, t = player.bag[i]; if (t) { player.bag.splice(i, 1); log(`Destroyed ${itemLink(t)}.`, "loot"); save(); } destroyIdx = -1; renderInv(); setDestroy(destroyMode); }; $("dNo").onclick = () => { destroyIdx = -1; setDestroy(destroyMode); }; }
 // ---------------------------------------------------------------- armory: the class sets and where to get them
-const SLOTNAME = { head: "Head", chest: "Chest", legs: "Legs", boots: "Boots", cloak: "Cloak" };
-let arSel = 0, arFace = 1, arRaf = 0, arMode = "sets", arSlot = "head", arPrev = null, arPrevLook = null;
-const LOOKSLOTS = [["head", "Helmets and hoods"], ["chest", "Chest armour"], ["legs", "Legs"], ["boots", "Boots"], ["cloak", "Cloaks"], ["offhand", "Shields"], ["ring", "Rings"]];
-const lookSlots = () => LOOKSLOTS.filter(([s]) => s !== "offhand" || player.cls === "Warrior");
-function lookName(slot, mat, r, v) { return slot === "head" ? ARM.names.head(mat, r, v) : slot === "chest" ? CHEST.name(mat, r, v) : slot === "legs" || slot === "boots" ? LB.name(slot, mat, r, v) : slot === "cloak" ? ARM.names.cloak(r, v) : slot === "offhand" ? ARM.names.offhand(r, v) : LB.name("ring", null, r, v); }
+const SLOTNAME = { head: "Head", chest: "Chest", legs: "Legs", boots: "Boots", cloak: "Cloak", offhand: "Shield" };
+let arSel = 0, arFace = 1, arRaf = 0, arMode = "wardrobe", arSlot = "head", arPrevLook = null, arPend = {}, arHide = {}, arRarSel = 4, arPick = null, jrSrc = "world", jrSlot = "head", jrPick = null;
+const wSlots = () => WSLOTS.filter(s => s !== "offhand" || player.cls === "Warrior");
+const wSlotName = { head: "Helmets and hoods", chest: "Chest armour", legs: "Legs", boots: "Boots", cloak: "Cloaks", offhand: "Shields" };
+function lookName(slot, mat, r, v) { return slot === "head" ? ARM.names.head(mat, r, v) : slot === "chest" ? CHEST.name(mat, r, v) : slot === "legs" || slot === "boots" ? LB.name(slot, mat, r, v) : slot === "cloak" ? ARM.names.cloak(r, v) : ARM.names.offhand(r, v); }
 const lookCache = {};
 function lookItem(slot, r, v) { const k = slot + r + v + player.cls; let it = lookCache[k]; if (!it) { it = lookCache[k] = makeItem(slot, r, 10, player.cls); it.vis.v = v; it.id = "look" + k; it.name = lookName(slot, it.mat, r, v); } return it; }
-function armModeBar() { return `<div class="ar-mode"><button data-mode="sets" class="${arMode === "sets" ? "on" : ""}">Class sets</button><button data-mode="looks" class="${arMode === "looks" ? "on" : ""}">Item looks</button></div>`; }
-function setArPrev(slot, r, v) { arPrev = { slot, r, v }; const it = lookItem(slot, r, v); try { arPrevLook = gearLook({ cls: player.cls, app: player.app, equip: { [slot]: it }, talents: {}, level: player.level }); } catch (e) { arPrevLook = null; } }
-function renderLooks() {
-  const p = player, slots = lookSlots(); if (!slots.some(s => s[0] === arSlot)) arSlot = slots[0][0];
-  $("arSub").textContent = `${p.cls} looks · five per rarity, every slot`;
-  $("arTabs").innerHTML = armModeBar() + slots.map(([s, n]) => `<button class="ar-tab${s === arSlot ? " on" : ""}" data-slot="${s}" style="--c:#e0b84c"><b>${n}</b><span>25 looks · common to legendary</span></button>`).join("");
-  if (!arPrev || arPrev.slot !== arSlot) setArPrev(arSlot, 4, 0);
-  const rows = RAR.map((R, r) => `<div class="lk-sec"><h4 style="color:${R.c}">${R.n}</h4><div class="lk-row">${[0, 1, 2, 3, 4].map(v => { const it = lookItem(arSlot, r, v); return `<button class="lk${arPrev && arPrev.r === r && arPrev.v === v ? " on" : ""}" data-r="${r}" data-v="${v}"><canvas class="lkc" width="64" height="64"></canvas><span>${it.name}</span></button>`; }).join("")}</div></div>`).join("");
-  const cur = lookItem(arSlot, arPrev.r, arPrev.v);
-  $("arMain").style.setProperty("--c", RCOL[arPrev.r]);
-  $("arMain").innerHTML = `<div class="ar-top"><div><canvas id="arChar" width="200" height="270"></canvas><div class="ar-turn"><button class="mini" id="arL" aria-label="Face left">◀</button><button class="mini" id="arR" aria-label="Face right">▶</button></div></div><div class="ar-info"><div class="ar-name">${cur.name}</div><div class="ar-lore">${RAR[arPrev.r].n} · ${LOOKSLOTS.find(s => s[0] === arSlot)[1]}</div><h3>Try it on</h3><div class="ar-how"><div>Click any look below to see it on your ${p.cls}.</div><div>Drops roll one of the five looks at random, so everyone ends up with something different. Higher rarities get more trim, glow and detail.</div>${arSlot === "ring" ? "<div>Rings show in your bags and equipment, not on your character.</div>" : ""}</div></div></div><div class="ar-sec">${rows}</div>`;
-  const cvs = $("arMain").querySelectorAll("canvas.lkc"); let n = 0; for (let r = 0; r < 5; r++) for (let v = 0; v < 5; v++) paintCell(cvs[n++], lookItem(arSlot, r, v));
+const wkOf = slot => wKey(lookItem(slot, 0, 0));
+const skinIt = slot => { const it = player.equip[slot]; return it && wKey(it) ? it : null; };
+const nativeOf = (slot, it) => [it.rar, wLook(slot, it)];
+const appOf = (slot, it, pend) => pend[slot] || nativeOf(slot, it);
+const wCost = (slot, it, r) => Math.round(5 + 6 * r * r + (it.ilvl || 1) * .5);
+function pendCost() { let c = 0; for (const s of wSlots()) { const it = skinIt(s); if (!it) continue; const a = arPend[s] || null, b = player.tm[s] || null; if (JSON.stringify(a) !== JSON.stringify(b) && a) c += wCost(s, it, a[0]); } return c; }
+function pendChanged() { for (const s of wSlots()) if (JSON.stringify(arPend[s] || null) !== JSON.stringify(player.tm[s] || null)) return true; return !!arHide.head !== !!player.hide.head || !!arHide.cloak !== !!player.hide.cloak; }
+function armInit() { arPend = JSON.parse(JSON.stringify(player.tm || {})); arHide = { head: !!player.hide.head, cloak: !!player.hide.cloak }; arPick = null; if (!wSlots().includes(arSlot)) arSlot = "head"; if (!wSlots().includes(jrSlot)) jrSlot = "head"; }
+function armLook() { const p = player; try { arPrevLook = gearLook({ cls: p.cls, app: p.app, equip: p.equip, talents: {}, level: p.level, tm: arPend, hide: arHide }); } catch (e) { arPrevLook = null; } }
+function tryLook(slot, r, v) { const p = player, eq = Object.assign({}, p.equip); eq[slot] = lookItem(slot, r, v); try { arPrevLook = gearLook({ cls: p.cls, app: p.app, equip: eq, talents: {}, level: p.level }); } catch (e) { arPrevLook = null; } }
+const SRC_TXT = ["Common: dropped by any enemy.", "Uncommon: dropped by any enemy.", "Rare: dropped by enemies, and often by dungeon and raid bosses.", "Epic: rare from ordinary enemies, common from dungeon and raid bosses.", "Legendary: very rare from enemies; bosses drop it more often on Heroic and Mythic."];
+const JSRC = [["world", "The open world", null], ["cellars", "Old Watchtower Cellars", "cellars"], ["library", "The Drowned Library", "library"], ["oath", "Hall of the First Oath", "oath"]];
+function armModeBar() { const m = [["journal", "Journal"], ["wardrobe", "Wardrobe"], ["sets", "Class sets"]]; return `<div class="ar-mode">${m.map(([k, n]) => `<button data-mode="${k}" class="${arMode === k ? "on" : ""}">${n}</button>`).join("")}</div>`; }
+function wdCell(slot, it, pend) { const a = it ? appOf(slot, it, pend) : null; return it ? (it.set ? it : lookItem(slot, a[0], a[1])) : null; }
+function renderWardrobe() {
+  const p = player, sl = wSlots(); if (!sl.includes(arSlot)) arSlot = sl[0]; armLook();
+  const cost = pendCost(), chg = pendChanged(), can = p.gold >= cost;
+  const outs = Object.keys(p.outfits);
+  $("arSub").textContent = `${p.cls} wardrobe · looks you have found are shared by every hero on your account`;
+  $("arTabs").innerHTML = armModeBar() + `<div class="wd-side"><h3>Options</h3><label class="wd-ck"><input type="checkbox" id="wdHH" ${arHide.head ? "checked" : ""}> Hide helm</label><label class="wd-ck"><input type="checkbox" id="wdHC" ${arHide.cloak ? "checked" : ""}> Hide cloak</label><h3>Outfits</h3><select id="wdOut"><option value="">Choose an outfit…</option>${outs.map(o => `<option value="${o}">${o}</option>`).join("")}</select><div class="wd-row"><input id="wdOutN" maxlength="14" placeholder="Outfit name"><button id="wdSave">Save</button><button id="wdDel">Delete</button></div><div class="wd-cost${can ? "" : " no"}">${chg ? `Cost: <b>${cost}</b> gold` : "No changes"}<small>You have ${p.gold} gold${!can ? " · not enough" : ""}</small></div><div class="wd-row"><button id="wdReset" ${chg ? "" : "disabled"}>Reset</button><button class="go" id="wdApply" ${chg && can ? "" : "disabled"}>Apply</button></div><small class="wd-note">Changing a slot's look costs gold. Going back to the item's own look is free. Set pieces keep their own look.</small></div>`;
+  const sq = s => { const it = player.equip[s], skin = skinIt(s), ch = JSON.stringify(arPend[s] || null) !== JSON.stringify(p.tm[s] || null); return `<button class="wd-sl${s === arSlot ? " on" : ""}${ch ? " chg" : ""}${!it ? " empty" : ""}${it && !skin ? " setp" : ""}" data-slot="${s}" title="${SLOTNAME[s]}${it && !skin ? " (set piece: keeps its own look)" : !it ? " (nothing equipped)" : ""}"><canvas width="64" height="64"></canvas><span>${SLOTNAME[s]}</span></button>`; };
+  const left = sl.filter(s => ["head", "chest", "legs"].includes(s)), right = sl.filter(s => !["head", "chest", "legs"].includes(s));
+  const it = skinIt(arSlot), key = wkOf(arSlot), cur = it ? appOf(arSlot, it, arPend) : null;
+  const pk = arPick && arPick.slot === arSlot ? arPick : cur ? { r: cur[0], v: cur[1] } : { r: arRarSel, v: 0 };
+  const chips = RAR.map((R, r) => { let n = 0; for (let v = 0; v < 5; v++) if (wHas(key, r, v)) n++; return `<button class="wd-chip${r === arRarSel ? " on" : ""}" data-r="${r}" style="--c:${R.c}">${R.n}<small>${n}/5</small></button>`; }).join("");
+  const cells = [0, 1, 2, 3, 4].map(v => { const has = wHas(key, arRarSel, v), on = cur && cur[0] === arRarSel && cur[1] === v, nat = it && it.rar === arRarSel && wLook(arSlot, it) === v; return `<button class="wd-c${has ? "" : " lock"}${on ? " on" : ""}${pk.r === arRarSel && pk.v === v ? " pk" : ""}" data-v="${v}"><canvas width="64" height="64"></canvas><span>${has ? lookItem(arSlot, arRarSel, v).name : "Not found yet"}</span>${nat ? "<i>Own look</i>" : ""}</button>`; }).join("");
+  const pi = lookItem(arSlot, pk.r, pk.v), has = wHas(key, pk.r, pk.v);
+  $("arMain").style.setProperty("--c", RCOL[pk.r]);
+  $("arMain").innerHTML = `<div class="wd"><div class="wd-model"><div class="wd-ring"><div class="wd-col">${left.map(sq).join("")}</div><div><canvas id="arChar" width="200" height="270"></canvas><div class="ar-turn"><button class="mini" id="arL" aria-label="Face left">◀</button><button class="mini" id="arR" aria-label="Face right">▶</button></div></div><div class="wd-col">${right.map(sq).join("")}</div></div></div>
+  <div class="wd-pick"><div class="wd-h">${wSlotName[arSlot]}</div>${it ? "" : `<div class="wd-warn">${player.equip[arSlot] ? "Set pieces keep their own look." : "Equip something in this slot to change its look."}</div>`}<div class="wd-chips">${chips}</div><div class="wd-grid${it ? "" : " off"}">${cells}</div>
+  <div class="wd-info"><div class="ar-name" style="font-size:20px">${has ? pi.name : "Not found yet"}</div><div class="ar-lore">${RAR[pk.r].n} · ${wSlotName[arSlot]}</div><div class="ar-how"><div><b>Source:</b> ${SRC_TXT[pk.r]}</div>${has ? "" : "<div>Find an item with this look and it joins your wardrobe for every hero.</div>"}<div><button class="mini" id="wdJr">Show in Journal</button></div></div></div></div></div>`;
+  const cv = $("arMain").querySelectorAll(".wd-sl canvas"), ss = [...left, ...right]; ss.forEach((s, i) => { const c = wdCell(s, player.equip[s], arPend); const g = cv[i].getContext("2d"); g.clearRect(0, 0, 64, 64); if (c) paintCell(cv[i], c); });
+  $("arMain").querySelectorAll(".wd-c canvas").forEach((c, v) => paintCell(c, lookItem(arSlot, arRarSel, v)));
+  $("arL").onclick = () => { arFace = -1; }; $("arR").onclick = () => { arFace = 1; };
+}
+function renderJournal() {
+  const p = player, sl = wSlots(); if (!sl.includes(jrSlot)) jrSlot = sl[0];
+  const src = JSRC.find(x => x[0] === jrSrc) || JSRC[0], boss = !!src[2], sets = armorySets().filter(x => x.dg === src[2]);
+  $("arSub").textContent = `Where every look comes from`;
+  $("arTabs").innerHTML = armModeBar() + JSRC.map(([k, n, dg]) => `<button class="ar-tab${k === jrSrc ? " on" : ""}" data-src="${k}" style="--c:#e0b84c"><b>${n}</b><span>${dg ? (DUNGEONS[dg].sub || "Instance") : "Everything outside the instances"}</span></button>`).join("");
+  let chance;
+  if (boss) { const w = [0, 0, 40, 45, 7.5], t = 92.5; chance = `Bosses here drop <b>Rare ${Math.round(40 / t * 100)}%</b>, <b>Epic ${Math.round(45 / t * 100)}%</b> or <b>Legendary ${Math.round(7.5 / t * 100)}%</b> gear on Normal. Heroic and Mythic shift the odds towards Epic and Legendary. Other enemies here drop the same as the open world.`; }
+  else chance = RAR.map((R, r) => `<b style="color:${R.c}">${R.n} ${r === 4 ? "0.3" : Math.round(R.w)}%</b>`).join(" · ") + `. Every look is random, so keep killing.`;
+  let setRows = "";
+  if (boss && sets.length) { const x = sets[0], S = SETS[x.id], own = armoryOwned(x.id); setRows = `<div class="ar-sec"><h3>Set piece · ${S.name}</h3><div class="ar-pieces">${SETSLOTS.map(s => { const st = own[s], b = x.kind === "raid" ? (Object.entries(RAIDSLOT).find(([, v]) => v === s) || [])[0] : null, bn = b && ENEMIES[b] ? ENEMIES[b].name : x.boss; return `<div class="ar-pc ${st ? "have" : "no"}"><span class="sl">${SLOTNAME[s]}</span><span><b>${S.names[s]}</b><small>Dropped by ${bn || "a boss"}</small></span><span class="st">${st ? (st === "eq" ? "Equipped" : "In your bags") : "Not found yet"}</span></div>`; }).join("")}</div></div>`; }
+  const rs = boss ? [2, 3, 4] : [0, 1, 2, 3, 4], key = wkOf(jrSlot);
+  const chips = sl.map(s => `<button class="wd-chip${s === jrSlot ? " on" : ""}" data-slot="${s}" style="--c:#e0b84c">${SLOTNAME[s]}</button>`).join("");
+  const rows = rs.map(r => `<div class="lk-sec"><h4 style="color:${RAR[r].c}">${RAR[r].n}</h4><div class="lk-row">${[0, 1, 2, 3, 4].map(v => { const has = wHas(key, r, v); return `<button class="lk jr-c${jrPick && jrPick.r === r && jrPick.v === v ? " on" : ""}" data-r="${r}" data-v="${v}"><canvas class="lkc" width="64" height="64"></canvas><span>${lookItem(jrSlot, r, v).name}</span><i class="${has ? "ok" : "new"}">${has ? "✓ In wardrobe" : "New look"}</i></button>`; }).join("")}</div></div>`).join("");
+  if (!jrPick) jrPick = { r: rs[rs.length - 1], v: 0 }; if (!rs.includes(jrPick.r)) jrPick = { r: rs[rs.length - 1], v: 0 };
+  tryLook(jrSlot, jrPick.r, jrPick.v);
+  $("arMain").style.setProperty("--c", RCOL[jrPick.r]);
+  $("arMain").innerHTML = `<div class="ar-top"><div><canvas id="arChar" width="200" height="270"></canvas><div class="ar-turn"><button class="mini" id="arL" aria-label="Face left">◀</button><button class="mini" id="arR" aria-label="Face right">▶</button></div></div><div class="ar-info"><div class="ar-name">${lookItem(jrSlot, jrPick.r, jrPick.v).name}</div><div class="ar-lore">${RAR[jrPick.r].n} · ${wSlotName[jrSlot]} · ${wHas(key, jrPick.r, jrPick.v) ? "already in your wardrobe" : "a new look for you"}</div><h3>${src[1]}</h3><div class="ar-how"><div>${chance}</div><div>Click a look to try it on. <button class="mini" id="jrOpen">Open in Wardrobe</button></div></div></div></div>${setRows}<div class="ar-sec"><h3>Looks that can drop here</h3><div class="wd-chips">${chips}</div>${rows}</div>`;
+  const cvs = $("arMain").querySelectorAll("canvas.lkc"); let n = 0; for (const r of rs) for (let v = 0; v < 5; v++) paintCell(cvs[n++], lookItem(jrSlot, r, v));
   $("arL").onclick = () => { arFace = -1; }; $("arR").onclick = () => { arFace = 1; };
 }
 function armorySets() {
@@ -6015,8 +6068,8 @@ function armorySets() {
   return o;
 }
 function armoryOwned(id) { const p = player, r = {}; for (const [sl, it] of Object.entries(p.equip)) if (it && it.set === id) r[it.slot] = "eq"; for (const it of p.bag) if (it && it.set === id && !r[it.slot]) r[it.slot] = "bag"; return r; }
-function renderArmory() {
-  const p = player; if (!p) return; if (arMode === "looks") { renderLooks(); return; } const L = armorySets(); if (arSel >= L.length) arSel = 0;
+function renderSets() {
+  const p = player; const L = armorySets(); if (arSel >= L.length) arSel = 0;
   $("arSub").textContent = `${p.cls} sets · what to work towards`;
   $("arTabs").innerHTML = armModeBar() + L.map((x, i) => { const S = SETS[x.id], own = armoryOwned(x.id), n = Object.keys(own).length, D = DUNGEONS[x.dg];
     return `<button class="ar-tab${i === arSel ? " on" : ""}" data-i="${i}" style="--c:${S.glow}"><b>${S.name}</b><span>${D.name}</span><span>${n} / 5 collected</span><div class="pg"><i style="width:${n * 20}%"></i></div></button>`; }).join("");
@@ -6031,20 +6084,45 @@ function renderArmory() {
   $("arMain").innerHTML = `<div class="ar-top"><div><canvas id="arChar" width="200" height="270"></canvas><div class="ar-turn"><button class="mini" id="arL" aria-label="Face left">◀</button><button class="mini" id="arR" aria-label="Face right">▶</button></div></div><div class="ar-info"><div class="ar-name">${S.name}</div><div class="ar-lore">${S.lore}</div><h3>How to get it</h3><div class="ar-how">${how}</div></div></div><div class="ar-sec"><h3>Pieces · ${x.rarity}, item level ${x.ilvl}+</h3><div class="ar-pieces">${rows}</div></div><div class="ar-sec"><h3>Set bonuses · ${cnt} of 5 worn</h3><div class="ar-bon">${bon}</div></div>`;
   $("arL").onclick = () => { arFace = -1; }; $("arR").onclick = () => { arFace = 1; };
 }
+function renderArmory() { if (!player) return; if (arMode === "wardrobe") renderWardrobe(); else if (arMode === "journal") renderJournal(); else renderSets(); }
 function armoryLoop() {
   if ($("armory").hidden || !player) { arRaf = 0; return; }
-  const cv = $("arChar"), x = cv && (arMode === "looks" ? { id: SETIDS[0] } : armorySets()[arSel]);
-  if (cv && x) { const g = cv.getContext("2d"), S = arMode === "looks" ? { glow: RCOL[arPrev ? arPrev.r : 4] } : SETS[x.id]; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 200, 270);
-    const gr = g.createRadialGradient(100, 235, 6, 100, 215, 150); gr.addColorStop(0, rgbaOf(S.glow, .35)); gr.addColorStop(1, rgbaOf(S.glow, 0)); g.fillStyle = gr; g.fillRect(0, 0, 200, 270);
+  const cv = $("arChar"), x = cv && (arMode === "sets" ? armorySets()[arSel] : { id: SETIDS[0] });
+  if (cv && x) { const g = cv.getContext("2d"), glow = arMode === "sets" ? SETS[x.id].glow : arMode === "journal" && jrPick ? RCOL[jrPick.r] : "#c9a24a"; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 200, 270);
+    const gr = g.createRadialGradient(100, 235, 6, 100, 215, 150); gr.addColorStop(0, rgbaOf(glow, .35)); gr.addColorStop(1, rgbaOf(glow, 0)); g.fillStyle = gr; g.fillRect(0, 0, 200, 270);
     g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(100, 246, 52, 12, 0, 0, 7); g.fill();
-    const L = arMode === "looks" && arPrevLook ? arPrevLook : setLookFromCode(buildLook(player.cls, player.app), (SETIDS.indexOf(x.id) + 1) * 32 + 31);
+    const L = arMode !== "sets" && arPrevLook ? arPrevLook : setLookFromCode(buildLook(player.cls, player.app), (SETIDS.indexOf(x.id) + 1) * 32 + 31);
     g.save(); g.translate(100, 244); g.scale(2.7, 2.7); drawHumanoid(g, 0, 0, L, { fx: arFace, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1, t: performance.now() / 1000 }); g.restore(); }
   arRaf = requestAnimationFrame(armoryLoop);
 }
-function toggleArmory() { if (!player) return; if ($("armory").hidden) { closeTalents(); closeShrine(); closeInv(); closeLoot(); renderArmory(); $("armory").hidden = false; if (!arRaf) armoryLoop(); } else closeArmory(); }
+function toggleArmory() { if (!player) return; if ($("armory").hidden) { closeTalents(); closeShrine(); closeInv(); closeLoot(); wScan(player); armInit(); renderArmory(); $("armory").hidden = false; if (!arRaf) armoryLoop(); } else closeArmory(); }
 function closeArmory() { $("armory").hidden = true; }
-function wireArmory() { $("arClose").addEventListener("click", closeArmory); $("armBtn").addEventListener("click", toggleArmory); $("arTabs").addEventListener("click", e => { const m = e.target.closest(".ar-mode button"); if (m) { arMode = m.dataset.mode; arPrev = null; renderArmory(); return; } const b = e.target.closest(".ar-tab"); if (!b) return; if (arMode === "looks") { arSlot = b.dataset.slot; arPrev = null; renderArmory(); } else { arSel = +b.dataset.i; renderArmory(); } });
-  $("arMain").addEventListener("click", e => { const b = e.target.closest(".lk"); if (b && arMode === "looks") { setArPrev(arSlot, +b.dataset.r, +b.dataset.v); renderArmory(); } }); }
+function wdApply() {
+  const p = player, cost = pendCost(); if (p.gold < cost) { log("You need " + cost + " gold to change your look.", "bad"); return; }
+  p.gold -= cost; p.tm = cleanTm(arPend); p.hide = { head: !!arHide.head, cloak: !!arHide.cloak }; p.look = gearLook(p); save();
+  log(cost ? `Your look has changed. (${cost} gold)` : "Your look has changed.", "loot"); try { paintPortrait($("pfPort"), { look: p.look }); } catch (e) { } renderArmory();
+}
+function wireArmory() { $("arClose").addEventListener("click", closeArmory); $("armBtn").addEventListener("click", toggleArmory);
+  $("arTabs").addEventListener("click", e => { const m = e.target.closest(".ar-mode button"); if (m) { arMode = m.dataset.mode; renderArmory(); return; }
+    const b = e.target.closest(".ar-tab"); if (b) { if (arMode === "journal") { jrSrc = b.dataset.src; jrPick = null; } else arSel = +b.dataset.i; renderArmory(); return; }
+    const id = e.target.id; if (arMode !== "wardrobe") return;
+    if (id === "wdApply") wdApply(); else if (id === "wdReset") { arPend = JSON.parse(JSON.stringify(player.tm)); arHide = { head: !!player.hide.head, cloak: !!player.hide.cloak }; renderArmory(); }
+    else if (id === "wdSave") { const n = $("wdOutN").value.replace(/[^\w \-']/g, "").trim().slice(0, 14); if (!n) return; if (!player.outfits[n] && Object.keys(player.outfits).length >= 6) { log("You can keep six outfits.", "bad"); return; } player.outfits[n] = { tm: cleanTm(arPend), hide: { head: !!arHide.head, cloak: !!arHide.cloak } }; save(); renderArmory(); $("wdOut").value = n; }
+    else if (id === "wdDel") { const n = $("wdOut").value; if (n && player.outfits[n]) { delete player.outfits[n]; save(); renderArmory(); } } });
+  $("arTabs").addEventListener("change", e => { if (arMode !== "wardrobe") return; const id = e.target.id;
+    if (id === "wdHH") { arHide.head = e.target.checked; renderArmory(); } else if (id === "wdHC") { arHide.cloak = e.target.checked; renderArmory(); }
+    else if (id === "wdOut") { const o = player.outfits[e.target.value]; if (o) { arPend = {}; for (const s of wSlots()) if (o.tm[s] && skinIt(s) && wHas(wkOf(s), o.tm[s][0], o.tm[s][1])) arPend[s] = o.tm[s].slice(); arHide = { head: !!o.hide.head, cloak: !!o.hide.cloak }; const v = e.target.value; renderArmory(); $("wdOut").value = v; } } });
+  $("arMain").addEventListener("click", e => { const t = e.target;
+    if (arMode === "wardrobe") {
+      const sq = t.closest(".wd-sl"); if (sq) { arSlot = sq.dataset.slot; arPick = null; const it = skinIt(arSlot); if (it) arRarSel = appOf(arSlot, it, arPend)[0]; renderArmory(); return; }
+      const ch = t.closest(".wd-chip"); if (ch) { arRarSel = +ch.dataset.r; arPick = null; renderArmory(); return; }
+      const c = t.closest(".wd-c"); if (c) { const v = +c.dataset.v, it = skinIt(arSlot); arPick = { slot: arSlot, r: arRarSel, v }; if (it && wHas(wkOf(arSlot), arRarSel, v)) { const n = nativeOf(arSlot, it); if (n[0] === arRarSel && n[1] === v) delete arPend[arSlot]; else arPend[arSlot] = [arRarSel, v]; } renderArmory(); return; }
+      if (t.id === "wdJr") { arMode = "journal"; jrSlot = arSlot; jrSrc = arRarSel >= 4 ? "oath" : "world"; jrPick = { r: arPick ? arPick.r : arRarSel, v: arPick ? arPick.v : 0 }; if (jrSrc === "oath" && jrPick.r < 2) jrPick.r = 4; renderArmory(); }
+    } else if (arMode === "journal") {
+      const ch = t.closest(".wd-chip"); if (ch) { jrSlot = ch.dataset.slot; jrPick = null; renderArmory(); return; }
+      const c = t.closest(".jr-c"); if (c) { jrPick = { r: +c.dataset.r, v: +c.dataset.v }; renderArmory(); return; }
+      if (t.id === "jrOpen" && jrPick) { arMode = "wardrobe"; arSlot = jrSlot; arRarSel = jrPick.r; arPick = { slot: jrSlot, r: jrPick.r, v: jrPick.v }; renderArmory(); }
+    } }); }
 
 // ---------------------------------------------------------------- loot window: kills leave a sack you click to open
 let lootCorpse = null;
@@ -6287,13 +6365,30 @@ function paintIcon(cv, kind, cls) {
 // ---------------------------------------------------------------- saving (this browser only)
 const SAVE_KEY = "ashen-realms-save-v1", SLOTS_KEY = "ashen-realms-chars-v2", MAX_CHARS = 5;
 let curSlot = 0, pendingSlot = 0;
+// ---- wardrobe: looks collected by the whole account (bit r*5+v per family and slot) ----
+let WARD = {};
+const WSLOTS = ["head", "chest", "legs", "boots", "cloak", "offhand"];
+const wLook = (slot, it) => slot === "chest" ? CHEST.look(it) : slot === "legs" || slot === "boots" ? LB.look(it) : ARM.look(it);
+const wFam = (slot, it) => slot === "head" ? ARM.fam(it) : slot === "chest" ? CHEST.fam(it) : slot === "legs" || slot === "boots" ? LB.fam(it) : "";
+function wKey(it) { if (!it || it.set || !WSLOTS.includes(it.slot)) return null; if (it.slot === "offhand" && !(it.vis && it.vis.type === "shield")) return null; return it.slot === "cloak" || it.slot === "offhand" ? it.slot : wFam(it.slot, it) + ":" + it.slot; }
+const wHas = (k, r, v) => !!(((WARD[k] | 0) >> (r * 5 + v)) & 1);
+function wAdd(it) { try { const k = wKey(it); if (!k || !(it.rar >= 0 && it.rar <= 4)) return false; const b = 1 << (it.rar * 5 + wLook(it.slot, it)); if ((WARD[k] | 0) & b) return false; WARD[k] = (WARD[k] | 0) | b; return true; } catch (e) { return false; } }
+function wScan(h) { let ch = false; if (!h) return false; for (const it of Object.values(h.equip || {})) if (it && wAdd(it)) ch = true; for (const it of h.bag || []) if (it && wAdd(it)) ch = true; return ch; }
+function wClean(w) { const o = {}; if (w && typeof w === "object") for (const k of Object.keys(w).slice(0, 40)) if (/^[a-z]{3,6}(:[a-z]{3,6})?$/.test(k)) o[k] = Math.max(0, Math.min(33554431, +w[k] | 0)); return o; }
+function wMerge(w) { w = wClean(w); for (const k in w) WARD[k] = (WARD[k] | 0) | w[k]; }
+function wardLoad() { try { const o = JSON.parse(localStorage.getItem(SLOTS_KEY) || "null"); WARD = o && o.ward ? wClean(o.ward) : {}; } catch (e) { WARD = {}; } }
+const pushBody = () => JSON.stringify({ slots: slotsRead().slots.concat(Object.keys(WARD).length ? [{ ward: WARD }] : []) });
+function storeSlots(sl) { const w = sl && sl[5] && sl[5].ward; if (w) wMerge(w); try { localStorage.setItem(SLOTS_KEY, JSON.stringify({ slots: (sl || []).slice(0, 5), ward: WARD })); } catch (e) { } }
+function cleanTm(t) { const o = {}; if (t && typeof t === "object") for (const k of WSLOTS) { const a = t[k]; if (Array.isArray(a) && a[0] >= 0 && a[0] <= 4 && a[1] >= 0 && a[1] <= 4) o[k] = [a[0] | 0, a[1] | 0]; } return o; }
+function cleanOutfits(x) { const o = {}; if (x && typeof x === "object") for (const k of Object.keys(x).slice(0, 6)) { const e = x[k]; if (e && typeof e === "object") o[String(k).slice(0, 14)] = { tm: cleanTm(e.tm), hide: { head: !!(e.hide && e.hide.head), cloak: !!(e.hide && e.hide.cloak) } }; } return o; }
+wardLoad();
 function slotsRead() {
   try { let o = JSON.parse(localStorage.getItem(SLOTS_KEY) || "null");
     if (!o || !Array.isArray(o.slots)) { o = { slots: [] }; const old = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); if (old && CLASSES[old.cls]) o.slots[0] = old; }
     const out = []; for (let i = 0; i < MAX_CHARS; i++) out.push(o.slots[i] && CLASSES[o.slots[i].cls] ? o.slots[i] : null); return { slots: out };
   } catch (e) { return { slots: [null, null, null, null, null] }; }
 }
-function slotsWrite(o) { try { localStorage.setItem(SLOTS_KEY, JSON.stringify(o)); } catch (e) { } pushSlots(); }
+function slotsWrite(o) { try { o.ward = WARD; localStorage.setItem(SLOTS_KEY, JSON.stringify(o)); } catch (e) { } pushSlots(); }
 // ---- accounts: heroes are kept on the server when you are logged in, and cached in this browser ----
 const AUTH_KEY = "ashen-auth-v1", GUEST_KEY = "ashen-guest-v1";
 let auth = null; try { auth = JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); } catch (e) { }
@@ -6308,15 +6403,15 @@ let pushT = 0, lastPushed = "";
 function dropAuth() { auth = null; try { localStorage.removeItem(AUTH_KEY); } catch (e) { } }
 function pushSlots(now) {
   if (!auth || !apiBase()) return; clearTimeout(pushT);
-  const go = () => { const body = JSON.stringify({ slots: slotsRead().slots }); if (body === lastPushed) return; lastPushed = body;
+  const go = () => { const body = pushBody(); if (body === lastPushed) return; lastPushed = body;
     fetch(apiBase() + "/api/slots", { method: "PUT", keepalive: body.length < 60000, headers: { "content-type": "application/json", authorization: "Bearer " + auth.token }, body })
       .then(r => { if (r.status === 401) dropAuth(); else if (!r.ok) lastPushed = ""; }).catch(() => { lastPushed = ""; }); };
   if (now) go(); else pushT = setTimeout(go, 1500);
 }
 addEventListener("pagehide", () => pushSlots(true));
-function save() { if (!player) return; try { const o = slotsRead(); o.slots[curSlot] = { cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, quest, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, guild: player.guild || null, pos: area === "world" ? (() => { const t = toTile(player.x, player.y); return [+t.i.toFixed(2), +t.j.toFixed(2)]; })() : ((o.slots[curSlot] || {}).pos || null), ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
+function save() { if (!player) return; try { wScan(player); const o = slotsRead(); o.slots[curSlot] = { tm: player.tm || {}, hide: player.hide || {}, outfits: player.outfits || {}, cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, quest, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, guild: player.guild || null, pos: area === "world" ? (() => { const t = toTile(player.x, player.y); return [+t.i.toFixed(2), +t.j.toFixed(2)]; })() : ((o.slots[curSlot] || {}).pos || null), ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
 let roSel = 0;
-const roLook = c => { const app = Object.assign(defaultApp(c.cls), c.app || {}); try { return gearLook({ cls: c.cls, app, equip: c.equip || {}, talents: c.talents || {}, level: c.level }); } catch (e) { return buildLook(c.cls, app); } };
+const roLook = c => { const app = Object.assign(defaultApp(c.cls), c.app || {}); try { return gearLook({ cls: c.cls, app, equip: c.equip || {}, talents: c.talents || {}, level: c.level, tm: cleanTm(c.tm), hide: c.hide || {} }); } catch (e) { return buildLook(c.cls, app); } };
 const roHero = () => slotsRead().slots[roSel] || null;
 function showCreator(back) {
   const o = slotsRead(); const e = o.slots.findIndex(x => !x); pendingSlot = e < 0 ? 0 : e;
@@ -6381,17 +6476,17 @@ async function doAuth() {
   $("lgGo").disabled = true; err("");
   try {
     const local = slotsRead().slots, hasLocal = local.some(Boolean);
-    const r = create ? await api("POST", "/api/register", { user: u, pass: p, slots: hasLocal ? local : undefined }) : await api("POST", "/api/login", { user: u, pass: p });
+    const r = create ? await api("POST", "/api/register", { user: u, pass: p, slots: hasLocal ? local.concat(Object.keys(WARD).length ? [{ ward: WARD }] : []) : undefined }) : await api("POST", "/api/login", { user: u, pass: p });
     auth = { user: r.user, token: r.token }; try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); localStorage.removeItem(GUEST_KEY); } catch (e) { }
     if (!r.slots.some(Boolean) && hasLocal) { lastPushed = ""; pushSlots(true); }
-    else { try { if (hasLocal) localStorage.setItem(SLOTS_KEY + "-backup", localStorage.getItem(SLOTS_KEY)); localStorage.setItem(SLOTS_KEY, JSON.stringify({ slots: r.slots })); } catch (e) { } lastPushed = JSON.stringify({ slots: slotsRead().slots }); }
+    else { try { if (hasLocal) localStorage.setItem(SLOTS_KEY + "-backup", localStorage.getItem(SLOTS_KEY)); } catch (e) { } storeSlots(r.slots); lastPushed = pushBody(); }
     $("lgPass").value = $("lgPass2").value = ""; showAcct(); showRoster();
   } catch (e) { err(e.message === "Failed to fetch" ? "Cannot reach the server. Check your connection, or play as a guest." : e.message); }
   $("lgGo").disabled = false;
 }
 async function initAuth() {
   if (!apiBase()) { showRoster(); return; }
-  if (auth) { try { const r = await api("GET", "/api/slots"); localStorage.setItem(SLOTS_KEY, JSON.stringify({ slots: r.slots })); lastPushed = JSON.stringify({ slots: slotsRead().slots }); showAcct(); showRoster(); return; }
+  if (auth) { try { const r = await api("GET", "/api/slots"); storeSlots(r.slots); lastPushed = pushBody(); showAcct(); showRoster(); return; }
     catch (e) { if (e.status === 401) dropAuth(); else { showAcct(); showRoster(); return; } } }
   let guest = false; try { guest = localStorage.getItem(GUEST_KEY) === "1"; } catch (e) { }
   if (guest) { showAcct(); showRoster(); } else showLogin("login");
@@ -6402,7 +6497,7 @@ function wireLogin() {
   $("login").addEventListener("click", e => { if (e.target.id === "lgSwap") showLogin(lgMode === "login" ? "create" : "login"); });
   $("lgGuest").addEventListener("click", () => { try { localStorage.setItem(GUEST_KEY, "1"); } catch (e) { } showAcct(); showRoster(); });
   $("acct").addEventListener("click", e => {
-    if (e.target.id === "acOut") { pushSlots(true); dropAuth(); try { localStorage.removeItem(SLOTS_KEY); } catch (er) { } lastPushed = ""; showLogin("login"); }
+    if (e.target.id === "acOut") { pushSlots(true); dropAuth(); WARD = {}; try { localStorage.removeItem(SLOTS_KEY); } catch (er) { } lastPushed = ""; showLogin("login"); }
     else if (e.target.id === "acIn") { try { localStorage.removeItem(GUEST_KEY); } catch (er) { } showLogin("login"); } });
 }
 function openPause() { paused = true; $("pause").hidden = false; for (const k in keys) keys[k] = false; mouse.down = false; $("pzNote").textContent = "Progress is saved automatically in this browser."; }
@@ -6440,7 +6535,7 @@ function buildSelect() {
 // ---------------------------------------------------------------- start & loop
 function start(cls, saved, app) {
   $("select").hidden = true; for (const id of ["pf", "rcol", "dock", "micro", "log"]) $(id).hidden = false;
-  { const a = Object.assign(defaultApp(cls), app || (saved && saved.app) || {}); a.name = cleanName(a.name); player = makePlayer(cls, saved, a); } player.gainXp = gainXp; player.pk = (saved && saved.pk) || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); player.guild = (saved && saved.guild && saved.guild.name) ? { name: String(saved.guild.name).slice(0, 20), rank: saved.guild.rank | 0 } : null; MP.guild = null; MP.gHello = false;
+  { const a = Object.assign(defaultApp(cls), app || (saved && saved.app) || {}); a.name = cleanName(a.name); player = makePlayer(cls, saved, a); } player.gainXp = gainXp; player.tm = cleanTm(saved && saved.tm); player.hide = { head: !!(saved && saved.hide && saved.hide.head), cloak: !!(saved && saved.hide && saved.hide.cloak) }; player.outfits = cleanOutfits(saved && saved.outfits); wScan(player); try { for (const h of slotsRead().slots) wScan(h); } catch (e) { } player.pk = (saved && saved.pk) || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); player.guild = (saved && saved.guild && saved.guild.name) ? { name: String(saved.guild.name).slice(0, 20), rank: saved.guild.rank | 0 } : null; MP.guild = null; MP.gHello = false;
   { const sq = saved && saved.quest; quest = sq && sq.i >= 0 && sq.i <= QUESTS.length && ["offer", "active", "ready", "done"].includes(sq.state) ? { i: sq.i, state: sq.state, n: sq.n | 0 } : { i: 0, state: "offer", n: 0 }; }
   cam.x = player.x; cam.y = player.y - 40;
   if (area !== "world") { area = "world"; useArea("world"); }
