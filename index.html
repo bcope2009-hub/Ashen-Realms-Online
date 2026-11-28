@@ -2807,6 +2807,12 @@ function wallImg(v) {
     for (let k = 0; k < 24; k++) { const a = R(), b = R(); g.fillStyle = R() < .5 ? "rgba(0,0,0,.12)" : "rgba(255,240,220,.08)"; g.fillRect((a - b) * 46, -h + (a + b) * 23 - 23, 4, 2); }
   });
 }
+function ironPostImg() { return painted("ironpost", 40, 100, 20, 88, (g) => { groundShadow(g, 9, 4); g.fillStyle = "#2a2622"; g.strokeStyle = "#0b0807"; g.lineWidth = 2; g.beginPath(); g.rect(-4, -66, 8, 66); g.fill(); g.stroke(); g.fillStyle = "#3a342e"; g.fillRect(-4, -66, 3, 66); g.fillStyle = "#2a2622"; g.beginPath(); g.moveTo(-5, -66); g.lineTo(0, -82); g.lineTo(5, -66); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = "#4a423a"; g.lineWidth = 2; for (const y of [-52, -34, -16]) { g.beginPath(); g.moveTo(-4, y); g.lineTo(4, y); g.stroke(); } g.fillStyle = "#ff7a2a"; g.beginPath(); g.arc(0, -82, 2, 0, 7); g.fill(); }); }
+function skullTotemImg() { return painted("skulltotem", 70, 130, 35, 118, (g) => { groundShadow(g, 14, 6); g.fillStyle = "#4a3624"; g.strokeStyle = "#0b0807"; g.lineWidth = 2; g.beginPath(); g.rect(-5, -76, 10, 76); g.fill(); g.stroke(); g.strokeStyle = "#2e2016"; for (const y of [-60, -44, -28, -12]) { g.beginPath(); g.moveTo(-5, y); g.lineTo(5, y + 3); g.stroke(); }
+  g.fillStyle = "#a0392a"; g.beginPath(); g.moveTo(5, -70); g.lineTo(18, -62); g.lineTo(10, -56); g.lineTo(16, -46); g.lineTo(5, -52); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "#d8d0c0"; g.lineWidth = 5; g.lineCap = "round"; g.beginPath(); g.moveTo(-9, -100); g.quadraticCurveTo(-18, -112, -12, -122); g.moveTo(9, -100); g.quadraticCurveTo(18, -112, 12, -122); g.stroke(); g.strokeStyle = "#0b0807"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-9, -100); g.quadraticCurveTo(-18, -112, -12, -122); g.moveTo(9, -100); g.quadraticCurveTo(18, -112, 12, -122); g.stroke(); g.lineCap = "butt";
+  g.fillStyle = "#e6dfcf"; g.lineWidth = 2; g.strokeStyle = "#0b0807"; g.beginPath(); g.ellipse(0, -90, 13, 14, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.rect(-7, -80, 14, 8); g.fill(); g.stroke(); g.fillStyle = "#0b0807"; g.beginPath(); g.ellipse(-5, -91, 3.5, 4.5, 0, 0, 7); g.ellipse(5, -91, 3.5, 4.5, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(0, -86); g.lineTo(-2, -82); g.lineTo(2, -82); g.closePath(); g.fill(); g.fillStyle = "#ff7a2a"; g.fillRect(-6, -92, 2, 2); g.fillRect(4, -92, 2, 2); g.beginPath(); for (const x of [-4, 0, 4]) { g.moveTo(x, -80); g.lineTo(x, -73); } g.stroke(); }); }
+function blankImg() { return painted("blank", 4, 4, 2, 2, () => { }); }
 function brazierImg() { return painted("brazier", 64, 100, 32, 88, (g) => {
   groundShadow(g, 18, 7);
   g.strokeStyle = "#2a2420"; g.lineWidth = 3; g.beginPath(); g.moveTo(-9, 0); g.lineTo(0, -40); g.lineTo(9, 0); g.stroke();
@@ -3173,7 +3179,7 @@ function buildWorld() {
   for (let j = 19; j <= 29; j++) { addProp(50, j + .5, palisadeImg(1), 0); addProp(69.9, j + .5, palisadeImg(1), 0); }
   for (let i = 50; i <= 69; i++) for (const j of [19, 29.9]) { if (j === 19 && i >= 55 && i <= 57) continue; const s = toScreen(i + .5, j); addBlocker(s.x, s.y, 46); }
   for (let j = 19; j <= 29; j++) for (const i of [50, 69.9]) { const s = toScreen(i, j + .5); addBlocker(s.x, s.y, 46); }
-  addProp(66.5, 26.5, houseImg(7, 1.4, 1.0, 66), 0); for (const [di, dj] of [[-.8, -.5], [.8, -.5], [-.8, .5], [.8, .5], [0, 0]]) { const s = toScreen(66.5 + di, 26.5 + dj); addBlocker(s.x, s.y, 56); }
+  addProp(67.2, 27.4, houseImg(7, 1.4, 1.0, 66), 0); for (const [di, dj] of [[-.8, -.5], [.8, -.5], [-.8, .5], [.8, .5], [0, 0]]) { const s = toScreen(67.2 + di, 27.4 + dj); addBlocker(s.x, s.y, 56); }
   for (let k = 0; k < 9; k++) { const ci = rr(52, 63), cj = rr(21, 28); if (Math.hypot(ci - 63, cj - 23) < 3) continue; addProp(ci, cj, crateImg(ri(0, 1)), 14); }
 
   // --- southern expansion: Hollowbrook hamlet, Southfields farmstead, Ashen Fen outpost
@@ -3204,10 +3210,12 @@ function buildWorld() {
   }
   // stair down to the Old Watchtower Cellars
   { const q = toScreen(5.9, 9.2); decals.push({ x: q.x, y: q.y - 56 - 165, type: "label", text: "Ember Hearth Inn" }); addProp(9.2, 22.3, wellImg(), 34); addProp(8.0, 23.2, crateImg(0), 16); addProp(10.3, 23.0, crateImg(1), 14); }
-  decals.push({ ...toScreen(63, 23), type: "stairs" });
-  for (const [i, j] of [[64.15, 21.85], [61.85, 24.15]]) addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } });
+  decals.push({ ...toScreen(63, 23), type: "pit" });
+  addProp(63, 23, blankImg(), 0, { fire: { h: -6, size: 2.0 } });
+  for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283 + .31; if (Math.abs(Math.atan2(Math.sin(a - .785), Math.cos(a - .785))) < .62) continue; addProp(63 + Math.cos(a) * 2.95, 23 + Math.sin(a) * 2.95, ironPostImg(), 9); }
+  for (const [i, j] of [[57.6, 21.0], [66.7, 20.3], [58.6, 26.3]]) { addProp(i, j, skullTotemImg(), 12); addProp(i + .9, j + .7, brazierImg(), 10, { fire: { h: 54, size: .8 } }); }
   addProp(58, 21.5, campfireImg(), 18, { fire: { h: 6, size: .9 } });
-  addProp(60.7, 21.4, shrineImg(), 26, { glow: true });
+  addProp(60.0, 21.0, shrineImg(), 26, { glow: true });
   addProp(86.2, 13.2, shrineImg(), 26, { glow: true });
   for (const [i, j] of [[54.5, 19.6], [58.5, 19.6]]) addProp(i, j, bannerImg(), 8);
   for (let k = 0; k < 10; k++) addProp(rr(44.5, 48.5), rr(22, 28), gravestoneImg(k % 2), 10);
@@ -6020,6 +6028,22 @@ function questMarker(x, y) {
   let ch = "!", col = "#ffd36b"; if (quest.state === "ready") ch = "?"; else if (quest.state === "active") { ch = "?"; col = "#8f8f8f"; }
   const by = y + Math.sin(gameT * 4) * 3; ctx.save(); ctx.textAlign = "center"; ctx.font = `700 28px "IM Fell English SC", Georgia, serif`; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.strokeText(ch, x, by); ctx.fillStyle = col; ctx.fillText(ch, x, by); ctx.restore();
 }
+function drawPit(d) {
+  const RX = HW * 1.414, RY = HH * 1.414, cx = d.x, cy = d.y, k2 = .7 + .3 * Math.sin(gameT * 2.5) + .08 * Math.sin(gameT * 7.3);
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(.72, .72); ctx.translate(-cx, -cy); ctx.lineWidth = 2; ctx.strokeStyle = "#1f1a16";
+  const ring = (r, dy, fill) => { ctx.beginPath(); ctx.ellipse(cx, cy + dy, r * RX, r * RY, 0, 0, 7); ctx.fillStyle = fill; ctx.fill(); ctx.stroke(); };
+  ring(3.6, 5, "rgba(8,5,3,.35)"); ring(3.35, 0, "#8a8070"); ring(3.05, 3, "#6a6258"); ring(2.7, 8, "#585048"); ring(2.3, 14, "#463f38"); ring(1.9, 21, "#332d28"); ring(1.5, 28, "#1f1a16"); ring(1.1, 35, "#0a0604");
+  // stone seams on the rim
+  ctx.strokeStyle = "rgba(20,12,8,.35)"; ctx.lineWidth = 1; for (let q = 0; q < 24; q++) { const a = q / 24 * 6.283; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 3.05 * RX, cy + 3 + Math.sin(a) * 3.05 * RY); ctx.lineTo(cx + Math.cos(a) * 3.35 * RX, cy + Math.sin(a) * 3.35 * RY); ctx.stroke(); }
+  // steps down into the pit on the south side
+  for (let k = 0; k < 5; k++) { const u = 3.3 - k * .42, y = cy + (u * 2 * HH * .5) + k * 6, w = (.62 - k * .04) * HW * 2; ctx.fillStyle = `rgb(${120 - k * 18},${108 - k * 16},${96 - k * 14})`; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - w, y); ctx.lineTo(cx + w, y); ctx.lineTo(cx + w * .92, y + 9); ctx.lineTo(cx - w * .92, y + 9); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  // fire glow from below
+  ctx.globalCompositeOperation = "lighter";
+  let gr = ctx.createRadialGradient(cx, cy + 30, 0, cx, cy + 30, 150); gr.addColorStop(0, `rgba(255,110,30,${.5 * k2})`); gr.addColorStop(.5, `rgba(255,70,10,${.2 * k2})`); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(cx, cy + 20, 150, 75, 0, 0, 7); ctx.fill();
+  gr = ctx.createRadialGradient(cx, cy + 36, 0, cx, cy + 36, 60); gr.addColorStop(0, `rgba(255,200,90,${.75 * k2})`); gr.addColorStop(1, "rgba(255,90,20,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(cx, cy + 36, 62, 31, 0, 0, 7); ctx.fill();
+  for (let q = 0; q < 14; q++) { const ph = (gameT * .45 + q * .137) % 1, a = q * 2.399, x = cx + Math.cos(a) * 34 * (1 - ph * .4) + Math.sin(gameT * 2 + q) * 6, y = cy + 34 - ph * 120; ctx.fillStyle = `rgba(255,${150 + q * 6},60,${.85 * (1 - ph)})`; ctx.fillRect(x, y, 2.4, 2.4); }
+  ctx.restore();
+}
 function drawStairs(d) {
   const P = (di, dj) => [d.x + (di - dj) * HW, d.y + (di + dj) * HH];
   const quad = (a, b, c, e, fill, stroke) => { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(e[0], e[1]); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); } };
@@ -6050,7 +6074,8 @@ function drawDecal(d, x0, y0, x1, y1) {
     for (const dj of [-.86, .86]) { const a = Q(.66, dj), b = Q(-.55, dj); ctx.strokeStyle = "#1a1410"; ctx.lineWidth = 3.4; ctx.setLineDash([5, 3]); ctx.beginPath(); ctx.moveTo(a[0], a[1] - 4); ctx.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 42, b[0], b[1] - 74); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = "#4a4038"; ctx.beginPath(); ctx.arc(a[0], a[1] - 4, 4, 0, 7); ctx.fill(); }
     return;
   }
-  if (d.type === "stairs") drawStairs(d);
+  if (d.type === "pit") drawPit(d);
+  else if (d.type === "stairs") drawStairs(d);
   else if (d.type === "shrine") { ctx.save(); ctx.fillStyle = "rgba(60,50,45,.8)"; ctx.beginPath(); ctx.ellipse(d.x, d.y, 70, 35, 0, 0, 7); ctx.fill(); ctx.strokeStyle = "rgba(210,190,150,.5)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(d.x, d.y, 58, 29, 0, 0, 7); ctx.stroke();
     ctx.globalCompositeOperation = "lighter"; const k = .7 + .3 * Math.sin(gameT * 2); ctx.strokeStyle = `rgba(255,150,60,${.35 * k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(d.x, d.y, 44, 22, 0, 0, 7); ctx.stroke();
     for (let k2 = 0; k2 < 8; k2++) { const a = k2 / 8 * 7 + gameT * .3; ctx.fillStyle = `rgba(255,170,80,${.4 * k})`; ctx.fillRect(d.x + Math.cos(a) * 51 - 2, d.y + Math.sin(a) * 25.5 - 1, 4, 2); } ctx.restore(); }
@@ -7663,13 +7688,13 @@ fireList = props.filter(p => p.fire);
 for (const id in NPCS) { const N = NPCS[id], q = toScreen(N.tile[0], N.tile[1]); N.x = q.x; N.y = q.y; N.t = 0; }
 { const s = toScreen(9.0, 16.9); maren.x = s.x; maren.y = s.y; const v = toScreen(10.3, 17.3); vendor.x = v.x; vendor.y = v.y; }
 buildMinimap();
-{ const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(5.9, 9.8), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.7, 21.4), shrine2: toScreen(86.2, 13.2), shrine3: toScreen(284.6, 121.4), stairs3: { ...toScreen(284.6, 121.4), label: "Enter the Hall of the First Oath", to: "oath", ti: 5.5, tj: 19 }, stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 13 } }); }
+{ const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(5.9, 9.8), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.0, 21.0), shrine2: toScreen(86.2, 13.2), shrine3: toScreen(284.6, 121.4), stairs3: { ...toScreen(284.6, 121.4), label: "Enter the Hall of the First Oath", to: "oath", ti: 5.5, tj: 19 }, stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 13 } }); }
 newAreaArrays(); MAP_W = LIB_W; MAP_H = LIB_H; buildLibrary(); fireList = props.filter(p => p.fire); buildMinimap();
 { const ls = toScreen(3.6, 15); AREAS.library = snapshotArea({ stairs: { x: ls.x, y: ls.y, label: "Climb back out of the Drowned Library", to: "world", ti: 85.0, tj: 14.8 } }); }
 newAreaArrays(); MAP_W = OATH_W; MAP_H = OATH_H; buildOath(); fireList = props.filter(p => p.fire); buildMinimap();
 { const os = toScreen(3.6, 19); AREAS.oath = snapshotArea({ stairs: { x: os.x, y: os.y, label: "Leave the Hall of the First Oath", to: "world", ti: 284, tj: 129 } }); }
 newAreaArrays(); MAP_W = CELLAR_W; MAP_H = CELLAR_H; buildCellars(); fireList = props.filter(p => p.fire); buildMinimap();
-{ const cs = toScreen(3.6, 13); AREAS.cellars = snapshotArea({ stairs: { x: cs.x, y: cs.y, label: "Climb back up to Thorne's Hold", to: "world", ti: 63, tj: 25 } }); }
+{ const cs = toScreen(3.6, 13); AREAS.cellars = snapshotArea({ stairs: { x: cs.x, y: cs.y, label: "Climb back up to Thorne's Hold", to: "world", ti: 64.2, tj: 26.2 } }); }
 newAreaArrays(); MAP_W = INN_W; MAP_H = INN_H; buildInn(); fireList = props.filter(p => p.fire); buildMinimap();
 AREAS.inn = snapshotArea({ doors: [{ ...toScreen(8.5, 9.9), label: "Leave the inn", to: "world", ti: 5.9, tj: 10.3 }] });
 useArea("world");
