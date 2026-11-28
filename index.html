@@ -877,19 +877,19 @@ const SETS = {
   vow: { cls: "Warrior", name: "Vowbreaker Warplate", col: "#2a3342", trim: "#9fe8ff", glow: "#6fdcff", types: { head: "horned", chest: "plate", legs: "plate", boots: "plate", cloak: "cloak" },
     names: { head: "Vowbreaker Greathelm", chest: "Vowbreaker Cuirass", legs: "Vowbreaker Greaves", boots: "Vowbreaker Sabatons", cloak: "Vowbreaker Warbanner" },
     lore: "Black steel, cold-forged and cut with oath-runes that burn the colour of frost.",
-    bon: [[2, { hpPct: .08 }, "+8% maximum health."], [4, { dr: .06, dmg: .06 }, "Take 6% less damage and deal 6% more."], [5, { wwTwice: 1, cdr: .15 }, "Whirlwind strikes twice and recharges 15% faster."]] },
+    bon: [[2, { hpPct: .1, dr: .04 }, "+10% maximum health and 4% less damage taken."], [4, { dr: .08, dmg: .08, slowHit: .25 }, "Take 8% less damage and deal 8% more. Your hits have a 25% chance to chill and slow the enemy for 3 sec."], [5, { wwTwice: 1, cdr: .2 }, "Whirlwind strikes twice and recharges 20% faster."]] },
   cin: { cls: "Mage", name: "Cinderlord's Regalia", col: "#3a1218", trim: "#ffb04a", glow: "#ff8a2a", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
     names: { head: "Cinderlord's Crown", chest: "Cinderlord's Robes", legs: "Cinderlord's Leggings", boots: "Cinderlord's Slippers", cloak: "Cinderlord's Embercloak" },
     lore: "Spun from the Forgemaster's last fire. The hem never stops smouldering.",
-    bon: [[2, { dmg: .06, crit: .04 }, "+6% damage and +4% critical strike chance."], [4, { burn: .3, splash: .2, healPow: .12 }, "Bolts burn for 30% of their damage and splash 20%. Healing is 12% stronger."], [5, { multibolt: 1, critDmg: .25 }, "Each cast fires two extra bolts. Critical hits deal 25% more."]] },
+    bon: [[2, { dmg: .08, crit: .05 }, "+8% damage and +5% critical strike chance."], [4, { burn: .4, splash: .25, ign: .15 }, "Bolts burn for 40% of their damage and splash 25%. Your hits also ignite enemies."], [5, { multibolt: 1, critDmg: .3 }, "Each cast fires two extra bolts. Critical hits deal 30% more."]] },
   win: { cls: "Ranger", name: "Wintervein Stalker's Garb", col: "#2d4a52", trim: "#c8f6ff", glow: "#7ffff0", types: { head: "hood", chest: "leather", legs: "leather", boots: "leather", cloak: "cloak" },
     names: { head: "Wintervein Antlered Hood", chest: "Wintervein Jerkin", legs: "Wintervein Leggings", boots: "Wintervein Treads", cloak: "Wintervein Mantle" },
     lore: "Cut from the pelt of something that hunted the mountain before the mountain had a name.",
-    bon: [[2, { crit: .05, speed: .04 }, "+5% critical strike chance and 4% movement speed."], [4, { dmg: .08, haste: .06, range: .15 }, "+8% damage, 6% faster attacks and arrows fly 15% further."], [5, { arrows: 2, pierce: 1, critDmg: .2 }, "Volley fires 2 extra arrows, arrows pierce one more enemy, and critical hits deal 20% more."]] },
+    bon: [[2, { crit: .06, speed: .05 }, "+6% critical strike chance and 5% movement speed."], [4, { dmg: .1, haste: .08, range: .15, slowHit: .3 }, "+10% damage, 8% faster attacks and arrows fly 15% further. Hits have a 30% chance to chill and slow."], [5, { arrows: 2, pierce: 1, critDmg: .25 }, "Volley fires 2 extra arrows, arrows pierce one more enemy, and critical hits deal 25% more."]] },
   vig: { cls: "Priest", name: "Vestments of the Last Vigil", col: "#efe6c8", trim: "#ffd24a", glow: "#fff0a0", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
     names: { head: "Vigil Mitre", chest: "Vigil Vestments", legs: "Vigil Leggings", boots: "Vigil Sandals", cloak: "Vigil Wingcloak" },
     lore: "Worn by those who kept the Beacon lit after everyone else had gone home.",
-    bon: [[2, { healPow: .1, hpPct: .05 }, "Healing is 10% stronger and +5% maximum health."], [4, { cdr: .1, scd: .1, leech: .03, dmg: .06 }, "Abilities recharge 10% faster. Heal for 3% of damage dealt and deal 6% more."], [5, { mendBlast: 2.5, mendShield: .2, haste: .06 }, "Holy Light also bursts outward for 2.5x your attack and shields you for 20% less damage. Cast 6% faster."]] },
+    bon: [[2, { healPow: .12, hpPct: .06 }, "Healing is 12% stronger and +6% maximum health."], [4, { cdr: .12, scd: .1, leech: .04, dmg: .08, tideWard: .12 }, "Abilities recharge 12% faster. Heal for 4% of damage dealt, deal 8% more, and Holy Light leaves a ward absorbing 12% of your maximum health."], [5, { mendBlast: 2.5, mendShield: .2, haste: .08 }, "Holy Light also bursts outward for 2.5x your attack and reduces damage taken. Cast 8% faster."]] },
 };
 // ---- dungeon sets: dropped by Garrick Thorne in the Old Watchtower Cellars (levels 8-10)
 const T5 = (a, b, c, d, e) => ({ head: a, chest: b, legs: c, boots: d, cloak: e });
@@ -938,6 +938,10 @@ Object.assign(SETS, {
     lore: "Black cloth heavy with brine, worn by scribes who chose to stay drowned. Their records are now your army.",
     bon: [[2, { minionHp: .12, dmg: .05 }, "Skeletons have 12% more health. +5% damage."], [4, { slowHit: .25, minionBlast: .4 }, "Skeleton and spell hits have a 25% chance to slow the enemy. Fallen skeletons burst for 40% of their damage."]] },
 });
+SETS.nec = { cls: "Necromancer", name: "Pactbound Cerements", col: "#1e1832", trim: "#e6dcc4", glow: "#a98bff", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
+  names: { head: "Pactbound Bonecrown", chest: "Pactbound Ribplate", legs: "Pactbound Leggings", boots: "Pactbound Treads", cloak: "Pactbound Pall" },
+  lore: "Sworn to the Pact and unsworn by death. The oath outlived the one who made it, and now it serves whoever can hold it.",
+  bon: [[2, { minionHp: .15, dmg: .08 }, "Skeletons have 15% more health. +8% damage."], [4, { minionCap: 1, minionDmg: .25, dr: .05 }, "Command one extra skeleton. Skeletons hit 25% harder. Take 5% less damage."], [5, { minionBlast: .6, minionHaste: .2, cdr: .12 }, "Fallen skeletons burst for 60% of their damage and skeletons attack 20% faster. Abilities recharge 12% faster."]] };
 const SETIDS = Object.keys(SETS), SETFOR = {}, GSETFOR = {}, LSETFOR = {}; for (const id of SETIDS) (SETS[id].dg === 2 ? LSETFOR : SETS[id].dg ? GSETFOR : SETFOR)[SETS[id].cls] = id;
 const setMapOf = d => d === 2 ? LSETFOR : d ? GSETFOR : SETFOR;
 function makeSetPiece(slot, ilvl, cls, rarBoost, dg) {
@@ -961,8 +965,92 @@ function setLookFromCode(L, code) {
   if (has(2)) L.pants = S.col; if (has(3)) L.boots = hshade(S.col, -.1); if (has(4)) L.cape = S.cape || S.col;
   return L;
 }
+const TIERFX = { vow: 1, cin: 1, win: 1, vig: 1, nec: 1 };
+function drawTierFx(ctx, L, front, st, sw, layer) {
+  const V = L.sv, id = V.id, S = SETS[id], t = st.t || 0, gl = S.glow, tr = S.trim, ra = a => rgbaOf(gl, a), OL = "rgba(14,10,8,.92)", f = sw * 2;
+  const add = fn => { ctx.save(); ctx.globalCompositeOperation = "lighter"; fn(); ctx.restore(); };
+  const poly = (pts, fill, stroke, lw) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
+  const orb = (x, y, r, a) => add(() => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, ra(a)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); });
+  const flame = (x, y, w, h, a) => add(() => { const g = ctx.createLinearGradient(0, y, 0, y - h); g.addColorStop(0, "rgba(255,245,200," + a + ")"); g.addColorStop(.5, ra(a * .8)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x - w * .6, y - h * .55, x + Math.sin(t * 9 + x) * 1.5, y - h); ctx.quadraticCurveTo(x + w * .6, y - h * .55, x + w, y); ctx.fill(); });
+  const full = V.n >= 5;
+  if (layer === "back") {
+    if (full) add(() => { const pu = .5 + .3 * Math.sin(t * 3); ctx.strokeStyle = ra(.35 + .25 * pu); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -1, 21, 7, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = ra(.18); ctx.beginPath(); ctx.ellipse(0, -1, 28, 10, 0, 0, 7); ctx.stroke(); });
+    if (!V.cloak) return;
+    if (id === "vow") { // frost-crystal wings and a tattered oath banner
+      for (const k of [-1, 1]) { ctx.save(); ctx.scale(k, 1);
+        poly([[6, -42], [20, -66], [17, -48], [29, -58], [20, -38], [32, -34], [14, -28]], "rgba(150,225,255,.55)", "rgba(210,246,255,.95)", 1.2);
+        poly([[6, -40], [15, -54], [14, -42], [22, -46], [12, -32]], "rgba(235,252,255,.45)"); ctx.restore(); }
+      poly([[-9, -39], [9, -39], [14 + f, -2], [9 + f, -9], [5 + f, 1], [0 + f, -8], [-5 + f, 1], [-9 + f, -9], [-14 + f, -2]], "#161c2a", OL);
+      add(() => { ctx.strokeStyle = ra(.85); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(0, -35); ctx.lineTo(0, -12); ctx.moveTo(-4, -26); ctx.lineTo(4, -21); ctx.moveTo(4, -26); ctx.lineTo(-4, -21); ctx.moveTo(-13 + f, -3); ctx.lineTo(-8 + f, -9); ctx.lineTo(-3 + f, 0); ctx.lineTo(2 + f, -8); ctx.lineTo(7 + f, 0); ctx.lineTo(12 + f, -4); ctx.stroke(); }); }
+    else if (id === "cin") { // flowing ember cape with a burning hem
+      poly([[-9, -39], [9, -39], [15 + f, -3], [8 + f, -7], [2 + f, 0], [-4 + f, -7], [-10 + f, 0], [-15 + f, -4]], "#3a1015", OL);
+      poly([[-5, -38], [5, -38], [8 + f, -6], [-8 + f, -6]], "rgba(150,40,30,.7)");
+      for (let k = 0; k < 6; k++) flame(-13 + k * 5.2 + f * (.5 + k * .08), -3, 2.6, 6 + Math.sin(t * 7 + k * 2) * 2.5, .85);
+      add(() => { ctx.strokeStyle = ra(.7); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-13 + f, -4); for (let k = 0; k < 7; k++) ctx.lineTo(-13 + k * 4.4 + f, -4 + (k % 2 ? -3 : 1)); ctx.stroke(); }); }
+    else if (id === "win") { // hanging pelt with frost fringe
+      poly([[-10, -40], [10, -40], [15 + f, -5], [10 + f, -9], [6 + f, -1], [0 + f, -8], [-6 + f, -1], [-10 + f, -9], [-15 + f, -5]], "#e6eef0", OL);
+      ctx.fillStyle = "#b8d4dc"; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.ellipse(-9 + k * 4.5 + f * .8, -8 + (k % 2) * 2, 2.6, 4, 0, 0, 7); ctx.fill(); }
+      ctx.strokeStyle = "rgba(120,160,175,.7)"; ctx.lineWidth = .8; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(-8 + k * 4, -36); ctx.lineTo(-10 + k * 5 + f, -10); ctx.stroke(); }
+      add(() => { ctx.strokeStyle = ra(.7); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-14 + f, -5); for (let k = 0; k < 6; k++) ctx.lineTo(-14 + k * 5.6 + f, -5 + (k % 2 ? -4 : 1)); ctx.stroke(); }); }
+    else if (id === "vig") { // two tiers of golden feathered wings
+      const fl = Math.sin(t * 2.2) * 2.2 + (st.moving ? sw * 2.5 : 0);
+      for (const k of [-1, 1]) { ctx.save(); ctx.scale(k, 1);
+        for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? "rgba(255,248,214,.95)" : "rgba(255,224,130,.95)"; ctx.strokeStyle = "rgba(180,130,30,.95)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(5, -41 + i * 1.5); ctx.quadraticCurveTo(22 + i * 5, -72 + i * 7 - fl, 41 + i * 3, -60 + i * 10 - fl); ctx.quadraticCurveTo(26 + i * 3, -46 + i * 6, 7, -30 + i * 2); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        ctx.restore(); }
+      orb(0, -38, 44, .35); }
+    else if (id === "nec") { // bone rib-crest and a soul-flame pall
+      for (const k of [-1, 1]) { ctx.save(); ctx.scale(k, 1); ctx.strokeStyle = "#e9e1cb"; ctx.lineCap = "round"; for (let i = 0; i < 4; i++) { ctx.lineWidth = 2.6 - i * .3; ctx.beginPath(); ctx.moveTo(4, -40 + i * 3); ctx.quadraticCurveTo(18 + i * 4, -62 + i * 5, 26 + i * 4, -42 + i * 9 - Math.sin(t * 2 + i) * 1.2); ctx.stroke(); } ctx.restore(); }
+      poly([[-9, -39], [9, -39], [14 + f, -3], [8 + f, -8], [3 + f, 1], [-3 + f, -8], [-9 + f, 1], [-14 + f, -4]], "#15102a", OL);
+      for (let k = 0; k < 5; k++) flame(-10 + k * 5 + f * .8, -2, 2.4, 7 + Math.sin(t * 6 + k) * 2.5, .8); }
+    return;
+  }
+  if (layer === "body") {
+    if (V.legs || V.boots) add(() => { for (const k of [-1, 1]) { const off = k * sw * 6; if (V.legs) { ctx.fillStyle = ra(.85); ctx.beginPath(); ctx.arc(k * 3.8 + off * .5, -12, 1.8, 0, 7); ctx.fill(); ctx.strokeStyle = ra(.6); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(k * 3.5, -19); ctx.lineTo(k * 4 + off, -5); ctx.stroke(); } if (V.boots) { ctx.strokeStyle = ra(.9); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(k * 4 + off - 3, -5); ctx.lineTo(k * 4 + off + 5, -5); ctx.stroke(); } } });
+    if (V.chest) {
+      if (id === "vow") { for (const k of [-1, 1]) { // layered pauldrons with icicle spikes
+        ctx.fillStyle = "#2c3548"; ctx.strokeStyle = tr; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(k * 12, -39, 8, 5.5, k * .35, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#3a465e"; ctx.beginPath(); ctx.ellipse(k * 13, -42, 6, 3.6, k * .35, 0, 7); ctx.fill(); ctx.stroke();
+        for (let i = 0; i < 3; i++) poly([[k * (9 + i * 3.6), -44 - i * .5], [k * (14 + i * 4.5), -57 - i * 3], [k * (13.5 + i * 3.6), -43]], "#bfeeff", OL, .9); }
+        poly([[-6, -38], [6, -38], [4, -30], [0, -27], [-4, -30]], "#222b3c", tr, 1.1);
+        add(() => { ctx.strokeStyle = ra(.95); ctx.lineWidth = 1.5; for (let a = 0; a < 3; a++) { const an = a * 1.047; ctx.beginPath(); ctx.moveTo(Math.cos(an) * 5, -33 + Math.sin(an) * 5); ctx.lineTo(-Math.cos(an) * 5, -33 - Math.sin(an) * 5); ctx.stroke(); } ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(0, -33, 1.7, 0, 7); ctx.fill(); ctx.strokeStyle = ra(.5); ctx.beginPath(); ctx.moveTo(-9, -21); ctx.lineTo(0, -17); ctx.lineTo(9, -21); ctx.stroke(); }); }
+      else if (id === "cin") { for (const k of [-1, 1]) { // brazier shoulders
+        ctx.fillStyle = "#c9972a"; ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(k * 7, -38); ctx.lineTo(k * 17, -38); ctx.lineTo(k * 15, -34); ctx.lineTo(k * 9, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
+        flame(k * 12, -38, 3.6, 12 + Math.sin(t * 8 + k) * 2.5, .95); flame(k * 10, -38, 2.2, 7 + Math.sin(t * 11 + k) * 2, .8); }
+        add(() => { ctx.strokeStyle = ra(.9); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-9, -39); ctx.quadraticCurveTo(0, -31, 9, -39); ctx.stroke(); ctx.strokeStyle = ra(.6); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, -36); ctx.lineTo(0, -9); ctx.stroke(); }); orb(0, -22, 7, .75); ctx.fillStyle = "#ffe2a0"; ctx.beginPath(); ctx.arc(0, -22, 2, 0, 7); ctx.fill(); }
+      else if (id === "win") { for (const k of [-1, 1]) { // fur mantle
+        for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? "#cfe0e4" : "#eef6f8"; ctx.strokeStyle = "rgba(60,80,90,.8)"; ctx.lineWidth = .8; ctx.beginPath(); ctx.ellipse(k * (8 + i * 3.2), -40 + i * 1.3, 5, 3.6, k * .5, 0, 7); ctx.fill(); ctx.stroke(); } }
+        ctx.fillStyle = "#f4fafb"; ctx.beginPath(); ctx.ellipse(0, -41, 10, 3.4, 0, 0, 7); ctx.fill();
+        ctx.strokeStyle = "#5a3a22"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-9, -40); ctx.lineTo(8, -21); ctx.stroke(); orb(0, -30, 6, .8); ctx.fillStyle = "#d6fbff"; ctx.beginPath(); ctx.arc(0, -30, 1.8, 0, 7); ctx.fill();
+        add(() => { ctx.strokeStyle = ra(.6); ctx.lineWidth = 1; for (const k of [-1, 1]) for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(k * (10 + i * 3), -37 + i); ctx.lineTo(k * (11 + i * 3), -33 + i); ctx.stroke(); } }); }
+      else if (id === "vig") { for (const k of [-1, 1]) { // sunburst pauldrons
+        add(() => { ctx.strokeStyle = ra(.9); ctx.lineWidth = 1.4; for (let r = 0; r < 10; r++) { const a = r / 10 * 6.283 + t * .6; ctx.beginPath(); ctx.moveTo(k * 12 + Math.cos(a) * 6, -39 + Math.sin(a) * 6); ctx.lineTo(k * 12 + Math.cos(a) * 11, -39 + Math.sin(a) * 11); ctx.stroke(); } });
+        ctx.fillStyle = "#ffd96a"; ctx.strokeStyle = "rgba(120,80,10,.95)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(k * 12, -39, 6, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fff6d0"; ctx.beginPath(); ctx.arc(k * 12, -39, 2.6, 0, 7); ctx.fill(); }
+        ctx.fillStyle = "#e9c25a"; ctx.strokeStyle = "rgba(120,80,10,.9)"; ctx.lineWidth = 1; ctx.fillRect(-2, -37, 4, 17); ctx.strokeRect(-2, -37, 4, 17); ctx.fillRect(-6, -34, 12, 3.4); ctx.strokeRect(-6, -34, 12, 3.4);
+        orb(0, -30, 8, .6); }
+      else if (id === "nec") { // rib plate and soul-fire skull shoulders
+        ctx.strokeStyle = "#ebe3cd"; ctx.lineCap = "round"; for (let i = 0; i < 4; i++) { ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(0, -36 + i * 3.6); ctx.quadraticCurveTo(-9 + i * .8, -37 + i * 3.8, -10 + i * 1.5, -33 + i * 3.8); ctx.moveTo(0, -36 + i * 3.6); ctx.quadraticCurveTo(9 - i * .8, -37 + i * 3.8, 10 - i * 1.5, -33 + i * 3.8); ctx.stroke(); }
+        ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -38); ctx.lineTo(0, -22); ctx.stroke(); orb(0, -29, 8, .85);
+        for (const k of [-1, 1]) { flame(k * 12, -43, 3.4, 11 + Math.sin(t * 7 + k) * 2.5, .9); ctx.fillStyle = "#efe7d2"; ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(k * 12, -39, 5.2, 4.8, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#1a1230"; ctx.beginPath(); ctx.arc(k * 12 - 1.8, -39.5, 1.3, 0, 7); ctx.arc(k * 12 + 1.8, -39.5, 1.3, 0, 7); ctx.fill(); add(() => { ctx.fillStyle = ra(.95); ctx.beginPath(); ctx.arc(k * 12 - 1.8, -39.5, .8, 0, 7); ctx.arc(k * 12 + 1.8, -39.5, .8, 0, 7); ctx.fill(); }); } }
+    }
+    return;
+  }
+  if (V.head) {
+    if (id === "vow") { ctx.fillStyle = "#222b3c"; ctx.strokeStyle = OL; ctx.lineWidth = 1; for (const x of [-6, -3, 0, 3, 6]) poly([[x - 1.8, -56], [x, -66 - (5 - Math.abs(x)) * 1.3], [x + 1.8, -56]], "#2b3650", OL, 1);
+      add(() => { if (front) { ctx.fillStyle = ra(1); ctx.fillRect(-6, -50.5, 13, 2.2); } ctx.strokeStyle = ra(.7); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(0, -62, 11, 3, 0, 0, 7); ctx.stroke(); }); }
+    else if (id === "cin") { flame(0, -61, 3.2, 14 + Math.sin(t * 8) * 3, .95); for (const k of [-1, 1]) { flame(k * 5, -61, 2.8, 10 + Math.sin(t * 9 + k) * 2.5, .9); flame(k * 9, -60, 2.2, 6 + Math.sin(t * 10 + k * 3) * 2, .8); }
+      ctx.strokeStyle = "#d9a83c"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -60, 10, 2.8, 0, 0, 7); ctx.stroke(); add(() => { ctx.strokeStyle = ra(.9); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, -60, 10, 2.8, 0, 0, 7); ctx.stroke(); if (front) { ctx.fillStyle = ra(.95); ctx.beginPath(); ctx.arc(3, -50, 1.5, 0, 7); ctx.arc(6.8, -50, 1.5, 0, 7); ctx.fill(); } }); }
+    else if (id === "win") { ctx.strokeStyle = "#eaf6f8"; ctx.lineCap = "round"; for (const k of [-1, 1]) { ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(k * 4, -57); ctx.quadraticCurveTo(k * 12, -63, k * 10, -76); ctx.stroke(); ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(k * 9.4, -66); ctx.lineTo(k * 17, -69); ctx.moveTo(k * 10.4, -72); ctx.lineTo(k * 15.5, -79); ctx.moveTo(k * 7, -61); ctx.lineTo(k * 12.5, -60); ctx.moveTo(k * 10, -76); ctx.lineTo(k * 9, -82); ctx.stroke(); }
+      add(() => { ctx.strokeStyle = ra(.7); ctx.lineWidth = 1; for (const k of [-1, 1]) for (const [x, y] of [[17, -69], [15.5, -79], [9, -82]]) { ctx.beginPath(); ctx.moveTo(k * x, y - 2); ctx.lineTo(k * x, y + 2); ctx.moveTo(k * x - 2, y); ctx.lineTo(k * x + 2, y); ctx.stroke(); } if (front) { ctx.fillStyle = ra(1); ctx.beginPath(); ctx.arc(3, -50, 1.7, 0, 7); ctx.arc(6.8, -50, 1.7, 0, 7); ctx.fill(); } }); }
+    else if (id === "vig") { ctx.fillStyle = "#f6edd2"; ctx.strokeStyle = "#c9972a"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-8, -56); ctx.lineTo(0, -80); ctx.lineTo(8, -56); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#ffd24a"; ctx.fillRect(-1.2, -75, 2.4, 10); ctx.fillRect(-4, -71, 8, 2.4);
+      add(() => { ctx.strokeStyle = ra(.95); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -84, 10, 3.2, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = ra(.4); ctx.lineWidth = 5; ctx.stroke(); for (let r = 0; r < 8; r++) { const a = r / 8 * 6.283 + t * .5; ctx.strokeStyle = ra(.5); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 12, -84 + Math.sin(a) * 4); ctx.lineTo(Math.cos(a) * 17, -84 + Math.sin(a) * 5.7); ctx.stroke(); } }); }
+    else if (id === "nec") { ctx.fillStyle = "#efe7d2"; ctx.strokeStyle = OL; ctx.lineWidth = 1; for (const [x, h] of [[-6, 7], [-3, 10], [0, 13], [3, 10], [6, 7]]) poly([[x - 1.7, -57], [x, -57 - h], [x + 1.7, -57]], "#efe7d2", OL, 1);
+      flame(0, -66, 3, 9 + Math.sin(t * 8) * 2.5, .9); add(() => { if (front) { ctx.fillStyle = ra(1); ctx.beginPath(); ctx.arc(3, -50, 1.8, 0, 7); ctx.arc(6.8, -50, 1.8, 0, 7); ctx.fill(); } }); }
+  }
+  if (full) add(() => { for (let k = 0; k < 6; k++) { const a = t * 1.5 + k * 1.047, r = 17 + Math.sin(t * 2 + k) * 2, x = Math.cos(a) * r, y = -30 + Math.sin(a) * r * .45 - Math.sin(t * 2 + k * 2) * 8;
+    if (id === "vow") { poly([[x, y - 3], [x + 1.6, y], [x, y + 3], [x - 1.6, y]], ra(.95)); } else { ctx.fillStyle = ra(.85); ctx.beginPath(); ctx.arc(x, y, 1.7, 0, 7); ctx.fill(); } } });
+}
 function drawSetFx(ctx, L, front, st, sw, layer) {
-  const V = L.sv; if (!V) return; const S = SETS[V.id]; if (!S) return; const t = st.t || 0, gl = S.glow, ra = a => rgbaOf(gl, a), id = V.id;
+  const V = L.sv; if (!V) return; const S = SETS[V.id]; if (!S) return; if (TIERFX[V.id]) { drawTierFx(ctx, L, front, st, sw, layer); return; } const t = st.t || 0, gl = S.glow, ra = a => rgbaOf(gl, a), id = V.id;
   const add = fn => { ctx.save(); ctx.globalCompositeOperation = "lighter"; fn(); ctx.restore(); };
   if (layer === "back") {
     if (V.n >= 5) add(() => { const pu = .5 + .3 * Math.sin(t * 3); ctx.strokeStyle = ra(.35 + .25 * pu); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -1, 19, 6.5, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = ra(.18); ctx.beginPath(); ctx.ellipse(0, -1, 25, 9, 0, 0, 7); ctx.stroke(); });
