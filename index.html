@@ -1974,6 +1974,16 @@ function tierSet(V) {
   return TIERSET[k] = o;
 }
 const setTier = (p, id) => { let t = 9; for (const sl of SETSLOTS) { const it = p.equip && p.equip[sl]; if (it && it.set === id) t = Math.min(t, it.tier | 0); } return t === 9 ? 0 : t; };
+const CLRTITLE = [null, { t: "Cellar Delver", c: "#9fd08a" }, { t: "Heroic Delver", c: "#6aa8ff" }, { t: "Mythic Conqueror", c: "#ff7a3a" }];
+function clrTitle(p) { const c = (p && p.clr) || {}; let b = -1; for (const k of [1, 2]) if (c[k] != null && c[k] >= 0 && (c[k] | 0) === c[k] && c[k] <= 2) b = Math.max(b, c[k]); return b + 1; }
+const EXCL = { garrick: { n: "Garrick's Kindled", dg: 1 }, archivist: { n: "Archivist's Inked", dg: 2 } };
+function makeExclusive(boss, ilvl, tier) {
+  const X = EXCL[boss]; if (!X || tier < 1) return null; const T = DTIER[tier], m = tier === 2 ? 1.5 : 1.25;
+  const it = makeItem("weapon", 4, ilvl + 2, player.cls); it.tier = tier; it.excl = boss;
+  for (const k of Object.keys(it.st)) it.st[k] = Math.round(it.st[k] * m * 1000) / 1000; it.st.attack = Math.round(it.st.attack);
+  const base = it.name; it.name = `${T.n} ${X.n} ${base.replace(/^The /, "")}`; it.lore = `Only the ${T.n} bosses guard this blade. ${tier === 2 ? "It burns like a forge." : "It glows with cold fire."}`;
+  it.vis.col2 = tier === 2 ? "#ff8a2a" : "#6aa8ff"; it.vis.glow = it.vis.col2; it.sell = (it.sell || 10) * 3; return it;
+}
 function makeSetPiece(slot, ilvl, cls, rarBoost, dg, tier) {
   const id = setMapOf(dg)[cls]; if (!id) return null; const S = SETS[id];
   const it = makeItem(slot, S.rar || 4, ilvl, cls, { type: S.types[slot], name: S.names[slot] });
@@ -5084,6 +5094,11 @@ function dropLoot(e) {
   if (e.boss) for (let k = 1; k < (instance ? BOSS_DROPS[instance.diff] : 2); k++) toss("gear", rollDrop(e));
   { const dgs = e.type === "garrick" ? 1 : e.type === "archivist" ? 2 : 0; if (dgs) { const sid = setMapOf(dgs)[player.cls], have = new Set([...Object.values(player.equip || {}), ...(player.bag || [])].filter(i => i && i.set === sid).map(i => i.slot)), free = SETSLOTS.filter(sl => !have.has(sl)), pool = free.length ? free : SETSLOTS;
     const n = rnd() < .25 ? 2 : 1; for (let k = 0; k < n; k++) { const pc = makeSetPiece(pick(pool), (dgs === 1 ? 11 : 21) + (e.ilvlBonus || 0), player.cls, 0, dgs, instance ? Math.max(0, DIFFS.indexOf(instance.diff)) : 0); if (pc) toss("gear", pc); } } }
+  { const dgs = e.type === "garrick" ? 1 : e.type === "archivist" ? 2 : 0, tr = instance ? Math.max(0, DIFFS.indexOf(instance.diff)) : 0;
+    if (dgs && instance) { player.clr = player.clr || {}; if ((player.clr[dgs] == null ? -1 : player.clr[dgs]) < tr || player.clr[dgs] == null) { const had = clrTitle(player); player.clr[dgs] = Math.max(tr, player.clr[dgs] == null ? 0 : player.clr[dgs]); if (clrTitle(player) > had) { log(`New title earned: <b>${CLRTITLE[clrTitle(player)].t}</b>`, "lvl"); floatText(player.x, player.y - 100, CLRTITLE[clrTitle(player)].t, CLRTITLE[clrTitle(player)].c, true); } save(); } }
+    if (dgs && tr > 0 && rnd() < .02) { const w = makeExclusive(e.type, (dgs === 1 ? 11 : 21) + (e.ilvlBonus || 0), tr); if (w) { toss("gear", w); log(`<b>${w.name}</b> drops!`, "lvl"); } }
+    if (dgs && tr === 2 && rnd() < .5) toss("gold", ri(8, 14) * e.level);
+    if (dgs && tr === 2 && rnd() < .2) { const pc = makeSetPiece(pick(SETSLOTS), (dgs === 1 ? 11 : 21) + (e.ilvlBonus || 0), player.cls, 0, dgs, 2); if (pc) toss("gear", pc); } }
   // quest items go straight into your quest counter, no need to open the corpse
   for (let k = items.length - 1; k >= 0; k--) if (items[k].kind === "brand" || items[k].kind === "qitem") { const it = items.splice(k, 1)[0]; try { collect(it); } catch (err) {} }
   if (items.length) loots.push({ kind: "corpse", items, x: e.x, y: e.y, z: 0, vz: 0, t: 0, name: e.name, boss: !!e.boss });
@@ -5977,9 +5992,9 @@ function drawLoot(l) {
   if (l.t > (l.kind === "corpse" ? 285 : 50) && Math.floor(l.t * 6) % 2) return;
   ctx.fillStyle = "rgba(10,6,3,.3)"; ctx.beginPath(); ctx.ellipse(l.x, l.y, 9, 4, 0, 0, 7); ctx.fill();
   ctx.save(); ctx.translate(l.x, y);
-  if (l.kind === "corpse") { let br = 0; for (const en of l.items) if (en.kind === "gear") br = Math.max(br, en.value.rar); const col = l.items.some(en => en.kind === "gear") ? RCOL[br] : "#f2c94c", k = .6 + .4 * Math.sin(l.t * 4);
-    ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = rgbaOf(col, .34 * k); ctx.beginPath(); ctx.ellipse(0, -6, 20, 13, 0, 0, 7); ctx.fill();
-    if (br >= 2) { const bg = ctx.createLinearGradient(0, -70, 0, 0); bg.addColorStop(0, rgbaOf(col, 0)); bg.addColorStop(1, rgbaOf(col, .5)); ctx.fillStyle = bg; ctx.fillRect(-4, -70, 8, 70); } ctx.globalCompositeOperation = "source-over";
+  if (l.kind === "corpse") { let br = 0; let bt = 0; for (const en of l.items) if (en.kind === "gear") { br = Math.max(br, en.value.rar); bt = Math.max(bt, en.value.tier | 0); } const col = bt ? DTIER[bt].c : l.items.some(en => en.kind === "gear") ? RCOL[br] : "#f2c94c", k = .6 + .4 * Math.sin(l.t * 4);
+    ctx.globalCompositeOperation = bt ? "source-over" : "lighter"; ctx.fillStyle = rgbaOf(col, (bt ? .6 : .34) * k); ctx.beginPath(); ctx.ellipse(0, -6, 20, 13, 0, 0, 7); ctx.fill();
+    if (br >= 2) { const bg = ctx.createLinearGradient(0, bt ? -100 : -70, 0, 0); bg.addColorStop(0, rgbaOf(col, 0)); bg.addColorStop(1, rgbaOf(col, bt ? .95 : .5)); ctx.fillStyle = bg; ctx.fillRect(bt ? -5 : -4, bt ? -100 : -70, bt ? 10 : 8, bt ? 100 : 70); } ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = "#5a3a22"; ctx.strokeStyle = "rgba(15,10,6,.9)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-9, -2); ctx.quadraticCurveTo(-12, -14, -4, -17); ctx.lineTo(4, -17); ctx.quadraticCurveTo(12, -14, 9, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#c9a24c"; ctx.fillRect(-5, -18, 10, 3); ctx.strokeRect(-5, -18, 10, 3);
     ctx.fillStyle = "#fff0c0"; ctx.font = `500 11px "Alegreya Sans", sans-serif`; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.8)"; const lb = l.boss ? l.name : "Loot"; ctx.strokeText(lb, 0, -24); ctx.fillText(lb, 0, -24); }
@@ -6168,7 +6183,7 @@ let hudCache = {};
 function updateHud() {
   const p = player; if (!p) return;
   const set = (id, v) => { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } };
-  { const sp = mainSpec(p); set("uName", p.name); set("uLevel", sp ? `${sp.name} ${p.cls}` : p.cls); set("uLvlBadge", String(p.level)); }
+  { const sp = mainSpec(p); set("uName", p.name); set("uLevel", (sp ? `${sp.name} ${p.cls}` : p.cls) + (clrTitle(p) ? " · " + CLRTITLE[clrTitle(p)].t : "")); set("uLvlBadge", String(p.level)); }
   $("hpFill").style.transform = `scaleX(${Math.max(0, p.hp / p.maxHp)})`; set("hpText", `${Math.ceil(p.hp)} / ${Math.round(p.maxHp)}`);
   $("xpFill").style.transform = `scaleX(${p.level >= MAX_LEVEL ? 1 : p.xp / xpForLevel(p.level)})`;
   set("xpText", p.level >= MAX_LEVEL ? `Level ${p.level} · maximum level` : `Level ${p.level} · ${p.xp} / ${xpForLevel(p.level)} XP`);
@@ -6748,7 +6763,7 @@ function pushSlots(now) {
   if (now) go(); else pushT = setTimeout(go, 1500);
 }
 addEventListener("pagehide", () => pushSlots(true));
-function save() { if (!player) return; try { wScan(player); const o = slotsRead(); o.slots[curSlot] = { tm: player.tm || {}, hide: player.hide || {}, outfits: player.outfits || {}, cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, quest, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, guild: player.guild || null, pos: area === "world" ? (() => { const t = toTile(player.x, player.y); return [+t.i.toFixed(2), +t.j.toFixed(2)]; })() : ((o.slots[curSlot] || {}).pos || null), ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
+function save() { if (!player) return; try { wScan(player); const o = slotsRead(); o.slots[curSlot] = { tm: player.tm || {}, hide: player.hide || {}, outfits: player.outfits || {}, cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, quest, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, clr: player.clr || {}, guild: player.guild || null, pos: area === "world" ? (() => { const t = toTile(player.x, player.y); return [+t.i.toFixed(2), +t.j.toFixed(2)]; })() : ((o.slots[curSlot] || {}).pos || null), ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
 let roSel = 0;
 const roLook = c => { const app = Object.assign(defaultApp(c.cls), c.app || {}); try { return gearLook({ cls: c.cls, app, equip: c.equip || {}, talents: c.talents || {}, level: c.level, tm: cleanTm(c.tm), hide: c.hide || {} }); } catch (e) { return buildLook(c.cls, app); } };
 const roHero = () => slotsRead().slots[roSel] || null;
@@ -6874,7 +6889,7 @@ function buildSelect() {
 // ---------------------------------------------------------------- start & loop
 function start(cls, saved, app) {
   $("select").hidden = true; for (const id of ["pf", "rcol", "dock", "micro", "log"]) $(id).hidden = false;
-  { const a = Object.assign(defaultApp(cls), app || (saved && saved.app) || {}); a.name = cleanName(a.name); player = makePlayer(cls, saved, a); } player.gainXp = gainXp; player.tm = cleanTm(saved && saved.tm); player.hide = { head: !!(saved && saved.hide && saved.hide.head), cloak: !!(saved && saved.hide && saved.hide.cloak) }; player.outfits = cleanOutfits(saved && saved.outfits); wScan(player); try { for (const h of slotsRead().slots) wScan(h); } catch (e) { } player.pk = (saved && saved.pk) || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); player.guild = (saved && saved.guild && saved.guild.name) ? { name: String(saved.guild.name).slice(0, 20), rank: saved.guild.rank | 0 } : null; MP.guild = null; MP.gHello = false;
+  { const a = Object.assign(defaultApp(cls), app || (saved && saved.app) || {}); a.name = cleanName(a.name); player = makePlayer(cls, saved, a); } player.gainXp = gainXp; player.tm = cleanTm(saved && saved.tm); player.hide = { head: !!(saved && saved.hide && saved.hide.head), cloak: !!(saved && saved.hide && saved.hide.cloak) }; player.outfits = cleanOutfits(saved && saved.outfits); wScan(player); try { for (const h of slotsRead().slots) wScan(h); } catch (e) { } player.pk = (saved && saved.pk) || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); player.clr = (saved && saved.clr && typeof saved.clr === "object") ? { 1: saved.clr[1] == null ? -1 : Math.max(-1, Math.min(2, saved.clr[1] | 0)), 2: saved.clr[2] == null ? -1 : Math.max(-1, Math.min(2, saved.clr[2] | 0)) } : {}; player.guild = (saved && saved.guild && saved.guild.name) ? { name: String(saved.guild.name).slice(0, 20), rank: saved.guild.rank | 0 } : null; MP.guild = null; MP.gHello = false;
   { const sq = saved && saved.quest; quest = sq && sq.i >= 0 && sq.i <= QUESTS.length && ["offer", "active", "ready", "done"].includes(sq.state) ? { i: sq.i, state: sq.state, n: sq.n | 0 } : { i: 0, state: "offer", n: 0 }; }
   cam.x = player.x; cam.y = player.y - 40;
   if (area !== "world") { area = "world"; useArea("world"); }
@@ -6956,7 +6971,7 @@ function mpApply(r, P) {
   if (isFinite(i) && isFinite(j)) { const q = toScreen(Math.max(0, Math.min(400, i)), Math.max(0, Math.min(200, j))); r.tx = q.x; r.ty = q.y; if (r.fresh) { r.x = q.x; r.y = q.y; r.fresh = false; } }
   if (Array.isArray(P.m)) { const old = r.mn || []; r.mn = P.m.slice(0, 10).map((q, k) => { if (!Array.isArray(q)) return null; const i = +q[0] / 10, j = +q[1] / 10; if (!isFinite(i) || !isFinite(j)) return null; const c = toScreen(Math.max(0, Math.min(400, i)), Math.max(0, Math.min(200, j)));
     const o = old[k] || { x: c.x, y: c.y, fx: 1, fy: 1, walk: 0, moving: false, t: Math.random() * 9 }; o.tx = c.x; o.ty = c.y; o.big = q[2] ? 1 : 0; o.hp = Math.max(0, Math.min(100, +q[3] | 0)); return o; }).filter(Boolean); } else r.mn = [];
-  r.guild = typeof P.gd === "string" ? P.gd.replace(/[^A-Za-z0-9 '\-]/g, "").slice(0, 20) : ""; r.fx = P.f === -1 ? -1 : 1; r.dead = P.d ? 1 : 0; r.h = P.h == null ? 100 : Math.max(0, Math.min(100, P.h | 0));
+  r.tt = Math.max(0, Math.min(3, P.tt | 0)); r.guild = typeof P.gd === "string" ? P.gd.replace(/[^A-Za-z0-9 '\-]/g, "").slice(0, 20) : ""; r.fx = P.f === -1 ? -1 : 1; r.dead = P.d ? 1 : 0; r.h = P.h == null ? 100 : Math.max(0, Math.min(100, P.h | 0));
   if (P.app && typeof P.app === "object" && r.cls) {
     const key = r.cls + JSON.stringify(P.app) + "|" + (P.s | 0) + JSON.stringify(P.gl || 0); r.s = P.s | 0;
     if (r.lookKey !== key) { try { const A = { name: r.name }; for (const k of ["skin", "hair", "hairColor", "beard", "mark", "eyes", "outfit", "helm"]) A[k] = Math.max(0, Math.min(7, +P.app[k] | 0)); { const L0 = buildLook(r.cls, A); applyGear(L0, P.gl); r.look = setLookFromCode(L0, r.s); } r.lookKey = key; } catch (e) { r.look = null; } }
@@ -7001,7 +7016,7 @@ function mpTick(dt) {
   if (!running || !player) { if (MP.live) { MP.live = false; MP.last = ""; MP.sentApp = ""; R.presence({ a: null }).catch(() => {}); } return; }
   MP.live = true; MP.acc += dt; if (MP.acc < .12) return; MP.acc = 0;
   const t = toTile(player.x, player.y), a = area === "world" || area === "inn" ? area : "dg";
-  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0, s: setCode(player), m: minions.length ? minions.filter(q => q.area === area).slice(0, 10).map(q => { const u = toTile(q.x, q.y); return [Math.round(u.i * 10), Math.round(u.j * 10), q.big ? 1 : 0, Math.max(0, Math.min(100, Math.round(q.hp / q.maxHp * 100)))]; }) : 0 };
+  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0, s: setCode(player), tt: clrTitle(player), m: minions.length ? minions.filter(q => q.area === area).slice(0, 10).map(q => { const u = toTile(q.x, q.y); return [Math.round(u.i * 10), Math.round(u.j * 10), q.big ? 1 : 0, Math.max(0, Math.min(100, Math.round(q.hp / q.maxHp * 100)))]; }) : 0 };
   const gl = gearSync(player), key = JSON.stringify(patch), ak = player.cls + JSON.stringify(player.app || {}) + JSON.stringify(gl);
   if (key === MP.last && ak === MP.sentApp) return; MP.last = key;
   if (ak !== MP.sentApp) { patch.app = player.app || {}; patch.gl = gl; MP.sentApp = ak; }
@@ -7469,6 +7484,7 @@ function drawRemote(o) {
   drawBody(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: -1, flash: 0, dead: 0, scale: 1.05, t: o.t });
   nameplate(o.x, o.y - 82, `${inMyParty(o.peer) ? "★ " : ""}${o.name} · ${o.level}`, inMyParty(o.peer) ? "#ffe08a" : (CLS_COL[o.cls] || "#9fe08f"), null);
   if (o.guild) nameplate(o.x, o.y - 96, "<" + o.guild + ">", "#6fe08a", null);
+  if (o.tt) nameplate(o.x, o.y - (o.guild ? 110 : 96), CLRTITLE[o.tt].t, CLRTITLE[o.tt].c, null);
   if (o.sayT > 0 && o.say) { ctx.save(); ctx.font = '600 15px "Alegreya Sans", sans-serif'; ctx.textAlign = "center"; const w = Math.min(260, ctx.measureText(o.say).width + 16); ctx.globalAlpha = Math.min(1, o.sayT); ctx.fillStyle = "rgba(14,10,8,.85)"; ctx.strokeStyle = "#c9a24c"; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(o.x - w / 2, o.y - 128, w, 24, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#f3e4c8"; ctx.fillText(o.say, o.x, o.y - 111, 244); ctx.restore(); }
 }
 
