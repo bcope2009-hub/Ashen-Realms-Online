@@ -134,6 +134,10 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 #log .quest { color: #9fd0ff; }
 #log .chat { color: #d6ecff; }
 #log .party { color: #9fe8a8; }
+#wmap { position: fixed; inset: 0; z-index: 60; background: rgba(8,6,5,.88); display: flex; flex-direction: column; align-items: center; pointer-events: auto; }
+#wmap[hidden] { display: none; }
+.wm-head { margin-top: 14px; font-family: var(--display); font-size: 24px; color: #ffd88a; } .wm-head em { font: 13px var(--body); color: var(--ash); margin-left: 12px; }
+#wmc { flex: 1; width: 100%; min-height: 0; }
 #partyWin { top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; pointer-events: auto; padding: 14px 16px; display: grid; gap: 10px; z-index: 5; background: #1b1511; border-color: #5a4630; }
 #partyWin h4 { margin: 4px 0 2px; font-family: var(--display); font-weight: 400; font-size: 17px; color: #f3d9b0; }
 #partyWin .prow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 5px 8px; background: #231b16; border: 1px solid #3a302a; border-radius: 5px; font-size: 14px; }
@@ -360,6 +364,7 @@ button.mini { all: unset; cursor: pointer; font-family: var(--body); font-size: 
 </div>
 <div class="hud panel" id="log" aria-live="polite" hidden></div>
 <div class="hud panel" id="partyWin" hidden></div>
+<div id="wmap" hidden><div class="wm-head">World Map <em>M or Esc to close</em></div><canvas id="wmc"></canvas></div>
 <div class="hud panel" id="pinvite" hidden></div>
 <div class="hud panel" id="tradeWin" hidden></div>
 <div class="hud panel" id="guildWin" hidden></div>
@@ -2733,6 +2738,25 @@ addEventListener("resize", resize);
 addEventListener("keydown", e => { if (document.activeElement && /^(trGold|gName|gMotd)$/.test(document.activeElement.id)) { if (e.code === "Enter" || e.code === "Escape") document.activeElement.blur(); return; } if (e.code === "Escape" && !$("guildWin").hidden && !e.repeat) { closeGuild(); e.preventDefault(); return; } if (e.code === "Escape" && MP.trade && !e.repeat) { mpTrade("cancel"); tradeEnd("Trade cancelled."); e.preventDefault(); return; } if (document.activeElement === $("chatIn")) { if (e.code === "Enter") { sendChat(); e.preventDefault(); } else if (e.code === "Escape") { closeChat(); e.preventDefault(); } return; } keys[e.code] = true; if (running && paused) { if (e.code === "Escape" && !e.repeat) closePause(); e.preventDefault(); return; } if (running && !e.repeat) { if (e.code === "KeyF") interact(); else if (e.code === "Enter") { openChat(); e.preventDefault(); } else if (e.code === "KeyP") toggleParty(); else if (e.code === "KeyG") toggleGuild(); else if (e.code === "KeyN" && document.activeElement !== $("ccName")) toggleTalents(); else if (e.code === "KeyH") startHearth(); else if (e.code === "Slash" || e.code === "F1") toggleHelp(); else if (e.code === "KeyI" || e.code === "KeyB") toggleInv(); else if (e.code === "Tab") cycleTarget();
     else if (/^Digit[0-9]$/.test(e.code)) castSlot((+e.code.slice(5) + 9) % 10);
     else if (e.code === "Escape") { if (talkOpen || !$("talents").hidden || !$("inv").hidden || !$("shrine").hidden || !$("vendor").hidden || !$("clear").hidden || !$("partyWin").hidden) { closeTalk(); closeTalents(); closeInv(); closeShrine(); closeVendor(); closeClear(); closeParty(); } else { target = null; openPause(); } } } if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && running) e.preventDefault(); });
+
+// ---------------------------------------------------------------- world map (M)
+function drawWorldMap() {
+  const cv = $("wmc"), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  cv.width = w * DPR; cv.height = h * DPR; const g = cv.getContext("2d"); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const wm = AREAS.world && AREAS.world.mini; if (!wm) { g.fillStyle = "#cdbfa6"; g.font = "18px sans-serif"; g.textAlign = "center"; g.fillText("No map here.", w / 2, h / 2); return; }
+  const { c, sc, off } = wm, k = Math.min((w - 40) / c.width, (h - 20) / c.height), ox = (w - c.width * k) / 2, oy = (h - c.height * k) / 2;
+  g.imageSmoothingEnabled = true; g.drawImage(c, ox, oy, c.width * k, c.height * k);
+  const P = (x, y) => [ox + (x + off) * sc * k, oy + (y * sc + 2) * k];
+  const tp = (i, j) => { const s = toScreen(i, j); return P(s.x, s.y); };
+  g.textAlign = "center"; g.font = "700 13px sans-serif"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.85)";
+  const places = [["Emberwatch", 6.5, 15.5], ["Thorne's Hold", 60, 24], ["Mirewatch Landing", 80, 16]].concat(FROST_HUBS.map(h => [h.name, h.i, h.j]));
+  for (const [n, i, j] of places) { const [x, y] = tp(i, j); g.fillStyle = "#ffd88a"; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.strokeText(n, x, y - 9); g.fillText(n, x, y - 9); }
+  if (area === "world" && player) { const [x, y] = P(player.x, player.y); g.fillStyle = "#fff"; g.strokeStyle = "#e8702a"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#fff"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.85)"; g.strokeText("You", x, y - 12); g.fillText("You", x, y - 12); }
+}
+function toggleWorldMap() { const el = $("wmap"); if (el.hidden) { el.hidden = false; drawWorldMap(); } else el.hidden = true; }
+addEventListener("keydown", e => { if (!running || paused || e.repeat) return; if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; if (e.code === "KeyM") { toggleWorldMap(); e.preventDefault(); } }, true);
+addEventListener("keydown", e => { if (e.code === "Escape" && !$("wmap").hidden) { $("wmap").hidden = true; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+addEventListener("resize", () => { if (!$("wmap").hidden) drawWorldMap(); });
 addEventListener("keyup", e => { keys[e.code] = false; });
 addEventListener("blur", () => { for (const k in keys) keys[k] = false; mouse.down = false; });
 canvas.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
