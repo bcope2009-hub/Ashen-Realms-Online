@@ -3025,10 +3025,10 @@ function build(take) {
   put(sprite("cart", 10.2, 19.0, .9, 1.4, 1.0, cartSetup), kf(10.2, 19.0, .9, 1.4));
   put(sprite("yardS", 2.2, 24.2, 2.6, 1.5, 1.2, yardSSetup), kf(2.2, 24.2, 2.6, 1.5));
   // outer walls (south, east, west of the lower ward)
-  for (const [a, b] of [[1, 4], [4, 5.2], [8.4, 10], [10, 12]]) put(sprite("sw" + a, a, 26, b - a, .5, 1.9, () => wallI(a, b, 26, 0, 1.4, .5, SAND)), b + 26.5);
+  for (const [a, b] of [[1, 4], [4, 5.0], [9.3, 10], [10, 12]]) put(sprite("sw" + a, a, 26, b - a, .5, 1.9, () => wallI(a, b, 26, 0, 1.4, .5, SAND)), b + 26.5);
   for (const [a, b] of [[5, 8.1], [8.1, 11.2], [11.2, 14.3], [17.7, 20.8], [20.8, 23.9], [23.9, 27]]) put(sprite("ew" + a, 11.5, a, .5, b - a, 1.9, () => wallJ(a, b, 11.5, 0, 1.4, .5, SAND)), 12 + b);
   for (const [a, b] of [[13.5, 17], [17, 20.5], [20.5, 24], [24, 27]]) put(sprite("ww" + a, 1, a, .5, b - a, 2.2, () => wallJ(a, b, 1, 0, 1.8, .5, SAND)), 1 + a);
-  for (const [i, j] of [[1.3, 26.2], [11.7, 26.2], [5.0, 26.2], [8.6, 26.2]]) put(sprite("tw" + i, i - 1, j - 1, 2, 2, 5, towerSetup(i, j), { t: 40 }), i + j);
+  for (const [i, j] of [[1.3, 26.2], [11.7, 26.2], [5.0, 26.2], [8.6, 26.2]]) put(sprite("tw" + i, i - 1, j - 1, 2, 2, 5, towerSetup(i, j), { t: 40 }), i + j + (i === 5.0 || i === 8.6 ? 1.3 : i === 1.3 ? 3.6 : 1.6));
   put(sprite("gS", 5.0, 25.8, 3.6, 1.0, 3.6, lintelSSetup), kf(5.0, 25.8, 3.6, 1.0));
   put(sprite("keep", 4.4, 5.2, 2.4, 2.4, 8.8, keepSetup, { t: 130 }), kf(4.4, 5.2, 2.4, 2.4));
   for (const [i, j] of [[5.05, 27.3], [7.95, 27.3], [5.05, 29.3], [7.95, 29.3]]) brazier(i, j, 0, .7);
