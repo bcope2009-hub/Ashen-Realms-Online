@@ -48,6 +48,9 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 
 /* ---- In-game HUD, World of Warcraft style ---- */
 .uf { width: 290px; padding: 6px 10px 8px 6px; display: flex; gap: 8px; align-items: center; background: linear-gradient(#2a211b, #17120f); border: 2px solid #5a4630; border-radius: 40px 8px 8px 40px; }
+#chill { top: calc(112px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); width: 210px; padding: 5px 8px 7px; font-size: 13px; color: #cfe8f6; pointer-events: none; }
+#chill i { display: block; margin-top: 3px; height: 6px; border-radius: 3px; background: linear-gradient(90deg,#9fd8ff,#e8f6ff); width: var(--c, 0%); box-shadow: 0 0 6px rgba(150,210,255,.6); }
+#chill.hot { color: #ffb0a0; } #chill.hot i { background: #ff7a5a; }
 #pf { top: calc(12px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); }
 #tf { top: calc(98px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); }
 .uf .port { position: relative; width: 66px; height: 66px; flex: none; }
@@ -335,6 +338,7 @@ button.mini { all: unset; cursor: pointer; font-family: var(--body); font-size: 
   <div class="port"><canvas class="pc" id="pfPort" width="132" height="132"></canvas><span class="lvlb" id="uLvlBadge">1</span></div>
   <div class="body"><div class="nm" id="uName"></div><div class="sub" id="uLevel"></div><div class="bar hp"><i id="hpFill"></i><span id="hpText"></span></div></div>
 </div>
+<div class="hud panel" id="chill" hidden><span id="chillTxt"></span><i></i></div>
 <div class="hud panel uf hostile" id="tf" hidden>
   <div class="port"><canvas class="pc" id="tfPort" width="132" height="132"></canvas><span class="lvlb" id="tLvl">1</span></div>
   <div class="body"><div class="nm" id="tName"></div><div class="sub" id="tSub"></div><div class="bar hp"><i id="tHpFill"></i><span id="tHpText"></span></div></div>
@@ -690,20 +694,21 @@ const EPILOGUE = "Act I is complete. East of Thorne's Hold the road runs out int
 //  Distances are measured "flat": the vertical axis counts double.
 // =====================================================================
 const TW = 128, TH = 64, HW = 64, HH = 32;
-let MAP_W = 140, MAP_H = 56; const SPAWN_TILE = [6.5, 15.5];
+let MAP_W = 300, MAP_H = 140; const WORLD_W0 = 140, WORLD_H0 = 56; const SPAWN_TILE = [6.5, 15.5];
 let area = "world", areaEnemies = { world: [], cellars: [] }, fade = null, instance = null, pendingInst = null;   // current area: "world" or "cellars"
 const toScreen = (i, j) => ({ x: (i - j) * HW, y: (i + j) * HH });
 const toTile = (x, y) => { const a = x / HW, b = y / HH; return { i: (a + b) / 2, j: (b - a) / 2 }; };
 const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, (by - ay) * 2);
 function step(dx, dy, amt) { const mx = dx, my = dy * 2, l = Math.hypot(mx, my); if (l < 1e-4) return { x: 0, y: 0 }; return { x: mx / l * amt, y: my / l * amt / 2 }; }
 function clampToMap(p) { const t = toTile(p.x, p.y); t.i = Math.max(1.2, Math.min(MAP_W - 1.2, t.i)); t.j = Math.max(1.2, Math.min(MAP_H - 1.2, t.j)); const s = toScreen(t.i, t.j); p.x = s.x; p.y = s.y; }
-const isSafe = (x, y) => { if (area === "inn") return true; if (area !== "world") return false; const t = toTile(x, y); return t.i < 12.6 || (t.i >= 73.5 && t.i <= 87.5 && t.j >= 10.5 && t.j <= 21.5); };
+const isSafe = (x, y) => { if (area === "inn") return true; if (area !== "world") return false; const t = toTile(x, y); return t.i < 12.6 || (t.i >= 73.5 && t.i <= 87.5 && t.j >= 10.5 && t.j <= 21.5) || frostSafe(t); };
 function zoneOf(x, y) {
   if (area === "library") return ["The Drowned Library", "Dungeon · Level 18 – 20"];
   if (area === "cellars") return ["Old Watchtower Cellars", "Dungeon · Level 6 – 10"];
   if (area === "inn") return ["Ember Hearth Inn", "Safe haven"];
   const t = toTile(x, y);
   if (t.i < 12.6) return ["Emberwatch Stronghold", "Safe haven"];
+  if (inFrost(t)) return frostZone(t);
   if (t.i >= 72) { if (t.i >= 73.5 && t.i <= 87.5 && t.j >= 10.5 && t.j <= 21.5) return ["Mirewatch Landing", "Safe haven"]; if (t.i < 90) return ["Hollow Marshes · Mirewatch Fens", "Level 10 – 12"]; if (t.i < 106) return ["Hollow Marshes · Weeping Reeds", "Level 11 – 15"]; if (t.i < 122) return ["Hollow Marshes · Sunken Cloisters", "Level 15 – 17"]; return ["Hollow Marshes · The Black Mere", "Level 17 – 20"]; }
   if (t.j > 33) { if (t.i < 31) return ["Hollowbrook", "Level 4 – 6"]; if (t.i < 44) return ["Brookside Thicket", "Level 5 – 7"]; return ["Ashen Fen", "Level 7 – 9"]; }
   if (t.j > 30 && t.i < 44) return ["Southfields", "Level 1 – 4"];
@@ -724,13 +729,126 @@ function shade(c, k) { const a = typeof c === "string" ? hex(c) : c; return rgb(
 function mkCanvas(w, h) { const c = document.createElement("canvas"); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; }
 
 // ---------------------------------------------------------------- biome map
-const B = { GRASS: 0, FIELD: 1, ROAD: 2, PLAZA: 3, FOREST: 4, SCORCH: 5, DIRT: 6, STONE: 7, VOID: 8, WATER: 9, WOOD: 10, MIRE: 11 };
-const BIOME_COL = [hex("#5d6b34"), hex("#7a6a3a"), hex("#77705f"), hex("#8a8172"), hex("#3c4a2a"), hex("#3a2c25"), hex("#6b5a44"), hex("#554d46"), hex("#17120f"), hex("#2b4a58"), hex("#6e4c2f"), hex("#46522f")];
+const B = { GRASS: 0, FIELD: 1, ROAD: 2, PLAZA: 3, FOREST: 4, SCORCH: 5, DIRT: 6, STONE: 7, VOID: 8, WATER: 9, WOOD: 10, MIRE: 11, SNOW: 12, ICE: 13, ROCK: 14, SNOWPATH: 15 };
+const BIOME_COL = [hex("#5d6b34"), hex("#7a6a3a"), hex("#77705f"), hex("#8a8172"), hex("#3c4a2a"), hex("#3a2c25"), hex("#6b5a44"), hex("#554d46"), hex("#17120f"), hex("#2b4a58"), hex("#6e4c2f"), hex("#46522f"), hex("#dfe9f0"), hex("#9cc6d6"), hex("#4a5058"), hex("#b9c3c9")];
 const ASH = hex("#8f8a84");
 let biome = [], ashLv = [];
+
+// ---------------------------------------------------------------- Frostveil Mountains (levels 20-30): data and terrain
+// The Frostveil region lies beyond the Rimegate at the far east end of the Hollow Marshes. It is a large, winding mountain
+// country: valleys joined by roads, a frozen lake, clan strongholds, and a long way between them.
+const FROST_I0 = 139;
+const FROST_HUBS = [
+  { id: "gate",  name: "The Rimegate",     i: 141.5, j: 15.8, safe: 3,  clear: 4 },
+  { id: "hold",  name: "Rimegate Hold",    i: 158,   j: 24,   safe: 11, clear: 13, ri: 156.5, rj: 24.5 },
+  { id: "raven", name: "Ravenmoor Watch",  i: 198,   j: 98,   safe: 8,  clear: 11, ri: 197, rj: 98.5 },
+  { id: "land",  name: "Glasmere Landing", i: 226,   j: 77,   safe: 8,  clear: 10, ri: 225, rj: 77.5 },
+  { id: "storm", name: "Stormhollow Hold", i: 258,   j: 33,   safe: 14, clear: 17, ri: 256.5, rj: 34 },
+  { id: "ice",   name: "Iceheart Camp",    i: 222,   j: 119,  safe: 8,  clear: 10, ri: 221, rj: 119.5 }
+];
+const FROST_EDGES = [
+  { w: 4.2, road: 1, pts: [[139, 15.8], [148, 17], [158, 24]] },
+  { w: 5,   road: 1, pts: [[158, 24], [163, 32], [168, 38], [174, 46], [180, 54]] },
+  { w: 5,   road: 1, pts: [[180, 54], [178, 63], [176, 72], [181, 81], [186, 88], [192, 94], [198, 98]] },
+  { w: 5,   road: 1, pts: [[198, 98], [206, 96], [214, 92], [220, 84], [226, 76], [231, 68], [236, 62]] },
+  { w: 5,   road: 1, pts: [[236, 62], [240, 54], [246, 46], [252, 40], [258, 32]] },
+  { w: 4,   road: 1, pts: [[180, 54], [190, 50], [200, 46], [210, 47], [220, 52], [228, 57], [236, 62]] },
+  { w: 4,   road: 1, pts: [[258, 32], [250, 24], [244, 20], [238, 18], [231, 22]] },
+  { w: 4,   road: 1, pts: [[198, 98], [192, 106], [186, 114], [178, 120], [170, 124], [162, 120]] },
+  { w: 5,   road: 1, pts: [[198, 98], [205, 106], [214, 112], [222, 119], [234, 126]] },
+  { w: 5,   road: 1, pts: [[258, 32], [268, 38], [276, 44], [283, 54], [286, 66], [283, 78], [280, 90], [285, 100], [290, 110], [284, 124]] },
+  { w: 4,   road: 0, pts: [[158, 24], [150, 32], [146, 42], [150, 52]] },
+  { w: 4,   road: 0, pts: [[176, 72], [166, 78], [158, 86]] },
+  { w: 3.5, road: 0, pts: [[214, 92], [222, 100], [228, 108]] },
+  { w: 4,   road: 0, pts: [[246, 46], [256, 56], [264, 62], [262, 70]] }
+];
+const FROST_ZONES = [
+  ["Rimegate Hold", "Level 20 – 21", 152, 22], ["Hollowfir Dell", "Level 20 – 22", 148, 44], ["Whitepine Hollow", "Level 21 – 23", 176, 54],
+  ["Ravenmoor Watch", "Level 23 – 25", 192, 94], ["Skald's Fall", "Level 22 – 24", 168, 120], ["Glasmere Reach", "Level 24 – 26", 232, 70],
+  ["Northrim Overlook", "Level 25 – 27", 260, 62], ["Frostmaw Pass", "Level 27 – 29", 240, 20], ["Stormhollow", "Level 26 – 28", 262, 34],
+  ["Iceheart Rift", "Level 28 – 30", 230, 122], ["The Oathlands", "Level 28 – 30", 285, 95], ["Frostveil Vale", "Level 22 – 25", 200, 60]
+];
+const inFrost = t => t.i >= FROST_I0 + 1;
+const frostSafe = t => inFrost(t) && FROST_HUBS.some(h => Math.hypot(t.i - h.i, t.j - h.j) < h.safe);
+function frostZone(t) {
+  if (FROST_HUBS.some(h => Math.hypot(t.i - h.i, t.j - h.j) < h.safe + 1)) { const h = FROST_HUBS.reduce((a, b) => Math.hypot(t.i - a.i, t.j - a.j) < Math.hypot(t.i - b.i, t.j - b.j) ? a : b); return [h.name, "Safe haven"]; }
+  let best = null, bd = 1e9; for (const z of FROST_ZONES) { const d = Math.hypot(t.i - z[2], t.j - z[3]); if (d < bd) { bd = d; best = z; } }
+  return ["Frostveil · " + best[0], best[1]];
+}
+Object.assign(ENEMIES, {
+  frostwolf: { name: "Frost Wolf", chill: 1, hp: 70, damage: 8, speed: 168, xp: 34, radius: 24, gear: 0.06, kind: "wolf", scale: 1.2, fur: "#dbe6ee" },
+  raider: { name: "Frostbound Raider", hp: 105, damage: 10, speed: 138, xp: 48, radius: 19, gear: 0.12, kind: "human",
+            look: { skin: "#c89a7e", tunic: "#5a6a7a", trim: "#dfe9f0", pants: "#38424a", boots: "#222a30", helm: "horned", armor: "#7a8a96", weapon: "axe", cape: "#cfd8dc" } },
+  revenant: { name: "Pass Revenant", hp: 160, damage: 11, speed: 124, xp: 66, radius: 22, gear: 0.16, kind: "human", scale: 1.12,
+              look: { skin: "#aab9c6", tunic: "#2a4a6a", trim: "#bfe6ff", pants: "#1e3246", boots: "#141f2a", helm: "plate", armor: "#6a86a0", weapon: "sword", shield: true, cape: "#22405e" } },
+  icewraith: { name: "Ice Wraith", chill: 1, hp: 120, damage: 14, speed: 142, xp: 84, radius: 19, gear: 0.15, kind: "human",
+               look: { skin: "#cfe6f5", tunic: "#4a7aa8", trim: "#e6f6ff", pants: "#2a4a6a", boots: "#1c3046", helm: "hood", hood: "#356a98", weapon: "dagger", robe: true } },
+  rimebrute: { name: "Rime Brute", chill: 1, hp: 240, damage: 15, speed: 118, xp: 100, radius: 28, gear: 0.20, kind: "human", scale: 1.45,
+               look: { skin: "#b6d2e0", tunic: "#4a5a64", trim: "#cfe6f0", pants: "#34424a", boots: "#222a30", helm: "none", eyes: "#6ad0ff", hair: { style: 3, color: "#e8f2f8" }, weapon: "axe" } },
+  rimefang: { name: "Rimefang the Alpha", chill: 1, hp: 760, damage: 16, speed: 175, xp: 900, radius: 40, gear: 1.0, kind: "wolf", boss: true, aggro: 450, scale: 2.1, fur: "#eef6fb" },
+  ulfgar: { name: "Ulfgar the Oathless", chill: 1, hp: 980, damage: 18, speed: 138, xp: 1500, radius: 38, gear: 1.0, kind: "human", boss: true, aggro: 450, scale: 1.8,
+            look: { skin: "#b9c9d6", tunic: "#3a4a60", trim: "#bfe6ff", pants: "#26303c", boots: "#1a222c", helm: "horned", armor: "#5a7088", weapon: "axe", cape: "#8ab4d8", eyes: "#6ad0ff" } }
+});
+SPAWNS.push(
+  { type: "frostwolf", tile: [166, 30],  r: 3, n: 4, lv: [20, 21], respawn: 22 }, { type: "frostwolf", tile: [151, 33],  r: 3, n: 5, lv: [20, 21], respawn: 22 },
+  { type: "frostwolf", tile: [146, 43],  r: 3, n: 5, lv: [20, 22], respawn: 22 }, { type: "rimefang",  tile: [150, 52],  r: 1, n: 1, lv: [24, 24], respawn: 300 },
+  { type: "frostwolf", tile: [172, 44],  r: 3, n: 5, lv: [21, 22], respawn: 22 }, { type: "raider",    tile: [184, 51],  r: 3, n: 5, lv: [22, 23], respawn: 25 },
+  { type: "frostwolf", tile: [172, 60],  r: 3, n: 5, lv: [22, 23], respawn: 22 }, { type: "frostwolf", tile: [190, 49],  r: 3, n: 5, lv: [22, 23], respawn: 22 },
+  { type: "frostwolf", tile: [176, 72],  r: 3, n: 5, lv: [22, 24], respawn: 22 }, { type: "revenant",  tile: [160, 85],  r: 3, n: 5, lv: [22, 24], respawn: 28 },
+  { type: "raider",    tile: [186, 88],  r: 3, n: 5, lv: [23, 24], respawn: 25 }, { type: "raider",    tile: [205, 45],  r: 3, n: 5, lv: [23, 24], respawn: 25 },
+  { type: "raider",    tile: [192, 91],  r: 3, n: 5, lv: [23, 25], respawn: 25 }, { type: "revenant",  tile: [205, 91],  r: 3, n: 5, lv: [24, 25], respawn: 28 },
+  { type: "revenant",  tile: [163, 120], r: 3, n: 6, lv: [22, 24], respawn: 28 }, { type: "revenant",  tile: [172, 123], r: 3, n: 5, lv: [23, 24], respawn: 28 },
+  { type: "frostwolf", tile: [186, 113], r: 3, n: 5, lv: [23, 24], respawn: 22 }, { type: "revenant",  tile: [215, 92],  r: 3, n: 5, lv: [24, 25], respawn: 28 },
+  { type: "frostwolf", tile: [220, 52],  r: 3, n: 5, lv: [24, 25], respawn: 22 }, { type: "frostwolf", tile: [221, 85],  r: 3, n: 5, lv: [24, 25], respawn: 22 },
+  { type: "raider",    tile: [225, 101], r: 3, n: 4, lv: [25, 26], respawn: 25 }, { type: "icewraith", tile: [233, 60],  r: 4, n: 5, lv: [25, 26], respawn: 30 },
+  { type: "icewraith", tile: [243, 70],  r: 4, n: 5, lv: [25, 26], respawn: 30 }, { type: "frostwolf", tile: [229, 68],  r: 3, n: 4, lv: [25, 26], respawn: 22 },
+  { type: "raider",    tile: [214, 112], r: 3, n: 5, lv: [25, 27], respawn: 25 }, { type: "raider",    tile: [258, 58],  r: 3, n: 5, lv: [25, 26], respawn: 25 },
+  { type: "rimebrute", tile: [262, 67],  r: 3, n: 4, lv: [26, 27], respawn: 32 }, { type: "raider",    tile: [246, 45],  r: 3, n: 5, lv: [26, 27], respawn: 25 },
+  { type: "raider",    tile: [244, 20],  r: 3, n: 6, lv: [27, 28], respawn: 25 }, { type: "rimebrute", tile: [236, 19],  r: 3, n: 3, lv: [28, 29], respawn: 32 },
+  { type: "icewraith", tile: [231, 23],  r: 3, n: 4, lv: [27, 28], respawn: 30 }, { type: "raider",    tile: [276, 45],  r: 3, n: 5, lv: [27, 28], respawn: 25 },
+  { type: "rimebrute", tile: [283, 55],  r: 3, n: 3, lv: [27, 28], respawn: 32 }, { type: "icewraith", tile: [286, 67],  r: 3, n: 4, lv: [28, 29], respawn: 30 },
+  { type: "icewraith", tile: [283, 79],  r: 3, n: 5, lv: [28, 30], respawn: 30 }, { type: "rimebrute", tile: [280, 91],  r: 3, n: 3, lv: [29, 30], respawn: 32 },
+  { type: "icewraith", tile: [285, 101], r: 3, n: 5, lv: [29, 30], respawn: 30 }, { type: "revenant",  tile: [290, 110], r: 3, n: 5, lv: [29, 30], respawn: 28 },
+  { type: "icewraith", tile: [283, 121], r: 4, n: 6, lv: [29, 30], respawn: 30 }, { type: "icewraith", tile: [231, 124], r: 4, n: 5, lv: [28, 30], respawn: 30 },
+  { type: "rimebrute", tile: [238, 128], r: 3, n: 3, lv: [28, 29], respawn: 32 }, { type: "ulfgar",    tile: [240, 124], r: 1, n: 1, lv: [29, 29], respawn: 360 }
+);
+
+// Terrain: everything beyond the old marshes starts as rock; valleys are carved along the roads and around the hubs.
+function buildFrostBiomes() {
+  const keep = Array.from({ length: MAP_W }, () => new Uint8Array(MAP_H));
+  const set = (i, j, b) => { i = Math.round(i); j = Math.round(j); if (i >= FROST_I0 + 1 && i < MAP_W - 2 && j >= 2 && j < MAP_H - 2) biome[i][j] = b; };
+  const disc = (ci, cj, r, b, k) => { const n = Math.ceil(r); for (let a = -n; a <= n; a++) for (let c = -n; c <= n; c++) if (a * a + c * c <= r * r) { set(ci + a, cj + c, b); if (k) { const x = Math.round(ci + a), y = Math.round(cj + c); if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) keep[x][y] = Math.max(keep[x][y], k); } } };
+  const walk = (E, pass, seed) => {
+    for (let s = 0; s < E.pts.length - 1; s++) {
+      const [x0, y0] = E.pts[s], [x1, y1] = E.pts[s + 1], L = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(L / .7), nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
+      for (let k = 0; k <= n; k++) {
+        const t = k / n, wig = Math.sin((s * 7 + t * L) * .33 + seed) * 1.4, x = x0 + (x1 - x0) * t + nx * wig, y = y0 + (y1 - y0) * t + ny * wig;
+        if (pass === 0) disc(x, y, E.w * (.82 + .28 * Math.sin((s * 5 + t * L) * .21 + seed * 2)), B.SNOW, 0);
+        else { disc(x, y, 2.6, B.SNOW, 1); if (E.road) disc(x, y, 1.15, B.SNOWPATH, 2); }
+      }
+    }
+  };
+  FROST_EDGES.forEach((E, n) => walk(E, 0, n * 1.7 + .5));
+  for (const h of FROST_HUBS) disc(h.i, h.j, h.clear, B.SNOW, 2);
+  // trampled plazas in the hubs
+  for (const h of FROST_HUBS) if (h.id !== "gate") disc(h.i, h.j, Math.min(5.5, h.clear * .42), B.SNOWPATH, 2);
+  // frozen lake
+  disc(238, 64, 15, B.SNOW, 1); disc(238, 64, 10.5, B.ICE, 2); disc(244, 69, 7, B.ICE, 2); disc(232, 59, 6.5, B.ICE, 2); disc(246, 60, 5, B.ICE, 2);
+  // Iceheart Rift: a large shelf of old ice
+  disc(234, 126, 9, B.SNOW, 1); disc(236, 125, 6, B.ICE, 2);
+  FROST_EDGES.forEach((E, n) => walk(E, 1, n * 1.7 + .5));
+  // rock outcrops inside the valleys, kept off the roads
+  const nz = (i, j) => Math.sin(i * .31 + 1.3) + Math.cos(j * .37) + Math.sin((i + j) * .17 + 2) + Math.cos((i - j) * .23);
+  for (let i = FROST_I0 + 1; i < MAP_W - 2; i++) for (let j = 2; j < MAP_H - 2; j++) if (biome[i][j] === B.SNOW && !keep[i][j] && nz(i, j) > 2.2) biome[i][j] = B.ROCK;
+  // the old marsh's east edge opens onto the Rimegate corridor
+  for (let i = FROST_I0 + 1; i < FROST_I0 + 4; i++) for (let j = 14; j <= 17; j++) { if (biome[i][j] === B.ROCK) biome[i][j] = B.SNOWPATH; keep[i][j] = 2; }
+  FROST_KEEP = keep;
+}
+let FROST_KEEP = null;
+
 const inMoat = (i, j) => (i === 12 && j >= 3 && j <= 27) || ((j === 3 || j === 27) && i <= 12) || (i === 0 && j >= 3 && j <= 27);
 function marshWater(i, j) {
-  if (i < 76 || Math.abs(j - 15.5) < 2.6 || j < 2 || j > MAP_H - 3) return false;
+  if (i < 76 || Math.abs(j - 15.5) < 2.6 || j < 2 || j > WORLD_H0 - 3) return false;
   for (const id in NPCS) { const t = NPCS[id].tile; if (t[0] >= 72 && Math.hypot(t[0] - i, t[1] - j) < 5) return false; }
   if (SPAWNS.some(g => g.tile[0] >= 72 && Math.hypot(g.tile[0] - i, g.tile[1] - j) < 5.5)) return false;
   return Math.sin(i * .21 + 1) + Math.cos(j * .27) + Math.sin((i + j) * .09 + 2) + Math.cos((i - j) * .13) > 1.75;
@@ -740,6 +858,7 @@ function buildBiomes() {
   for (let i = 0; i < MAP_W; i++) {
     biome[i] = []; ashLv[i] = [];
     for (let j = 0; j < MAP_H; j++) {
+      if (i >= WORLD_W0 || j >= WORLD_H0) { biome[i][j] = B.ROCK; ashLv[i][j] = 0; continue; }
       let b = B.GRASS;
       const road = ((j === 15 || j === 16) && i >= 2) || (i === 20 && j >= 17 && j <= 41) || ((j === 40 || j === 41) && i >= 12 && i <= 54);
       if (i < 11) { if (Math.hypot(i - 6.5, (j - 15.5) * 0.8) < 4.4) b = B.PLAZA; }
@@ -755,6 +874,7 @@ function buildBiomes() {
       ashLv[i][j] = i >= 72 ? 1 : Math.max(0, Math.min(4, Math.floor((i - 10) / 11 + R() * .8)));
     }
   }
+  buildFrostBiomes();
 }
 function inFields(i, j) { return ((i >= 13 && i <= 19) || (i >= 21 && i <= 27)) && ((j >= 4 && j <= 12) || (j >= 19 && j <= 27)); }
 
@@ -808,6 +928,18 @@ function tileImage(b, ash, v) {
     for (let k = 0; k < 7; k++) { g.fillStyle = rgb([255, 120 + R() * 60, 30], .55 + R() * .4); g.fillRect(R() * TW, R() * TH, 1.6, 1.6); }
   } else if (b === B.DIRT) {
     for (let k = 0; k < 16; k++) { g.fillStyle = rgb(mix(base, [30, 25, 20], .3)); g.beginPath(); g.ellipse(R() * TW, R() * TH, 2 + R() * 2, 1 + R(), 0, 0, 7); g.fill(); }
+  } else if (b === B.SNOW || b === B.SNOWPATH) {
+    const sg = g.createLinearGradient(0, 0, TW, TH); sg.addColorStop(0, b === B.SNOW ? "#e6eef4" : "#c4ced4"); sg.addColorStop(1, b === B.SNOW ? "#cdd9e2" : "#aab6bd"); g.fillStyle = sg; g.fillRect(-2, -2, TW + 4, TH + 4);
+    for (let k = 0; k < 10; k++) { g.fillStyle = `rgba(${b === B.SNOW ? "255,255,255" : "120,130,138"},${.2 + R() * .3})`; g.beginPath(); g.ellipse(R() * TW, R() * TH, 4 + R() * 9, 1 + R() * 2, 0, 0, 7); g.fill(); }
+    for (let k = 0; k < 6; k++) { g.fillStyle = "rgba(150,170,190,.28)"; g.fillRect(R() * TW, R() * TH, 3 + R() * 5, 1); }
+    if (b === B.SNOWPATH) for (let k = 0; k < 8; k++) { g.fillStyle = "rgba(70,60,52,.3)"; g.beginPath(); g.ellipse(R() * TW, R() * TH, 2 + R() * 2.5, 1 + R(), 0, 0, 7); g.fill(); }
+  } else if (b === B.ICE) {
+    const ig = g.createLinearGradient(0, 0, TW, TH); ig.addColorStop(0, "#a9d4e4"); ig.addColorStop(.5, "#8dc0d4"); ig.addColorStop(1, "#78aac2"); g.fillStyle = ig; g.fillRect(-2, -2, TW + 4, TH + 4);
+    g.strokeStyle = "rgba(235,248,255,.55)"; g.lineWidth = 1; for (let k = 0; k < 5; k++) { let x = R() * TW, y = R() * TH; g.beginPath(); g.moveTo(x, y); for (let s = 0; s < 3; s++) { x += (R() - .5) * 26; y += (R() - .5) * 12; g.lineTo(x, y); } g.stroke(); }
+    for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(255,255,255,${.1 + R() * .2})`; g.fillRect(R() * TW, R() * TH, 4 + R() * 8, 1); }
+  } else if (b === B.ROCK) {
+    g.fillStyle = "#4a5058"; g.fillRect(-2, -2, TW + 4, TH + 4);
+    for (let k = 0; k < 12; k++) { g.fillStyle = `rgba(${R() < .5 ? "20,24,30" : "200,212,224"},${.1 + R() * .15})`; g.beginPath(); g.ellipse(R() * TW, R() * TH, 4 + R() * 10, 2 + R() * 4, 0, 0, 7); g.fill(); }
   }
   // fallen ash flakes
   for (let k = 0; k < ash * 30; k++) { g.fillStyle = rgb([200, 196, 190], .35 + R() * .3); g.fillRect(R() * TW, R() * TH, 1.4, 1.4); }
@@ -1096,10 +1228,10 @@ function buildWorld() {
   for (const id of ["gunnar", "sera", "rhoan"]) { const t = NPCS[id].tile; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) take(t[0] + a, t[1] + b); }
   for (const [ci, cj, r] of [[19, 39, 8], [28, 39, 4], [47, 39, 6], [31, 14, 3], [22.5, 14, 2], [4.6, 19.4, 1]]) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) take(ci + a, cj + b);
   // --- scatter per zone
-  for (let i = 1; i < MAP_W - 1; i++) for (let j = 1; j < MAP_H - 1; j++) {
+  for (let i = 1; i < WORLD_W0 - 1; i++) for (let j = 1; j < WORLD_H0 - 1; j++) {
     if (!free(i, j)) continue;
     const ci = i + .2 + R() * .6, cj = j + .2 + R() * .6, ash = ashLv[i][j];
-    const edge = j < 3 || j > MAP_H - 4 || i < 2 || i > MAP_W - 3;
+    const edge = j < 3 || j > WORLD_H0 - 4 || i < 2 || i > WORLD_W0 - 3;
     const nearRoad = Math.abs(j - 15.5) < 2.2;
     let r = R();
     if (edge) { if (r < .75) { addProp(ci, cj, i > 44 ? deadTreeImg(ri(0, 3)) : (r < .35 ? pineImg(ri(0, 1)) : treeImg(ri(0, 3), ash)), 26); take(i, j); } continue; }
@@ -1764,6 +1896,158 @@ function blockedAt(x, y) {
 }
 function lineClear(x0, y0, x1, y1) { const d = dist(x0, y0, x1, y1), n = Math.ceil(d / 34); for (let k = 1; k < n; k++) { const f = k / n; if (blockedAt(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f)) return false; } return true; }
 
+
+// ---------------------------------------------------------------- Frostveil Mountains: scenery
+function snowPineImg(v) {
+  return painted("spine" + v, 120, 200, 60, 184, (g, R) => {
+    groundShadow(g, 34, 13, .22);
+    g.fillStyle = "#3a2618"; g.fillRect(-4, -26, 8, 26);
+    const base = hex(["#24402f", "#2a4a3c", "#1f3a36"][v % 3]);
+    for (let k = 0; k < 5; k++) {
+      const y = -30 - k * 28, w = 46 - k * 8, grd = g.createLinearGradient(-w, 0, w, 0);
+      grd.addColorStop(0, rgb(mix(base, [0, 0, 0], .35))); grd.addColorStop(.6, rgb(mix(base, [190, 225, 235], .15))); grd.addColorStop(1, rgb(mix(base, [0, 0, 0], .2)));
+      g.fillStyle = grd; g.beginPath(); g.moveTo(-w, y); g.quadraticCurveTo(0, y + 8, w, y); g.lineTo(0, y - 48); g.closePath(); g.fill();
+      g.fillStyle = "rgba(238,247,253,.94)"; g.beginPath(); g.moveTo(0, y - 48); g.lineTo(w * .56, y - 21); g.quadraticCurveTo(w * .22, y - 15, 0, y - 24); g.quadraticCurveTo(-w * .26, y - 14, -w * .56, y - 21); g.closePath(); g.fill();
+      for (let q = 0; q < 3; q++) { g.beginPath(); g.ellipse((R() - .5) * w * 1.5, y + 2 + R() * 4, 3 + R() * 4, 1.6, 0, 0, 7); g.fill(); }
+    }
+  });
+}
+function snowRockImg(v) {
+  return painted("srock" + v, 90, 70, 45, 52, (g, R) => {
+    groundShadow(g, 30, 10, .3);
+    const pts = [], n = 7; for (let k = 0; k < n; k++) { const a = Math.PI + k / (n - 1) * Math.PI; pts.push([Math.cos(a) * (22 + R() * 8), Math.sin(a) * (20 + R() * 14) * (k === 0 || k === n - 1 ? .2 : 1)]); }
+    const grd = g.createLinearGradient(-20, -30, 20, 0); grd.addColorStop(0, "#9aa8b4"); grd.addColorStop(1, "#444d56");
+    g.fillStyle = grd; g.beginPath(); g.moveTo(pts[0][0], 2); for (const p of pts) g.lineTo(p[0], p[1]); g.lineTo(pts[n - 1][0], 2); g.closePath(); g.fill();
+    g.fillStyle = "rgba(240,248,255,.92)"; g.beginPath(); g.ellipse(-1, -22, 16, 6, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(9, -15, 7, 3, 0, 0, 7); g.fill();
+    g.strokeStyle = "rgba(25,30,36,.55)"; g.lineWidth = 1; g.beginPath(); g.moveTo(-6, -16); g.lineTo(2, -6); g.lineTo(-2, 0); g.stroke();
+  });
+}
+function iceSpireImg(v) {
+  return painted("ispire" + v, 90, 150, 45, 128, (g, R) => {
+    groundShadow(g, 24, 8, .2);
+    const shard = (x, w, h, a) => { const gr = g.createLinearGradient(x - w, 0, x + w, 0); gr.addColorStop(0, "rgba(120,190,220,.95)"); gr.addColorStop(.5, "rgba(220,244,255,.95)"); gr.addColorStop(1, "rgba(90,150,190,.95)");
+      g.fillStyle = gr; g.strokeStyle = "rgba(40,80,110,.7)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - w, 0); g.lineTo(x - w * .6 + a, -h * .8); g.lineTo(x + a, -h); g.lineTo(x + w * .5 + a, -h * .7); g.lineTo(x + w, 0); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.moveTo(x - w * .2, -h * .15); g.lineTo(x + a * .6, -h * .8); g.stroke(); };
+    shard(-14, 11, 60 + v * 12, -3); shard(12, 12, 78 + v * 10, 4); shard(0, 14, 104 - v * 8, 0);
+  });
+}
+function peakImg(v) {
+  return painted("peak" + v, 240, 280, 120, 250, (g, R) => {
+    groundShadow(g, 80, 22, .3);
+    const h = 170 + (v % 4) * 22, w = 78 + (v % 3) * 14, pk = (R() - .5) * 26;
+    const L = g.createLinearGradient(-w, -h, 0, 0); L.addColorStop(0, "#9aa6b2"); L.addColorStop(1, "#59636d");
+    const Rr = g.createLinearGradient(0, -h, w, 0); Rr.addColorStop(0, "#6e7882"); Rr.addColorStop(1, "#343c44");
+    g.fillStyle = L; g.beginPath(); g.moveTo(-w, 4); g.lineTo(-w * .7, -h * .42); g.lineTo(-w * .38, -h * .6); g.lineTo(pk, -h); g.lineTo(pk + 6, 4); g.closePath(); g.fill();
+    g.fillStyle = Rr; g.beginPath(); g.moveTo(pk + 6, 4); g.lineTo(pk, -h); g.lineTo(w * .4, -h * .55); g.lineTo(w * .72, -h * .36); g.lineTo(w, 4); g.closePath(); g.fill();
+    g.fillStyle = "rgba(244,250,255,.95)"; g.beginPath(); g.moveTo(pk, -h); g.lineTo(-w * .34, -h * .62); g.lineTo(-w * .14, -h * .55); g.lineTo(-w * .04, -h * .66); g.lineTo(w * .14, -h * .54); g.lineTo(w * .38, -h * .58); g.closePath(); g.fill();
+    g.fillStyle = "rgba(210,226,238,.75)"; g.beginPath(); g.moveTo(pk, -h); g.lineTo(w * .38, -h * .58); g.lineTo(w * .1, -h * .52); g.lineTo(pk + 4, -h * .72); g.closePath(); g.fill();
+    g.strokeStyle = "rgba(20,26,32,.45)"; g.lineWidth = 1.3; for (let k = 0; k < 5; k++) { g.beginPath(); const x = (R() - .5) * w * 1.2; g.moveTo(x, -h * (.15 + R() * .3)); g.lineTo(x + (R() - .5) * 20, 0); g.stroke(); }
+  });
+}
+function oathStoneImg(v) {
+  return painted("oath" + v, 70, 150, 35, 132, (g, R) => {
+    groundShadow(g, 22, 8, .3);
+    const gr = g.createLinearGradient(-18, 0, 18, 0); gr.addColorStop(0, "#8a949e"); gr.addColorStop(1, "#4a535c");
+    g.fillStyle = gr; g.strokeStyle = "rgba(15,20,25,.8)"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-16, 0); g.lineTo(-13, -92); g.lineTo(-4, -112 - v * 8); g.lineTo(10, -98); g.lineTo(16, 0); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "rgba(240,248,255,.9)"; g.beginPath(); g.moveTo(-13, -92); g.lineTo(-4, -112 - v * 8); g.lineTo(10, -98); g.lineTo(2, -92); g.closePath(); g.fill();
+    g.strokeStyle = "rgba(150,225,255,.95)"; g.lineWidth = 2; g.shadowColor = "rgba(120,210,255,.9)"; g.shadowBlur = 6;
+    g.beginPath(); g.moveTo(0, -78); g.lineTo(0, -34); g.moveTo(-7, -66); g.lineTo(7, -50); g.moveTo(7, -66); g.lineTo(-7, -50); g.moveTo(-6, -30); g.lineTo(6, -30); g.stroke();
+  });
+}
+
+function buildFrost() {
+  const R = mulberry(777), taken = new Set(), key = (i, j) => (i | 0) + "," + (j | 0), K = FROST_KEEP;
+  const blk = (i, j, r = 46) => { const q = toScreen(i, j); addBlocker(q.x, q.y, r); };
+  const hut = (i, j, n) => { addProp(i, j, houseImg(n), 0); for (const [di, dj] of [[-.6, -.4], [.6, -.4], [-.6, .4], [.6, .4], [0, 0]]) blk(i + di, j + dj, 56); };
+  const fire = (i, j, s = 1) => addProp(i, j, campfireImg(), 18, { fire: { h: 6, size: s } });
+  const brazier = (i, j) => addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } });
+  const tower = (i, j, lit) => addProp(i, j, towerImg(), 50, lit ? { fire: { h: 196, size: 1.0 } } : {});
+  const label = (i, j, text) => { const q = toScreen(i, j); decals.push({ x: q.x, y: q.y - 110, type: "label", text }); };
+  const clear = (ci, cj, r) => { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) taken.add(key(ci + a, cj + b)); };
+  const ring = (ci, cj, r, n, fn) => { for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + .4; fn(ci + Math.cos(a) * r, cj + Math.sin(a) * r * .9, k); } };
+  const tile = (i, j) => biome[Math.floor(i)] && biome[Math.floor(i)][Math.floor(j)];
+  // --- rock walls: a shell of blockers around every rock tile that touches open ground, with peaks standing on top
+  const dw = Array.from({ length: MAP_W }, () => new Int8Array(MAP_H).fill(9));
+  const rockRegion = (i, j) => i >= FROST_I0 || j >= WORLD_H0 - 1;
+  for (let i = 0; i < MAP_W; i++) for (let j = 0; j < MAP_H; j++) if (biome[i][j] !== B.ROCK && rockRegion(i, j)) dw[i][j] = 0;
+  for (let pass = 1; pass <= 3; pass++) for (let i = 1; i < MAP_W - 1; i++) for (let j = 1; j < MAP_H - 1; j++) if (biome[i][j] === B.ROCK && dw[i][j] === 9) { if (dw[i - 1][j] === pass - 1 || dw[i + 1][j] === pass - 1 || dw[i][j - 1] === pass - 1 || dw[i][j + 1] === pass - 1) dw[i][j] = pass; }
+  for (let i = 0; i < MAP_W; i++) for (let j = 0; j < MAP_H; j++) {
+    if (biome[i][j] !== B.ROCK || !rockRegion(i, j)) continue;
+    let edge = false; for (let a = -1; a <= 1 && !edge; a++) for (let b = -1; b <= 1; b++) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H && biome[x][y] !== B.ROCK) { edge = true; break; } }
+    if (edge) { const q = toScreen(i + .5, j + .5); addBlocker(q.x, q.y, 74); }
+    const d = dw[i][j], r = R(); if (j >= WORLD_H0 + 2 && i < FROST_I0 - 3 && d > 1) continue;
+    if ((d === 1 && r < .62) || (d === 2 && r < .38) || (d === 3 && r < .14) || (d === 9 && r < .004)) addProp(i + .2 + R() * .6, j + .2 + R() * .6, peakImg(ri(0, 5)), 0);
+  }
+  // --- the Rimegate
+  tower(141.4, 12.6, true); tower(141.4, 19.2, true); brazier(143.4, 14.2); brazier(143.4, 17.6);
+  for (const j of [11.2, 20.4]) addProp(140.2, j, bannerImg(), 8);
+  label(141.5, 15.8, "The Rimegate"); clear(141, 16, 4);
+  // --- Rimegate Hold
+  { const ci = 158, cj = 24;
+    hut(153, 19.6, 1); hut(163, 19.6, 2); hut(153, 28.6, 3); hut(163, 28.6, 4); hut(158, 17.8, 0);
+    fire(ci, cj + .4, 1.1); for (const [i, j] of [[154.6, 22], [161.4, 22], [154.6, 26.4], [161.4, 26.4]]) brazier(i, j);
+    for (let k = 0; k < 4; k++) { const a = k / 4 * 6.28 + .8; addProp(ci + Math.cos(a) * 7.2, cj + Math.sin(a) * 6.2, tentImg(k % 3), 40); }
+    for (const [i, j] of [[149.6, 24], [166.4, 24]]) addProp(i, j, bannerImg(), 8);
+    addProp(160.6, 27.6, crateImg(0), 16); addProp(161.4, 28.2, crateImg(1), 12); addProp(155.4, 28, logsImg(), 16);
+    label(ci, 19.2, "Rimegate Hold"); clear(ci, cj, 13); }
+  // --- Ravenmoor Watch
+  { const ci = 198, cj = 98; tower(201.4, 94.6, true); fire(ci, cj + .3, 1); ring(ci, cj, 6, 3, (i, j, k) => addProp(i, j, tentImg(k % 3), 40));
+    addProp(195, 101, crateImg(0), 16); addProp(195.8, 101.6, crateImg(1), 12); addProp(202.4, 100.8, logsImg(), 16); brazier(194.6, 96); brazier(201.4, 99.6);
+    addProp(192.4, 98, bannerImg(), 8); label(ci, 93.4, "Ravenmoor Watch"); clear(ci, cj, 11); }
+  // --- Glasmere Landing
+  { const ci = 226, cj = 77; fire(ci, cj + .3, 1); ring(ci, cj, 6.2, 4, (i, j, k) => addProp(i, j, tentImg(k % 3), 40));
+    addProp(221.6, 80.4, logsImg(), 16); addProp(231, 80.6, crateImg(0), 16); addProp(231.8, 81, crateImg(1), 12); brazier(223.4, 75.2); brazier(228.8, 79);
+    addProp(219.6, 77, bannerImg(), 8); label(ci, 72.4, "Glasmere Landing"); clear(ci, cj, 10); }
+  // --- Stormhollow Hold: the clans' stronghold, a palisade with a gate wherever a road comes in
+  { const ci = 258, cj = 33, i0 = 246, i1 = 270, j0 = 21, j1 = 45, near = (i, j) => K[Math.floor(i)] && K[Math.floor(i)][Math.floor(j)] === 2 && biome[Math.floor(i)][Math.floor(j)] === B.SNOWPATH;
+    for (let i = i0; i <= i1; i++) for (const j of [j0, j1]) { if (tile(i, j) === B.ROCK || near(i, j) || near(i, j + (j === j0 ? 1 : -1))) continue; addProp(i + .5, j + .5, palisadeImg(0), 0); blk(i + .5, j + .5, 46); }
+    for (let j = j0; j <= j1; j++) for (const i of [i0, i1]) { if (tile(i, j) === B.ROCK || near(i, j) || near(i + (i === i0 ? 1 : -1), j)) continue; addProp(i + .5, j + .5, palisadeImg(1), 0); blk(i + .5, j + .5, 46); }
+    hut(264, 26, 1); hut(269, 29, 2); hut(262.4, 40, 3); hut(268, 44, 4); addProp(260, 23.2, houseImg(7, 1.5, 1.1, 70), 0); for (const [di, dj] of [[-1.2, -.8], [1.2, -.8], [-1.2, .8], [1.2, .8], [0, 0], [0, -.8], [0, .8]]) blk(260 + di, 23.2 + dj, 56);
+    fire(259.6, 35, 1.2); for (const [i, j] of [[254.6, 30], [262.6, 30.4], [254.6, 36.4], [262.6, 36.4]]) brazier(i, j);
+    ring(259, 28, 3.4, 6, (i, j, k) => addProp(i, j, oathStoneImg(k % 3), 14));
+    for (const [i, j] of [[248.6, 22.6], [267.6, 22.6], [248.6, 43], [267.6, 43]]) addProp(i, j, bannerImg(), 8);
+    for (let k = 0; k < 5; k++) addProp(rr(250, 256), rr(24, 28), crateImg(ri(0, 1)), 14);
+    label(ci, 20.6, "Stormhollow Hold"); clear(ci, cj, 17); }
+  // --- Iceheart Camp
+  { const ci = 222, cj = 119; fire(ci, cj + .3, 1); ring(ci, cj, 6, 3, (i, j, k) => addProp(i, j, tentImg(k % 3), 40));
+    addProp(217.8, 121.4, crateImg(0), 16); addProp(226, 121.6, logsImg(), 16); brazier(218.8, 117.4); brazier(225.4, 117.4);
+    label(ci, 114.4, "Iceheart Camp"); clear(ci, cj, 10); }
+  // --- Hall of the First Oath: a ring of oath-stones and a sealed gate
+  { const ci = 284, cj = 124; ring(ci, cj - 1, 6.4, 9, (i, j, k) => addProp(i, j, oathStoneImg(k % 3), 16)); addProp(ci - 3, cj + 3.4, pillarImg(1), 20); addProp(ci + 3, cj + 3.4, pillarImg(0), 20); addProp(ci, cj + 3.6, bannerImg(), 8);
+    label(ci, cj - 3.4, "Hall of the First Oath"); clear(ci, cj, 6); }
+  // --- Skald's Fall: a broken watch
+  { const ci = 162, cj = 120; tower(158, 117, false); tower(167.4, 123, false); for (const [i, j] of [[161, 123], [164, 117.4], [157, 123.4]]) addProp(i, j, pillarImg(R() < .5 ? 0 : 1), 20); for (const [i, j] of [[162, 120], [165, 120.4]]) addProp(i, j, snowRockImg(ri(0, 2)), 22);
+    label(ci, 114.6, "Skald's Fall"); clear(ci, cj, 7); }
+  // --- Frostmaw Pass: a gate of two pillars
+  { addProp(239.6, 16.2, pillarImg(1), 20); addProp(239.6, 21.4, pillarImg(0), 20); addProp(240.4, 18.8, bannerImg(), 8); label(240, 14.2, "Frostmaw Pass"); clear(240, 19, 4); }
+  // --- scatter: snow pines, rocks and ice
+  const nz = (i, j) => Math.sin(i * .26 + 2) + Math.cos(j * .31) + Math.sin((i - j) * .13);
+  const nearSpawn = (i, j) => SPAWNS.some(s => s.tile[0] >= FROST_I0 && Math.hypot(s.tile[0] - i, s.tile[1] - j) < 2.6);
+  for (let i = FROST_I0 + 1; i < MAP_W - 1; i++) for (let j = 2; j < MAP_H - 1; j++) {
+    const b = biome[i][j]; if (b === B.ROCK || b === B.SNOWPATH || taken.has(key(i, j))) continue;
+    const r = R(), ci = i + .2 + R() * .6, cj = j + .2 + R() * .6;
+    if (b === B.ICE) { if (r < .011) addProp(ci, cj, iceSpireImg(ri(0, 2)), 20); continue; }
+    if (K[i][j] >= 2) continue;
+    const dens = nearSpawn(i, j) ? .07 : (K[i][j] === 1 ? .14 : .30 + (nz(i, j) > 0 ? .1 : -.05));
+    if (r < dens) addProp(ci, cj, snowPineImg(ri(0, 2)), 26); else if (r < dens + .03) addProp(ci, cj, snowRockImg(ri(0, 2)), 22); else if (r < dens + .036 && b === B.SNOW) addProp(ci, cj, iceSpireImg(ri(0, 2)), 18);
+  }
+}
+const FROST_RESPAWN = FROST_HUBS.filter(h => h.ri);
+function respawnTile() { const t = toTile(player.x, player.y); if (area === "world" && inFrost(t)) { let b = null, bd = 1e9; for (const h of FROST_RESPAWN) { const d = Math.hypot(h.i - t.i, h.j - t.j); if (d < bd) { bd = d; b = h; } } if (b) return [b.ri, b.rj, b.name]; } return [SPAWN_TILE[0], SPAWN_TILE[1], "Emberwatch"]; }
+
+// ---------------------------------------------------------------- Frostveil: the cold
+function warmAt(x, y) { if (isSafe(x, y)) return true; for (const f of fireList) if (Math.abs(f.x - x) < 300 && Math.abs(f.y - y) < 160 && dist(x, y, f.x, f.y) < 300) return true; return false; }
+function chillVic(v) { if (v === player && !v.dead && !isSafe(v.x, v.y)) { v.cold = Math.min(100, (v.cold || 0) + 9); } }
+let coldSig = "";
+function coldTick(dt) {
+  const p = player; if (!p) return; if (p.cold == null) p.cold = 0;
+  const frost = area === "world" && inFrost(toTile(p.x, p.y));
+  if (p.dead || !frost) p.cold = Math.max(0, p.cold - 14 * dt); else if (warmAt(p.x, p.y)) p.cold = Math.max(0, p.cold - 9 * dt); else p.cold = Math.min(100, p.cold + .9 * dt);
+  if (p.cold >= 100 && !p.dead) { p.coldAcc = (p.coldAcc || 0) + dt; if (p.coldAcc >= 1) { p.coldAcc -= 1; hurtPlayer(p, Math.max(1, Math.round(p.maxHp * .02))); floatText(p.x, p.y - 60, "Frostbite", "#bfe6ff"); } } else p.coldAcc = 0;
+  const v = Math.round(p.cold), sig = v + ":" + (p.cold >= 100 ? 1 : 0), el = $("chill"); if (sig === coldSig) return; coldSig = sig;
+  el.hidden = v < 3; el.classList.toggle("hot", p.cold >= 100); el.style.setProperty("--c", v + "%"); $("chillTxt").textContent = p.cold >= 100 ? "Frostbitten! Find a fire" : p.cold >= 50 ? `Freezing · ${v}% · slowed` : `Chilled · ${v}%`;
+}
+
 // ---------------------------------------------------------------- Ember Hearth Inn (interior area)
 const INN_W = 17, INN_H = 14;
 const innk = { name: "Innkeeper Bram", x: 0, y: 0, look: { skin: "#d2a07a", tunic: "#8a4a2a", trim: "#e8d8b0", pants: "#4a3a2a", boots: "#2a1f18", helm: "none", eyes: "#3a2a1a", hair: { style: 1, color: "#4a2c1a" }, beard: { style: 3, color: "#4a2c1a" }, mark: 0, cape: null } };
@@ -1937,7 +2221,7 @@ const SIDE = [
   { id: "edda5", npc: "edda", title: "The Drowned Library", kind: "kill", type: "archivist", goal: 1, req: 18, after: "edda4", what: "Defeat The Archivist in the Drowned Library", reward: { xp: 6000, gold: 1200, potions: 4, gear: { slot: "chest", rar: 4, ilvl: 24, name: "Archivist's {n}" } }, vision: "Aldric, faint, as if through water: “Remember what Valdren was. Do not become it.”",
     offer: "The road is open. The Drowned Library sank whole, and the Archivist still keeps it, though nobody can say whether he is guarding the records or imprisoned by them. Seraphel's Choir is already inside. Use the Ferry Waystone at the Landing. Go with a full party, and I would bring the bots if you have no one else.",
     active: "Use the Ferry Waystone at Mirewatch Landing to enter the Drowned Library. The Archivist waits in the Archive Core, at the far end.",
-    done: "It is done, then. Valdren's records are quiet at last, or at least they are no longer in Seraphel's hands. Take this. You have earned a rest, but I do not think the ash is finished with either of us." },
+    done: "It is done, then. Valdren's records are quiet at last, or at least they are no longer in Seraphel's hands. Take this. You have earned a rest, but I do not think the ash is finished with either of us. One more thing: the clans of the Frostveil have sent word. At the far east edge of the marshes there is a gate in the rock, the Rimegate. Gatewarden Isolde asks for anyone who survived the Library." },
   { id: "tobin1", npc: "tobin", title: "Eels and Other Pests", kind: "kill", type: "mirewolf", goal: 8, req: 10, what: "Mire Wolves slain", reward: { xp: 450, gold: 90 },
     offer: "Wolves keep taking my fares off the docks. Eight of them gone and I might get a customer to the far bank in one piece.", active: "Mire Wolves around the Landing, eight of them.", done: "Back to ferrying, then. Here, for the trouble." },
   { id: "tobin2", npc: "tobin", title: "Lost Cargo", kind: "item", type: "acolyte", goal: 5, req: 11, what: "Cargo Crates recovered", item: "Cargo Crate", reward: { xp: 520, gold: 100, potions: 1 },
@@ -1961,6 +2245,73 @@ const SIDE = [
   { id: "rhoan2", npc: "rhoan", title: "Sunken Heirlooms", kind: "item", type: "drowned", goal: 5, req: 18, what: "Heirlooms recovered", item: "Heirloom", reward: { xp: 1450, gold: 300, potions: 3, gear: { slot: "head", rar: 3, ilvl: 19, name: "Rhoan's {n}" } },
     offer: "The knights wear heirlooms of the families who sent them: rings, seals, little tokens. Bring me five and I will return them where I can.", active: "Heirlooms from the Drowned Knights, five of them.", done: "These families will weep with gratitude. Take this helm, with my thanks." },
 ];
+// ---------------------------------------------------------------- Act 3: the Frostveil Clans
+const FLOOK = (o) => Object.assign({ helm: "none", eyes: "#3a2a1a", mark: 0 }, o);
+Object.assign(NPCS, {
+  isolde: { name: "Gatewarden Isolde", tile: [155.6, 22.4], look: FLOOK({ skin: "#e0b090", tunic: "#4a6a86", trim: "#dfe9f0", pants: "#38424a", boots: "#222a30", armor: "#8a9aa6", weapon: "sword", shield: true, cape: "#cfd8dc", hair: { style: 4, color: "#d8d0b8" } }) },
+  ketil: { name: "Hunter Ketil", tile: [160.6, 26.4], look: FLOOK({ skin: "#c89c78", tunic: "#4a5a50", trim: "#cfe0d8", pants: "#33403a", boots: "#222a26", cape: "#9aa8a0", hair: { style: 1, color: "#8a5a2b" }, beard: { style: 2, color: "#8a5a2b" } }) },
+  ormund: { name: "Watcher Ormund", tile: [196.2, 97.4], look: FLOOK({ skin: "#b08a6c", tunic: "#4a5666", trim: "#c9d6e0", pants: "#30363e", boots: "#1e2328", armor: "#76828e", cape: "#5a6a7a", hair: { style: 3, color: "#c8c8c8" }, beard: { style: 3, color: "#c8c8c8" } }) },
+  runa: { name: "Fisher Runa", tile: [227.8, 75.6], look: FLOOK({ skin: "#e2b794", tunic: "#4a6a7a", trim: "#d6ecf5", pants: "#36444c", boots: "#232b30", cape: "#7aa0b0", hair: { style: 5, color: "#b86a3a" } }) },
+  astrid: { name: "Shieldmaiden Astrid", tile: [254.2, 33.4], look: FLOOK({ skin: "#e8bd9a", tunic: "#5a4a6a", trim: "#dcd0ea", pants: "#3a3444", boots: "#26222c", armor: "#8a8a9a", weapon: "sword", shield: true, cape: "#6a5a8a", hair: { style: 4, color: "#e0c070" } }) },
+  hrodgar: { name: "Elder Skald Hrodgar", tile: [261.8, 29.4], look: FLOOK({ skin: "#c8a284", tunic: "#4a5a6a", trim: "#e0e8f0", pants: "#30363e", boots: "#22282e", cape: "#8aa0b4", hair: { style: 3, color: "#f0f0f0" }, beard: { style: 3, color: "#f0f0f0" } }) },
+  bryn: { name: "Chieftain Bryn Stormhollow", tile: [260.4, 25.6], look: FLOOK({ skin: "#d8a888", tunic: "#2f4a6a", trim: "#bfe6ff", pants: "#2c3844", boots: "#1c242c", armor: "#7a92a8", weapon: "axe", cape: "#8ab4d8", eyes: "#4a8ab0", hair: { style: 4, color: "#9ab8d8" } }) },
+  eirik: { name: "Rift-watcher Eirik", tile: [220.4, 117.6], look: FLOOK({ skin: "#b88a6a", tunic: "#4a5a60", trim: "#cfe6ee", pants: "#303a40", boots: "#20282c", cape: "#6a8a98", hair: { style: 1, color: "#6a4a2a" }, beard: { style: 1, color: "#6a4a2a" } }) }
+});
+SIDE.push(
+  { id: "isolde1", npc: "isolde", title: "Wolves at the Rimegate", kind: "kill", type: "frostwolf", goal: 10, req: 20, after: "edda5", what: "Frost Wolves slain", reward: { xp: 2600, gold: 420, potions: 2 },
+    lockText: "The Rimegate does not open to southerners. Finish your business in the Drowned Library first, and then come and tell me what you found there.",
+    offer: "You came through the Rimegate. Few do. I am Isolde, and I keep this gate for Chieftain Bryn, who keeps the oath. The wolves down from the high snow are bolder every week, and they are white, which means you will not see them until they bite. Ten of them, in the valleys around the Hold. Prove you can bleed in the cold as well as you do in the marsh.",
+    active: "Frost Wolves in the valleys around Rimegate Hold. Their bite chills; stay near a fire to warm up.", done: "You came back. That is more than I expected, and I am pleased to be wrong. The cold takes slow people first. Keep to the fires when you can. Take this." },
+  { id: "isolde2", npc: "isolde", title: "Oathbreakers' Marks", kind: "item", type: "raider", goal: 6, req: 21, what: "Oathbreaker's Marks taken", item: "Oathbreaker's Mark", reward: { xp: 3000, gold: 480, gear: { slot: "boots", rar: 2, ilvl: 22, name: "Gatewarden's {n}" } },
+    offer: "Some of our own sold the passes for southern coin, and when the clans cast them out they became raiders. Each one wears a mark burned into the wrist, a broken ring. I want six of them. The clans burn the dead who keep their oaths. These we simply count.",
+    active: "Frostbound Raiders along the roads. Take their marks from the fallen.", done: "Six broken rings. The Hold will know their names by morning. Take these boots; the cold gets into the ankles first." },
+  { id: "ketil1", npc: "ketil", title: "Pelts for the Hold", kind: "item", type: "frostwolf", goal: 8, req: 21, what: "Frost Pelts gathered", item: "Frost Pelt", reward: { xp: 2900, gold: 450, potions: 2 },
+    offer: "A frost-wolf pelt turns an arrow and shrugs off a blizzard. The Hold needs eight, and the old ones will not let me skin a thing that is not hunting me. Bring them down in the valleys and keep the pelts clean.",
+    active: "Frost Wolves in the valleys. Eight clean pelts.", done: "Clean cuts, every one. You have a hunter's hands. We will line the sentries' cloaks with these. Take this for the work." },
+  { id: "ketil2", npc: "ketil", title: "Rimefang", kind: "kill", type: "rimefang", goal: 1, req: 22, after: "ketil1", lockText: "Skin me some wolves first. Then I will talk about the big one.", what: "Rimefang the Alpha slain", reward: { xp: 3800, gold: 700, gear: { slot: "weapon", rar: 3, ilvl: 26, name: "Rimefang's {n}" } },
+    offer: "There is a wolf in Hollowfir Dell, south-west of the Hold, as big as an ox and white as the snow he sleeps in. The pack follows him. He took my brother's hounds, and my brother after them. Bring a group, or bring a lot of potions.",
+    active: "Rimefang the Alpha lairs at the far end of Hollowfir Dell, south-west of Rimegate Hold.", done: "I heard him howl last night, and then I did not. Thank you. My brother can rest. Take this; it is worth more than the pelt of any wolf." },
+  { id: "ormund1", npc: "ormund", title: "The Watch That Would Not End", kind: "kill", type: "revenant", goal: 10, req: 23, what: "Pass Revenants laid to rest", reward: { xp: 3600, gold: 560, potions: 2 },
+    offer: "Ravenmoor was a watch-post five hundred years ago. The men who held it never left. At night they stand their posts, in rusted mail, and they will not let anyone pass who cannot give the old word. I am not afraid of them. I am afraid they cannot stop. Lay ten to rest.",
+    active: "Pass Revenants stand watch around Ravenmoor and along the passes south and east of it.", done: "They are standing easier. I do not know how to say it better than that. Thank you. Take this." },
+  { id: "ormund2", npc: "ormund", title: "Rusted Oaths", kind: "item", type: "revenant", goal: 6, req: 24, what: "Rusted Oath-Rings recovered", item: "Rusted Oath-Ring", reward: { xp: 4100, gold: 620, gear: { slot: "ring", rar: 3, ilvl: 27, name: "Oathwarden's Band" } },
+    offer: "Each of the dead wears the ring of the oath they swore: a plain iron band, rusted to the finger. Bring six to Elder Hrodgar in Stormhollow and he will tell you what they promised. I would rather the answer came from him than from me.",
+    active: "Rusted Oath-Rings from the Pass Revenants.", done: "Six rings, six promises. I will carry them to the Hold myself. Take this band; it was made for one of the oathkeepers, and you have earned it." },
+  { id: "runa1", npc: "runa", title: "Thin Ice", kind: "kill", type: "icewraith", goal: 8, req: 25, what: "Ice Wraiths destroyed", reward: { xp: 4300, gold: 650, potions: 2 },
+    offer: "Glasmere froze a hundred years before I was born and it has never thawed. This winter the ice sings at night, and things climb out of it. Pale things. They are not wolves, and they are not men. Eight of them, if you can bear it, and mind the cold: they bring it with them.",
+    active: "Ice Wraiths walk the frozen lake of Glasmere. Their touch chills.", done: "Quiet again. The ice only groans. I have been listening to it for a week and I think it is getting thinner. Take this." },
+  { id: "runa2", npc: "runa", title: "The Lake Remembers", kind: "item", type: "icewraith", goal: 5, req: 25, what: "Frozen Tears collected", item: "Frozen Tear", reward: { xp: 4500, gold: 680, gear: { slot: "cloak", rar: 3, ilvl: 29, name: "Glasmere {n}" } },
+    offer: "The wraiths leave a single frozen tear where they fall, and the tears are warm to the touch. Warm! Five of them and I can tell you whether I am going mad. I think something under the lake is heating the ice from below.",
+    active: "Frozen Tears, taken from the Ice Wraiths at Glasmere.", done: "Warm, as I said. They hum, very faintly, in time with each other. I think the mountain has a pulse. Take this cloak; it will help against the cold." },
+  { id: "astrid1", npc: "astrid", title: "Raiders of Frostmaw", kind: "kill", type: "raider", goal: 12, req: 26, what: "Frostbound Raiders slain", reward: { xp: 4800, gold: 750, potions: 2 },
+    offer: "The Frostmaw is the high pass west of here, and the raiders have made a camp of it. Twelve of them, spears and axes and a few crossbows. I would go myself, but the Chieftain has me on the wall. Go for the pass banners and keep to cover.",
+    active: "Frostbound Raiders at Frostmaw Pass, north-west of Stormhollow.", done: "The pass is quiet and the smoke is gone. The Chieftain will hear of this, and so will the wall. Take this." },
+  { id: "astrid2", npc: "astrid", title: "Brute Force", kind: "kill", type: "rimebrute", goal: 6, req: 27, what: "Rime Brutes slain", reward: { xp: 5200, gold: 800, gear: { slot: "chest", rar: 3, ilvl: 31, name: "Stormhollow {n}" } },
+    offer: "There are giants in the ice, brutes the colour of the snow, and they are waking. The Skalds say they were the ice itself, once, and the old oath kept them asleep. Six of them, in the Oathlands and the ridges. Please do not go alone.",
+    active: "Rime Brutes in the high ridges and the Oathlands, south and east of Stormhollow.", done: "Six! The wall can breathe. Take this. The clans do not give armour lightly, but I would rather you wore it than the next brute." },
+  { id: "hrodgar1", npc: "hrodgar", title: "What the Ice Remembers", kind: "item", type: "revenant", goal: 6, req: 26, what: "Oath Fragments gathered", item: "Oath Fragment", reward: { xp: 4900, gold: 760, potions: 2 },
+    vision: "Aldric, thin as ice cracking: “They held the pass. They held it for me.”",
+    offer: "Southerner. The clans remember what you forgot. We are not the guards of a border. Five centuries ago the king of Valdren dug up a fire from beneath these mountains, and when it burned his kingdom, our grandfathers closed the passes to keep it from ever being dug again. That is the oath. Bring me six fragments from the dead who swore it, and I will show you the rest.",
+    active: "Oath Fragments from Pass Revenants, anywhere in the Frostveil.", done: "Then you have seen it for yourself. The Heart does not sleep beneath Valdren. It sleeps beneath us, and the ice that holds it down is getting thin. Bryn must hear what you have heard." },
+  { id: "bryn1", npc: "bryn", title: "Prove Your Oath", kind: "kill", type: "raider", goal: 10, req: 24, after: "isolde1", lockText: "Gatewarden Isolde speaks for the Hold. Earn her trust at the Rimegate first, and then come and stand in front of me.", what: "Frostbound Raiders slain", reward: { xp: 4000, gold: 600, potions: 2 },
+    offer: "So. The southerner who bled at my gate. I am Bryn Stormhollow. Your people forgot us, and they forgot why we stand on these mountains. I do not trust a southern oath. I trust a southern axe that has done its work. The raiders are our shame. Ten of them, and I will hear you.",
+    active: "Frostbound Raiders, anywhere along the roads of the Frostveil.", done: "You fought like someone who understood why. That is enough for a start. Sit, eat, and listen: there is more that is wrong in these mountains than raiders." },
+  { id: "bryn2", npc: "bryn", title: "The Thaw", kind: "kill", type: "icewraith", goal: 8, req: 28, after: "bryn1", lockText: "I need the raiders dealt with before I ask you for more.", what: "Ice Wraiths destroyed", reward: { xp: 5600, gold: 900, potions: 3 },
+    offer: "The ice is melting. Not from the sun: from below. The wraiths are the first thing to come loose, and the Iceheart Rift, at the far south, is where it is worst. Eight wraiths, wherever you can find them. Then I will show you what Aldric's ritual cost us.",
+    active: "Ice Wraiths: Glasmere, Frostmaw, the Oathlands, and the Iceheart Rift.", done: "The ice is warmer already. That should not be possible. We will need more than axes to hold this. Take this, and prepare for the worst of it." },
+  { id: "bryn3", npc: "bryn", title: "Ulfgar the Oathless", kind: "kill", type: "ulfgar", goal: 1, req: 29, after: "bryn2", lockText: "One thing at a time. Thin the wraiths and then we will speak of Ulfgar.", what: "Ulfgar the Oathless slain", reward: { xp: 8000, gold: 1500, potions: 3, gear: { slot: "weapon", rar: 3, ilvl: 34, name: "Oathbreaker's Bane {n}" } },
+    vision: "Aldric, close now, almost warm: “Below. It is below. It is waking.”",
+    offer: "Ulfgar was my brother's sworn man, and the first of us to break the oath: he opened the lower passes for coin, and the cold took him, and it kept him. He lives down at the Rift, wearing his own armour like a second skin. I cannot go. The wall needs me. You can. When he falls, we will march.",
+    active: "Ulfgar the Oathless waits at the Iceheart Rift, in the far south of the Frostveil.", done: "It is done. The clans will march, and when they do the passes stand open for the first time in five hundred years. I did not think I would live to see it, and I do not know what comes through. Take his axe. It is yours." },
+  { id: "eirik1", npc: "eirik", title: "Listening to the Rift", kind: "kill", type: "rimebrute", goal: 5, req: 28, what: "Rime Brutes slain", reward: { xp: 5500, gold: 850, potions: 2 },
+    offer: "I listen to the rift. That is my work. For ten years it was quiet. For one month it has been breathing, and the brutes come up from it as though the ice were a door. Five of them. They are slow, but they hit like falling rock.",
+    active: "Rime Brutes around the Iceheart Rift.", done: "The breathing is quieter, for a little. Thank you. Take this; I do not need it, and you will." },
+  { id: "eirik2", npc: "eirik", title: "Ember Under the Ice", kind: "item", type: "rimebrute", goal: 4, req: 29, after: "eirik1", lockText: "Clear the brutes first. Then I will ask about what they carry.", what: "Ember Shards taken", item: "Ember Shard", reward: { xp: 6000, gold: 950, potions: 3 },
+    vision: "Aldric, faint: “It knows my name.”",
+    offer: "The brutes carry splinters of something red, deep in the chest, like a coal that did not burn out. I think the Heart is reaching up through the rift. Bring me four and I will know whether I am right.",
+    active: "Ember Shards from Rime Brutes at the Iceheart Rift.", done: "Ember. Hot enough to hurt, cold enough to keep. I was right, and I wish I had not been. The Heart is awake. Tell Bryn." }
+);
+
 const sideOf = id => SIDE.find(q => q.id === id);
 function sideState(id) { const p = player, q = sideOf(id); if (p.side.done[id]) return "done"; if (p.side.rdy[id]) return "ready"; if (p.side.act[id] != null) return "active"; return (p.level < q.req || (q.needAct1 && quest.i < QUESTS.length) || (q.after && !p.side.done[q.after])) ? "locked" : "offer"; }
 function sideCurrent(npcId) { return SIDE.filter(q => q.npc === npcId).find(q => !player.side.done[q.id]) || null; }
@@ -1981,7 +2332,7 @@ function openSideTalk(npcId) {
   let title, text, rew = "", btn = null, close = "Close";
   if (!q) { title = "Thank you"; text = "You have done everything we asked of you. Walk safely."; }
   else { const st = sideState(q.id); title = q.title;
-    if (st === "locked") { text = q.after && !player.side.done[q.after] ? "One thing at a time. Put the Border-Warden down first, then come and find me." : q.needAct1 && quest.i < QUESTS.length ? "Word from Emberwatch has not reached us yet. Finish what Captain Maren needs done in the highlands, then come and find me." : `I could use a hand, but it is dangerous work. Come back when you are level ${q.req}.`; title = "Come back later"; }
+    if (st === "locked") { text = q.after && !player.side.done[q.after] ? (q.lockText || "One thing at a time. Put the Border-Warden down first, then come and find me.") : q.needAct1 && quest.i < QUESTS.length ? "Word from Emberwatch has not reached us yet. Finish what Captain Maren needs done in the highlands, then come and find me." : `I could use a hand, but it is dangerous work. Come back when you are level ${q.req}.`; title = "Come back later"; }
     else if (st === "offer") { text = q.offer; rew = sideRewardText(q.reward); btn = "Accept quest"; close = "Not now"; }
     else if (st === "active") text = q.active;
     else { text = q.done; rew = sideRewardText(q.reward); btn = "Complete quest"; } }
@@ -2175,7 +2526,7 @@ function playerUpdate(p, dt) {
   if (keys.KeyW || keys.ArrowUp) my -= 1; if (keys.KeyS || keys.ArrowDown) my += 1;
   if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
   p.moving = mx !== 0 || my !== 0;
-  if (p.moving) { const st = step(mx, my, p.d.speed * (1 + mod("speed")) * dt); p.x += st.x; p.y += st.y; p.walk += dt * 11; if (p.atkT < 0) { p.fx = mx || p.fx; p.fy = my; } resolve(p); }
+  if (p.moving) { const st = step(mx, my, p.d.speed * (1 + mod("speed")) * (1 - (p.cold || 0) * .0025) * dt); p.x += st.x; p.y += st.y; p.walk += dt * 11; if (p.atkT < 0) { p.fx = mx || p.fx; p.fy = my; } resolve(p); }
   const aim = { x: mouse.wx - p.x, y: mouse.wy - (p.y - 30) };
   if ((mouse.down || keys.Space || keys.Digit1) && p.atkTimer <= 0) { faceAim(p, aim); basicAttack(p, aim); }
   if (p.hp < p.maxHp) { if (isSafe(p.x, p.y)) heal(p, p.maxHp * .15 * dt); else if (p.sinceHit > 6) heal(p, p.maxHp * .02 * dt); }
@@ -2318,8 +2669,8 @@ function hurtPlayer(p, amt) {
   if (p.absorb > 0) { const a = Math.min(p.absorb, amt); p.absorb -= a; amt -= a; floatText(p.x, p.y - 85, "Absorbed " + Math.round(a), "#e06a90"); if (p.absorb <= 0) p.buffs.barrier = 0; if (amt <= 0) return; }
   p.hp -= amt; p.flash = .15; p.sinceHit = 0; floatText(p.x, p.y - 70, Math.round(amt), "#ff5a4a"); shake = Math.max(shake, 3);
   if (p.hp <= 0 && mod("lastStand") && p.lsCd <= 0) { p.hp = p.maxHp * .3; p.lsCd = 90; log("Last Stand! You refuse to fall.", "lvl"); floatText(p.x, p.y - 90, "Last Stand!", "#ffd36b", true); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.4 }); }
-  else if (p.hp <= 0) { p.hp = 0; p.dead = .001; if (instance && instance.stats) instance.stats.deaths++; const lost = Math.floor(p.gold * .1); p.gold -= lost; log(`You have fallen. You lose ${lost} gold and wake in Emberwatch…`, "bad");
-    timers.push({ t: 3, fn: () => { if (area !== "world") switchArea("world", SPAWN_TILE[0], SPAWN_TILE[1]); const s = toScreen(SPAWN_TILE[0], SPAWN_TILE[1]); p.x = s.x; p.y = s.y; p.hp = p.maxHp; p.dead = 0; cam.x = p.x; cam.y = p.y - 40; } }); }
+  else if (p.hp <= 0) { p.hp = 0; p.dead = .001; if (instance && instance.stats) instance.stats.deaths++; const lost = Math.floor(p.gold * .1); p.gold -= lost; log(`You have fallen. You lose ${lost} gold and wake at ${respawnTile()[2]}…`, "bad");
+    const rt = respawnTile(); timers.push({ t: 3, fn: () => { if (area !== "world") switchArea("world", rt[0], rt[1]); const s = toScreen(rt[0], rt[1]); p.x = s.x; p.y = s.y; p.hp = p.maxHp; p.dead = 0; p.cold = 0; cam.x = p.x; cam.y = p.y - 40; } }); }
 }
 function gainXp(amt) {
   const p = player; if (p.level >= MAX_LEVEL) return; amt = Math.max(1, Math.round(amt * .8)); p.xp += amt;
@@ -2363,7 +2714,7 @@ function enemyUpdate(e, dt) {
     if (e.boss && e.type !== "archivist") { e.slam -= dt; if (e.slam <= 0) { e.tele = 1; e.atkT = -1; return; } }
     const reach = e.radius + p.radius + 16;
     if (d > reach) { moveTo(p.x, p.y, e.speed); resolve(e); }
-    else { e.fx = p.x >= e.x ? 1 : -1; e.fy = p.y - e.y; if (e.atkTimer <= 0) { e.atkTimer = 1.2; e.atkT = 0; timers.push({ t: .12, fn: () => { if (!e.dead && dist(e.x, e.y, p.x, p.y) < reach + 20) { hurtVic(p, e.damage * rr(.85, 1.15)); if (e.d.poison) poisonVic(p, e); } } }); } }
+    else { e.fx = p.x >= e.x ? 1 : -1; e.fy = p.y - e.y; if (e.atkTimer <= 0) { e.atkTimer = 1.2; e.atkT = 0; timers.push({ t: .12, fn: () => { if (!e.dead && dist(e.x, e.y, p.x, p.y) < reach + 20) { hurtVic(p, e.damage * rr(.85, 1.15)); if (e.d.poison) poisonVic(p, e); if (e.d.chill) chillVic(p); } } }); } }
   } else if (e.state === "return") {
     moveTo(e.home.x, e.home.y, e.speed * 1.4); e.hp = Math.min(e.maxHp, e.hp + e.maxHp * .5 * dt);
     if (dist(e.x, e.y, e.home.x, e.home.y) < 10) { e.state = "idle"; e.hp = e.maxHp; if (e.type === "archivist") { e.ph = 0; e.ink = null; e.damage = e.d.damage * (1 + .15 * (e.level - 1)) * (instance ? instance.dm : 1); e.speed = e.d.speed; } }
@@ -2396,7 +2747,7 @@ function update(dt) {
   mouse.wx = (mouse.x - W / 2) / zoom + cam.x; mouse.wy = (mouse.y - H / 2) / zoom + cam.y;
   if (player) { if (!fade) playerUpdate(player, dt); if (player.dead) player.dead += dt; }
   for (const e of enemies) enemyUpdate(e, dt);
-  hsTick(dt); poisonTick(dt); mpTick(dt);
+  hsTick(dt); poisonTick(dt); coldTick(dt); mpTick(dt);
   if (instance) { for (const b of instance.bots) botUpdate(b, dt); if (instance.stats && !instance.stats.done && inDg()) instance.stats.t += dt; }
   enemies = enemies.filter(e => !e.dead || e.dead < 1.6);
   for (const pr of projectiles) {
@@ -2524,9 +2875,11 @@ function draw() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const ashAmt = player ? Math.min(1, Math.max(.25, toTile(player.x, player.y).i / 50)) : .5;
   const dcx = (cam.x - lastCam.x) * zoom / W, dcy = (cam.y - lastCam.y) * zoom / H; lastCam = { x: cam.x, y: cam.y };
-  ctx.fillStyle = "rgba(215,210,205,.55)";
-  for (let k = 0; k < (area === "world" ? ashFlakes.length * ashAmt : area === "inn" ? 0 : 14); k++) { const f = ashFlakes[k]; f.y += f.v * (1 / 60); f.x += Math.sin(gameT * .7 + f.d) * .0006 - dcx * .6; f.y -= dcy * .6; f.x = (f.x + 1) % 1; f.y = (f.y + 1) % 1; ctx.fillRect(f.x * W, f.y * H, f.s, f.s); }
-  if (area === "world" && player && toTile(player.x, player.y).i > 72) { ctx.fillStyle = "rgba(40,80,60,.13)"; ctx.fillRect(0, 0, W, H); }
+  const inFr = area === "world" && player && toTile(player.x, player.y).i >= 139;
+  ctx.fillStyle = inFr ? "rgba(250,253,255,.8)" : "rgba(215,210,205,.55)";
+  for (let k = 0; k < (area === "world" ? ashFlakes.length * (inFr ? 1 : ashAmt) : area === "inn" ? 0 : 14); k++) { const f = ashFlakes[k]; f.y += f.v * (1 / 60); f.x += Math.sin(gameT * .7 + f.d) * .0006 - dcx * .6; f.y -= dcy * .6; f.x = (f.x + 1) % 1; f.y = (f.y + 1) % 1; ctx.fillRect(f.x * W, f.y * H, f.s, f.s); }
+  if (area === "world" && player && toTile(player.x, player.y).i > 72 && toTile(player.x, player.y).i < 139) { ctx.fillStyle = "rgba(40,80,60,.13)"; ctx.fillRect(0, 0, W, H); }
+  if (inFr) { ctx.fillStyle = "rgba(130,170,215,.10)"; ctx.fillRect(0, 0, W, H); }
   if (area === "world" && player && toTile(player.x, player.y).i > 44 && toTile(player.x, player.y).i < 72 && toTile(player.x, player.y).j < 15) { ctx.fillStyle = "rgba(120,30,10,.12)"; ctx.fillRect(0, 0, W, H); }
   if (area === "inn") { ctx.fillStyle = "rgba(60,26,6,.16)"; ctx.fillRect(0, 0, W, H); }
   if (inDg()) { const m = Math.min(W, H), gr = ctx.createRadialGradient(W / 2, H * .52, m * .22, W / 2, H * .52, Math.max(W, H) * .68); gr.addColorStop(0, "rgba(6,4,3,0)"); gr.addColorStop(1, "rgba(6,4,3,.78)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
@@ -2634,21 +2987,22 @@ function drawEffect(f) {
 // ---------------------------------------------------------------- minimap
 let miniBase = null;
 function buildMinimap() {
-  const c = mkCanvas(400, 208), g = c.getContext("2d"); const sc = 400 / ((MAP_W + MAP_H) * HW), off = MAP_H * HW;
+  const big = MAP_W + MAP_H > 210, sc = big ? 3 / (2 * HW) : 400 / ((MAP_W + MAP_H) * HW), off = MAP_H * HW;
+  const c = big ? mkCanvas((MAP_W + MAP_H) * HW * sc + 4, (MAP_W + MAP_H) * HH * sc + 8) : mkCanvas(400, 208), g = c.getContext("2d");
   for (let i = 0; i < MAP_W; i++) for (let j = 0; j < MAP_H; j++) { const s = toScreen(i, j), col = mix(BIOME_COL[biome[i][j]], ASH, ashLv[i][j] * .1); g.fillStyle = rgb(mix(col, [255, 255, 255], .12)); g.beginPath(); const x = (s.x + off) * sc, y = s.y * sc + 2; g.moveTo(x, y); g.lineTo(x + HW * sc, y + HH * sc); g.lineTo(x, y + TH * sc); g.lineTo(x - HW * sc, y + HH * sc); g.fill(); }
   g.fillStyle = "rgba(20,15,12,.55)"; for (const p of props) if (p.ay > 120) g.fillRect((p.x + off) * sc - 1, p.y * sc + 1, 2, 2);
-  miniBase = { c, sc, off };
+  miniBase = { c, sc, off, big };
 }
 const mini = document.getElementById("minimap"), mctx = mini.getContext("2d");
 function drawMinimap() {
-  if (!miniBase) return; const { c, sc, off } = miniBase; mctx.clearRect(0, 0, 400, 208); mctx.drawImage(c, 0, 0);
+  if (!miniBase) return; const { c, sc, off, big } = miniBase; mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, 400, 208); mctx.save(); if (big && player) { const ox = Math.max(0, Math.min(c.width - 400, (player.x + off) * sc - 200)), oy = Math.max(0, Math.min(c.height - 208, player.y * sc + 2 - 104)); mctx.translate(-ox, -oy); } mctx.drawImage(c, 0, 0);
   for (const e of enemies) { if (e.dead) continue; mctx.fillStyle = e.boss ? "#ffcf5a" : "#d0463a"; mctx.fillRect((e.x + off) * sc - (e.boss ? 3 : 1.5), e.y * sc + 2 - (e.boss ? 3 : 1.5), e.boss ? 6 : 3, e.boss ? 6 : 3); }
   const A = AREAS[area];
   if (A && A.stairs) { mctx.fillStyle = "#e8702a"; mctx.fillRect((A.stairs.x + off) * sc - 3, A.stairs.y * sc + 2 - 3, 6, 6); }
   if (area === "world") { mctx.fillStyle = "#9fd0ff"; mctx.beginPath(); mctx.arc((maren.x + off) * sc, maren.y * sc + 2, 3, 0, 7); mctx.fill(); for (const id in NPCS) { const N = NPCS[id]; if (N.actOnly && quest.i < QUESTS.length) continue; const mk = npcMarker(id); mctx.fillStyle = mk && mk[1] === "#ffd36b" ? "#ffd36b" : "#7fa6c8"; mctx.beginPath(); mctx.arc((N.x + off) * sc, N.y * sc + 2, 2.2, 0, 7); mctx.fill(); } }
   for (const r of MP.peers.values()) if (r.look && !r.dead && peerHere(r)) { mctx.fillStyle = inMyParty(r.peer) ? "#ffd36b" : "#7dffa0"; mctx.beginPath(); mctx.arc((r.x + off) * sc, r.y * sc + 2, 3.2, 0, 7); mctx.fill(); }
   if (player) { mctx.fillStyle = "#fff"; mctx.beginPath(); mctx.arc((player.x + off) * sc, player.y * sc + 2, 4, 0, 7); mctx.fill(); mctx.strokeStyle = "#e8702a"; mctx.lineWidth = 2; mctx.stroke(); }
-  const vw = W / zoom * sc, vh = H / zoom * sc; mctx.strokeStyle = "rgba(255,255,255,.35)"; mctx.lineWidth = 1; mctx.strokeRect((cam.x + off) * sc - vw / 2, cam.y * sc + 2 - vh / 2, vw, vh);
+  const vw = W / zoom * sc, vh = H / zoom * sc; mctx.strokeStyle = "rgba(255,255,255,.35)"; mctx.lineWidth = 1; mctx.strokeRect((cam.x + off) * sc - vw / 2, cam.y * sc + 2 - vh / 2, vw, vh); mctx.restore();
 }
 
 // ---------------------------------------------------------------- HUD
@@ -3017,7 +3371,7 @@ function mpApply(r, P) {
   r.name = String(P.n || "Wanderer").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || "Wanderer";
   r.cls = typeof P.c === "string" && Object.prototype.hasOwnProperty.call(CLASSES, P.c) ? P.c : null; r.level = Math.max(1, Math.min(60, P.l | 0));
   const i = +P.i, j = +P.j;
-  if (isFinite(i) && isFinite(j)) { const q = toScreen(Math.max(0, Math.min(200, i)), Math.max(0, Math.min(100, j))); r.tx = q.x; r.ty = q.y; if (r.fresh) { r.x = q.x; r.y = q.y; r.fresh = false; } }
+  if (isFinite(i) && isFinite(j)) { const q = toScreen(Math.max(0, Math.min(400, i)), Math.max(0, Math.min(200, j))); r.tx = q.x; r.ty = q.y; if (r.fresh) { r.x = q.x; r.y = q.y; r.fresh = false; } }
   r.guild = typeof P.gd === "string" ? P.gd.replace(/[^A-Za-z0-9 '\-]/g, "").slice(0, 20) : ""; r.fx = P.f === -1 ? -1 : 1; r.dead = P.d ? 1 : 0; r.h = P.h == null ? 100 : Math.max(0, Math.min(100, P.h | 0));
   if (P.app && typeof P.app === "object" && r.cls) {
     const key = r.cls + JSON.stringify(P.app);
@@ -3384,7 +3738,7 @@ function drawRemote(o) {
 }
 
 window.__ashen = { MP, mpParty, toggleParty, mpApply, mpPeers, mpChat, get player() { return player; }, get enemies() { return enemies; }, get quest() { return quest; }, set quest(v) { quest = v; }, get area() { return area; }, AREAS, maren, start, toScreen, keys, mouse, cam, interact, nearby, hurtEnemy, switchArea, curQuest, castSlot, BARS, allAbil, get instance() { return instance; }, DIFF, completeDungeon, showClear, teleportOut, vendorStock, buyItem, openVendor, isBerserker, openShrine, enterInstance, defaultRole, botsNeeded, partyList, cycleTarget, makeItem, giveItem, equipItem, unequip, sellItem, RAR, rollDrop, recalc: recalcTalents, toggleInv, renderInv, itemTipHTML, get target() { return target; }, set target(v) { target = v; }, get groundFx() { return groundFx; }, TALENTS, rankUp, pointsFree, spentIn, mainSpec, mod, toggleTalents, resetTalents, cc: () => cc, buildLook };
-resize(); buildBiomes(); buildWorld();
+resize(); buildBiomes(); buildWorld(); buildFrost();
 fireList = props.filter(p => p.fire);
 for (const id in NPCS) { const N = NPCS[id], q = toScreen(N.tile[0], N.tile[1]); N.x = q.x; N.y = q.y; N.t = 0; }
 { const s = toScreen(7.6, 14.6); maren.x = s.x; maren.y = s.y; const v = toScreen(8.4, 18.8); vendor.x = v.x; vendor.y = v.y; }
