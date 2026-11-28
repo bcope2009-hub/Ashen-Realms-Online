@@ -733,7 +733,7 @@ body:not(.touch) #log { left: 20px; bottom: 20px; background: none; border: 0; b
   <div class="panel" id="bar"><div id="slots"></div></div>
 </div>
 <div class="hud" id="micro" hidden>
-  <div class="panel" id="help" hidden><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse aim · <kbd>Click</kbd> or <kbd>1</kbd> attack<br><kbd>2</kbd>–<kbd>6</kbd> abilities and potion · <kbd>7</kbd>–<kbd>8</kbd> spec abilities · <kbd>Tab</kbd> target<br><kbd>F</kbd> talk / enter · <kbd>N</kbd> talents · <kbd>O</kbd> armory · <kbd>?</kbd> hide this · <kbd>H</kbd> hearthstone · <kbd>Enter</kbd> chat · <kbd>Esc</kbd> menu</div>
+  <div class="panel" id="help" hidden><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse aim · <kbd>Click</kbd> or <kbd>1</kbd> attack<br><kbd>2</kbd>–<kbd>6</kbd> abilities and potion · <kbd>7</kbd>–<kbd>8</kbd> spec abilities · <kbd>Tab</kbd> target<br><kbd>F</kbd> talk / enter · <kbd>N</kbd> talents · <kbd>O</kbd> armory · <kbd>?</kbd> hide this · <kbd>H</kbd> hearthstone · <kbd>K</kbd> weather effects · <kbd>Enter</kbd> chat · <kbd>Esc</kbd> menu</div>
   <div class="mrow"><button class="mbtn" id="invBtn" title="Bags and equipment (I)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h10l1.5 11h-13L7 9Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="M8.5 14h7"/><rect x="10.5" y="13" width="3" height="3" rx=".6" class="ac"/></svg>Bags <kbd>I</kbd><i class="badge" id="bagBadge"></i></button><button class="mbtn" id="slotTal" title="Talents (N)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.4 5.4 5.8.6-4.4 3.9 1.3 5.8L12 15.7 6.9 18.7l1.3-5.8L3.8 9l5.8-.6L12 3Z"/><circle cx="12" cy="11" r="1.6" class="ac"/></svg>Talents <kbd>N</kbd><i class="badge" id="talCount"></i></button><button class="mbtn" id="armBtn" title="Armory: class sets and how to get them (O)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.4 3 7.4 7 9 4-1.6 7-4.6 7-9V6l-7-3Z"/><path d="M12 7v10M8 11h8"/></svg>Armory <kbd>O</kbd></button><button class="mbtn" id="partyBtn" title="Party (P)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M6.5 19c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><circle cx="5.5" cy="10" r="2"/><circle cx="18.5" cy="10" r="2"/></svg>Party <kbd>P</kbd></button><button class="mbtn" id="guildBtn" title="Guild (G)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18"/><path d="M6 4.5h12l-3 4 3 4H6" class="fl"/><circle cx="11" cy="8.5" r="1.3" class="ac"/></svg>Guild <kbd>G</kbd></button><button class="mbtn" id="hsBtn" title="Hearthstone (H): return to your inn. 15 minute cooldown."><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.8 3.4 4.6 4.6 4.6 8.6a4.6 4.6 0 0 1-9.2 0c0-1.8.9-3 1.9-3.8.2 1.3 1 1.9 1.7 1.9 0-2.6-.8-4.4 1-6.7Z" class="fl"/><path d="M5 21h14M7 18h10"/></svg>Hearth <kbd>H</kbd><i class="hscd" id="hsCd"></i></button><button class="mbtn" id="helpBtn" title="Controls (?)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7"/><circle cx="12" cy="17" r=".7" class="ac"/></svg>Help <kbd>?</kbd></button></div>
   <div class="panel" id="bags"><span class="coin"></span><b id="sGold">0</b><span>Attack <b id="sAtk">0</b></span><span>Item lvl <b id="sGear">0</b></span></div>
 </div>
@@ -4572,26 +4572,71 @@ function buildDecor() {
 
 // ---------------------------------------------------------------- atmosphere: day and night, firelight, marsh fog, aurora
 const DAY_MS = 16 * 60 * 1000;
+// ---------------------------------------------------------------- weather (shared by everyone: driven by the clock)
+const WXN = (() => {
+  const BLK = 4 * 60 * 1000, FADE = 20000, TYPES = ["clear", "clear", "clear", "cloudy", "cloudy", "rain", "rain", "storm", "fog", "fog"];
+  let mode = 2; try { const v = localStorage.getItem("ashen-wx"); if (v != null) mode = Math.max(0, Math.min(2, +v | 0)); } catch (e) { }
+  const hash = n => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return h >>> 0; };
+  const st = { type: "clear", k: 0, snow: false, gloom: 0, flash: 0 }, drops = [], flakes = [], rip = []; let nextBolt = 0, lastT = 0, bolt = null;
+  function update(dt, now) {
+    const b = Math.floor(now / BLK), t = now - b * BLK, type = TYPES[hash(b) % TYPES.length];
+    let k = type === "clear" ? 0 : Math.max(0, Math.min(1, t / FADE, (BLK - t) / FADE)), ty2 = type; if (WXN.forced) { ty2 = WXN.forced.t; k = WXN.forced.k; }
+    st.type = mode === 0 ? "clear" : ty2; st.k = mode === 0 ? 0 : k * (mode === 1 ? .6 : 1);
+    const tl = player && area === "world" ? toTile(player.x, player.y) : null; st.snow = !!(tl && tl.i >= FROST_I0);
+    st.gloom = st.type === "storm" ? .5 * st.k : st.type === "rain" ? .3 * st.k : st.type === "cloudy" ? .14 * st.k : st.type === "fog" ? .12 * st.k : 0;
+    if (st.flash > 0) st.flash = Math.max(0, st.flash - dt * 2.6);
+    if (st.type === "storm" && st.k > .5 && area === "world") { nextBolt -= dt; if (nextBolt <= 0) { nextBolt = rr(6, 14); st.flash = 1; bolt = { x: rr(.15, .85), t: 0, seed: Math.random() }; setTimeout(() => { st.flash = Math.max(st.flash, .6); }, 130); } }
+    if (bolt) { bolt.t += dt; if (bolt.t > .5) bolt = null; }
+  }
+  function draw() {
+    if (area !== "world" || !player || st.k < .02 || st.type === "clear") return;
+    const k = st.k, ty = st.type, tz = DPR; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    // overcast grey wash
+    const wash = ty === "storm" ? .28 : ty === "rain" ? .18 : ty === "cloudy" ? .13 : .1;
+    ctx.fillStyle = `rgba(70,84,104,${wash * k})`; ctx.fillRect(0, 0, W, H);
+    if (ty === "rain" || ty === "storm") {
+      const n = Math.round((ty === "storm" ? 340 : 190) * k * (mode === 1 ? .6 : 1)), dcx = (cam.x - (draw.lx || cam.x)) * zoom, dcy = (cam.y - (draw.ly || cam.y)) * zoom; draw.lx = cam.x; draw.ly = cam.y;
+      while (drops.length < n) drops.push({ x: Math.random(), y: Math.random(), v: .8 + Math.random() * .6 });
+      drops.length = Math.min(drops.length, Math.max(n, 0));
+      const slant = ty === "storm" ? .32 : .16, sp = (ty === "storm" ? 1500 : 1100) / 60;
+      if (st.snow) { ctx.fillStyle = "rgba(255,255,255,.85)"; for (const d of drops) { d.y += d.v * .006 * 1; d.x += Math.sin(gameT + d.v * 9) * .0006 - dcx / W; d.y -= dcy / H; d.x = (d.x % 1 + 1) % 1; d.y = (d.y % 1 + 1) % 1; ctx.fillRect(d.x * W, d.y * H, 2.5, 2.5); } }
+      else { ctx.strokeStyle = `rgba(200,220,250,${.75 * Math.min(1, k * 1.4)})`; ctx.lineWidth = 1.6; ctx.beginPath();
+        for (const d of drops) { d.y += d.v * sp / H; d.x -= d.v * sp * slant / W; d.x -= dcx / W; d.y -= dcy / H; if (d.y > 1) { d.y -= 1; d.x = Math.random(); } d.x = (d.x % 1 + 1) % 1; d.y = (d.y % 1 + 1) % 1; const x = d.x * W, y = d.y * H; ctx.moveTo(x, y); ctx.lineTo(x + 14 * slant, y - 14); }
+        ctx.stroke();
+        // ripples on the ground
+        ctx.strokeStyle = `rgba(200,220,245,${.35 * k})`; ctx.lineWidth = 1;
+        for (let i = 0; i < 28 * k; i++) { const ph = (gameT * 1.4 + i * .37) % 1, id = Math.floor(gameT * 1.4 + i * .37), hx = ((id * 7919 + i * 104729) % 1000) / 1000, hy = ((id * 6073 + i * 15485863) % 1000) / 1000, x = hx * W, y = H * (.35 + hy * .62), r = 3 + ph * 11; ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.ellipse(x, y, r, r * .45, 0, 0, 7); ctx.stroke(); }
+        ctx.globalAlpha = 1; }
+    }
+    if (ty === "fog") { const spr = fogSprite("wx", "205,212,220"); ctx.globalAlpha = Math.min(1, k * .95); for (let i = 0; i < 7; i++) { const sp = 7 + i * 2.1, x = ((i * 197 + gameT * sp - cam.x * .3) % (W + 560) + W + 560) % (W + 560) - 560, y = ((i * 131 + 60) % H) + Math.sin(gameT * .2 + i) * 16, sc = 1.3 + (i % 3) * .4; ctx.drawImage(spr, x, y - 120 * sc * .5, 520 * sc, 240 * sc); } ctx.globalAlpha = 1; ctx.fillStyle = `rgba(200,208,216,${.16 * k})`; ctx.fillRect(0, 0, W, H); }
+    if (ty === "cloudy") { const spr = fogSprite("wc", "150,160,175"); ctx.globalAlpha = k * .5; for (let i = 0; i < 4; i++) { const x = ((i * 300 + gameT * 9 - cam.x * .15) % (W + 600) + W + 600) % (W + 600) - 600; ctx.drawImage(spr, x, 10 + i * 60, 600, 260); } ctx.globalAlpha = 1; }
+    if (bolt) { const a = Math.max(0, 1 - bolt.t / .35); ctx.strokeStyle = `rgba(235,240,255,${a})`; ctx.lineWidth = 2.5; ctx.shadowColor = "#bcd0ff"; ctx.shadowBlur = 12; ctx.beginPath(); let x = bolt.x * W, y = 0; ctx.moveTo(x, y); let sd = bolt.seed * 9999; while (y < H * .55) { sd = (sd * 16807) % 2147483647; x += ((sd / 2147483647) - .5) * 60; y += 40 + (sd % 30); ctx.lineTo(x, y); } ctx.stroke(); ctx.shadowBlur = 0; }
+    if (st.flash > 0) { ctx.fillStyle = `rgba(225,232,255,${.5 * st.flash})`; ctx.fillRect(0, 0, W, H); }
+    ctx.restore();
+  }
+  function cycle() { mode = (mode + 1) % 3; try { localStorage.setItem("ashen-wx", String(mode)); } catch (e) { } log(["Weather effects off.", "Weather effects low.", "Weather effects full."][mode], "loot"); }
+  return { st, update, draw, cycle, get mode() { return mode; }, force(t, k = 1) { WXN.forced = { t, k }; } };
+})();
 function darkness() { const t = (Date.now() / DAY_MS) % 1, d = (1 + Math.cos(t * 6.2832)) / 2; return Math.max(0, Math.min(1, (d - .42) / .4)); }
 let nightC = null, nightG = null;
 const fogSprite = (k, c) => { if (fogSprite[k]) return fogSprite[k]; const cv = mkCanvas(520, 240), g = cv.getContext("2d"), gr = g.createRadialGradient(260, 120, 10, 260, 120, 250); gr.addColorStop(0, `rgba(${c},.34)`); gr.addColorStop(.6, `rgba(${c},.14)`); gr.addColorStop(1, `rgba(${c},0)`); g.save(); g.translate(0, 120); g.scale(1, .46); g.translate(0, -120); g.fillStyle = gr; g.fillRect(0, 0, 520, 240); g.restore(); return fogSprite[k] = cv; };
 function drawAtmosphere() {
   if (area !== "world" || !player) return;
-  const t = toTile(player.x, player.y), dk = darkness(), tz = DPR * zoom;
+  const t = toTile(player.x, player.y), dk = darkness(), gl = WXN.st.gloom, dg = Math.max(dk, gl), tz = DPR * zoom;
   // fog drifting over the marshes (and a thin cold mist in the mountains)
   const fogK = t.i >= FROST_I0 ? "f" : t.i > 72 ? "m" : t.i > 28 && t.i < 44 ? "w" : null;
   if (fogK) { const spr = fogSprite(fogK, fogK === "m" ? "150,170,150" : fogK === "f" ? "225,238,250" : "190,200,180"), a = fogK === "w" ? .45 : fogK === "m" ? .9 : .6; ctx.save(); ctx.globalAlpha = a * (1 - dk * .4);
     for (let k = 0; k < 5; k++) { const sp = 6 + k * 2.3, x = ((k * 211 + gameT * sp - cam.x * .35) % (W + 520) + W + 520) % (W + 520) - 520, y = ((k * 137 + 40) % H) + Math.sin(gameT * .15 + k) * 14, s = 1.1 + (k % 3) * .35; ctx.drawImage(spr, x, y - 120 * s * .5, 520 * s, 240 * s); }
     ctx.restore(); }
-  if (dk < .02) return;
+  if (dg < .02) return;
   // aurora over the mountains at night
-  if (t.i >= FROST_I0) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (let k = 0; k < 3; k++) { const y0 = 20 + k * 36, gr = ctx.createLinearGradient(0, y0 - 30, 0, y0 + 50); gr.addColorStop(0, "rgba(80,255,170,0)"); gr.addColorStop(.5, `rgba(${k === 1 ? "170,110,255" : "80,255,190"},${.16 * dk})`); gr.addColorStop(1, "rgba(80,255,170,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(0, y0 + 50); for (let x = 0; x <= W; x += 40) ctx.lineTo(x, y0 + Math.sin(x * .008 + gameT * .25 + k * 2) * 22 + Math.sin(x * .021 - gameT * .4) * 7); ctx.lineTo(W, y0 + 50); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+  if (dk >= .02 && WXN.st.k < .3 && t.i >= FROST_I0) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (let k = 0; k < 3; k++) { const y0 = 20 + k * 36, gr = ctx.createLinearGradient(0, y0 - 30, 0, y0 + 50); gr.addColorStop(0, "rgba(80,255,170,0)"); gr.addColorStop(.5, `rgba(${k === 1 ? "170,110,255" : "80,255,190"},${.16 * dk})`); gr.addColorStop(1, "rgba(80,255,170,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(0, y0 + 50); for (let x = 0; x <= W; x += 40) ctx.lineTo(x, y0 + Math.sin(x * .008 + gameT * .25 + k * 2) * 22 + Math.sin(x * .021 - gameT * .4) * 7); ctx.lineTo(W, y0 + 50); ctx.closePath(); ctx.fill(); } ctx.restore(); }
   // night: a dark wash with holes cut for fires and the hero's lantern
   const Q = .5, nw = Math.ceil(W * DPR * Q), nh = Math.ceil(H * DPR * Q);
   if (!nightC) { nightC = document.createElement("canvas"); nightG = nightC.getContext("2d"); }
   if (nightC.width !== nw || nightC.height !== nh) { nightC.width = nw; nightC.height = nh; }
   const g = nightG; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, nw, nh);
-  g.fillStyle = `rgba(9,14,38,${.58 * dk})`; g.fillRect(0, 0, nw, nh);
+  g.fillStyle = `rgba(9,14,38,${.58 * dg})`; g.fillRect(0, 0, nw, nh);
   g.globalCompositeOperation = "destination-out";
   const hole = (wx, wy, r, a) => { const sx = ((wx - cam.x) * zoom + W / 2) * DPR * Q, sy = ((wy - cam.y) * zoom + H / 2) * DPR * Q, rr2 = r * tz * Q; if (sx < -rr2 || sx > nw + rr2 || sy < -rr2 || sy > nh + rr2) return; const gr = g.createRadialGradient(sx, sy, rr2 * .08, sx, sy, rr2); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(.55, `rgba(0,0,0,${a * .55})`); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, rr2, 0, 7); g.fill(); };
   for (const f of fireList) hole(f.x, f.y - (f.fire && f.fire.h || 0) * .5, 270 * ((f.fire && f.fire.size) || 1) * (.93 + .05 * Math.sin(gameT * 9 + f.x * .013) + .03 * Math.sin(gameT * 23 + f.y * .02)), .92);
@@ -5655,7 +5700,7 @@ if (TOUCH) {
   $t("touchnote").hidden = true;
 }
 
-addEventListener("keydown", e => { if (!running || paused || e.repeat) return; if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; if (e.code === "KeyM") { toggleWorldMap(); e.preventDefault(); } }, true);
+addEventListener("keydown", e => { if (!running || paused || e.repeat) return; if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; if (e.code === "KeyM") { toggleWorldMap(); e.preventDefault(); } else if (e.code === "KeyK") { WXN.cycle(); e.preventDefault(); } }, true);
 addEventListener("keydown", e => { if (e.code === "Escape" && !$("wmap").hidden) { $("wmap").hidden = true; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 addEventListener("resize", () => { if (!$("wmap").hidden) drawWorldMap(); });
 addEventListener("keyup", e => { keys[e.code] = false; });
@@ -5718,7 +5763,7 @@ function update(dt) {
   // zone banner
   if (player) { const z = zoneOf(player.x, player.y); if (z[0] !== lastZone) { lastZone = z[0]; showZone(z); } }
   if (maren.bubble > 0) maren.bubble -= dt;
-  TL.update(dt); fogTick(dt);
+  TL.update(dt); fogTick(dt); WXN.update(dt, Date.now());
 }
 let fireList = [];
 function firesNear() { if (!player) return null; const near = fireList.filter(p => Math.abs(p.x - cam.x) < W / zoom && Math.abs(p.y - cam.y) < H / zoom); return near.length ? pick(near) : null; }
@@ -5839,6 +5884,7 @@ function draw() {
   for (let k = 0; k < (area === "world" ? ashFlakes.length * (inFr ? 1 : ashAmt) : area === "inn" ? 0 : 14); k++) { const f = ashFlakes[k]; f.y += f.v * (1 / 60); f.x += Math.sin(gameT * .7 + f.d) * .0006 - dcx * .6; f.y -= dcy * .6; f.x = (f.x + 1) % 1; f.y = (f.y + 1) % 1; ctx.fillRect(f.x * W, f.y * H, f.s, f.s); }
   if (area === "world" && player && toTile(player.x, player.y).i > 72 && toTile(player.x, player.y).i < 139) { ctx.fillStyle = "rgba(40,80,60,.13)"; ctx.fillRect(0, 0, W, H); }
   if (inFr) { ctx.fillStyle = "rgba(130,170,215,.10)"; ctx.fillRect(0, 0, W, H); }
+  WXN.draw();
   drawAtmosphere();
   if (area === "world" && player && toTile(player.x, player.y).i > 44 && toTile(player.x, player.y).i < 72 && toTile(player.x, player.y).j < 15) { ctx.fillStyle = "rgba(120,30,10,.12)"; ctx.fillRect(0, 0, W, H); }
   if (area === "inn") { ctx.fillStyle = "rgba(60,26,6,.16)"; ctx.fillRect(0, 0, W, H); }
