@@ -5,7 +5,9 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
-const SB_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), SB_KEY = process.env.SUPABASE_KEY || "";
+// Only the site address matters: drop quotes, spaces, and anything after the host such as /rest/v1.
+const SB_URL = (() => { let u = (process.env.SUPABASE_URL || "").trim().replace(/^["']|["']$/g, ""); if (!u) return ""; if (!/^https?:\/\//.test(u)) u = "https://" + u; try { return new URL(u).origin; } catch (e) { return ""; } })();
+const SB_KEY = (process.env.SUPABASE_KEY || "").trim().replace(/^["']|["']$/g, "");
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
 const TOKEN_DAYS = 30, MAX_BODY = 600 * 1024, MAX_SLOTS = 5;
 
