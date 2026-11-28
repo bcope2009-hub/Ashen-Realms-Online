@@ -1,5 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120e0b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Ashen Realms</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2986,6 +2987,7 @@ castSlot = fxWrap(castSlot); basicAttack = fxWrap(basicAttack);
 
 // ---------------------------------------------------------------- touch controls
 const $t = id => document.getElementById(id);
+if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 const TOUCH = /[?&]touch=1/.test(location.search) || (matchMedia("(pointer: coarse)").matches && !matchMedia("(pointer: fine)").matches);
 const tj = { on: false, x: 0, y: 0, id: null, cx: 0, cy: 0 };
 function tapKey(code) { dispatchEvent(new KeyboardEvent("keydown", { code, bubbles: true })); dispatchEvent(new KeyboardEvent("keyup", { code, bubbles: true })); }
