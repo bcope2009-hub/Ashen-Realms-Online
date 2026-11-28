@@ -249,11 +249,12 @@ button.mini { all: unset; cursor: pointer; font-family: var(--body); font-size: 
 .sw button.on { border-color: #fff; box-shadow: 0 0 0 2px var(--ember); }
 .pk { display: flex; align-items: center; gap: 6px; }
 .pk span { flex: 1; text-align: center; font-size: 14px; }
-.pk button, .cc-btn, .cc-turn button, #enter, #tlReset, #tlClose { all: unset; box-sizing: border-box; cursor: pointer; font-size: 14px; color: var(--bone); border: 1px solid #5a4a3e; border-radius: 5px; padding: 4px 12px; background: #1d1714; text-align: center; }
+.pk button, .cc-btn, .cc-turn button, #enter, #ccNext, #roEnter, #tlReset, #tlClose { all: unset; box-sizing: border-box; cursor: pointer; font-size: 14px; color: var(--bone); border: 1px solid #5a4a3e; border-radius: 5px; padding: 4px 12px; background: #1d1714; text-align: center; }
 .pk button { width: 30px; padding: 2px 0; font-size: 18px; line-height: 1.1; }
 .pk button:hover, .cc-btn:hover, .cc-turn button:hover, #tlReset:hover, #tlClose:hover, .pk button:focus-visible, .cc-btn:focus-visible, .cc-turn button:focus-visible, #tlReset:focus-visible, #tlClose:focus-visible { border-color: var(--ember); }
-#enter { padding: 10px 26px; font-family: var(--display); font-size: 22px; border-color: var(--ember); background: linear-gradient(#4a2412, #2c150a); }
-#enter:hover, #enter:focus-visible { box-shadow: 0 0 22px rgba(232,112,42,.4); }
+#enter, #ccNext, #roEnter { padding: 10px 26px; font-family: var(--display); font-size: 22px; border-color: #f09a5a; background: linear-gradient(#f08040, #cf5f1c); color: #1a0e06; box-shadow: 0 0 28px rgba(232,112,42,.3); }
+#roEnter { padding: 14px 52px; font-size: 26px; }
+#enter:hover, #enter:focus-visible, #ccNext:hover, #ccNext:focus-visible, #roEnter:hover, #roEnter:focus-visible { box-shadow: 0 0 22px rgba(232,112,42,.4); }
 .cc-mid { display: grid; gap: 8px; justify-items: center; }
 #ccCanvas { width: 100%; max-width: 560px; height: auto; aspect-ratio: 560 / 400; display: block; }
 .cc-turn { display: flex; gap: 10px; }
@@ -282,6 +283,49 @@ button.mini { all: unset; cursor: pointer; font-family: var(--body); font-size: 
 .spec em { font-style: normal; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--c); }
 .spec p { margin: 2px 0 0; font-size: 13px; color: #bdb2a2; line-height: 1.4; }
 #ccInfo .fine2 { margin: 8px 0 0; font-size: 12px; color: #8d8377; line-height: 1.4; }
+/* hero select + class-first creator */
+#select.sel-roster .tag, #select.sel-roster .intro, #select.sel-create .tag, #select.sel-create .intro { display: none; }
+#select.sel-roster h1, #select.sel-create h1 { font-size: clamp(34px, 5vw, 50px); }
+#select #roster { width: min(1180px, 100%); display: grid; gap: 14px; }
+.ro-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.ro-left { display: grid; gap: 10px; align-content: start; } .ro-left .ro-h { text-align: left; }
+#roList { display: grid; gap: 10px; }
+.hcard { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 64px 1fr 40px; gap: 12px; align-items: center; padding: 10px; background: rgba(27,21,17,.88); border: 1px solid #4a3a2e; border-radius: 10px; }
+.hcard:hover, .hcard:focus-visible { border-color: #8a5a3a; } .hcard.sel { border-color: var(--ember); background: linear-gradient(90deg, rgba(232,112,42,.22), #2a1a10); box-shadow: 0 0 0 1px var(--ember); }
+.hcard canvas { width: 64px; height: 64px; border-radius: 8px; border: 1px solid #5a4630; }
+.hcard .hi { display: grid; gap: 1px; min-width: 0; } .hcard .hi b { font-family: var(--display); font-weight: 400; font-size: 21px; color: #f3d9b0; line-height: 1.1; } .hcard .hi span { font-size: 13px; color: var(--ash); } .hcard .hi span.cl { font-size: 14px; color: var(--c); }
+.hcard .lv { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--c); font-weight: 700; font-size: 16px; color: var(--bone); }
+.hcard.empty { grid-template-columns: 1fr; border-style: dashed; opacity: .85; padding: 14px 12px; } .hcard.empty b { font-family: var(--display); font-weight: 400; font-size: 20px; color: #f2dcb6; } .hcard.empty span { font-size: 13px; color: var(--ash); }
+.ro-stage { display: grid; justify-items: center; gap: 2px; align-content: start; } #roCanvas { width: 100%; max-width: 600px; aspect-ratio: 560 / 400; display: block; }
+#roName { font-family: var(--display); font-size: 34px; color: #f2dcb6; line-height: 1; } #roSpec { margin-top: 4px; font-size: 14px; letter-spacing: .18em; text-transform: uppercase; color: var(--c, var(--ember)); }
+.ro-info { padding: 16px 18px; display: grid; gap: 12px; align-content: start; }
+.ro-info .rl { display: flex; justify-content: space-between; align-items: baseline; } .ro-info .rl b { font-family: var(--display); font-weight: 400; font-size: 22px; color: #f2dcb6; } .ro-info .rl span { font-size: 14px; color: var(--ash); }
+.xpb { height: 10px; border-radius: 5px; background: #120f0d; border: 1px solid #3a2e26; overflow: hidden; } .xpb i { display: block; height: 100%; background: var(--rune); }
+.xpl { display: flex; justify-content: space-between; font-size: 13px; color: var(--ash); margin-top: 4px; }
+.ro-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .ro-stats div { padding: 8px 6px; border-radius: 8px; background: #120f0d; text-align: center; } .ro-stats b { display: block; font-size: 20px; color: var(--bone); } .ro-stats span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ash); }
+.ro-rows { display: grid; gap: 8px; font-size: 15px; border-top: 1px solid #3a2e26; padding-top: 12px; } .ro-rows div { display: flex; justify-content: space-between; gap: 12px; } .ro-rows span { color: var(--ash); } .ro-rows em { font-style: normal; text-align: right; }
+.ro-del { all: unset; cursor: pointer; text-align: center; padding: 9px 0; border: 1px solid #6a2a26; border-radius: 8px; color: #e08a80; font-size: 15px; } .ro-del:hover { background: #3a1a16; } .ro-del.danger { background: #5a2a22; border-color: #d0604a; color: #ffd8cc; }
+.ro-play { display: grid; justify-items: center; gap: 8px; } .ro-hint { font-size: 13px; color: #8d8377; }
+#select #creator { display: block; width: min(1180px, 100%); }
+#creator[hidden] { display: none !important; }
+.cc-top { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 34px; position: relative; margin-bottom: 6px; } .cc-top #ccBack { position: absolute; left: 0; }
+.cc-stepper { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--ash); } .cc-stepper .st { display: flex; align-items: center; gap: 8px; } .cc-stepper .st i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #4a3a2e; font-style: normal; font-weight: 700; } .cc-stepper .st.on { color: #f2dcb6; } .cc-stepper .st.on i { background: var(--ember); border-color: var(--ember); color: #1a0e06; } .cc-stepper .st.done i { border-color: var(--ember); color: var(--ember); } .cc-stepper .ln { width: 36px; height: 2px; background: #4a3a2e; }
+.cc-title { text-align: center; font-family: var(--display); font-size: 36px; color: #f2dcb6; line-height: 1.1; } .cc-sub { text-align: center; color: var(--ash); font-size: 15px; margin: 6px 0 16px; }
+#select #ccClasses { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; align-items: end; }
+#select .cls { all: unset; cursor: pointer; box-sizing: border-box; display: grid; grid-template-rows: auto 1fr; overflow: hidden; border: 1px solid #4a3a2e; border-radius: 14px; background: rgba(27,21,17,.9); opacity: .72; transition: transform .15s, opacity .15s, box-shadow .15s; }
+#select .cls:hover, #select .cls:focus-visible { opacity: 1; border-color: #8a5a3a; }
+#select .cls.on { opacity: 1; transform: translateY(-10px); border: 2px solid var(--ember); background: linear-gradient(#2a1a10, #1b1511); box-shadow: 0 0 40px rgba(232,112,42,.3); }
+#select .cls .cn, #select .cls .cn b, #select .cls .cn em { text-transform: none; letter-spacing: 0; } #select .cls .cn b { font-size: 24px; } #select .cls .cn span { text-transform: uppercase; letter-spacing: .12em; }
+#select .cls canvas { width: 100%; height: auto; display: block; }
+#select .cls .cn { display: grid; gap: 4px; padding: 6px 14px 16px; align-content: start; } #select .cls .cn b { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1; color: var(--cc); } #select .cls .cn span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #cbbfae; } #select .cls .cn em { font-style: normal; margin-top: 4px; font-size: 14px; line-height: 1.35; color: #b9ad9b; }
+#select #ccInfo { margin-top: 18px; padding: 16px 20px; border: 1px solid #4a3a2e; border-radius: 12px; background: rgba(27,21,17,.92); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 28px; align-items: start; }
+.ci-l { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ash); margin-bottom: 8px; } .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips span { padding: 4px 10px; border: 1px solid #4a3a2e; border-radius: 999px; background: #120f0d; font-size: 13px; }
+#ccInfo .stat { margin-top: 10px; } .ci-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .ci-specs .spec { margin: 0; padding: 8px 12px; background: #120f0d; border-radius: 8px; }
+.cc-s23 { display: grid; grid-template-columns: 290px minmax(0, 1fr) 290px; gap: 18px; align-items: start; }
+#creator[data-step="1"] .cc-s23 { display: none; } #creator[data-step="2"] .cc-s1, #creator[data-step="3"] .cc-s1 { display: none; }
+#creator[data-step="2"] #ccNameBox { display: none; } #creator[data-step="3"] .cc-s23 { grid-template-columns: minmax(0, 1fr) 290px; } #creator[data-step="3"] #ccOptPanel { display: none; }
+#ccSum ul { margin: 0 0 8px; padding-left: 18px; color: #cbbfae; line-height: 1.5; font-size: 14px; } #ccSum .sr { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ember); }
+.cc-nav { display: flex; gap: 14px; justify-content: center; align-items: center; margin-top: 14px; }
 @media (max-height: 940px) { #select h1 { font-size: clamp(36px, 6vw, 54px); } #select p.intro, #select .tag { display: none; } #select .wrap { gap: 14px; } #ccCanvas { max-width: 440px; } }
 @media (max-width: 900px) { #creator { grid-template-columns: 1fr; } .tl-trees { grid-template-columns: 1fr !important; } }
 
@@ -481,16 +525,32 @@ body.touch #touchnote { display: none; }
     <h1>Ashen Realms</h1>
     <div class="tag">Emberwatch Highlands &amp; Hollow Marshes · Levels 1–20</div>
     <p class="intro">For the first time in living memory, grey ash is falling on the farms of Emberwatch. Captain Maren needs someone to clear the fields, push through Thornwood, and find out who is arming the bandits of Thorne's Hold.</p>
-    <div id="roster" hidden><div class="ro-h">Your heroes <span id="roCount"></span></div><div id="roList"></div></div>
-    <div id="creator">
-      <section class="panel cc-panel"><div class="cc-h">Appearance</div><div id="ccOpts"></div><button class="cc-btn" id="ccRand">Randomize</button></section>
-      <section class="cc-mid">
-        <canvas id="ccCanvas" width="560" height="400"></canvas>
-        <div class="cc-turn"><button id="ccL" aria-label="Turn left">‹ Turn</button><button id="ccR" aria-label="Turn right">Turn ›</button></div>
-        <div class="cc-name"><label for="ccName">Name</label><input id="ccName" maxlength="14" autocomplete="off" spellcheck="false"></div>
-        <button id="enter">Enter Emberwatch</button><button id="ccBack" class="cc-btn" hidden>Back to your heroes</button>
-      </section>
-      <section class="panel cc-panel"><div class="cc-h">Class</div><div id="ccClasses"></div><div id="ccInfo"></div></section>
+    <div id="roster" hidden>
+      <div class="ro-grid">
+        <section class="ro-left"><div class="ro-h">Your heroes <span id="roCount"></span></div><div id="roList"></div></section>
+        <section class="ro-stage"><canvas id="roCanvas" width="560" height="400"></canvas><div id="roName"></div><div id="roSpec"></div></section>
+        <section class="panel ro-info" id="roInfo"></section>
+      </div>
+      <div class="ro-play"><button id="roEnter">Enter Emberwatch</button><div class="ro-hint">Click a hero to preview &middot; Enter to play &middot; &uarr; &darr; to switch</div></div>
+    </div>
+    <div id="creator" data-step="1">
+      <div class="cc-top"><button id="ccBack" class="cc-btn" hidden>&larr; Back to your heroes</button><div class="cc-stepper" id="ccStepper"></div></div>
+      <div class="cc-s1">
+        <div class="cc-title">Choose your calling</div>
+        <div class="cc-sub">Every class has two specialisations. You choose one in game, from your first talent point.</div>
+        <div id="ccClasses"></div>
+        <div id="ccInfo"></div>
+      </div>
+      <div class="cc-s23">
+        <section class="panel cc-panel" id="ccOptPanel"><div class="cc-h">Appearance</div><div id="ccOpts"></div><button class="cc-btn" id="ccRand">Randomize</button></section>
+        <section class="cc-mid">
+          <canvas id="ccCanvas" width="560" height="400"></canvas>
+          <div class="cc-turn"><button id="ccL" aria-label="Turn left">‹ Turn</button><button id="ccR" aria-label="Turn right">Turn ›</button></div>
+          <div class="cc-name" id="ccNameBox"><label for="ccName">Name your hero</label><input id="ccName" maxlength="14" autocomplete="off" spellcheck="false"></div>
+        </section>
+        <section class="panel cc-panel" id="ccSum"></section>
+      </div>
+      <div class="cc-nav"><button id="ccPrev" class="cc-btn">&lsaquo; Back</button><button id="ccNext">Next: Appearance &rarr;</button><button id="enter">Enter Emberwatch</button></div>
     </div>
     <button id="continue" hidden>Continue</button>
     <div id="touchnote" hidden>This prototype needs a keyboard and mouse.</div>
@@ -2382,7 +2442,7 @@ function makePlayer(cls, save, app) {
   const d = CLASSES[cls];
   const p = { cls, d, app, name: app.name, look: buildLook(cls, app), talents: (save && save.talents) || {}, mods: {}, cds: {}, cdm: {}, buffs: {}, dash: null, appliedHp: 0, lsCd: 0, shield: 0, abiMax: ABILITY_CD, x: 0, y: 0, level: 1, xp: 0, gold: 0, potions: 2, home: "emberwatch", hsReady: 0, hs: null, bag: [], equip: {}, cleared: {}, side: { done: {}, act: {}, rdy: {} }, maxHp: d.hp, hp: d.hp, attack: d.attack,
     fx: 1, fy: 1, walk: 0, moving: false, atkT: -1, atkTimer: 0, abiTimer: 0, potTimer: 0, flash: 0, sinceHit: 99, dead: 0, radius: 16, t: 0, swingFull: 0 };
-  if (save) { p.level = save.level; p.xp = save.xp; p.gold = save.gold; p.potions = save.potions; p.cleared = save.cleared || {}; p.home = save.home || "emberwatch"; p.hsReady = save.hsReady || 0; p.side = Object.assign({ done: {}, act: {}, rdy: {} }, save.side || {}); p.bag = (save.bag || []).map(i => fixItem(i, cls)); p.equip = {}; for (const [sl, i] of Object.entries(save.equip || {})) p.equip[sl] = fixItem(i, cls);
+  if (save) { p.played = save.played || 0; p.level = save.level; p.xp = save.xp; p.gold = save.gold; p.potions = save.potions; p.cleared = save.cleared || {}; p.home = save.home || "emberwatch"; p.hsReady = save.hsReady || 0; p.side = Object.assign({ done: {}, act: {}, rdy: {} }, save.side || {}); p.bag = (save.bag || []).map(i => fixItem(i, cls)); p.equip = {}; for (const [sl, i] of Object.entries(save.equip || {})) p.equip[sl] = fixItem(i, cls);
     if (save.talentsV !== 2) { p.talents = {}; setTimeout(() => log("Talents have been reworked: your points were refunded. Press N to respec.", "quest"), 900); }
     { const tot = TALENTS[cls].map(tr => tr.nodes.reduce((a, n) => a + (p.talents[n.id] || 0), 0)); if (tot[0] && tot[1]) { p.talents = {}; setTimeout(() => log("You can now only specialise in one tree: your talent points were refunded.", "quest"), 900); } } }
   recalcTalents(p); p.hp = p.maxHp;
@@ -2629,24 +2689,44 @@ const OPTS = [
 ];
 const FACES = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 let cc = { cls: "Warrior", face: 0, app: defaultApp("Warrior") };
+function paintClassArt(cv) {
+  const c = cv.dataset.c, g = cv.getContext("2d"), W = cv.width, H = cv.height; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  const gr = g.createRadialGradient(W / 2, H * .8, 8, W / 2, H * .8, W * .62); gr.addColorStop(0, rgbaOf(CLS_COL[c], .34)); gr.addColorStop(1, rgbaOf(CLS_COL[c], 0)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(W / 2, H * .86, W * .2, W * .05, 0, 0, 7); g.fill();
+  g.save(); g.translate(W / 2, H * .86); g.scale(H * .0108, H * .0108); drawHumanoid(g, 0, 0, buildLook(c, Object.assign(defaultApp(c), { name: "x" })), { fx: 1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1, t: 0 }); g.restore();
+}
+let ccStep = 1;
+function setStep(n) {
+  ccStep = n; $("creator").dataset.step = n; $("ccPrev").hidden = n === 1; $("ccNext").hidden = n === 3; $("enter").hidden = n !== 3; $("ccNext").innerHTML = n === 1 ? "Next: Appearance &rarr;" : "Next: Name &rarr;";
+  $("ccStepper").innerHTML = ["Class", "Appearance", "Name"].map((t, i) => `<span class="st${i + 1 === n ? " on" : i + 1 < n ? " done" : ""}"><i>${i + 1}</i>${t}</span>`).join('<span class="ln"></span>');
+  if (n === 3) setTimeout(() => { try { $("ccName").focus(); $("ccName").select(); } catch (e) { } }, 30);
+}
 function renderCreator() {
   const a = cc.app;
   $("ccOpts").innerHTML = OPTS.map(o => o.kind === "swatch"
     ? `<div class="cc-row"><label>${o.label}</label><div class="sw">${o.colors.map((c, i) => `<button data-k="${o.key}" data-i="${i}" class="${a[o.key] === i ? "on" : ""}" style="background:${c}" aria-label="${o.label} ${i + 1}"></button>`).join("")}</div></div>`
     : `<div class="cc-row"><label>${o.label}</label><div class="pk"><button data-k="${o.key}" data-d="-1" aria-label="Previous ${o.label}">‹</button><span>${o.names[a[o.key]]}</span><button data-k="${o.key}" data-d="1" aria-label="Next ${o.label}">›</button></div></div>`).join("");
-  $("ccClasses").innerHTML = Object.entries(CLASSES).map(([c, d]) => `<button class="cls${cc.cls === c ? " on" : ""}" data-c="${c}" id="pick-${c.toLowerCase()}"><b>${c}</b><span>${d.role}</span></button>`).join("");
-  const d = CLASSES[cc.cls];
-  $("ccInfo").innerHTML = `<ul>${d.lines.map(l => `<li>${l}</li>`).join("")}</ul><div class="stat"><span>Health <b>${d.hp}</b></span><span>Attack <b>${d.attack}</b></span><span>Speed <b>${d.speed}</b></span></div><div class="cc-h2">Specializations</div>`
-    + TALENTS[cc.cls].map(t => `<div class="spec" style="--c:${t.color}"><b>${t.name}</b> <em>${t.role}</em><p>${t.blurb}</p></div>`).join("")
-    + `<p class="fine2">You earn a talent point every level from level 2. Spend them in either tree, or split them. Press N in game.</p>`;
+  $("ccClasses").innerHTML = Object.entries(CLASSES).map(([c, d]) => `<button class="cls${cc.cls === c ? " on" : ""}" data-c="${c}" id="pick-${c.toLowerCase()}" style="--cc:${CLS_COL[c]}"><canvas width="420" height="440" data-c="${c}"></canvas><span class="cn"><b>${c}</b><span>${d.role}</span><em>${d.lines[0]}. ${d.lines[1]}.</em></span></button>`).join("");
+  $("ccClasses").querySelectorAll("canvas").forEach(paintClassArt);
+  const d = CLASSES[cc.cls], abil = BARS[cc.cls].filter(x => x.id !== "potion").map(x => `<span>${x.name}</span>`).join("");
+  $("ccInfo").innerHTML = `<div><span class="ci-l">${cc.cls} abilities</span><div class="chips">${abil}</div><div class="stat"><span>Health <b>${d.hp}</b></span><span>Attack <b>${d.attack}</b></span><span>Speed <b>${d.speed}</b></span></div></div>`
+    + `<div><span class="ci-l">Specializations</span><div class="ci-specs">${TALENTS[cc.cls].map(t => `<div class="spec" style="--c:${t.color}"><b>${t.name}</b> <em>${t.role}</em><p>${t.blurb.split(". ")[0]}.</p></div>`).join("")}</div></div>`;
+  $("ccSum").innerHTML = `<div class="cc-h" style="color:${CLS_COL[cc.cls]}">${cc.cls}</div><div class="sr">${d.role}</div><ul>${d.lines.map(l => `<li>${l}</li>`).join("")}</ul><div class="stat" style="display:flex;gap:10px;font-size:12px;color:var(--ash)"><span>Health <b style="color:var(--bone)">${d.hp}</b></span><span>Attack <b style="color:var(--bone)">${d.attack}</b></span><span>Speed <b style="color:var(--bone)">${d.speed}</b></span></div>`
+    + TALENTS[cc.cls].map(t => `<div class="spec" style="--c:${t.color}"><b>${t.name}</b> <em>${t.role}</em></div>`).join("");
 }
 function randomizeLook() { const a = cc.app; a.skin = ri(0, SKIN.length - 1); a.hair = ri(0, HAIRS.length - 1); a.hairColor = ri(0, HAIRC.length - 1); a.beard = rnd() < .45 ? ri(1, 3) : 0; a.mark = rnd() < .35 ? ri(1, 3) : 0; a.eyes = ri(0, EYEC.length - 1); a.outfit = ri(0, OUTFIT.length - 1); a.name = pick(NAMES); $("ccName").value = a.name; renderCreator(); }
-function drawPreviews(t) {
-  const cv = $("ccCanvas"), g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 560, 400);
+function drawHeroOn(cv, look, face, t, swing) {
+  const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 560, 400);
   const grd = g.createRadialGradient(280, 360, 10, 280, 330, 300); grd.addColorStop(0, "rgba(232,112,42,.28)"); grd.addColorStop(1, "rgba(232,112,42,0)"); g.fillStyle = grd; g.fillRect(0, 0, 560, 400);
   g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(280, 374, 120, 28, 0, 0, 7); g.fill();
-  const f = FACES[cc.face], atk = (t * .55) % 1.8;
-  g.save(); g.translate(280, 372); g.scale(5, 5); drawHumanoid(g, 0, 0, buildLook(cc.cls, cc.app), { fx: f[0], fy: f[1], walk: 0, moving: false, atk: atk < 1 ? atk : -1, flash: 0, dead: 0, scale: 1, t }); g.restore();
+  g.strokeStyle = "rgba(232,112,42,.6)"; g.lineWidth = 2; g.beginPath(); g.ellipse(280, 374, 130, 30, 0, 0, 7); g.stroke();
+  const f = FACES[face], atk = swing ? (t * .55) % 1.8 : 2;
+  g.save(); g.translate(280, 372); g.scale(5, 5); drawHumanoid(g, 0, 0, look, { fx: f[0], fy: f[1], walk: 0, moving: false, atk: atk < 1 ? atk : -1, flash: 0, dead: 0, scale: 1, t }); g.restore();
+}
+function drawPreviews(t) {
+  if ($("select").hidden) return;
+  if (!$("roster").hidden) { const c = roHero(); if (c) drawHeroOn($("roCanvas"), roLook(c), 0, t, true); }
+  else if (!$("creator").hidden && ccStep > 1) drawHeroOn($("ccCanvas"), buildLook(cc.cls, cc.app), cc.face, t, true);
 }
 
 // ---------------------------------------------------------------- areas: the open world and the cellars
@@ -3637,7 +3717,7 @@ function raidBossAI(e, dt, p) {
 function playerUpdate(p, dt) {
   p.t += dt;
   if (p.dead) return;
-  p.atkTimer -= dt; p.potTimer -= dt; p.flash -= dt; p.sinceHit += dt; p.swingFull -= dt; p.lsCd -= dt; p.shield -= dt;
+  p.atkTimer -= dt; p.potTimer -= dt; p.flash -= dt; p.sinceHit += dt; p.played = (p.played || 0) + dt; p.swingFull -= dt; p.lsCd -= dt; p.shield -= dt;
   for (const k in p.cds) p.cds[k] -= dt;
   for (const k in p.buffs) if (p.buffs[k] > 0) p.buffs[k] -= dt;
   if (p.buffs.regen > 0) heal(p, p.maxHp * .04 * (1 + mod("healPow")) * dt); if (p.buffs.renew > 0) { const rn = p.maxHp * (p.renewRate || .05) * dt; heal(p, rn); if (instance) for (const b of instance.bots) if (!b.dead && dist(p.x, p.y, b.x, b.y) < 420) b.hp = Math.min(b.maxHp, b.hp + rn); } if (!(p.buffs.barrier > 0)) p.absorb = 0;
@@ -4680,26 +4760,47 @@ function slotsRead() {
   } catch (e) { return { slots: [null, null, null, null, null] }; }
 }
 function slotsWrite(o) { try { localStorage.setItem(SLOTS_KEY, JSON.stringify(o)); } catch (e) { } }
-function save() { if (!player) return; try { const o = slotsRead(); o.slots[curSlot] = { cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, quest, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, guild: player.guild || null }; slotsWrite(o); } catch (e) { } }
+function save() { if (!player) return; try { const o = slotsRead(); o.slots[curSlot] = { cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, quest, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, guild: player.guild || null, ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
+let roSel = 0;
+const roLook = c => buildLook(c.cls, Object.assign(defaultApp(c.cls), c.app || {}));
+const roHero = () => slotsRead().slots[roSel] || null;
 function showCreator(back) {
   const o = slotsRead(); const e = o.slots.findIndex(x => !x); pendingSlot = e < 0 ? 0 : e;
-  $("roster").hidden = true; $("creator").hidden = false; $("ccBack").hidden = !back; $("enter").hidden = false;
+  $("roster").hidden = true; $("creator").hidden = false; $("ccBack").hidden = !back; $("select").classList.remove("sel-roster"); $("select").classList.add("sel-create"); setStep(1); renderCreator();
 }
+function playedStr(sec) { sec = Math.floor(sec || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${m}m` : `${m}m`; }
+function agoStr(ts) { if (!ts) return "Unknown"; const d = (Date.now() - ts) / 1000; return d < 120 ? "Just now" : d < 3600 ? Math.floor(d / 60) + " min ago" : d < 86400 ? Math.floor(d / 3600) + " hours ago" : d < 172800 ? "Yesterday" : Math.floor(d / 86400) + " days ago"; }
+function heroSpec(c) { let best = null, bs = 0; for (const tr of TALENTS[c.cls]) { const n = tr.nodes.reduce((a, x) => a + ((c.talents || {})[x.id] || 0), 0); if (n > bs) { bs = n; best = tr; } } return best; }
 function showRoster() {
   const o = slotsRead(), n = o.slots.filter(Boolean).length;
   if (!n) { showCreator(false); return; }
-  $("creator").hidden = true; $("roster").hidden = false; $("enter").hidden = true; $("ccBack").hidden = true; $("roCount").textContent = `${n} / ${MAX_CHARS}`;
-  $("roList").innerHTML = o.slots.map((c, i) => c
-    ? `<div class="rcard"><canvas width="96" height="96" data-i="${i}"></canvas><div class="ri"><b>${cleanName(c.app && c.app.name)}</b><span>Level ${c.level} ${c.cls}</span></div><div class="rb"><button class="go" data-play="${i}">Play</button><button data-del="${i}">Delete</button></div></div>`
-    : `<div class="rcard empty"><div class="ri"><span>Empty slot</span></div><div class="rb"><button class="go" data-new="${i}">Create hero</button></div></div>`).join("");
-  $("roList").querySelectorAll("canvas").forEach(cv => { const c = o.slots[+cv.dataset.i]; try { paintPortrait(cv, { look: buildLook(c.cls, Object.assign(defaultApp(c.cls), c.app || {})) }); } catch (e) { } });
+  $("creator").hidden = true; $("roster").hidden = false; $("select").classList.add("sel-roster"); $("select").classList.remove("sel-create"); $("roCount").textContent = `${n} / ${MAX_CHARS}`;
+  if (!o.slots[roSel]) { let bi = -1, bt = -1; o.slots.forEach((c, i) => { if (c && (c.ts || 0) > bt) { bt = c.ts || 0; bi = i; } }); roSel = bi < 0 ? o.slots.findIndex(Boolean) : bi; }
+  renderRoster();
 }
+function renderRoster() {
+  const o = slotsRead(), c = o.slots[roSel]; if (!c) return;
+  $("roList").innerHTML = o.slots.map((h, i) => { if (!h) return `<button class="hcard empty" data-new="${i}"><b>+ Create a new hero</b><span>Slot ${i + 1} is empty</span></button>`;
+    const sp = heroSpec(h), col = CLS_COL[h.cls];
+    return `<button class="hcard${i === roSel ? " sel" : ""}" data-sel="${i}" style="--c:${col}"><canvas width="96" height="96" data-i="${i}"></canvas><span class="hi"><b>${cleanName(h.app && h.app.name)}</b><span class="cl">${sp ? sp.name + " " : ""}${h.cls}</span><span>${h.zone || "Emberwatch"} · ${agoStr(h.ts)}</span></span><span class="lv">${h.level}</span></button>`; }).join("");
+  $("roList").querySelectorAll("canvas").forEach(cv => { const h = o.slots[+cv.dataset.i]; try { paintPortrait(cv, { look: roLook(h) }); } catch (e) { } });
+  const sp = heroSpec(c), col = CLS_COL[c.cls], pct = c.level >= MAX_LEVEL ? 100 : Math.min(100, Math.round((c.xp || 0) / xpForLevel(c.level) * 100)), q = c.quest && QUESTS[c.quest.i] ? QUESTS[c.quest.i].title : "Act I complete";
+  $("roName").textContent = cleanName(c.app && c.app.name); $("roSpec").textContent = (sp ? sp.name + " " : "") + c.cls; $("roSpec").style.setProperty("--c", col);
+  $("roInfo").innerHTML = `<div class="rl"><b>Level ${c.level}</b><span>${CLASSES[c.cls].role}</span></div><div><div class="xpb"><i style="width:${pct}%"></i></div><div class="xpl"><span>Experience</span><span>${pct}% to level ${Math.min(MAX_LEVEL, c.level + 1)}</span></div></div>`
+    + `<div class="ro-stats"><div><b>${c.gold || 0}</b><span>Gold</span></div><div><b>${c.potions || 0}</b><span>Potions</span></div><div><b>${avgIlvl({ equip: c.equip || {} })}</b><span>Gear</span></div></div>`
+    + `<div class="ro-rows"><div><span>Location</span><em>${c.zone || "Emberwatch"}</em></div><div><span>Current quest</span><em>${q}</em></div><div><span>Time played</span><em>${playedStr(c.played)}</em></div><div><span>Last played</span><em>${agoStr(c.ts)}</em></div></div>`
+    + `<button class="ro-del" data-del="${roSel}">Delete hero</button>`;
+}
+function roPlay() { const o = slotsRead(), c = o.slots[roSel]; if (c) { curSlot = roSel; start(c.cls, c, c.app); } }
 function wireRoster() {
-  $("roList").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const o = slotsRead();
-    if (b.dataset.play != null) { const i = +b.dataset.play, c = o.slots[i]; if (c) { curSlot = i; start(c.cls, c, c.app); } }
-    else if (b.dataset.new != null) { showCreator(true); pendingSlot = +b.dataset.new; }
-    else if (b.dataset.del != null) { if (b.dataset.conf) { o.slots[+b.dataset.del] = null; slotsWrite(o); showRoster(); } else { b.dataset.conf = "1"; b.textContent = "Really delete?"; b.classList.add("danger"); setTimeout(() => { if (b.isConnected) { delete b.dataset.conf; b.textContent = "Delete"; b.classList.remove("danger"); } }, 3500); } } });
+  $("roList").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.sel != null) { roSel = +b.dataset.sel; renderRoster(); } else if (b.dataset.new != null) { showCreator(true); pendingSlot = +b.dataset.new; } });
+  $("roInfo").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return;
+    if (b.dataset.conf) { const o = slotsRead(); o.slots[+b.dataset.del] = null; slotsWrite(o); showRoster(); } else { b.dataset.conf = "1"; b.textContent = "Really delete?"; b.classList.add("danger"); setTimeout(() => { if (b.isConnected) { delete b.dataset.conf; b.textContent = "Delete hero"; b.classList.remove("danger"); } }, 3500); } });
+  $("roEnter").addEventListener("click", roPlay);
   $("ccBack").addEventListener("click", showRoster);
+  addEventListener("keydown", e => { if (running || $("select").hidden || $("roster").hidden) return; if (e.code === "Enter") { roPlay(); e.preventDefault(); }
+    else if (e.code === "ArrowDown" || e.code === "ArrowUp") { const o = slotsRead(), ids = o.slots.map((c, i) => c ? i : -1).filter(i => i >= 0), k = ids.indexOf(roSel); roSel = ids[(k + (e.code === "ArrowDown" ? 1 : ids.length - 1)) % ids.length]; renderRoster(); e.preventDefault(); } });
 }
 // ---- pause menu
 let paused = false;
@@ -4726,6 +4827,8 @@ function buildSelect() {
     renderCreator(); });
   $("ccClasses").addEventListener("click", e => { const b = e.target.closest(".cls"); if (!b) return; cc.cls = b.dataset.c; cc.app.outfit = defaultApp(cc.cls).outfit; renderCreator(); });
   $("ccName").addEventListener("input", e => { cc.app.name = e.target.value; });
+  $("ccName").addEventListener("keydown", e => { if (e.code === "Enter") { e.preventDefault(); $("enter").click(); } });
+  $("ccNext").addEventListener("click", () => setStep(Math.min(3, ccStep + 1))); $("ccPrev").addEventListener("click", () => setStep(Math.max(1, ccStep - 1)));
   $("ccRand").addEventListener("click", randomizeLook);
   $("ccL").addEventListener("click", () => { cc.face = (cc.face + 3) % 4; }); $("ccR").addEventListener("click", () => { cc.face = (cc.face + 1) % 4; });
   $("enter").addEventListener("click", () => { curSlot = pendingSlot; start(cc.cls, null, Object.assign({}, cc.app, { name: cleanName(cc.app.name) })); });
