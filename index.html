@@ -937,7 +937,7 @@ const EPILOGUE = "Act I is complete. East of Thorne's Hold the road runs out int
 //  Distances are measured "flat": the vertical axis counts double.
 // =====================================================================
 const TW = 128, TH = 64, HW = 64, HH = 32;
-let MAP_W = 300, MAP_H = 140; const WORLD_W0 = 140, WORLD_H0 = 56; const SPAWN_TILE = [6.5, 15.5];
+let MAP_W = 300, MAP_H = 140; const WORLD_W0 = 140, WORLD_H0 = 56; const SPAWN_TILE = [6.2, 16.6];
 let area = "world", areaEnemies = { world: [], cellars: [] }, fade = null, instance = null, pendingInst = null;   // current area: "world" or "cellars"
 const toScreen = (i, j) => ({ x: (i - j) * HW, y: (i + j) * HH });
 const toTile = (x, y) => { const a = x / HW, b = y / HH; return { i: (a + b) / 2, j: (b - a) / 2 }; };
@@ -1531,6 +1531,281 @@ function brazierImg() { return painted("brazier", 64, 100, 32, 88, (g) => {
   g.fillStyle = "#8a3a14"; g.beginPath(); g.ellipse(0, -54, 10, 3.5, 0, 0, 7); g.fill();
 }); }
 
+// ================================================================ Emberwatch Stronghold: the Terraced Citadel
+// sprites are drawn once at start-up from a small isometric box/roof/tower toolkit
+const TownGfx = (() => {
+const TW = 70, TH = 35, ZU = 34;
+let ctx, OX = 1180, OY = 120, items = [], glows = [];
+const hexv = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+const sh = (c, k) => { const a = hexv(c), t = k >= 0 ? 255 : 0, f = Math.abs(k); return `rgb(${a.map(v => Math.round(v + (t - v) * f)).join(",")})`; };
+const shx = (c, k) => { const m = sh(c, k).match(/\d+/g).map(Number); return "#" + m.map(v => v.toString(16).padStart(2, "0")).join(""); };
+const pr = (i, j, z = 0) => [OX + (i - j) * TW / 2, OY + (i + j) * TH / 2 - z * ZU];
+const OLC = "#1a100c";
+function poly(pts, fill, lw = 2, stroke = OLC) { ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (lw) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.lineJoin = "round"; ctx.stroke(); } }
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function add(depth, fn) { items.push({ d: depth, fn }); }
+function glow(i, j, z, r, col, a = .5) { glows.push([...pr(i, j, z), r, col, a]); }
+// ground
+function tile(i, j, col, k = 0) { const a = pr(i, j), b = pr(i + 1, j), c = pr(i + 1, j + 1), d = pr(i, j + 1); poly([a, b, c, d], shx(col, k), 0); }
+// box with visible top, +j (left) and +i (right) faces
+function box(i, j, z, w, d, h, col, o = {}) {
+  add(o.depth != null ? o.depth : i + w / 2 + j + d / 2 + z * .01, () => {
+    const t = [pr(i, j, z + h), pr(i + w, j, z + h), pr(i + w, j + d, z + h), pr(i, j + d, z + h)];
+    const L = [pr(i, j + d, z), pr(i + w, j + d, z), pr(i + w, j + d, z + h), pr(i, j + d, z + h)];
+    const R = [pr(i + w, j, z), pr(i + w, j + d, z), pr(i + w, j + d, z + h), pr(i + w, j, z + h)];
+    poly(L, sh(col, o.lk != null ? o.lk : -.12)); poly(R, sh(col, o.rk != null ? o.rk : -.34)); poly(t, sh(col, o.tk != null ? o.tk : .12));
+    if (o.timber) { ctx.strokeStyle = "#3a2414"; ctx.lineWidth = 2.2; ctx.beginPath(); for (let u = 0; u <= w + .01; u += .6) { let a = pr(i + u, j + d, z), b = pr(i + u, j + d, z + h); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } for (let u = 0; u <= d + .01; u += .6) { let a = pr(i + w, j + u, z), b = pr(i + w, j + u, z + h); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } for (const zz of [h * .5, h]) { let a = pr(i, j + d, z + zz), b = pr(i + w, j + d, z + zz); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); a = pr(i + w, j, z + zz); b = pr(i + w, j + d, z + zz); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } for (let u = 0; u < w - .5; u += 1.2) { let a = pr(i + u, j + d, z + h * .5), b = pr(i + u + .6, j + d, z + h); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } ctx.stroke(); }
+    if (o.stone) { ctx.strokeStyle = "rgba(20,12,8,.28)"; ctx.lineWidth = 1; for (let q = 1; q < h * 3; q++) { const zz = z + q / 3; ctx.beginPath(); let a = pr(i, j + d, zz), b = pr(i + w, j + d, zz); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); a = pr(i + w, j, zz); b = pr(i + w, j + d, zz); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } }
+    if (o.win) for (const [face, u, zz, ww, hh, lit] of o.win) { const f = face === "L" ? (uu, z1) => pr(i + uu, j + d, z + z1) : (uu, z1) => pr(i + w, j + uu, z + z1); poly([f(u, zz), f(u + ww, zz), f(u + ww, zz + hh), f(u, zz + hh)], lit ? "#ffc864" : "#2a2c38", 1.6); if (lit) glow(face === "L" ? i + u + ww / 2 : i + w, face === "L" ? j + d : j + u + ww / 2, z + zz + hh / 2, 26, "255,170,70", .35); }
+    if (o.door) { const [face, u, ww, hh] = o.door, f = face === "L" ? (uu, z1) => pr(i + uu, j + d, z + z1) : (uu, z1) => pr(i + w, j + uu, z + z1); poly([f(u, 0), f(u + ww, 0), f(u + ww, hh), f(u, hh)], "#3a2616", 1.8); ctx.fillStyle = "#e0b84c"; const hp = f(u + ww * .8, hh * .45); ctx.fillRect(hp[0] - 1.5, hp[1] - 1.5, 3, 3); }
+  });
+}
+// gable roof (ridge along "j" or "i")
+function gable(i, j, z, w, d, rh, col, wall, ridge = "j", ov = .22, o = {}) {
+  add(o.depth != null ? o.depth : i + w / 2 + j + d / 2 + z * .01 + .02, () => {
+    const i0 = i - ov, i1 = i + w + ov, j0 = j - ov, j1 = j + d + ov;
+    if (ridge === "j") { const rm = i + w / 2, rz = z + rh;
+      poly([pr(i, j + d, z), pr(i + w, j + d, z), pr(rm, j + d, rz)], wall ? sh(wall, -.12) : sh(col, -.2));
+      poly([pr(i1, j0, z), pr(i1, j1, z), pr(rm, j1, rz), pr(rm, j0, rz)], sh(col, -.3));
+      poly([pr(i0, j1, z), pr(i1, j1, z), pr(rm, j1, rz), pr(rm, j1, rz)], null, 0);
+      poly([pr(i0, j1, z - .06), pr(rm, j1, rz), pr(rm, j0, rz), pr(i0, j0, z - .06)], sh(col, .02));
+      ctx.strokeStyle = "rgba(20,10,6,.3)"; ctx.lineWidth = 1; for (let q = 1; q < 6; q++) { const t = q / 6, a = pr(i1, j0 + (j1 - j0) * 0, z), _ = 0; const p1 = pr(i1 - (i1 - rm) * t, j0, z + rh * t), p2 = pr(i1 - (i1 - rm) * t, j1, z + rh * t); ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke(); }
+    } else { const rm = j + d / 2, rz = z + rh;
+      poly([pr(i + w, j, z), pr(i + w, j + d, z), pr(i + w, rm, rz)], wall ? sh(wall, -.34) : sh(col, -.3));
+      poly([pr(i0, j1, z), pr(i1, j1, z), pr(i1, rm, rz), pr(i0, rm, rz)], sh(col, .0));
+      poly([pr(i1, j1, z), pr(i1, j0, z), pr(i1, rm, rz)], null, 0);
+      poly([pr(i1, j0, z), pr(i1, j1, z), pr(i1, rm, rz)], sh(col, -.32));
+      poly([pr(i0, j1, z), pr(i1, j1, z), pr(i1, rm, rz), pr(i0, rm, rz)], sh(col, .03));
+      ctx.strokeStyle = "rgba(20,10,6,.3)"; ctx.lineWidth = 1; for (let q = 1; q < 6; q++) { const t = q / 6, p1 = pr(i0, j1 - (j1 - rm) * t, z + rh * t), p2 = pr(i1, j1 - (j1 - rm) * t, z + rh * t); ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke(); }
+    }
+  });
+}
+function hip(i, j, z, w, d, rh, col, ov = .25, o = {}) { // pyramid roof
+  add(o.depth != null ? o.depth : i + w / 2 + j + d / 2 + z * .01 + .02, () => { const i0 = i - ov, i1 = i + w + ov, j0 = j - ov, j1 = j + d + ov, ap = pr(i + w / 2, j + d / 2, z + rh);
+    poly([pr(i0, j1, z), pr(i1, j1, z), ap], sh(col, .02)); poly([pr(i1, j1, z), pr(i1, j0, z), ap], sh(col, -.3)); });
+}
+function cyl(i, j, z, r, h, col, o = {}) {
+  add(o.depth != null ? o.depth : i + j + z * .01, () => {
+    const [cx, cb] = pr(i, j, z), [, ct] = pr(i, j, z + h), rx = r * TW * .707, ry = r * TH * .707;
+    const g = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0); g.addColorStop(0, sh(col, .1)); g.addColorStop(.45, sh(col, -.05)); g.addColorStop(.46, sh(col, -.24)); g.addColorStop(1, sh(col, -.4));
+    ctx.beginPath(); ctx.moveTo(cx - rx, ct); ctx.lineTo(cx - rx, cb); ctx.ellipse(cx, cb, rx, ry, 0, Math.PI, 0, true); ctx.lineTo(cx + rx, ct); ctx.closePath(); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OLC; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, ct, rx, ry, 0, 0, 7); ctx.fillStyle = o.top || sh(col, .16); ctx.fill(); ctx.stroke();
+    if (o.stone) { ctx.strokeStyle = "rgba(20,12,8,.28)"; ctx.lineWidth = 1; for (let q = 1; q < h * 3; q++) { const y = cb - q * ZU / 3; ctx.beginPath(); ctx.ellipse(cx, y, rx, ry, 0, 0, Math.PI); ctx.stroke(); } }
+    if (o.merlons) for (let q = 0; q < 12; q++) { const a = q / 12 * 6.283; if (Math.sin(a) < -.25) continue; const mx = cx + Math.cos(a) * rx * .94, my = ct + Math.sin(a) * ry * .94; ctx.fillStyle = sh(col, Math.cos(a) > .2 ? -.3 : -.05); ctx.fillRect(mx - 4, my - 9, 8, 9); ctx.lineWidth = 1.6; ctx.strokeRect(mx - 4, my - 9, 8, 9); }
+    if (o.win) for (const [a, zz] of o.win) { const wx = cx + Math.cos(a) * rx * .96, wy = pr(i, j, z + zz)[1] + Math.sin(a) * ry * .96; ctx.fillStyle = "#ffc864"; ctx.fillRect(wx - 2.5, wy - 7, 5, 11); ctx.lineWidth = 1.4; ctx.strokeRect(wx - 2.5, wy - 7, 5, 11); glow(i + Math.cos(a) * r, j + Math.sin(a) * r, z + zz, 20, "255,170,70", .3); }
+  });
+}
+function cone(i, j, z, r, h, col, o = {}) {
+  add(o.depth != null ? o.depth : i + j + z * .01 + .03, () => { const [cx, cb] = pr(i, j, z), [, ca] = pr(i, j, z + h), rx = r * TW * .707, ry = r * TH * .707;
+    const g = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0); g.addColorStop(0, sh(col, .16)); g.addColorStop(.5, sh(col, -.02)); g.addColorStop(.51, sh(col, -.26)); g.addColorStop(1, sh(col, -.42));
+    ctx.beginPath(); ctx.moveTo(cx - rx, cb); ctx.ellipse(cx, cb, rx, ry, 0, Math.PI, 0, true); ctx.lineTo(cx, ca); ctx.closePath(); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OLC; ctx.stroke(); });
+}
+function flame(i, j, z, s = 1, o = {}) { add(o.depth != null ? o.depth : i + j + z * .01 + .5, () => { const [x, y] = pr(i, j, z), t = (o.t || 0); ctx.save(); ctx.globalCompositeOperation = "lighter"; const gg = ctx.createRadialGradient(x, y - 10 * s, 0, x, y - 10 * s, 70 * s); gg.addColorStop(0, "rgba(255,170,60,.55)"); gg.addColorStop(1, "rgba(255,100,20,0)"); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, y - 10 * s, 70 * s, 0, 7); ctx.fill(); ctx.restore();
+  for (const [c, k, wd] of [["#e8501a", 1, 11], ["#ff9a2c", .72, 8], ["#ffe08a", .42, 5]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - wd * s, y); ctx.quadraticCurveTo(x - wd * 1.1 * s, y - 20 * k * s, x + 1 * s, y - 40 * k * s * (o.tall || 1)); ctx.quadraticCurveTo(x + wd * 1.1 * s, y - 18 * k * s, x + wd * s, y); ctx.closePath(); ctx.fill(); if (k === 1) { ctx.lineWidth = 1.6; ctx.strokeStyle = "#7a2208"; ctx.stroke(); } } }); }
+function brazier(i, j, z = 0, s = 1) { cyl(i, j, z, .13 * s, .5, "#4a4038"); cyl(i, j, z + .5, .26 * s, .16, "#3a322c", { top: "#2a1a10" }); flame(i, j, z + .62, .8 * s); }
+function banner(i, j, z, h, col, face = "L") { add(i + j + .6, () => { const a = pr(i, j, z + h), b = pr(i, j, z + h - 1.3); const dx = face === "L" ? -1 : 1; ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 3; ctx.beginPath(); const pb = pr(i, j, z + h + .15); ctx.moveTo(pb[0], pb[1]); ctx.lineTo(pb[0] + 22 * dx, pb[1]); ctx.stroke(); poly([[a[0], a[1]], [a[0] + 22 * dx, a[1]], [a[0] + 22 * dx, a[1] + 50], [a[0] + 11 * dx, a[1] + 40], [a[0], a[1] + 50]], col, 1.8); ctx.fillStyle = "#ffcf6a"; ctx.beginPath(); ctx.moveTo(a[0] + 11 * dx, a[1] + 10); ctx.quadraticCurveTo(a[0] + 5 * dx, a[1] + 22, a[0] + 11 * dx, a[1] + 31); ctx.quadraticCurveTo(a[0] + 17 * dx, a[1] + 22, a[0] + 11 * dx, a[1] + 10); ctx.fill(); }); }
+function flag(i, j, z, col) { add(i + j + .9, () => { const a = pr(i, j, z); ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0], a[1] - 50); ctx.stroke(); poly([[a[0], a[1] - 50], [a[0] + 34, a[1] - 42], [a[0], a[1] - 28]], col, 1.8); }); }
+function tree(i, j, s = 1, col = "#4f7440") { add(i + j + .2, () => { const [x, y] = pr(i, j); ctx.fillStyle = "rgba(10,6,3,.3)"; ctx.beginPath(); ctx.ellipse(x, y, 30 * s, 12 * s, 0, 0, 7); ctx.fill(); poly([[x - 5 * s, y], [x + 5 * s, y], [x + 4 * s, y - 40 * s], [x - 4 * s, y - 40 * s]], "#5a3a22", 1.8);
+  for (const [dx, dy, r, k] of [[-14, -50, 22, -.15], [14, -52, 22, -.28], [0, -74, 26, .05], [-2, -52, 24, -.05]]) { ctx.beginPath(); ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7); ctx.fillStyle = sh(col, k); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OLC; ctx.stroke(); ctx.fillStyle = sh(col, k + .18); ctx.beginPath(); ctx.arc(x + (dx - 6) * s, y + (dy - 7) * s, r * .5 * s, 0, 7); ctx.fill(); } }); }
+function pine(i, j, s = 1) { add(i + j + .2, () => { const [x, y] = pr(i, j); ctx.fillStyle = "rgba(10,6,3,.3)"; ctx.beginPath(); ctx.ellipse(x, y, 24 * s, 9 * s, 0, 0, 7); ctx.fill(); poly([[x - 4 * s, y], [x + 4 * s, y], [x + 3 * s, y - 18 * s], [x - 3 * s, y - 18 * s]], "#4a2e1a", 1.6); for (let q = 0; q < 3; q++) { const w = (30 - q * 7) * s, yy = y - (14 + q * 26) * s; poly([[x - w, yy], [x + w, yy], [x, yy - 46 * s]], q % 2 ? "#2f5a3a" : "#3a6a44", 2); poly([[x, yy], [x + w, yy], [x, yy - 46 * s]], "rgba(0,0,0,.28)", 0); } }); }
+function barrel(i, j, z = 0) { cyl(i, j, z, .2, .5, "#7a5230"); }
+function crate(i, j, z = 0, s = .45) { box(i, j, z, s, s, s * .9, "#9a7444"); }
+function hay(i, j, z = 0) { cyl(i, j, z, .3, .45, "#d6b45a", { top: "#e6c870" }); }
+function stall(i, j, c1, c2) { box(i, j, 0, 1.2, .8, .5, "#6a4a2e"); const sw = 6; add(i + 1.2 / 2 + j + .8 / 2 + .7, () => { const p = [pr(i - .1, j + .9, 1.5), pr(i + 1.3, j + .9, 1.5), pr(i + 1.3, j + .9, 1.15), pr(i - .1, j + .9, 1.15)]; const top = [pr(i - .1, j - .1, 1.9), pr(i + 1.3, j - .1, 1.9), pr(i + 1.3, j + .9, 1.5), pr(i - .1, j + .9, 1.5)]; poly(top, c1, 2); for (let q = 0; q < 7; q++) { const u = i - .1 + q * .2, a = pr(u, j + .9, 1.5), b = pr(u + .2, j + .9, 1.5), c = pr(u + .2, j + .9, 1.15), d = pr(u, j + .9, 1.15); poly([a, b, c, d], q % 2 ? c2 : c1, 1.4); } for (const [pi_, pj_] of [[i - .05, j + .85], [i + 1.2, j + .85]]) { const a = pr(pi_, pj_, 0), b = pr(pi_, pj_, 1.5); ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } for (let q = 0; q < 4; q++) { const c = pr(i + .15 + q * .28, j + .35, .55); ctx.fillStyle = ["#c9402c", "#e8b838", "#5a8a3a", "#6a4aa0"][q]; ctx.beginPath(); ctx.arc(c[0], c[1] - 3, 5, 0, 7); ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke(); } }); }
+function dummy(i, j, z = 0) { add(i + j + .3 + z * .01, () => { const [x, y] = pr(i, j, z); ctx.fillStyle = "rgba(10,6,3,.3)"; ctx.beginPath(); ctx.ellipse(x, y, 16, 6, 0, 0, 7); ctx.fill(); poly([[x - 2.5, y], [x + 2.5, y], [x + 2.5, y - 50], [x - 2.5, y - 50]], "#6a4a2e", 1.6); poly([[x - 16, y - 38], [x + 16, y - 38], [x + 16, y - 33], [x - 16, y - 33]], "#7a5a3a", 1.6); ctx.beginPath(); ctx.arc(x, y - 56, 8, 0, 7); ctx.fillStyle = "#d8c08a"; ctx.fill(); ctx.stroke(); poly([[x - 9, y - 34], [x + 9, y - 34], [x + 7, y - 14], [x - 7, y - 14]], "#b8a070", 1.6); }); }
+function anvil(i, j) { box(i, j, 0, .35, .25, .3, "#4a4a50"); box(i - .05, j - .02, .3, .45, .29, .14, "#6a6a72"); }
+function cobbles(i, j, w, d, col = "#8c8478", pat = true) { for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) tile(i + a, j + b, col, ((a * 7 + b * 13) % 5 - 2) * .025); }
+function stairs(i, j, z, w, steps, dir = "L", col = "#9a958c") { for (let s = 0; s < steps; s++) { if (dir === "L") box(i, j + s * .32, z, w, .32, (steps - s) * .15, col, { lk: -.1, depth: i + w / 2 + j + 5 + s * .1 }); else box(i + s * .32, j, z, .32, w, (steps - s) * .15, col, { depth: i + j + w / 2 + 5 + s * .1 }); } }
+function water(i0, j0, i1, j1) { for (let i = i0; i < i1; i++) for (let j = j0; j < j1; j++) { const a = pr(i, j), b = pr(i + 1, j), c = pr(i + 1, j + 1), d = pr(i, j + 1); const g = ctx.createLinearGradient(a[0], a[1], c[0], c[1]); g.addColorStop(0, "#3a7e94"); g.addColorStop(1, "#27596e"); poly([a, b, c, d], g, 0); } }
+function wallI(i0, i1, j, z, h, th, col, merl = true, gap) { for (let i = i0; i < i1; i += 1) { if (gap && i + 1 > gap[0] && i < gap[1]) continue; box(i, j, z, Math.min(1, i1 - i) + .02, th, h, col, { stone: true }); } if (merl) for (let i = i0; i < i1; i += .5) { if (gap && i + .3 > gap[0] && i < gap[1]) continue; box(i + .06, j + .05, z + h, .3, th - .1, .3, col, { depth: i + .15 + j + th / 2 + .06 }); } }
+function wallJ(j0, j1, i, z, h, th, col, merl = true, gap) { for (let j = j0; j < j1; j += 1) { if (gap && j + 1 > gap[0] && j < gap[1]) continue; box(i, j, z, th, Math.min(1, j1 - j) + .02, h, col, { stone: true }); } if (merl) for (let j = j0; j < j1; j += .5) { if (gap && j + .3 > gap[0] && j < gap[1]) continue; box(i + .05, j + .06, z + h, th - .1, .3, .3, col, { depth: i + th / 2 + j + .15 + .06 }); } }
+
+// ---- in-game builder (flames are live fire props, not baked) ----
+function flame() { }
+const SC = 128 / 70, LIFTPX = ZU * SC;
+const SAND = "#b8a98a", TERRA = "#b5532e", SLATE = "#4d5a66", PLAS = "#e3d6b6", RED = "#a83428";
+const IJ = 21.0; // inn row
+const cache = {};
+
+function sprite(key, i0, j0, w, d, zmax, setup, o = {}) {
+  if (cache[key]) return cache[key];
+  const ci = i0 + w / 2, cj = j0 + d / 2;
+  OX = -(ci - cj) * TW / 2; OY = -(ci + cj) * TH / 2;
+  const xs = [], ys = [];
+  for (const [i, j] of [[i0, j0], [i0 + w, j0], [i0, j0 + d], [i0 + w, j0 + d]]) { const a = pr(i, j, 0), b = pr(i, j, zmax); xs.push(a[0], b[0]); ys.push(a[1], b[1]); }
+  const pl = o.l != null ? o.l : 60, pR = o.r != null ? o.r : 60, pt = o.t != null ? o.t : 70, pb = o.b != null ? o.b : 36;
+  const minX = Math.min(...xs) - pl, maxX = Math.max(...xs) + pR, minY = Math.min(...ys) - pt, maxY = Math.max(...ys) + pb;
+  const c = document.createElement("canvas"); c.width = Math.ceil((maxX - minX) * SC); c.height = Math.ceil((maxY - minY) * SC);
+  ctx = c.getContext("2d"); ctx.setTransform(SC, 0, 0, SC, -minX * SC, -minY * SC);
+  items = []; glows = []; seed = 7;
+  if (o.split) { const sx = pr(o.split[0], o.split[1], 0)[0]; ctx.beginPath(); if (o.side === "L") ctx.rect(minX - 5, minY - 5, sx - minX + 5.5, maxY - minY + 10); else ctx.rect(sx - .5, minY - 5, maxX - sx + 5.5, maxY - minY + 10); ctx.clip(); }
+  setup();
+  items.sort((a, b) => a.d - b.d); for (const it of items) it.fn();
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  for (const [x, y, r, col, a] of glows) { const gg = ctx.createRadialGradient(x, y, 0, x, y, r); gg.addColorStop(0, `rgba(${col},${a})`); gg.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  ctx.restore();
+  const mw = Math.ceil(c.width / 8), mh = Math.ceil(c.height / 8), mc = document.createElement("canvas"); mc.width = mw; mc.height = mh; const mg = mc.getContext("2d"); mg.drawImage(c, 0, 0, mw, mh);
+  const md = mg.getImageData(0, 0, mw, mh).data, ma = new Uint8Array(mw * mh); for (let k = 0; k < ma.length; k++) ma[k] = md[k * 4 + 3];
+  return cache[key] = { c, ax: -minX * SC, ay: -minY * SC, ci, cj, mask: { w: mw, h: mh, a: ma } };
+}
+// place a sprite: (i,j) is its centre tile, ksum the tile-sum used for depth sorting, lift in z units
+function put(spr, ksum, extra = {}) {
+  const s = toScreen(spr.ci, spr.cj), y = ksum == null ? s.y : ksum * HH, lift = (extra.lift || 0) * LIFTPX;
+  const p = { mask: spr.mask, x: s.x, y, img: spr.c, ax: spr.ax, ay: spr.ay + (y - s.y) + lift, cy: s.y, cull: { l: spr.ax, r: spr.c.width - spr.ax, t: spr.ay + lift, b: spr.c.height - spr.ay } };
+  delete extra.lift; Object.assign(p, extra); props.push(p); return p;
+}
+const kf = (i0, j0, w, d) => Math.min(i0 + j0 + d, i0 + w + j0) - .15;
+const blk = (i, j, r = 36) => { const q = toScreen(i, j); addBlocker(q.x, q.y, r); };
+function blkRect(i0, j0, i1, j1, r = 36, st = .55) { const ax = (a, b) => { const v = []; for (let x = a; x < b - .01; x += st) v.push(x); v.push(b); return v; }; for (const i of ax(i0, i1)) for (const j of ax(j0, j1)) blk(i, j, r); }
+const BLANK = document.createElement("canvas"); BLANK.width = BLANK.height = 1;
+function fireAt(i, j, z, size, extra) { const s = toScreen(i, j); props.push(Object.assign({ x: s.x, y: s.y, img: BLANK, ax: 0, ay: 0, fire: { h: z * LIFTPX, size } }, extra)); }
+
+// ---- ground: cobbled lower ward, fountain ring, gate passage
+function groundSetup() {
+  for (let i = 1; i < 12; i++) for (let j = 13; j < 26; j++) {
+    const street = j >= 15 && j < 18 && i >= 2;
+    tile(i, j, street ? "#a49a8a" : "#8f867a", ((i * 7 + j * 13) % 5 - 2) * .03);
+    const a = pr(i, j), b = pr(i + 1, j), c = pr(i + 1, j + 1), d = pr(i, j + 1); ctx.strokeStyle = "rgba(40,28,18,.16)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.stroke();
+  }
+  tile(11, 15, "#5e564c", 0); tile(11, 16, "#5e564c", 0);
+  const c = pr(7.4, 19.4); for (const [r, col] of [[2.2, "#5e4636"], [1.95, "#8f867a"], [1.5, "#a0392a"], [1.3, "#8f867a"]]) { ctx.beginPath(); ctx.ellipse(c[0], c[1], r * TW * .707, r * TH * .707, 0, 0, 7); ctx.fillStyle = col; ctx.fill(); }
+}
+// ---- raised upper ward with its back walls and towers
+function platformSetup() {
+  box(1.5, 5.5, 0, 9.9, 8.0, .9, "#a99a7c", { stone: true, depth: 0 });
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 8; j++) add(.5, () => { const z = .9, a = pr(1.5 + i, 5.5 + j, z), b = pr(2.5 + i, 5.5 + j, z), c = pr(2.5 + i, 6.5 + j, z), d = pr(1.5 + i, 6.5 + j, z); poly([a, b, c, d], shx("#aa9c80", ((i * 5 + j * 9) % 5 - 2) * .025), 1, "rgba(50,36,22,.22)"); });
+  for (let i = 1; i < 12; i++) box(i, 5, 0, Math.min(1, 12 - i) + .02, .5, 1.8, SAND, { stone: true, depth: -5 + i * .001 });
+  for (let i = 1; i < 12; i += .5) box(i + .06, 5.05, 1.8, .3, .4, .3, SAND, { depth: -5 + i * .001 + .0005 });
+  for (let j = 5; j < 13.5; j += 1) box(1, j, 0, .5, Math.min(1, 13.5 - j) + .02, 1.8, SAND, { stone: true, depth: -5 + j * .001 });
+  for (let j = 5; j < 13.5; j += .5) box(1.05, j + .06, 1.8, .4, .3, .3, SAND, { depth: -5 + j * .001 + .0005 });
+  for (const [i, j] of [[1.3, 5.3], [11.7, 5.3]]) { cyl(i, j, 0, .95, 3.2, SAND, { stone: true, merlons: true, win: [[1.0, 2.0]] }); banner(i + (i < 5 ? .9 : -.9), j + .2, 1.0, 1.9, RED, "L"); }
+  for (const i of [1.9, 4.3, 8.4, 10.6]) box(i, 13.5, 0, .5, .4, .85, "#a99a7c", { stone: true, depth: i + 13.9 });
+}
+function stairsSetup() { stairs(5.2, 13.5, 0, 3.4, 6, "L"); }
+function hallSetup() {
+  box(2.4, 6.2, .9, 6.4, 2.8, 2.0, PLAS, { timber: true, depth: 14.8, win: [["L", .5, .8, .45, .9, 1], ["L", 1.4, .8, .45, .9, 1], ["L", 2.3, .8, .45, .9, 1], ["L", 4.0, .8, .45, .9, 1], ["L", 4.9, .8, .45, .9, 1], ["L", 5.5, .8, .45, .9, 1], ["R", 1.0, .9, .45, .9, 1]], door: ["L", 3.0, .9, 1.3] });
+  gable(2.4, 6.2, 2.9, 6.4, 2.8, 1.5, TERRA, PLAS, "i", .3, { depth: 14.85 });
+  for (const [i, j, d] of [[2.4, 6.2, 10.0], [8.8, 6.2, 13.5], [2.4, 9.0, 14.9], [8.8, 9.0, 15.6]]) { cyl(i, j, .9, .5, 3.4, SAND, { stone: true, depth: d, win: [[1.2, 2.4]] }); cone(i, j, 4.3, .62, 1.4, SLATE, { depth: d + .02 }); }
+}
+function chapelSetup() {
+  box(9.2, 10.0, .9, 2.0, 2.4, 1.6, "#d9ccae", { timber: false, win: [["L", .7, .6, .4, .8, 1], ["R", .8, .6, .4, .8, 1]] });
+  gable(9.2, 10.0, 2.5, 2.0, 2.4, 1.0, SLATE, "#d9ccae", "j", .25);
+}
+function steepleSetup() { cyl(10.2, 12.8, .9, .5, 3.6, "#cfc3a4", { stone: true }); cone(10.2, 12.8, 4.5, .62, 2.4, SLATE); }
+function yardUSetup() { for (const [i, j] of [[3.0, 10.6], [4.0, 10.6]]) dummy(i, j, .9); hay(2.4, 11.6, .9); crate(2.2, 10.2, .9); }
+function barrelsUSetup() { for (let q = 0; q < 3; q++) barrel(10.3 + q * .3, 6.2 + q * .1, .9); }
+function fountainSetup() {
+  cyl(7.4, 19.4, 0, 1.0, .4, "#9a9488", { stone: true, top: "#3a7e94" }); cyl(7.4, 19.4, .4, .3, 1.1, "#aaa498", { stone: true }); cyl(7.4, 19.4, 1.5, .6, .18, "#8f897e", { top: "#2a1a10" });
+}
+function braziersSetup() { brazier(0, 0, 0, 1); }
+const stallSetup = (i, j, c1, c2) => () => stall(i, j, c1, c2);
+function houseSetup(i, j, w, d, rc, rg) { return () => { box(i, j, 0, w, d, 1.5, PLAS, { timber: true, win: [["L", .4, .6, .4, .5, 1], ["L", 1.4, .6, .4, .5, 1], ["R", .5, .6, .4, .5, 1]], door: ["R", 1.1, .5, 1.0] }); gable(i, j, 1.5, w, d, 1.2, rc, PLAS, rg, .28); }; }
+function smithySetup() {
+  box(2.0, 22.2, 0, 2.2, 2.0, .9, "#8a7a68"); gable(2.0, 22.2, 1.7, 2.2, 2.0, .9, "#5a4a3a", "#3a2c20", "i", .25); for (const [i, j] of [[2.1, 24.0], [4.0, 24.0]]) box(i, j, 0, .14, .14, 1.7, "#4a3a2a");
+  box(2.4, 22.5, 0, .8, .8, .75, "#4a4540"); anvil(3.4, 23.3); box(3.6, 22.4, 0, .5, 1.0, 2.2, "#7a746a", { depth: 3.9 + 22.7 - 1 });
+  glow(2.8, 22.9, .9, 90, "255,120,40", .35);
+}
+function innSetup() {
+  box(7.6, IJ, 0, 3.6, 2.8, 2.1, PLAS, { timber: true, win: [["L", .5, .8, .4, .6, 1], ["L", 1.3, .8, .4, .6, 1], ["L", 2.1, .8, .4, .6, 1], ["L", 2.9, .8, .4, .6, 1], ["L", .5, 1.5, .4, .5, 1], ["L", 2.9, 1.5, .4, .5, 1], ["R", .6, .8, .4, .6, 1], ["R", 1.7, .8, .4, .6, 1]], door: ["L", 1.5, .7, 1.1] });
+  gable(7.6, IJ, 2.1, 3.6, 2.8, 1.4, TERRA, PLAS, "i", .3); box(10.4, IJ + .3, 2.7, .45, .45, 1.2, "#8a847a", { depth: 10.6 + IJ + .6 });
+  add(9.0 + IJ + 2.8 + .3, () => { const a = pr(8.9, IJ + 2.85, 1.6); ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0] - 24, a[1]); ctx.stroke(); poly([[a[0] - 44, a[1] + 8], [a[0] - 14, a[1] + 8], [a[0] - 14, a[1] + 28], [a[0] - 44, a[1] + 28]], "#6a3a22", 1.8); ctx.fillStyle = "#ffcf6a"; ctx.fillRect(a[0] - 32, a[1] + 14, 8, 8); });
+}
+function yardSSetup() { for (const [i, j] of [[2.7, 25.0], [3.1, 25.3], [3.9, 24.9]]) barrel(i, j); crate(4.3, 25.2); hay(2.5, 24.5); hay(3.0, 24.7); }
+function cartSetup() { box(10.2, 19.0, .15, .7, 1.4, .4, "#7a5a3a", {}); for (const j of [19.2, 20.1]) cyl(10.8, j, 0, .22, .1, "#4a3a2a"); }
+function gateBlockSetup(j0, bj) { return () => { // one of the two gate towers
+  box(11.0, j0, 0, 1.5, 1.0, 3.4, SAND, { stone: true, depth: 0, win: [["R", bj, 2.3, .4, .7, 1]] });
+  for (let q = 0; q < 3; q++) box(11.05 + q * .5, j0 + (bj > .3 ? .5 : .02), 3.4, .35, .5, .3, SAND, { depth: 5 + q * .01 });
+  cyl(11.75, j0 + (bj > .3 ? .65 : .35), 3.4, .45, 1.0, SAND, { stone: true, depth: 6 }); cone(11.75, j0 + (bj > .3 ? .65 : .35), 4.4, .55, 1.2, TERRA, { depth: 6.1 });
+  banner(12.55, bj > .3 ? j0 : j0 + 1.0, 1.9, 1.7, RED, "R"); }; }
+function lintelSetup() {
+  box(11.0, 14.9, 2.0, 1.5, 2.2, 1.4, SAND, { stone: true, depth: 0 });
+  add(1, () => { ctx.strokeStyle = "#4a4038"; ctx.lineWidth = 2.2; for (let q = 0; q <= 8; q++) { const p1 = pr(12.5, 14.95 + q * .26, 1.55), p2 = pr(12.5, 14.95 + q * .26, 2.0); ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke(); } });
+}
+function towerSetup(i, j) { return () => { cyl(i, j, 0, .95, 3.2, SAND, { stone: true, merlons: true, win: [[1.0, 2.0]] }); banner(i + (i < 5 ? .9 : -.9), j + .2, 1.0, 1.9, RED, "L"); }; }
+
+function build(take) {
+  for (let i = 0; i < 14; i++) for (let j = 3; j < 29; j++) take(i, j);
+  // water of the whole map blocks walking
+  for (let i = 0; i < MAP_W; i++) for (let j = 0; j < MAP_H; j++) if (biome[i][j] === B.WATER) blk(i + .5, j + .5, 70);
+  // ground
+  { const g = sprite("g", 1, 13, 11, 13, 0, groundSetup, { l: 20, r: 20, t: 20, b: 20 }); const s = toScreen(g.ci, g.cj); decals.push({ type: "img", x: s.x, y: s.y, img: g.c, ax: g.ax, ay: g.ay, cw: g.c.width, ch: g.c.height }); }
+  // raised ward
+  put(sprite("plat", 1, 4.4, 11, 9.5, 5.4, platformSetup, { t: 90 }), -1e5);
+  put(sprite("stairs", 5.2, 13.5, 3.4, 1.92, 1.0, stairsSetup), 5.2 + 13.5 - .15);
+  { const o = { t: 150, l: 90, r: 90 }, a = sprite("hallL", 2.4, 6.2, 6.4, 2.8, 5.8, hallSetup, { ...o, split: [5.6, 9.0], side: "L" }), b = sprite("hallR", 2.4, 6.2, 6.4, 2.8, 5.8, hallSetup, { ...o, split: [5.6, 9.0], side: "R" });
+    put(a, kf(2.4, 6.2, 3.2, 2.8)); put(b, kf(5.6, 6.2, 3.2, 2.8)); }
+  put(sprite("chapel", 9.2, 10.0, 2.0, 2.4, 3.8, chapelSetup), kf(9.2, 10.0, 2.0, 2.4));
+  put(sprite("steeple", 9.7, 12.3, 1.0, 1.0, 7.2, steepleSetup, { t: 110 }), kf(9.7, 12.3, 1.0, 1.0));
+  put(sprite("yardU", 2.0, 10.0, 2.5, 2.0, 2.6, yardUSetup), kf(2.0, 10.0, 2.5, 2.0));
+  put(sprite("barU", 10.3, 6.2, 1.0, .5, 1.8, barrelsUSetup), kf(10.3, 6.2, 1.0, .5));
+  // fountain
+  put(sprite("fount", 6.4, 18.4, 2.0, 2.0, 1.8, fountainSetup), kf(6.4, 18.4, 2.0, 2.0));
+  // braziers (bowl only; the fire is live)
+  const bz = sprite("braz", -.4, -.4, .8, .8, 1.0, braziersSetup);
+  const brazier = (i, j, z = 0, s = .9) => { const p = put(Object.assign({}, bz, { ci: i, cj: j }), null, { lift: z }); fireAt(i, j, z + .62, s); };
+  for (const [i, j] of [[13.0, 14.3], [13.0, 17.7]]) brazier(i, j);
+  for (const j of [14.6, 17.4]) for (const i of [15.5, 18]) brazier(i, j);
+  brazier(5.0, 13.7, .9); brazier(8.8, 13.7, .9);
+  for (const [i, j] of [[5.6, 17.4], [9.6, 19.4], [7.4, 17.2]]) brazier(i, j);
+  fireAt(7.4, 19.4, 1.65, 1.1); fireAt(10.2, 12.8, 6.9, 1.0);
+  // lower ward buildings
+  put(sprite("stallA", 2.1, 14.2, 1.4, 1.0, 2.0, stallSetup(2.2, 14.3, "#b3402e", "#e8dcc0")), kf(2.2, 14.3, 1.2, .8));
+  put(sprite("stallB", 3.7, 14.2, 1.4, 1.0, 2.0, stallSetup(3.8, 14.3, "#c69a30", "#e8dcc0")), kf(3.8, 14.3, 1.2, .8));
+  put(sprite("stallC", 8.9, 14.4, 1.4, 1.0, 2.0, stallSetup(9.0, 14.5, "#3f7a4a", "#e8dcc0")), kf(9.0, 14.5, 1.2, .8));
+  put(sprite("houseA", 2.0, 16.6, 2.2, 2.0, 3.0, houseSetup(2.0, 16.6, 2.2, 2.0, TERRA, "j")), kf(2.0, 16.6, 2.2, 2.0));
+  put(sprite("houseB", 2.0, 19.3, 2.2, 2.0, 3.0, houseSetup(2.0, 19.3, 2.2, 2.0, SLATE, "j")), kf(2.0, 19.3, 2.2, 2.0));
+  put(sprite("smithy", 2.0, 22.2, 2.2, 2.0, 3.0, smithySetup), kf(2.0, 22.2, 2.2, 2.0));
+  put(sprite("inn", 7.6, IJ, 3.6, 2.8, 3.8, innSetup), kf(7.6, IJ, 3.6, 2.8));
+  put(sprite("cart", 10.2, 19.0, .9, 1.4, 1.0, cartSetup), kf(10.2, 19.0, .9, 1.4));
+  put(sprite("yardS", 2.2, 24.2, 2.6, 1.5, 1.2, yardSSetup), kf(2.2, 24.2, 2.6, 1.5));
+  // outer walls (south, east, west of the lower ward)
+  for (const [a, b] of [[1, 4], [4, 7], [7, 10], [10, 12]]) put(sprite("sw" + a, a, 26, b - a, .5, 1.9, () => wallI(a, b, 26, 0, 1.4, .5, SAND)), b + 26.5);
+  for (const [a, b] of [[5, 8.1], [8.1, 11.2], [11.2, 14.3], [17.7, 20.8], [20.8, 23.9], [23.9, 27]]) put(sprite("ew" + a, 11.5, a, .5, b - a, 1.9, () => wallJ(a, b, 11.5, 0, 1.4, .5, SAND)), 12 + b);
+  for (const [a, b] of [[13.5, 17], [17, 20.5], [20.5, 24], [24, 27]]) put(sprite("ww" + a, 1, a, .5, b - a, 2.2, () => wallJ(a, b, 1, 0, 1.8, .5, SAND)), 1 + a);
+  for (const [i, j] of [[1.3, 26.2], [11.7, 26.2]]) put(sprite("tw" + i, i - 1, j - 1, 2, 2, 5, towerSetup(i, j), { t: 40 }), i + j);
+  // gatehouse: two flanking blocks and an arch over the passage
+  put(sprite("gL", 11.0, 13.9, 1.5, 1.0, 6.0, gateBlockSetup(13.9, .5), { t: 60 }), kf(11.0, 13.9, 1.5, 1.0));
+  put(sprite("gR", 11.0, 17.1, 1.5, 1.0, 6.0, gateBlockSetup(17.1, 0), { t: 60 }), kf(11.0, 17.1, 1.5, 1.0));
+  put(sprite("gT", 11.0, 14.9, 1.5, 2.2, 3.6, lintelSetup), 11.0 + 14.9 + 2.2 - 1.2);
+  // ---- collisions
+  blkRect(1.5, 5.3, 11.4, 5.3);                                  // north wall
+  for (let j = 5; j <= 27; j += .5) blk(1.25, j, 38);            // west wall
+  for (let j = 5; j <= 27; j += .5) if (j < 14.3 || j > 17.7) blk(11.75, j, 38); // east wall (gate open)
+  for (let i = 1; i <= 12; i += .5) blk(i, 26.25, 38);           // south wall
+  blkRect(11.0, 13.9, 12.4, 14.9, 34); blkRect(11.0, 17.1, 12.4, 18.1, 34); // gate towers
+  for (const [i, j] of [[1.3, 5.3], [11.7, 5.3], [1.3, 26.2], [11.7, 26.2]]) blk(i, j, 56);
+  for (let i = 1.5; i <= 11.4; i += .5) if (i < 4.9 || i > 8.9) blk(i, 13.8, 36);  // terrace front, stairs left open
+  for (let j = 13.9; j <= 15.5; j += .5) { blk(4.95, j, 30); blk(8.85, j, 30); }
+  blkRect(2.55, 6.4, 8.65, 9.0, 40);                              // great hall
+  blkRect(9.35, 10.15, 11.05, 12.3, 38); blk(10.2, 12.8, 40);    // chapel and steeple
+  blkRect(2.1, 16.7, 4.1, 18.5); blkRect(2.1, 19.4, 4.1, 21.1); blkRect(2.1, 22.3, 4.1, 24.1); // houses + smithy
+  blkRect(7.7, IJ + .1, 11.1, IJ + 2.7, 36);                      // inn
+  blkRect(2.2, 14.35, 3.0, 14.9, 28); blkRect(3.8, 14.35, 4.6, 14.9, 28); blkRect(9.0, 14.5, 10.1, 15.1, 28); // stalls
+  blkRect(10.3, 19.1, 10.8, 20.3, 30);                            // cart
+  for (const [i, j] of [[2.7, 25.0], [3.1, 25.3], [3.9, 24.9], [4.4, 25.2], [2.5, 24.5], [3.0, 24.7]]) blk(i, j, 26);
+  for (const [i, j] of [[3.0, 10.6], [4.0, 10.6], [2.4, 11.6], [2.3, 10.3], [10.4, 6.3], [10.9, 6.4]]) blk(i, j, 24);
+  blk(7.4, 19.4, 48); for (let a = 0; a < 8; a++) blk(7.4 + Math.cos(a * .785) * .75, 19.4 + Math.sin(a * .785) * .75, 34);
+  for (const [i, j] of [[5.6, 17.4], [9.6, 19.4], [7.4, 17.2], [13.0, 14.3], [13.0, 17.7]]) blk(i, j, 18);
+}
+// ground height of the terraced upper ward (screen pixels) for walking and drawing
+function liftAt(x, y) {
+  const t = toTile(x, y), i = t.i, j = t.j;
+  if (i < 1.5 || i > 11.4 || j < 5.5 || j > 15.42) return 0;
+  if (j <= 13.5) return .9 * LIFTPX;
+  if (i >= 5.2 && i <= 8.6) return .9 * LIFTPX * (15.42 - j) / 1.92;
+  return 0;
+}
+// buildings fade out when they stand in front of the player and would hide him
+function fade(o, pl) {
+  let tgt = 1;
+  if (o.y > pl.y) { const lf = liftAt(pl.x, pl.y), m = o.mask; let hit = 0;
+    for (const dy of [12, 45, 80]) { const cx = Math.floor((pl.x - o.x + o.ax) / 8), cy = Math.floor((pl.y - lf - dy - o.y + o.ay) / 8); if (cx >= 0 && cy >= 0 && cx < m.w && cy < m.h && m.a[cy * m.w + cx] > 60) hit++; }
+    if (hit >= 1) tgt = .32; }
+  const f = o.fa == null ? 1 : o.fa; return o.fa = f + (tgt - f) * .2;
+}
+return { build, liftAt, fade };
+})();
+
 function buildWorld() {
   const R = mulberry(42);
   const taken = new Set(), key = (i, j) => (i | 0) + "," + (j | 0);
@@ -1538,14 +1813,8 @@ function buildWorld() {
   const take = (i, j) => taken.add(key(i, j));
   const nearSpawn = (i, j, d) => SPAWNS.some(s => Math.hypot(s.tile[0] - i, s.tile[1] - j) < d);
 
-  // --- Emberwatch Village
-  const houses = [[3, 12.6], [9, 12.2], [3, 20.5], [9, 21]];
-  houses.forEach(([i, j], n) => { addProp(i, j, houseImg(n), 0); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) take(i + a, j + b); for (const [di, dj] of [[-.6, -.4], [.6, -.4], [-.6, .4], [.6, .4], [0, 0]]) { const s = toScreen(i + di, j + dj); addBlocker(s.x, s.y, 48); } });
-  const tw = addProp(2, 15.5, towerImg(), 50, { fire: { h: 196, size: 1.15 } }); take(2, 15); take(2, 16);
-  addProp(6.5, 12.6, wellImg(), 32); take(6, 12);
-  const cf = addProp(6.5, 18.3, campfireImg(), 18, { fire: { h: 6, size: .9 } }); take(6, 18);
-  addProp(9.5, 18.5, logsImg(), 16); addProp(4.2, 17.8, crateImg(0), 16); addProp(4.6, 18.6, crateImg(1), 12); addProp(10, 17.6, crateImg(1), 12);
-  for (const [i, j] of [[1.5, 8], [1.5, 23], [10.5, 8], [10.5, 23.5]]) addProp(i, j, bannerImg(), 8);
+  // --- Emberwatch Stronghold (Terraced Citadel)
+  TownGfx.build(take);
   decals.push({ ...toScreen(SPAWN_TILE[0], SPAWN_TILE[1]), type: "shrine" });
 
   // --- Ashfield Farms: fields with fences, scarecrows, haystacks
@@ -1605,21 +1874,9 @@ function buildWorld() {
   addProp(23.2, 14.2, hayImg(), 24); addProp(22.0, 13.6, crateImg(0), 14); addProp(30, 13.2, campfireImg(), 18, { fire: { h: 6, size: .8 } });
   for (let k = 0; k < 6; k++) addProp(rr(31, 40), rr(34, 37), rockImg(ri(0, 2)), 22);
 
-  // --- Emberwatch stronghold: curtain wall, six towers, gate over a drawbridge, moat on all sides
-  { const blk = (i, j, r = 46) => { const q = toScreen(i, j); addBlocker(q.x, q.y, r); };
-    for (let i = 1.5; i <= 10.5; i++) for (const j of [5, 26]) { addProp(i, j, stoneWallImg(0), 0); blk(i, j); }
-    for (let j = 5.5; j <= 25.5; j++) { if (j > 14 && j < 18) continue; addProp(11.5, j, stoneWallImg(1), 0); blk(11.5, j); addProp(1, j, stoneWallImg(1), 0); blk(1, j); }
-    for (const [i, j, fire] of [[1, 5], [11.5, 5], [1, 26], [11.5, 26], [11.5, 14.5, true], [11.5, 17.5, true]]) addProp(i, j, towerImg(), 50, fire ? { fire: { h: 196, size: .9 } } : {});
-    for (const [i, j] of [[10.6, 13.9], [10.6, 18.1], [5.5, 6.0], [8.5, 6.0], [5.5, 25.0], [8.5, 25.0]]) addProp(i, j, bannerImg(), 8);
-    decals.push({ ...toScreen(12.45, 16), type: "bridge" });
-    for (const dj of [15.0, 17.0]) for (const di of [11.8, 12.4]) addProp(di + .3, dj, fenceImg(0), 0);
-    for (const [i, j] of [[12.9, 14.9], [12.9, 17.1]]) addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } });
-    for (let i = 0; i < MAP_W; i++) for (let j = 0; j < MAP_H; j++) if (biome[i][j] === B.WATER) blk(i + .5, j + .5, 70);
-    // the keep: a great hall behind the plaza
-    addProp(5.6, 8.4, houseImg(7, 1.5, 1.1, 70), 0); for (const [di, dj] of [[-1.2, -.8], [1.2, -.8], [-1.2, .8], [1.2, .8], [0, 0], [0, -.8], [0, .8]]) blk(5.6 + di, 8.4 + dj, 56);
-    for (const [i, j] of [[3.8, 10.2], [7.4, 10.2]]) addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } });
-    addProp(7.2, 22.6, crateImg(0), 16); addProp(7.9, 23.2, crateImg(1), 12); addProp(5.6, 23.4, hayImg(), 24);
-  }
+  // the gate bridge over the moat
+  decals.push({ ...toScreen(12.45, 16), type: "bridge" });
+  for (const dj of [15.0, 17.0]) addProp(13.2, dj, fenceImg(0), 0);
 
   // --- Act 2: Mirewatch Landing and the marsh outposts
   { const post = (ci, cj, tents) => { addProp(ci, cj, campfireImg(), 18, { fire: { h: 6, size: 1.0 } }); for (let k = 0; k < tents; k++) { const a = k / tents * 6.28 + .6; addProp(ci + Math.cos(a) * 3, cj + Math.sin(a) * 2.6, tentImg(k % 3), 40); } addProp(ci + 1.2, cj + 1.2, crateImg(0), 14); };
@@ -1632,9 +1889,7 @@ function buildWorld() {
     post(96, 31.5, 2); post(109, 20.5, 2); addProp(105.5, 18, pillarImg(1), 20); addProp(111.8, 17.6, pillarImg(0), 20); post(118, 37.5, 3);
   }
   // stair down to the Old Watchtower Cellars
-  addProp(9.3, 8.0, houseImg(6, 1.35, 1.0, 66), 0); for (const [di, dj] of [[-1.0, -.7], [1.0, -.7], [-1.0, .7], [1.0, .7], [0, 0], [0, -.7], [0, .7]]) { const q = toScreen(9.3 + di, 8.0 + dj); addBlocker(q.x, q.y, 52); }
-  for (const [i, j] of [[8.2, 10.0], [10.4, 10.0]]) addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } });
-  { const q = toScreen(9.3, 8.0); decals.push({ x: q.x, y: q.y - 118, type: "label", text: "Ember Hearth Inn" }); }
+  { const q = toScreen(9.4, 22.4); decals.push({ x: q.x, y: q.y - 205, type: "label", text: "Ember Hearth Inn" }); }
   decals.push({ ...toScreen(63, 23), type: "stairs" });
   for (const [i, j] of [[64.15, 21.85], [61.85, 24.15]]) addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } });
   addProp(58, 21.5, campfireImg(), 18, { fire: { h: 6, size: .9 } });
@@ -2943,7 +3198,7 @@ const NPCS = {
   sera:   { name: "Scholar Sera", tile: [108, 19], look: { skin: "#f1c9a5", tunic: "#3a3a5a", trim: "#c9b37a", pants: "#2a2a3a", boots: "#2a1f18", helm: "none", eyes: "#3a2a1a", hair: { style: 2, color: "#3a4f8a" }, beard: null, mark: 0, cape: "#2a2a48" } },
   rhoan:  { name: "Ranger Rhoan", tile: [118, 36], look: { skin: "#7a4a32", tunic: "#3a4a3a", trim: "#c9a24c", pants: "#2a2e26", boots: "#2a1f18", helm: "none", eyes: "#3a2a1a", hair: { style: 3, color: "#1c1512" }, beard: { style: 1, color: "#1c1512" }, mark: 0, cape: "#2a3a2a" } },
   odo:   { name: "Farmer Odo",      tile: [22.5, 14.0], look: { skin: "#d2a07a", tunic: "#7a5a2e", trim: "#c9b37a", pants: "#4a3a28", boots: "#2a1f18", helm: "none", eyes: "#3a2a1a", hair: { style: 1, color: "#cfcfcf" }, beard: { style: 3, color: "#cfcfcf" }, mark: 0, cape: "#5a4326" } },
-  hessa: { name: "Hessa the Herbalist", tile: [4.6, 19.4], look: { skin: "#c89c78", tunic: "#4a6a3a", trim: "#d0c07a", pants: "#3b2f24", boots: "#2a1f18", helm: "none", eyes: "#3f8a4a", hair: { style: 4, color: "#8a5a2b" }, beard: null, mark: 0, cape: "#3a5a2e" } },
+  hessa: { name: "Hessa the Herbalist", tile: [5.3, 17.3], look: { skin: "#c89c78", tunic: "#4a6a3a", trim: "#d0c07a", pants: "#3b2f24", boots: "#2a1f18", helm: "none", eyes: "#3f8a4a", hair: { style: 4, color: "#8a5a2b" }, beard: null, mark: 0, cape: "#3a5a2e" } },
   ilsa:  { name: "Scout Ilsa",      tile: [31.0, 14.0], look: { skin: "#d9a982", tunic: "#3a5a46", trim: "#c9b37a", pants: "#3a3a30", boots: "#2a2623", helm: "none", eyes: "#3b6aa8", hair: { style: 4, color: "#b3472a" }, beard: null, mark: 1, cape: "#2f4a3a" } },
   pell:  { name: "Warden Pell",     tile: [18.6, 38.6], look: { skin: "#b07f62", tunic: "#4a4f5a", trim: "#9aa0a6", pants: "#33363c", boots: "#241b15", helm: "none", armor: "#8a9099", eyes: "#3a2a1a", hair: { style: 1, color: "#1c1512" }, beard: { style: 2, color: "#1c1512" }, mark: 0, cape: "#3a4258" } },
   brine: { name: "Mother Brine",    tile: [27.8, 40.2], look: { skin: "#d9a982", tunic: "#6a3a5a", trim: "#d0a24c", pants: "#3a2a34", boots: "#2a1f18", helm: "none", eyes: "#8a3ab0", hair: { style: 5, color: "#cfcfcf" }, beard: null, mark: 0, cape: "#4a2a42" } },
@@ -3692,7 +3947,7 @@ function update(dt) {
   gameT += dt;
   if (fade) { fade.t += dt; if (!fade.did && fade.t >= .3) { fade.did = true; fade.fn(); } if (fade.t >= .6) fade = null; }
   for (let k = timers.length - 1; k >= 0; k--) { timers[k].t -= dt; if (timers[k].t <= 0) { const f = timers[k].fn; timers.splice(k, 1); f(); } }
-  mouse.wx = (mouse.x - W / 2) / zoom + cam.x; mouse.wy = (mouse.y - H / 2) / zoom + cam.y;
+  mouse.wx = (mouse.x - W / 2) / zoom + cam.x; mouse.wy = (mouse.y - H / 2) / zoom + cam.y; if (player && area === "world") mouse.wy += TownGfx.liftAt(player.x, player.y);
   if (player) { if (!fade) playerUpdate(player, dt); if (player.dead) player.dead += dt; }
   for (const e of enemies) enemyUpdate(e, dt);
   hsTick(dt); poisonTick(dt); coldTick(dt); mpTick(dt);
@@ -3745,6 +4000,8 @@ function firesNear() { if (!player) return null; const near = fireList.filter(p 
 const ashFlakes = []; for (let k = 0; k < 170; k++) ashFlakes.push({ x: rnd(), y: rnd(), s: rr(.6, 2.2), v: rr(.02, .06), d: rr(0, 7) });
 let lastCam = { x: 0, y: 0 };
 
+// draw only the part of a big prebuilt sprite that is on screen
+function blit(img, dx, dy, x0, y0, x1, y1) { const sx = Math.max(0, Math.floor(x0 - dx)), sy = Math.max(0, Math.floor(y0 - dy)), ex = Math.min(img.width, Math.ceil(x1 - dx)), ey = Math.min(img.height, Math.ceil(y1 - dy)); if (ex <= sx || ey <= sy) return; ctx.drawImage(img, sx, sy, ex - sx, ey - sy, dx + sx, dy + sy, ex - sx, ey - sy); }
 function draw() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = "#16120f"; ctx.fillRect(0, 0, W, H);
@@ -3768,7 +4025,7 @@ function draw() {
     groundPolish(i, j, b, s, ctx);
   }
   // scorched glow and ground decals
-  for (const d of decals) { if (d.x < x0 - 300 || d.x > x1 + 300 || d.y < y0 - 200 || d.y > y1 + 200) continue; drawDecal(d); }
+  for (const d of decals) { const cx = d.cw ? Math.max(d.ax, d.cw - d.ax) + 50 : 300, cy = d.ch ? Math.max(d.ay, d.ch - d.ay) + 50 : 200; if (d.x < x0 - cx || d.x > x1 + cx || d.y < y0 - cy || d.y > y1 + cy) continue; drawDecal(d, x0, y0, x1, y1); }
   drawBossFx();
   // boss slam warnings on the ground
   for (const e of enemies) if (e.tele > 0) { ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = "rgba(255,40,20,.18)"; ctx.strokeStyle = "rgba(255,70,30,.8)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(e.x, e.y, 140, 70, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "rgba(255,90,30,.3)"; ctx.beginPath(); ctx.ellipse(e.x, e.y, 140 * (1 - e.tele), 70 * (1 - e.tele), 0, 0, 7); ctx.fill(); ctx.restore(); }
@@ -3782,7 +4039,7 @@ function draw() {
   for (const g of groundFx) if (!g.done && !g.kind) { const k = g.t / g.max; ctx.save(); ctx.fillStyle = "rgba(255,70,20,.16)"; ctx.strokeStyle = "rgba(255,110,40,.85)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(g.x, g.y, 130, 65, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "rgba(255,120,30,.3)"; ctx.beginPath(); ctx.ellipse(g.x, g.y, 130 * k, 65 * k, 0, 0, 7); ctx.fill(); ctx.restore(); }
   // sorted world objects
   const list = [];
-  for (const p of props) if (p.x > x0 - 200 && p.x < x1 + 200 && p.y > y0 - 40 && p.y < y1 + 320) list.push({ y: p.y, k: 0, o: p });
+  for (const p of props) { const c = p.cull; if (c ? (p.x - c.l < x1 && p.x + c.r > x0 && p.cy - c.t < y1 && p.cy + c.b > y0) : (p.x > x0 - 200 && p.x < x1 + 200 && p.y > y0 - 40 && p.y < y1 + 320)) list.push({ y: p.y, k: 0, o: p }); }
   for (const e of enemies) list.push({ y: e.y, k: 1, o: e });
   for (const l of loots) list.push({ y: l.y, k: 2, o: l });
   for (const pr of projectiles) list.push({ y: pr.y, k: 3, o: pr });
@@ -3795,7 +4052,8 @@ function draw() {
   list.sort((a, b) => a.y - b.y);
   for (const it of list) {
     const o = it.o;
-    if (it.k === 0) { ctx.drawImage(o.img, o.x - o.ax, o.y - o.ay); if (o.glow) drawShrineGlow(o); if (o.fire) drawFire(ctx, o.x, o.y - o.fire.h, o.fire.size, gameT, o.x * .01); }
+    const lf = (area === "world" && it.k !== 0 && it.k !== 2 && it.k !== 3 && it.k !== 10) ? TownGfx.liftAt(o.x, o.y) : 0; if (lf) { ctx.save(); ctx.translate(0, -lf); }
+    if (it.k === 0) { const fa = (o.mask && player && area === "world") ? TownGfx.fade(o, player) : 1; if (fa < .995) ctx.globalAlpha = fa; if (o.cull) blit(o.img, o.x - o.ax, o.y - o.ay, x0, y0, x1, y1); else ctx.drawImage(o.img, o.x - o.ax, o.y - o.ay); if (fa < .995) ctx.globalAlpha = 1; if (o.glow) drawShrineGlow(o); if (o.fire) drawFire(ctx, o.x, o.y - o.fire.h, o.fire.size, gameT, o.x * .01); }
     else if (it.k === 1) drawEnemy(o);
     else if (it.k === 2) drawLoot(o);
     else if (it.k === 3) drawProjectile(o);
@@ -3809,6 +4067,7 @@ function draw() {
     else if (it.k === 11) drawRemote(it.o);
     else if (it.k === 6) { if (!o.dead || o.dead < 1e9) drawHumanoid(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: o.atkT, flash: o.flash, dead: o.dead ? .49 : 0, scale: 1.05, t: o.t }); if (!o.dead) { nameplate(o.x, o.y - 82, o.name, "#8fd0ff", o.hp / o.maxHp); ctx.fillStyle = ROLES[o.role][1]; ctx.beginPath(); ctx.arc(o.x - 34, o.y - 86, 4, 0, 7); ctx.fill(); } }
     else if (it.k === 5) { if (!o.dead || o.dead < 1.2) drawHumanoid(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: o.atkT, flash: o.flash, dead: o.dead ? Math.min(.49, o.dead) : 0, scale: 1.05, t: o.t }); if (!o.dead) nameplate(o.x, o.y - 82, o.name, "#bfe3a5", null); }
+    if (lf) ctx.restore();
   }
   // effects on top
   for (const f of effects) drawEffect(f);
@@ -3855,8 +4114,9 @@ function drawStairs(d) {
   ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(d.x, d.y, 90, 45, 0, 0, 7); ctx.fill();
   ctx.restore();
 }
-function drawDecal(d) {
+function drawDecal(d, x0, y0, x1, y1) {
   if (d.type === "label") return;
+  if (d.type === "img") { blit(d.img, d.x - d.ax, d.y - d.ay, x0, y0, x1, y1); return; }
   if (d.type === "rug") {
     const Q = (di, dj) => [d.x + (di - dj) * HW, d.y + (di + dj) * HH], quad = (a, b, c, e, f) => { ctx.fillStyle = f; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(e[0], e[1]); ctx.closePath(); ctx.fill(); };
     quad(Q(-1.8, -1.2), Q(1.8, -1.2), Q(1.8, 1.2), Q(-1.8, 1.2), "#4a1a14"); quad(Q(-1.6, -1.0), Q(1.6, -1.0), Q(1.6, 1.0), Q(-1.6, 1.0), "#7a2a1e"); quad(Q(-1.2, -.6), Q(1.2, -.6), Q(1.2, .6), Q(-1.2, .6), "#a8541e"); quad(Q(-.9, -.3), Q(.9, -.3), Q(.9, .3), Q(-.9, .3), "#7a2a1e");
@@ -3949,7 +4209,7 @@ function buildMinimap() {
   const big = MAP_W + MAP_H > 210, sc = big ? 3 / (2 * HW) : 400 / ((MAP_W + MAP_H) * HW), off = MAP_H * HW;
   const c = big ? mkCanvas((MAP_W + MAP_H) * HW * sc + 4, (MAP_W + MAP_H) * HH * sc + 8) : mkCanvas(400, 208), g = c.getContext("2d");
   for (let i = 0; i < MAP_W; i++) for (let j = 0; j < MAP_H; j++) { const s = toScreen(i, j), col = mix(BIOME_COL[biome[i][j]], ASH, ashLv[i][j] * .1); g.fillStyle = rgb(mix(col, [255, 255, 255], .12)); g.beginPath(); const x = (s.x + off) * sc, y = s.y * sc + 2; g.moveTo(x, y); g.lineTo(x + HW * sc, y + HH * sc); g.lineTo(x, y + TH * sc); g.lineTo(x - HW * sc, y + HH * sc); g.fill(); }
-  g.fillStyle = "rgba(20,15,12,.55)"; for (const p of props) if (p.ay > 120) g.fillRect((p.x + off) * sc - 1, p.y * sc + 1, 2, 2);
+  g.fillStyle = "rgba(20,15,12,.55)"; for (const p of props) if (p.ay > 120 && !p.cull) g.fillRect((p.x + off) * sc - 1, p.y * sc + 1, 2, 2);
   miniBase = { c, sc, off, big };
 }
 const mini = document.getElementById("minimap"), mctx = mini.getContext("2d");
@@ -4276,7 +4536,7 @@ function start(cls, saved, app) {
   $("help").hidden = false; clearTimeout(start.helpT); start.helpT = setTimeout(() => { $("help").hidden = true; }, 30000);
   $("log").innerHTML = "";
   log("Ash is falling on Emberwatch for the first time in living memory.", "lore");
-  log("Captain Maren waits by the beacon tower. Walk up to her and press <b>F</b> to speak.", "quest");
+  log("Captain Maren waits in the market ward, near the stairs. Walk up to her and press <b>F</b> to speak.", "quest");
   running = true; lastZone = ""; save();
   canvas.focus();
 }
@@ -4300,7 +4560,7 @@ const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&
 const CLS_COL = { Warrior: "#f0b070", Ranger: "#9fe08f", Mage: "#9fc4ff", Priest: "#fff0b0" };
 // Put your relay server's address here once it is hosted, for example "wss://ashen-realms.onrender.com".
 // A player can also test with a link ending in ?server=wss://your-address
-const MP_SERVER = "wss://ashen-realms-online.onrender.com";
+const MP_SERVER = "";
 function wsRoom(url) {
   const peers = new Map(), pl = [], hl = [], rl = [], ev = {}; let ws = null, mine = {}, tries = 0, myId = null;
   const emitPeers = () => { const arr = [...peers].map(([id, p]) => ({ peer: id, isMe: false, sameTab: false, kind: "viewer", guest: false, presence: p })); for (const f of pl) f({ peers: arr, joined: [], left: [], updated: [] }); };
@@ -4759,9 +5019,9 @@ window.__ashen = { MP, mpParty, toggleParty, mpApply, mpPeers, mpChat, get playe
 resize(); buildBiomes(); buildWorld(); buildFrost(); buildDecor();
 fireList = props.filter(p => p.fire);
 for (const id in NPCS) { const N = NPCS[id], q = toScreen(N.tile[0], N.tile[1]); N.x = q.x; N.y = q.y; N.t = 0; }
-{ const s = toScreen(7.6, 14.6); maren.x = s.x; maren.y = s.y; const v = toScreen(8.4, 18.8); vendor.x = v.x; vendor.y = v.y; }
+{ const s = toScreen(9.0, 16.9); maren.x = s.x; maren.y = s.y; const v = toScreen(10.3, 17.3); vendor.x = v.x; vendor.y = v.y; }
 buildMinimap();
-{ const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(9.3, 10.0), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.7, 21.4), shrine2: toScreen(86.2, 13.2), shrine3: toScreen(284.6, 121.4), stairs3: { ...toScreen(284.6, 121.4), label: "Enter the Hall of the First Oath", to: "oath", ti: 5.5, tj: 19 }, stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 13 } }); }
+{ const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(9.4, 24.5), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.7, 21.4), shrine2: toScreen(86.2, 13.2), shrine3: toScreen(284.6, 121.4), stairs3: { ...toScreen(284.6, 121.4), label: "Enter the Hall of the First Oath", to: "oath", ti: 5.5, tj: 19 }, stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 13 } }); }
 newAreaArrays(); MAP_W = LIB_W; MAP_H = LIB_H; buildLibrary(); fireList = props.filter(p => p.fire); buildMinimap();
 { const ls = toScreen(3.6, 15); AREAS.library = snapshotArea({ stairs: { x: ls.x, y: ls.y, label: "Climb back out of the Drowned Library", to: "world", ti: 85.0, tj: 14.8 } }); }
 newAreaArrays(); MAP_W = OATH_W; MAP_H = OATH_H; buildOath(); fireList = props.filter(p => p.fire); buildMinimap();
@@ -4769,7 +5029,7 @@ newAreaArrays(); MAP_W = OATH_W; MAP_H = OATH_H; buildOath(); fireList = props.f
 newAreaArrays(); MAP_W = CELLAR_W; MAP_H = CELLAR_H; buildCellars(); fireList = props.filter(p => p.fire); buildMinimap();
 { const cs = toScreen(3.6, 13); AREAS.cellars = snapshotArea({ stairs: { x: cs.x, y: cs.y, label: "Climb back up to Thorne's Hold", to: "world", ti: 63, tj: 25 } }); }
 newAreaArrays(); MAP_W = INN_W; MAP_H = INN_H; buildInn(); fireList = props.filter(p => p.fire); buildMinimap();
-AREAS.inn = snapshotArea({ doors: [{ ...toScreen(8.5, 9.9), label: "Leave the inn", to: "world", ti: 9.3, tj: 10.9 }] });
+AREAS.inn = snapshotArea({ doors: [{ ...toScreen(8.5, 9.9), label: "Leave the inn", to: "world", ti: 9.4, tj: 24.8 }] });
 useArea("world");
 $("tBtn").addEventListener("click", talkAction); $("tClose").addEventListener("click", closeTalk);
 wireParty(); wireGuild(); wireInv(); wireShrine(); wireVendor(); wireClear(); wirePause(); wireHearth(); $("helpBtn").addEventListener("click", toggleHelp); $("tlClose").addEventListener("click", closeTalents); $("tlReset").addEventListener("click", resetTalents); $("slotTal").addEventListener("click", toggleTalents);
