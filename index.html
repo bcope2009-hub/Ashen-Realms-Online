@@ -3978,6 +3978,10 @@ function drawWorldMap() {
   g.textAlign = "center"; g.font = "700 13px sans-serif"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.85)";
   const places = [["Emberwatch", 6.5, 15.5], ["Thorne's Hold", 60, 24], ["Mirewatch Landing", 80, 16]].concat(FROST_HUBS.map(h => [h.name, h.i, h.j]));
   for (const [n, i, j] of places) { const [x, y] = tp(i, j); g.fillStyle = "#ffd88a"; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.strokeText(n, x, y - 9); g.fillText(n, x, y - 9); }
+  if (area === "world") for (const s of questSpots()) { const [x, y] = P(s.x, s.y); g.save(); g.textAlign = "center"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.85)";
+    if (s.t === "hunt") { const r = 15 + Math.sin(gameT * 4) * 1.5; g.fillStyle = "rgba(255,211,107,.22)"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = "rgba(255,211,107,.95)"; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.setLineDash([]); g.strokeStyle = "rgba(0,0,0,.85)"; g.lineWidth = 3; }
+    else { g.fillStyle = s.col; g.beginPath(); g.moveTo(x, y - 11); g.lineTo(x + 8, y); g.lineTo(x, y + 11); g.lineTo(x - 8, y); g.closePath(); g.fill(); g.strokeStyle = "#000"; g.lineWidth = 1.5; g.stroke(); g.fillStyle = "#1a1208"; g.font = "700 13px sans-serif"; g.textBaseline = "middle"; g.fillText(s.ch || "▾", x, y + 1); g.textBaseline = "alphabetic"; g.strokeStyle = "rgba(0,0,0,.85)"; g.lineWidth = 3; }
+    g.font = "700 12px sans-serif"; g.fillStyle = "#ffe9b0"; if (s.main || s.t === "hunt") { g.strokeText(s.label, x, y + 25); g.fillText(s.label, x, y + 25); } g.restore(); }
   if (area === "world" && player) { const [x, y] = P(player.x, player.y); g.fillStyle = "#fff"; g.strokeStyle = "#e8702a"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#fff"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.85)"; g.strokeText("You", x, y - 12); g.fillText("You", x, y - 12); }
 }
 
@@ -4214,9 +4218,35 @@ function draw() {
   if (area === "world" && player && toTile(player.x, player.y).i > 44 && toTile(player.x, player.y).i < 72 && toTile(player.x, player.y).j < 15) { ctx.fillStyle = "rgba(120,30,10,.12)"; ctx.fillRect(0, 0, W, H); }
   if (area === "inn") { ctx.fillStyle = "rgba(60,26,6,.16)"; ctx.fillRect(0, 0, W, H); }
   if (inDg()) { const m = Math.min(W, H), gr = ctx.createRadialGradient(W / 2, H * .52, m * .22, W / 2, H * .52, Math.max(W, H) * .68); gr.addColorStop(0, "rgba(6,4,3,0)"); gr.addColorStop(1, "rgba(6,4,3,.78)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
+  drawQuestArrow();
   if (fade) { const k = fade.t < .3 ? fade.t / .3 : 1 - (fade.t - .3) / .3; ctx.fillStyle = `rgba(0,0,0,${Math.max(0, Math.min(1, k))})`; ctx.fillRect(0, 0, W, H); }
 }
 
+// ---------------------------------------------------------------- quest objectives on the map
+let spotsC = [], spotsT = -9;
+function questSpots() {
+  if (gameT - spotsT < .5) return spotsC; spotsT = gameT; const out = []; spotsC = out;
+  const p = player; if (!p || area !== "world" || !p.side) return out;
+  const giver = (o, ch, label, main) => { if (o && isFinite(o.x) && !out.some(z => z.t === "npc" && z.x === o.x && z.y === o.y && (z.ch === ch || z.main))) out.push({ t: "npc", x: o.x, y: o.y, ch, label, main, col: "#ffd36b" }); };
+  const hunt = (type, main, nm) => {
+    const cells = new Map(); for (const e of enemies) { if (e.dead || e.type !== type) continue; const k = Math.round(e.x / 700) + "," + Math.round(e.y / 350); let c = cells.get(k); if (!c) cells.set(k, c = { x: 0, y: 0, n: 0 }); c.x += e.x; c.y += e.y; c.n++; }
+    const arr = [...cells.values()].map(c => ({ x: c.x / c.n, y: c.y / c.n, n: c.n })).sort((a, b) => dist(p.x, p.y, a.x, a.y) - dist(p.x, p.y, b.x, b.y)).slice(0, 3);
+    const en = ENEMIES[type] && ENEMIES[type].name || "Enemies"; for (const c of arr) out.push({ t: "hunt", x: c.x, y: c.y, label: en + (c.n > 1 ? " ×" + c.n : ""), main, col: "#ffd36b" }); };
+  const q = curQuest();
+  if (q) { if (quest.state === "offer") giver(maren, "!", "Captain Maren", true); else if (quest.state === "ready") giver(maren, "?", "Captain Maren", true);
+    else if (quest.state === "active") { if (q.area && q.area !== "world") { const st = dgStairs(q.area); if (st) out.push({ t: "door", x: st.x, y: st.y, label: (DUNGEONS[q.area] || {}).name || "Dungeon", main: true, col: "#e8702a" }); } else if (q.kind === "kill" || q.kind === "item") hunt(q.type, true); } }
+  for (const sq of SIDE) { const N = NPCS[sq.npc]; if (!N || (N.actOnly && quest.i < QUESTS.length)) continue; const st = sideState(sq.id);
+    if (st === "offer") giver(N, "!", N.name, false); else if (st === "ready") giver(N, "?", N.name, false); else if (st === "active" && (sq.kind === "kill" || sq.kind === "item")) hunt(sq.type, false); }
+  return out;
+}
+function drawQuestArrow() {
+  if (area !== "world" || !player) return; const sp = questSpots(); if (!sp.length) return;
+  let best = null, bd = 1e9; for (const s of sp) { const d = dist(player.x, player.y, s.x, s.y) - (s.main ? 800 : 0); if (d < bd) { bd = d; best = s; } }
+  const sx = (best.x - cam.x) * zoom + W / 2, sy = (best.y - cam.y) * zoom + H / 2, m = 70; if (sx > m && sx < W - m && sy > m && sy < H - m) return;
+  const cx = W / 2, cy = H / 2, dx = sx - cx, dy = sy - cy, k = Math.min((W / 2 - m) / Math.abs(dx || 1e-3), (H / 2 - m) / Math.abs(dy || 1e-3)), ax = cx + dx * k, ay = cy + dy * k, a = Math.atan2(dy, dx), tiles = Math.round(dist(player.x, player.y, best.x, best.y) / 90);
+  ctx.save(); ctx.translate(ax, ay); ctx.globalAlpha = .9; ctx.save(); ctx.rotate(a); ctx.fillStyle = best.col; ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-9, -11); ctx.lineTo(-4, 0); ctx.lineTo(-9, 11); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
+  ctx.font = '700 14px "Alegreya Sans", sans-serif'; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.fillStyle = "#ffe9b0"; const ly = ay > H / 2 ? -22 : 30; ctx.strokeText(best.label + " · " + tiles, 0, ly); ctx.fillText(best.label + " · " + tiles, 0, ly); ctx.restore();
+}
 function questMarker(x, y) {
   const q = curQuest(); if (!q) return;
   let ch = "!", col = "#ffd36b"; if (quest.state === "ready") ch = "?"; else if (quest.state === "active") { ch = "?"; col = "#8f8f8f"; }
@@ -4387,6 +4417,7 @@ function drawMinimap() {
   const A = AREAS[area];
   if (A && A.stairs) { mctx.fillStyle = "#e8702a"; mctx.fillRect((A.stairs.x + off) * sc - 3, A.stairs.y * sc + 2 - 3, 6, 6); }
   if (area === "world") { mctx.fillStyle = "#9fd0ff"; mctx.beginPath(); mctx.arc((maren.x + off) * sc, maren.y * sc + 2, 3, 0, 7); mctx.fill(); for (const id in NPCS) { const N = NPCS[id]; if (N.actOnly && quest.i < QUESTS.length) continue; const mk = npcMarker(id); mctx.fillStyle = mk && mk[1] === "#ffd36b" ? "#ffd36b" : "#7fa6c8"; mctx.beginPath(); mctx.arc((N.x + off) * sc, N.y * sc + 2, 2.2, 0, 7); mctx.fill(); } }
+  if (area === "world") for (const s of questSpots()) { const mx = (s.x + off) * sc, my = s.y * sc + 2; mctx.save(); if (s.t === "hunt") { mctx.strokeStyle = "rgba(255,211,107,.95)"; mctx.lineWidth = 1.6; mctx.beginPath(); mctx.arc(mx, my, 6 + Math.sin(gameT * 4) * 1.2, 0, 7); mctx.stroke(); mctx.fillStyle = "rgba(255,211,107,.25)"; mctx.fill(); } else { mctx.fillStyle = s.col; mctx.strokeStyle = "#000"; mctx.lineWidth = 1; mctx.beginPath(); mctx.moveTo(mx, my - 6); mctx.lineTo(mx + 4.5, my); mctx.lineTo(mx, my + 6); mctx.lineTo(mx - 4.5, my); mctx.closePath(); mctx.fill(); mctx.stroke(); } mctx.restore(); }
   for (const r of MP.peers.values()) if (r.look && !r.dead && peerHere(r)) { mctx.fillStyle = inMyParty(r.peer) ? "#ffd36b" : "#7dffa0"; mctx.beginPath(); mctx.arc((r.x + off) * sc, r.y * sc + 2, 3.2, 0, 7); mctx.fill(); }
   if (player) { mctx.fillStyle = "#fff"; mctx.beginPath(); mctx.arc((player.x + off) * sc, player.y * sc + 2, 4, 0, 7); mctx.fill(); mctx.strokeStyle = "#e8702a"; mctx.lineWidth = 2; mctx.stroke(); }
   const vw = W / zoom * sc, vh = H / zoom * sc; mctx.strokeStyle = "rgba(255,255,255,.35)"; mctx.lineWidth = 1; mctx.strokeRect((cam.x + off) * sc - vw / 2, cam.y * sc + 2 - vh / 2, vw, vh); mctx.restore();
