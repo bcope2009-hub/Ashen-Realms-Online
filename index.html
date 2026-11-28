@@ -2724,7 +2724,7 @@ function towerImg() {
 function mid2(p, q) { return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }
 function bannerImg() { return painted("banner", 70, 150, 35, 136, (g) => { groundShadow(g, 10, 4); g.strokeStyle = "#2a1d14"; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -124); g.stroke(); g.fillStyle = "#7a1c16"; g.beginPath(); g.moveTo(2, -118); g.lineTo(30, -114); g.lineTo(28, -62); g.lineTo(16, -70); g.lineTo(2, -60); g.fill(); g.fillStyle = "#f2a23c"; g.beginPath(); g.moveTo(15, -104); g.quadraticCurveTo(24, -92, 16, -80); g.quadraticCurveTo(8, -92, 15, -104); g.fill(); }); }
 function gravestoneImg(v) { return painted("grave" + v, 50, 60, 25, 46, (g) => { groundShadow(g, 14, 5); g.fillStyle = v ? "#7d7670" : "#6a645f"; g.beginPath(); g.moveTo(-10, 0); g.lineTo(-10, -22); g.arc(0, -22, 10, Math.PI, 0); g.lineTo(10, 0); g.fill(); g.fillStyle = "rgba(0,0,0,.3)"; g.fillRect(-3, -26, 6, 2); g.fillRect(-1, -30, 2, 10); }); }
-const TOWN_SIGNS = [[4.9, 16.0, "Captain Maren \u2192", null], [10.0, 15.3, "East Gate \u00b7 Farms \u2192", null], [5.4, 20.6, "\u2190 Smithy", "Ember Hearth Inn \u2192"]];
+const TOWN_SIGNS = [[4.9, 16.0, "Captain Maren \u2192", null], [10.0, 15.3, "East Gate \u00b7 Farms \u2192", null], [5.4, 20.6, "\u2190 Smithy", "Ember Hearth Inn \u2191"]];
 function signImg(a, b) {
   return painted("sign|" + a + "|" + b, 280, 160, 140, 140, (g) => {
     groundShadow(g, 12, 5); g.lineJoin = "round"; g.fillStyle = "#4a3320"; g.strokeStyle = "#1a100c"; g.lineWidth = 2; g.fillRect(-3, -118, 6, 118); g.strokeRect(-3, -118, 6, 118);
@@ -3021,7 +3021,6 @@ function build(take) {
   put(sprite("houseA", 2.0, 16.6, 2.2, 2.0, 3.0, houseSetup(2.0, 16.6, 2.2, 2.0, TERRA, "j")), kf(2.0, 16.6, 2.2, 2.0));
   put(sprite("houseB", 2.0, 19.3, 2.2, 2.0, 3.0, houseSetup(2.0, 19.3, 2.2, 2.0, SLATE, "j")), kf(2.0, 19.3, 2.2, 2.0));
   put(sprite("smithy", 2.0, 22.2, 2.2, 2.0, 3.0, smithySetup), kf(2.0, 22.2, 2.2, 2.0));
-  put(sprite("inn", 7.6, IJ, 3.6, 2.8, 3.8, innSetup), kf(7.6, IJ, 3.6, 2.8));
   put(sprite("cart", 10.2, 19.0, .9, 1.4, 1.0, cartSetup), kf(10.2, 19.0, .9, 1.4));
   put(sprite("yardS", 2.2, 24.2, 2.6, 1.5, 1.2, yardSSetup), kf(2.2, 24.2, 2.6, 1.5));
   // outer walls (south, east, west of the lower ward)
@@ -3049,7 +3048,6 @@ function build(take) {
   blkRect(2.55, 6.4, 8.65, 9.0, 40);                              // great hall
   blkRect(9.35, 10.15, 11.05, 12.3, 38); blk(10.2, 12.8, 40);    // chapel and steeple
   blkRect(2.1, 16.7, 4.1, 18.5); blkRect(2.1, 19.4, 4.1, 21.1); blkRect(2.1, 22.3, 4.1, 24.1); // houses + smithy
-  blkRect(7.7, IJ + .1, 11.1, IJ + 2.7, 36);                      // inn
   blkRect(2.2, 14.35, 3.0, 14.9, 28); blkRect(3.8, 14.35, 4.6, 14.9, 28); blkRect(9.0, 14.5, 10.1, 15.1, 28); // stalls
   blkRect(10.3, 19.1, 10.8, 20.3, 30);                            // cart
   for (const [i, j] of [[2.7, 25.0], [3.1, 25.3], [3.9, 24.9], [4.4, 25.2], [2.5, 24.5], [3.0, 24.7]]) blk(i, j, 26);
@@ -3160,7 +3158,7 @@ function buildWorld() {
     post(96, 31.5, 2); post(109, 20.5, 2); addProp(105.5, 18, pillarImg(1), 20); addProp(111.8, 17.6, pillarImg(0), 20); post(118, 37.5, 3);
   }
   // stair down to the Old Watchtower Cellars
-  { const q = toScreen(9.4, 22.4); decals.push({ x: q.x, y: q.y - 205, type: "label", text: "Ember Hearth Inn" }); }
+  { const q = toScreen(5.9, 9.2); decals.push({ x: q.x, y: q.y - 56 - 165, type: "label", text: "Ember Hearth Inn" }); addProp(9.2, 22.3, wellImg(), 34); addProp(8.0, 23.2, crateImg(0), 16); addProp(10.3, 23.0, crateImg(1), 14); }
   decals.push({ ...toScreen(63, 23), type: "stairs" });
   for (const [i, j] of [[64.15, 21.85], [61.85, 24.15]]) addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } });
   addProp(58, 21.5, campfireImg(), 18, { fire: { h: 6, size: .9 } });
@@ -3694,7 +3692,7 @@ const TL = (() => {
   for (const a of A) { const P = a.path, k = a.k0 != null ? a.k0 : 0; a.i = P[k][0]; a.j = P[k][1]; a.ti = (k + 1) % P.length; a.dir = 1; a.wait = a.pause ? a.pause * Math.random() : 0; a.walk = Math.random() * 6; a.ph = Math.random() * 3; a.fx = a.face || 1; a.fy = 1; a.moving = false; const s = toScreen(a.i, a.j); a.x = s.x; a.y = s.y; }
   const POLES = [[4.4, 15.3], [9.4, 15.0], [4.6, 18.4], [10.2, 18.0], [3.6, 13.1], [9.8, 13.1]];
   const BOATS = [{ i: 3.0, j: 29.2, a: 0, s: 1 }, { i: 10.2, j: 28.7, a: 2, s: .9 }, { i: 7.0, j: 31.0, a: 4, s: 1.1 }];
-  const puffs = [], SMOKE = [[10.62, 21.52, 3.9], [3.85, 22.9, 2.3]];
+  const puffs = [], SMOKE = [[3.85, 22.9, 2.3]];
   const near = () => player && area === "world" && (() => { const t = toTile(player.x, player.y); return t.i < 19 && t.j > 8 && t.j < 36; })();
   let smokeT = 0, tipT = 0;
   function update(dt) {
@@ -7454,7 +7452,7 @@ fireList = props.filter(p => p.fire);
 for (const id in NPCS) { const N = NPCS[id], q = toScreen(N.tile[0], N.tile[1]); N.x = q.x; N.y = q.y; N.t = 0; }
 { const s = toScreen(9.0, 16.9); maren.x = s.x; maren.y = s.y; const v = toScreen(10.3, 17.3); vendor.x = v.x; vendor.y = v.y; }
 buildMinimap();
-{ const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(9.4, 24.5), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.7, 21.4), shrine2: toScreen(86.2, 13.2), shrine3: toScreen(284.6, 121.4), stairs3: { ...toScreen(284.6, 121.4), label: "Enter the Hall of the First Oath", to: "oath", ti: 5.5, tj: 19 }, stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 13 } }); }
+{ const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(5.9, 9.8), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.7, 21.4), shrine2: toScreen(86.2, 13.2), shrine3: toScreen(284.6, 121.4), stairs3: { ...toScreen(284.6, 121.4), label: "Enter the Hall of the First Oath", to: "oath", ti: 5.5, tj: 19 }, stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 13 } }); }
 newAreaArrays(); MAP_W = LIB_W; MAP_H = LIB_H; buildLibrary(); fireList = props.filter(p => p.fire); buildMinimap();
 { const ls = toScreen(3.6, 15); AREAS.library = snapshotArea({ stairs: { x: ls.x, y: ls.y, label: "Climb back out of the Drowned Library", to: "world", ti: 85.0, tj: 14.8 } }); }
 newAreaArrays(); MAP_W = OATH_W; MAP_H = OATH_H; buildOath(); fireList = props.filter(p => p.fire); buildMinimap();
@@ -7462,7 +7460,7 @@ newAreaArrays(); MAP_W = OATH_W; MAP_H = OATH_H; buildOath(); fireList = props.f
 newAreaArrays(); MAP_W = CELLAR_W; MAP_H = CELLAR_H; buildCellars(); fireList = props.filter(p => p.fire); buildMinimap();
 { const cs = toScreen(3.6, 13); AREAS.cellars = snapshotArea({ stairs: { x: cs.x, y: cs.y, label: "Climb back up to Thorne's Hold", to: "world", ti: 63, tj: 25 } }); }
 newAreaArrays(); MAP_W = INN_W; MAP_H = INN_H; buildInn(); fireList = props.filter(p => p.fire); buildMinimap();
-AREAS.inn = snapshotArea({ doors: [{ ...toScreen(8.5, 9.9), label: "Leave the inn", to: "world", ti: 9.4, tj: 24.8 }] });
+AREAS.inn = snapshotArea({ doors: [{ ...toScreen(8.5, 9.9), label: "Leave the inn", to: "world", ti: 5.9, tj: 10.3 }] });
 useArea("world");
 $("tBtn").addEventListener("click", talkAction); $("tClose").addEventListener("click", closeTalk);
 wireParty(); wireGuild(); wireInv(); wireLoot(); wirePeerMenu(); wireArmory(); wireShrine(); wireVendor(); wireClear(); wirePause(); wireHearth(); $("helpBtn").addEventListener("click", toggleHelp); $("tlClose").addEventListener("click", closeTalents); $("tlReset").addEventListener("click", resetTalents); $("slotTal").addEventListener("click", toggleTalents);
