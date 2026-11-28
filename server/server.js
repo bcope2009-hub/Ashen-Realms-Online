@@ -9,7 +9,7 @@ const MAX_MSG = 8192;
 const GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const rooms = new Map(); // room name -> Map(id -> client)
 const parties = new Map(); let nextParty = 1;
-const hosts = new Map(); // room name -> id of the player whose browser runs the world's monsters
+// Each "domain" (the open world, or one party's dungeon run) has a host: the player whose browser runs its monsters.
 let nextId = 1;
 
 const server = http.createServer((req, res) => {
@@ -30,7 +30,7 @@ function send(c, obj) { if (c.open) { try { c.sock.write(frame(1, Buffer.from(JS
 function closeClient(c, code) {
   if (!c.open) return; c.open = false; { const rm = rooms.get(c.room); if (rm) leaveParty(c, rm); }
   try { const b = Buffer.alloc(2); b.writeUInt16BE(code || 1000); c.sock.write(frame(8, b)); c.sock.end(); } catch (e) {}
-  const room = rooms.get(c.room); if (room) { room.delete(c.id); for (const o of room.values()) send(o, { t: "left", id: c.id }); if (!room.size) { rooms.delete(c.room); hosts.delete(c.room); } else elect(c.room); }
+  const room = rooms.get(c.room); if (room) { room.delete(c.id); for (const o of room.values()) send(o, { t: "left", id: c.id }); if (!room.size) rooms.delete(c.room); else elect(c.room); }
 }
 
 server.on("upgrade", (req, sock) => {
@@ -42,9 +42,9 @@ server.on("upgrade", (req, sock) => {
   const accept = crypto.createHash("sha1").update(key + GUID).digest("base64");
   sock.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n");
   sock.setNoDelay(true);
-  const n = nextId++; const c = { n, id: "p" + n, sock, room: name, open: true, pres: {}, buf: Buffer.alloc(0), frag: [], tokens: 150, alive: true, chatT: 0, party: null, inv: new Map() };
+  const n = nextId++; const c = { n, id: "p" + n, sock, room: name, open: true, pres: {}, buf: Buffer.alloc(0), frag: [], tokens: 150, alive: true, chatT: 0, party: null, inv: new Map(), host: null };
   room.set(c.id, c);
-  send(c, { t: "hello", id: c.id, host: hosts.get(name) || null, peers: [...room.values()].filter(o => o !== c && o.pres.a).map(o => ({ id: o.id, p: o.pres })) });
+  send(c, { t: "hello", id: c.id, host: null, peers: [...room.values()].filter(o => o !== c && o.pres.a).map(o => ({ id: o.id, p: o.pres })) });
   sock.on("data", d => { c.buf = Buffer.concat([c.buf, d]); if (c.buf.length > MAX_MSG * 4) return closeClient(c, 1009); parse(c); });
   sock.on("close", () => closeClient(c)); sock.on("error", () => closeClient(c));
 });
@@ -79,17 +79,24 @@ function partyOp(c, room, m) {
     p.members.add(c.id); c.party = p.id; sendParty(room, p);
   } else if (op === "decline") {
     const key = String(m.to); c.inv.delete(key); const l = room.get(key); if (l) note(l, me + " declined your invite.");
+  } else if (op === "enter") {
+    const p = parties.get(c.party); if (!p || p.leader !== c.id) return;
+    const dg = m.dg === "library" ? "library" : "cellars", diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal", z = str(m.z, 24).replace(/[^a-z0-9-]/gi, ""); if (!z) return;
+    for (const id of p.members) { if (id === c.id) continue; const o = room.get(id); if (o) send(o, { t: "pdg", from: c.id, n: me, dg, diff, z }); }
   } else if (op === "leave") { leaveParty(c, room); }
   else if (op === "kick") {
     const p = parties.get(c.party); if (!p || p.leader !== c.id) return; const o = room.get(String(m.to)); if (!o || o === c || o.party !== p.id) return;
     leaveParty(o, room); note(o, "You were removed from the party.");
   }
 }
+// The domain a player is in: the open world, or one party's dungeon run (dungeons you enter alone have no host).
+const dom = c => c.pres.a === "world" ? "world" : (c.pres.a === "dg" && c.pres.z ? "dg:" + c.pres.z : null);
+// The host of a domain is the run's owner if present, otherwise the lowest-numbered player there. If they leave, the next takes over.
 function elect(name) {
   const room = rooms.get(name); if (!room) return;
-  let best = null; for (const c of room.values()) if (c.open && c.pres.a === "world" && (!best || c.n < best.n)) best = c;
-  const id = best ? best.id : null;
-  if ((hosts.get(name) || null) !== id) { if (id) hosts.set(name, id); else hosts.delete(name); for (const o of room.values()) send(o, { t: "host", id }); }
+  const best = new Map();
+  for (const c of room.values()) { if (!c.open) continue; const d = dom(c); if (!d) continue; const b = best.get(d); const better = !b || (c.pres.o === 1 && b.pres.o !== 1) || ((c.pres.o === 1) === (b.pres.o === 1) && c.n < b.n); if (better) best.set(d, c); }
+  for (const c of room.values()) { const d = c.open ? dom(c) : null, h = d ? best.get(d).id : null; if (c.host !== h) { c.host = h; send(c, { t: "host", id: h }); } }
 }
 function parse(c) {
   for (;;) {
@@ -125,6 +132,8 @@ function cleanPresence(p) {
   if ("j" in p) o.j = num(p.j, 0, 200);
   if ("f" in p) o.f = p.f === -1 ? -1 : 1;
   if ("d" in p) o.d = p.d ? 1 : 0;
+  if ("z" in p) o.z = p.z === null ? null : str(p.z, 24).replace(/[^a-z0-9-]/gi, "");
+  if ("o" in p) o.o = p.o ? 1 : 0;
   if ("h" in p) o.h = num(p.h, 0, 100) | 0;
   if (p.app && typeof p.app === "object") { o.app = {}; for (const k of APP_KEYS) o.app[k] = num(p.app[k], 0, 9) | 0; }
   return o;
@@ -137,9 +146,10 @@ function handle(c, text) {
   if (m.t === "party") { partyOp(c, room, m); return; }
   if (m.t === "pres" && m.p && typeof m.p === "object") {
     const clean = cleanPresence(m.p);
+    const before = c.pres.a + "|" + c.pres.z + "|" + c.pres.o;
     for (const k in clean) { if (clean[k] === null) delete c.pres[k]; else c.pres[k] = clean[k]; }
     for (const o of room.values()) if (o !== c) send(o, { t: "pres", id: c.id, p: c.pres });
-    elect(c.room);
+    if (before !== c.pres.a + "|" + c.pres.z + "|" + c.pres.o) elect(c.room);
   } else if (m.t === "ev" && m.topic === "chat" && m.d && typeof m.d === "object") {
     const now = Date.now(); if (now - c.chatT < 400) return; c.chatT = now;
     const t = str(m.d.t, 120).trim(); if (!t) return;
@@ -152,10 +162,10 @@ function handle(c, text) {
       for (const id of p.members) { const o = room.get(id); if (o) send(o, { t: "ev", id: c.id, topic: "pchat", d: { n: str(m.d.n, 16), t } }); }
       return;
     }
-    const hostId = hosts.get(c.room) || null, isHost = c.id === hostId;
-    if ((m.topic === "es" || m.topic === "ed" || m.topic === "kill") && isHost) { for (const o of room.values()) if (o !== c) send(o, { t: "ev", id: c.id, topic: m.topic, d: m.d }); }
-    else if (m.topic === "dmg" && hostId && !isHost) { const h = room.get(hostId); if (h) send(h, { t: "ev", id: c.id, topic: "dmg", d: m.d }); }
-    else if (m.topic === "hit" && isHost) { const o = room.get(String(m.d.to)); if (o) send(o, { t: "ev", id: c.id, topic: "hit", d: m.d }); }
+    const isHost = !!c.host && c.host === c.id, d = dom(c);
+    if ((m.topic === "es" || m.topic === "ed" || m.topic === "kill" || m.topic === "bfx") && isHost) { for (const o of room.values()) if (o !== c && dom(o) === d) send(o, { t: "ev", id: c.id, topic: m.topic, d: m.d }); }
+    else if (m.topic === "dmg" && c.host && !isHost) { const h = room.get(c.host); if (h) send(h, { t: "ev", id: c.id, topic: "dmg", d: m.d }); }
+    else if (m.topic === "hit" && isHost) { const o = room.get(String(m.d.to)); if (o && dom(o) === d) send(o, { t: "ev", id: c.id, topic: "hit", d: m.d }); }
   }
 }
 

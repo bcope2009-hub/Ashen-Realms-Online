@@ -1542,16 +1542,26 @@ const dgKey = (dg, k) => dg === "library" ? "lib_" + k : k;
 function snapshotArea(extra) { return Object.assign({ biome, ashLv, props, blockers, decals, W: MAP_W, H: MAP_H, fire: fireList, mini: miniBase }, extra); }
 function newAreaArrays() { biome = []; ashLv = []; props = []; blockers = new Map(); decals = []; fireList = []; miniBase = null; }
 function useArea(n) { const A = AREAS[n]; biome = A.biome; ashLv = A.ashLv; props = A.props; blockers = A.blockers; decals = A.decals; MAP_W = A.W; MAP_H = A.H; fireList = A.fire; miniBase = A.mini; }
+function instScale(I) {
+  const DD = DIFF[I.diff], n = MP.party ? Math.max(1, MP.party.members.length) : 1;
+  return { hm: (I.mode === "bots" ? 1.6 : I.mode === "party" ? .75 + .2125 * (n - 1) : .75) * DD.hp, dm: (I.mode === "bots" ? 1.1 : I.mode === "party" ? .85 + .0625 * (n - 1) : .85) * DD.dmg };
+}
+function spawnInstanceEnemies() {
+  const I = instance; if (!I || I.spawned) return; I.spawned = true; const DD = DIFF[I.diff];
+  for (const g of (I.dg === "library" ? LIB_SPAWNS : CELLAR_SPAWNS)) for (let k = 0; k < g.n; k++) spawnFrom(g);
+  const { hm, dm } = instScale(I);
+  for (const e of enemies) { e.maxHp *= hm; e.hp = e.maxHp; e.damage *= dm; e.xp = Math.round(e.xp * DD.xp); e.ilvlBonus = DD.ilvl; } I.hm = hm; I.dm = dm;
+}
 function switchArea(name, ti, tj) {
   areaEnemies[area] = enemies; area = name; useArea(name);
   projectiles = []; loots = []; effects = []; particles = []; floaters = []; target = null; groundFx = []; bossFx = [];
   if (name === "cellars" || name === "library") {
     const pi = pendingInst || { mode: "solo", role: defaultRole(player), diff: "normal" }; pendingInst = null;
-    instance = { mode: pi.mode, role: pi.role, bots: [], dg: name };
-    areaEnemies[name] = []; enemies = areaEnemies[name]; for (const g of (name === "library" ? LIB_SPAWNS : CELLAR_SPAWNS)) for (let k = 0; k < g.n; k++) spawnFrom(g);
-    instance.diff = pi.diff || "normal"; instance.stats = { t: 0, kills: 0, deaths: 0, gold: 0, items: [], done: false }; const DD = DIFF[instance.diff];
-    const hm = (pi.mode === "bots" ? 1.6 : .75) * DD.hp, dm = (pi.mode === "bots" ? 1.1 : .85) * DD.dmg;
-    for (const e of enemies) { e.maxHp *= hm; e.hp = e.maxHp; e.damage *= dm; e.xp = Math.round(e.xp * DD.xp); e.ilvlBonus = DD.ilvl; } instance.hm = hm; instance.dm = dm;
+    instance = { mode: pi.mode, role: pi.role, bots: [], dg: name, z: pi.z || null, owner: !!pi.owner, spawned: false };
+    areaEnemies[name] = []; enemies = areaEnemies[name];
+    instance.diff = pi.diff || "normal"; instance.stats = { t: 0, kills: 0, deaths: 0, gold: 0, items: [], done: false };
+    if (pi.mode !== "party" || pi.owner) spawnInstanceEnemies();   // party members who join later wait for the leader's monsters
+    if (pi.mode === "party" && pi.owner) setTimeout(() => { if (instance && instance.owner && MP.room && MP.room.send) MP.room.send({ t: "party", op: "enter", dg: instance.dg, diff: instance.diff, z: instance.z }); }, 600);
     log(name === "library" ? "You wade into the Drowned Library. Ink and black water, and somewhere a page turning." : "You descend into the Old Watchtower Cellars. Torchlight, and the smell of old smoke.", "lore");
   } else { instance = null; enemies = areaEnemies[name] || (areaEnemies[name] = []); }
   const s = toScreen(ti, tj); player.x = s.x; player.y = s.y; cam.x = s.x; cam.y = s.y - 40; lastZone = "";
@@ -1688,12 +1698,15 @@ function renderShrine() {
   $("shDiff").innerHTML = DIFFS.map(k => { const d = DIFF[k], open = diffOpen(p, k); return `<button class="rchip${k === shrineDiff ? " on" : ""}${open ? "" : " lock"}" data-d="${k}" style="--c:${d.c}">${d.n}${open ? (p.cleared[dgKey(shrineDg, k)] ? " ✓" : "") : " (locked)"}</button>`; }).join("")
     + `<span class="m">${shrineDiff === "normal" ? "Clear Normal to unlock Heroic, then Heroic to unlock Mythic." : `Enemies hit harder. Loot is ${D.ilvl} item levels higher with better rarity, and the boss drops ${BOSS_DROPS[shrineDiff]} items.`}</span>`;
   const need = botsNeeded(role), DG = DUNGEONS[shrineDg], lv = p.level < DG.rec ? `<div class="m bad">Recommended level ${DG.rec} · you are level ${p.level}</div>` : "", pc = m => Math.round(m * 100) + "%";
+  const pn = MP.party ? MP.party.members.length : 1, canParty = MP.mode === "ws" && MP.party && MP.party.leader === MP.myId, sc = instScale({ mode: "party", diff: shrineDiff });
+  const partyCard = canParty ? `<div class="shc"><h3>Enter with party</h3><p>Lead your party into a shared run. Each member gets an invite to join you. Enemy strength scales with the size of your party.</p><ul><li>${pn} party members</li><li>Enemy health ${pc(sc.hm)} · damage ${pc(sc.dm)}</li></ul>${lv}<button class="go" data-m="party">Enter with party · ${D.n}</button></div>`
+    : `<div class="shc off"><h3>Enter with party</h3><p>${MP.mode !== "ws" ? "Needs your own website link with the online server." : MP.party ? "Only the party leader can start a run." : "Press P to invite players and form a party first."}</p><ul><li>Up to five real players</li><li>The leader picks the difficulty</li></ul><button class="go" disabled>${MP.party ? "Leader only" : "No party yet"}</button></div>`;
   $("shCards").innerHTML = `
     <div class="shc"><h3>Enter alone</h3><p>Take on ${DG.short} by yourself. Enemies are weakened to compensate.</p><ul><li>Enemy health ${pc(.75 * D.hp)}</li><li>Enemy damage ${pc(.85 * D.dmg)}</li></ul>${lv}<button class="go" data-m="solo">Enter alone · ${D.n}</button></div>
     <div class="shc"><h3>Party with bots</h3><p>Fill out a five-player party with companions who follow you, fight and heal. They cover every role you are not playing.</p><ul>${need.map(r => `<li><b style="color:${ROLES[r][1]}">${ROLES[r][0]}</b> bot</li>`).join("")}</ul><p class="m">Enemy health ${pc(1.6 * D.hp)} · damage ${pc(1.1 * D.dmg)}</p>${lv}<button class="go" data-m="bots">Enter with bots · ${D.n}</button></div>
-    <div class="shc off"><h3>Group Finder</h3><p>Queue as ${ROLES[role][0]} on ${D.n} and be matched with real players for a full party.</p><ul><li>Needs the multiplayer release</li><li>Your role and difficulty are sent with the queue</li></ul><button class="go" disabled>Coming with multiplayer</button></div>`;
+    ${partyCard}`;
 }
-function enterInstance(mode) { closeShrine(); pendingInst = { mode, role: shrineRole || defaultRole(player), diff: shrineDiff }; goTo(shrineDg === "library" ? AREAS.world.stairs2 : AREAS.world.stairs); }
+function enterInstance(mode) { closeShrine(); const pi = { mode, role: shrineRole || defaultRole(player), diff: shrineDiff }; if (mode === "party") { pi.z = String(MP.myId || "l").toLowerCase().replace(/[^a-z0-9]/g, "") + "-" + Date.now().toString(36); pi.owner = true; } pendingInst = pi; goTo(shrineDg === "library" ? AREAS.world.stairs2 : AREAS.world.stairs); }
 function wireShrine() {
   $("shClose").addEventListener("click", closeShrine);
   $("shRoles").addEventListener("click", e => { const b = e.target.closest(".rchip"); if (b) { shrineRole = b.dataset.r; renderShrine(); } });
@@ -2071,8 +2084,8 @@ function hurtEnemy(e, dmg, crit) {
 }
 function killEnemy(e, by) {
   e.dead = .001; e.hp = 0;
-  if (MP.isHost && MP.room && area === "world") MP.room.emit("kill", { id: e.id }).catch(() => {});
-  if (by !== "remote" || (player && dist(player.x, player.y, e.x, e.y) < 1400)) killRewards(e);
+  if (MP.isHost && MP.room && shareArea()) MP.room.emit("kill", { dm: myDomain(), id: e.id }).catch(() => {});
+  if (by !== "remote" || (e.boss && inDg()) || (player && dist(player.x, player.y, e.x, e.y) < 1400)) killRewards(e);
   const g = e.group; if (g && g.respawn) timers.push({ t: g.respawn, fn: () => spawnFrom(g) });
 }
 function killRewards(e) {
@@ -2108,12 +2121,13 @@ function archivistAI(e, dt, p) {
   e.ink = (e.ink == null ? 4 : e.ink) - dt;
   if (e.ink <= 0) { e.ink = e.ph >= 3 ? 4 : 7; const vs = partyList(), n = Math.min(vs.length + 1, 4);
     for (let k = 0; k < n; k++) { const v = k === 0 ? p : pick(vs); bossFx.push({ x: v.x + (k ? rr(-40, 40) : 0), y: v.y + (k ? rr(-20, 20) : 0), t: 0, max: 1.6, r: 100, dmg: e.damage * 1.5, tick: 0, done: false }); }
+    if (MP.isHost && MP.room && shareArea()) MP.room.emit("bfx", { dm: myDomain(), z: bossFx.slice(-n).map(g => [Math.round(g.x), Math.round(g.y)]) }).catch(() => {});
     log("The Archivist: “Let the ink fall.”", "bad"); }
 }
 function bossTick(dt) {
   for (const g of bossFx) { g.t += dt;
-    if (!g.done && g.t >= g.max) { g.done = true; for (const v of partyList()) if (dist(g.x, g.y, v.x, v.y) < g.r + v.radius) hurtVic(v, g.dmg); burst(g.x, g.y, 40, 24, [30, 60, 90], 120, .8, 3); shake = Math.max(shake, 5); }
-    else if (g.done) { g.tick -= dt; if (g.tick <= 0) { g.tick = .5; for (const v of partyList()) if (dist(g.x, g.y, v.x, v.y) < g.r * .85) hurtVic(v, g.dmg * .12); } } }
+    if (!g.done && g.t >= g.max) { g.done = true; if (!g.vis) for (const v of partyList()) if (dist(g.x, g.y, v.x, v.y) < g.r + v.radius) hurtVic(v, g.dmg); burst(g.x, g.y, 40, 24, [30, 60, 90], 120, .8, 3); shake = Math.max(shake, 5); }
+    else if (g.done) { g.tick -= dt; if (g.tick <= 0) { g.tick = .5; if (!g.vis) for (const v of partyList()) if (dist(g.x, g.y, v.x, v.y) < g.r * .85) hurtVic(v, g.dmg * .12); } } }
   bossFx = bossFx.filter(g => g.t < g.max + 5);
 }
 function drawBossFx() {
@@ -2451,7 +2465,7 @@ function draw() {
   if (area === "world") { list.push({ y: maren.y, k: 4, o: maren }); list.push({ y: vendor.y, k: 7, o: vendor }); for (const id in NPCS) { if (NPCS[id].actOnly && quest.i < QUESTS.length) continue; list.push({ y: NPCS[id].y, k: 8, o: NPCS[id], id }); } }
   if (instance) for (const b of instance.bots) list.push({ y: b.y, k: 6, o: b });
   if (player) list.push({ y: player.y, k: 5, o: player });
-  if (area === "world" || area === "inn") for (const r of MP.peers.values()) if (r.area === area && r.look) list.push({ y: r.y, k: 11, o: r });
+  for (const r of MP.peers.values()) if (r.look && peerHere(r)) list.push({ y: r.y, k: 11, o: r });
   list.sort((a, b) => a.y - b.y);
   for (const it of list) {
     const o = it.o;
@@ -2608,7 +2622,7 @@ function drawMinimap() {
   const A = AREAS[area];
   if (A && A.stairs) { mctx.fillStyle = "#e8702a"; mctx.fillRect((A.stairs.x + off) * sc - 3, A.stairs.y * sc + 2 - 3, 6, 6); }
   if (area === "world") { mctx.fillStyle = "#9fd0ff"; mctx.beginPath(); mctx.arc((maren.x + off) * sc, maren.y * sc + 2, 3, 0, 7); mctx.fill(); for (const id in NPCS) { const N = NPCS[id]; if (N.actOnly && quest.i < QUESTS.length) continue; const mk = npcMarker(id); mctx.fillStyle = mk && mk[1] === "#ffd36b" ? "#ffd36b" : "#7fa6c8"; mctx.beginPath(); mctx.arc((N.x + off) * sc, N.y * sc + 2, 2.2, 0, 7); mctx.fill(); } }
-  for (const r of MP.peers.values()) if (r.area === area && r.look && !r.dead) { mctx.fillStyle = "#7dffa0"; mctx.beginPath(); mctx.arc((r.x + off) * sc, r.y * sc + 2, 3.2, 0, 7); mctx.fill(); }
+  for (const r of MP.peers.values()) if (r.look && !r.dead && peerHere(r)) { mctx.fillStyle = inMyParty(r.peer) ? "#ffd36b" : "#7dffa0"; mctx.beginPath(); mctx.arc((r.x + off) * sc, r.y * sc + 2, 3.2, 0, 7); mctx.fill(); }
   if (player) { mctx.fillStyle = "#fff"; mctx.beginPath(); mctx.arc((player.x + off) * sc, player.y * sc + 2, 4, 0, 7); mctx.fill(); mctx.strokeStyle = "#e8702a"; mctx.lineWidth = 2; mctx.stroke(); }
   const vw = W / zoom * sc, vh = H / zoom * sc; mctx.strokeStyle = "rgba(255,255,255,.35)"; mctx.lineWidth = 1; mctx.strokeRect((cam.x + off) * sc - vw / 2, cam.y * sc + 2 - vh / 2, vw, vh);
 }
@@ -2931,7 +2945,7 @@ function drawAttract(dt) { cam.x = Math.sin(gameT * .05) * 300 + 400; cam.y = 90
 // ---------------------------------------------------------------- multiplayer, stage 1: shared presence + chat
 // Other players who have this page open are drawn in the open world and the inn. Monsters, loot and quests are still
 // your own copy; only players, movement and chat are shared. Dungeons stay private.
-const MP = { party: null, invites: [], mode: "", hostId: null, myId: null, isHost: false, needFull: false, hacc: 0, dacc: 0, fullT: 0, defSeen: null, dmgQ: new Map(), room: null, peers: new Map(), online: 1, acc: 0, live: false, sentApp: "", last: "" };
+const MP = { party: null, invites: [], dgInv: null, mode: "", hostId: null, myId: null, isHost: false, needFull: false, hacc: 0, dacc: 0, fullT: 0, defSeen: null, dmgQ: new Map(), room: null, peers: new Map(), online: 1, acc: 0, live: false, sentApp: "", last: "" };
 const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CLS_COL = { Warrior: "#f0b070", Ranger: "#9fe08f", Mage: "#9fc4ff" };
 // Put your relay server's address here once it is hosted, for example "wss://ashen-realms.onrender.com".
@@ -2949,7 +2963,7 @@ function wsRoom(url) {
       else if (m.t === "pres") { peers.set(m.id, m.p); emitPeers(); }
       else if (m.t === "left") { peers.delete(m.id); emitPeers(); }
       else if (m.t === "host") { for (const f of hl) f(m.id, myId); }
-      else if (m.t === "party" || m.t === "pinv" || m.t === "note") { for (const f of rl) f(m); }
+      else if (m.t === "party" || m.t === "pinv" || m.t === "pdg" || m.t === "note") { for (const f of rl) f(m); }
       else if (m.t === "ev") { for (const f of ev[m.topic] || []) f({ topic: m.topic, data: m.d, peer: m.id, isMe: m.id === myId, sameTab: m.id === myId }); } };
     ws.onclose = () => { peers.clear(); emitPeers(); setTimeout(connect, Math.min(15000, 1000 * Math.pow(2, tries++))); };
     ws.onerror = () => {};
@@ -2967,7 +2981,7 @@ function wsRoom(url) {
 function mpInit() {
   const url = (new URLSearchParams(location.search).get("server") || MP_SERVER || "").trim();
   const use = (room) => { MP.room = room; room.onPeers(mpPeers); room.on("chat", mpChat);
-    if (room.shared) { MP.mode = "ws"; room.onHost(mpSetHost); room.onRaw(mpRaw); room.on("pchat", mpPChat); room.on("ed", mpOnDefs); room.on("es", mpOnState); room.on("kill", mpOnKill); room.on("dmg", mpOnDmg); room.on("hit", mpOnHit); } };
+    if (room.shared) { MP.mode = "ws"; room.onHost(mpSetHost); room.onRaw(mpRaw); room.on("pchat", mpPChat); room.on("ed", mpOnDefs); room.on("es", mpOnState); room.on("kill", mpOnKill); room.on("dmg", mpOnDmg); room.on("hit", mpOnHit); room.on("bfx", mpOnBfx); } };
   if (/^wss?:\/\//.test(url)) { use(wsRoom(url + (url.includes("?") ? "&" : "?") + "room=main")); return; }
   try {
     if (!window.claude || !window.claude.use) return;
@@ -2975,7 +2989,7 @@ function mpInit() {
   } catch (e) {}
 }
 function mpApply(r, P) {
-  const pa = r.area; r.area = P.a === "world" || P.a === "inn" ? P.a : null; if (r.area === "world" && pa !== "world") MP.needFull = true;
+  const pa = r.area, pd = r.dg; r.area = P.a === "world" || P.a === "inn" ? P.a : null; r.dg = P.a === "dg" && P.z ? String(P.z).slice(0, 24) : null; if ((r.area === "world" && pa !== "world") || (r.dg && r.dg !== pd)) MP.needFull = true;
   r.name = String(P.n || "Wanderer").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || "Wanderer";
   r.cls = typeof P.c === "string" && Object.prototype.hasOwnProperty.call(CLASSES, P.c) ? P.c : null; r.level = Math.max(1, Math.min(60, P.l | 0));
   const i = +P.i, j = +P.j;
@@ -3015,7 +3029,7 @@ function mpTick(dt) {
   if (!running || !player) { if (MP.live) { MP.live = false; MP.last = ""; MP.sentApp = ""; R.presence({ a: null }).catch(() => {}); } return; }
   MP.live = true; MP.acc += dt; if (MP.acc < .12) return; MP.acc = 0;
   const t = toTile(player.x, player.y), a = area === "world" || area === "inn" ? area : "dg";
-  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))) };
+  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0 };
   const key = JSON.stringify(patch), ak = player.cls + JSON.stringify(player.app || {});
   if (key === MP.last && ak === MP.sentApp) return; MP.last = key;
   if (ak !== MP.sentApp) { patch.app = player.app || {}; MP.sentApp = ak; }
@@ -3025,17 +3039,24 @@ function mpTick(dt) {
 // ---------------------------------------------------------------- multiplayer, stage 2: shared monsters
 // One player (the host, chosen by the server) runs the world's monsters. Everyone else sees the same monsters as "puppets",
 // sends their hits to the host, and is hurt when the host says a monster hit them. Loot and XP are rolled on each own screen.
-const worldEnemies = () => area === "world" ? enemies : (areaEnemies.world || []);
-function setWorldEnemies(a) { areaEnemies.world = a; if (area === "world") enemies = a; }
-const mpFrozen = () => MP.mode === "ws" && !!MP.hostId && !MP.isHost && area === "world";
+// A "domain" is the open world, or one party's dungeon run. Monsters are shared inside a domain; the server picks each domain's host.
+const myDomain = () => area === "world" ? "world" : (inDg() && instance && instance.z ? "dg:" + instance.z : null);
+const shareArea = () => MP.mode === "ws" && !!myDomain();
+const domOk = m => !!m.data && m.data.dm === myDomain();
+const peerHere = r => (area === "world" || area === "inn") ? r.area === area : !!(inDg() && instance && instance.z && r.dg === instance.z);
+const samePeers = () => { const d = myDomain(); return d ? [...MP.peers.values()].filter(r => peerHere(r)) : []; };
+const worldEnemies = () => enemies;
+function setWorldEnemies(a) { enemies = a; areaEnemies[area] = a; }
+const mpFrozen = () => MP.mode === "ws" && !!MP.hostId && !MP.isHost && !!myDomain();
 function remoteVictims() {
-  if (MP.mode !== "ws" || !MP.isHost || area !== "world") return [];
-  const l = []; for (const r of MP.peers.values()) if (r.area === "world" && r.look && !r.dead && !isSafe(r.x, r.y)) l.push(r);
+  if (MP.mode !== "ws" || !MP.isHost || !myDomain()) return [];
+  const l = []; for (const r of samePeers()) if (r.look && !r.dead && !isSafe(r.x, r.y)) l.push(r);
   return l;
 }
 function mpSetHost(hostId, myId) {
   mpMyId = myId; MP.myId = myId; const was = MP.isHost; MP.hostId = hostId || null; MP.isHost = !!hostId && hostId === myId;
   if (MP.isHost && !was) { for (const e of worldEnemies()) if (e.puppet) { e.puppet = false; e.state = e.state === "chase" ? "chase" : "idle"; e.wx = e.x; e.wy = e.y; e.home = e.home || { x: e.x, y: e.y }; e.sent = false; } MP.needFull = true; log("You are now keeping the world's monsters in sync for other players.", "quest"); }
+  if (MP.isHost && !was && inDg() && instance && instance.mode === "party") { const sc = instScale(instance); instance.hm = instance.hm || sc.hm; instance.dm = instance.dm || sc.dm; if (!instance.spawned) { if (!enemies.length) spawnInstanceEnemies(); else instance.spawned = true; } }
   if (!MP.isHost && was) MP.defSeen = null;
 }
 function mpPuppetHit(e, dmg, crit) {
@@ -3053,7 +3074,7 @@ function mpPuppetUpdate(e, dt) {
 }
 const mpNum = (v, lo, hi) => { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
 function mpOnDefs(m) {
-  if (MP.isHost || MP.mode !== "ws" || m.peer !== MP.hostId) return;
+  if (MP.isHost || MP.mode !== "ws" || m.peer !== MP.hostId || !domOk(m)) return;
   const d = m.data; if (!d || !Array.isArray(d.e)) return;
   let arr = worldEnemies(); if (d.r) { MP.defSeen = new Set(); arr = arr.filter(e => e.puppet); }
   const byId = new Map(arr.map(e => [e.id, e]));
@@ -3062,29 +3083,29 @@ function mpOnDefs(m) {
     if (typeof type !== "string" || !Object.prototype.hasOwnProperty.call(ENEMIES, type)) continue;
     if (MP.defSeen) MP.defSeen.add(id);
     let e = byId.get(id);
-    if (!e) { const x = mpNum(a[4], -1e5, 1e6), y = mpNum(a[5], -1e5, 1e6); e = makeEnemy(type, mpNum(a[3], 1, 60) | 0, { x, y }); e.id = id; e.puppet = true; e.group = SPAWNS[a[1] | 0] || SPAWNS[0]; e.tx = x; e.ty = y; arr.push(e); byId.set(id, e); }
+    if (!e) { const x = mpNum(a[4], -1e5, 1e6), y = mpNum(a[5], -1e5, 1e6); e = makeEnemy(type, mpNum(a[3], 1, 60) | 0, { x, y }); e.id = id; e.puppet = true; e.group = inDg() ? { respawn: 0 } : (SPAWNS[a[1] | 0] || SPAWNS[0]); e.tx = x; e.ty = y; arr.push(e); byId.set(id, e); }
     e.maxHp = mpNum(a[6], 1, 1e7); if (e.hp > e.maxHp) e.hp = e.maxHp;
   }
   if (d.last && d.r && MP.defSeen) { const seen = MP.defSeen; arr = arr.filter(e => seen.has(e.id)); MP.defSeen = null; }
   setWorldEnemies(arr);
 }
 function mpOnState(m) {
-  if (MP.isHost || MP.mode !== "ws" || m.peer !== MP.hostId) return;
+  if (MP.isHost || MP.mode !== "ws" || m.peer !== MP.hostId || !domOk(m)) return;
   const d = m.data; if (!d || !Array.isArray(d.s)) return; const byId = new Map(worldEnemies().map(e => [e.id, e]));
   for (const a of d.s.slice(0, 200)) {
     if (!Array.isArray(a)) continue; const e = byId.get(String(a[0])); if (!e || !e.puppet) continue;
     e.tx = mpNum(a[1], -1e5, 1e6); e.ty = mpNum(a[2], -1e5, 1e6); e.hp = Math.min(e.maxHp, mpNum(a[3], 0, 1e7)); const fl = a[4] | 0;
     if ((fl & 1) && !e.dead) { e.dead = .001; e.hp = 0; }
-    e.state = fl & 8 ? "return" : fl & 2 ? "chase" : "idle"; if ((fl & 4) && e.atkT < 0) e.atkT = 0; e.fx = a[5] === -1 ? -1 : 1;
+    e.state = fl & 8 ? "return" : fl & 2 ? "chase" : "idle"; if ((fl & 4) && e.atkT < 0) e.atkT = 0; e.tele = fl & 16 ? .5 : 0; e.fx = a[5] === -1 ? -1 : 1;
   }
 }
 function mpOnKill(m) {
-  if (MP.isHost || MP.mode !== "ws" || m.peer !== MP.hostId) return;
+  if (MP.isHost || MP.mode !== "ws" || m.peer !== MP.hostId || !domOk(m)) return;
   const e = worldEnemies().find(x => x.id === String(m.data && m.data.id)); if (!e || e.dead) return;
-  e.dead = .001; e.hp = 0; if (area === "world" && player && !player.dead && dist(player.x, player.y, e.x, e.y) < 1400) killRewards(e);
+  e.dead = .001; e.hp = 0; if (shareArea() && player && !player.dead && ((e.boss && inDg()) || dist(player.x, player.y, e.x, e.y) < 1400)) killRewards(e);
 }
 function mpOnDmg(m) {
-  if (!MP.isHost || MP.mode !== "ws" || area !== "world") return;
+  if (!MP.isHost || !shareArea()) return;
   const d = m.data; if (!d || !Array.isArray(d.e)) return; const byId = new Map(enemies.map(e => [e.id, e])), r = MP.peers.get(m.peer);
   for (const a of d.e.slice(0, 40)) {
     if (!Array.isArray(a)) continue; const e = byId.get(String(a[0])); if (!e || e.dead || e.state === "return" || e.puppet) continue;
@@ -3092,9 +3113,13 @@ function mpOnDmg(m) {
     if (e.hp <= 0) killEnemy(e, "remote");
   }
 }
+function mpOnBfx(m) {
+  if (MP.isHost || MP.mode !== "ws" || m.peer !== MP.hostId || !domOk(m) || !Array.isArray(m.data.z)) return;
+  for (const z of m.data.z.slice(0, 6)) if (Array.isArray(z)) bossFx.push({ x: mpNum(z[0], -1e5, 1e6), y: mpNum(z[1], -1e5, 1e6), t: 0, max: 1.6, r: 100, dmg: 0, tick: 0, done: false, vis: true });
+}
 function mpSendHit(v, amt, pois) { if (!MP.room) return; MP.room.emit("hit", { to: v.peer, a: Math.round(amt), p: pois ? Math.round(pois * 10) / 10 : 0 }).catch(() => {}); }
 function mpOnHit(m) {
-  const d = m.data; if (!d || d.to !== MP.myId || m.peer !== MP.hostId || !player || player.dead || area !== "world") return;
+  const d = m.data; if (!d || d.to !== MP.myId || m.peer !== MP.hostId || !player || player.dead || !shareArea()) return;
   const a = mpNum(d.a, 0, 3000); if (a > 0) hurtPlayer(player, a);
   const p = mpNum(d.p, 0, 300); if (p > 0) { if (!player.poison) log("You are poisoned! Drink a health potion to purge it.", "bad"); player.poison = { t: 6, dps: p, acc: 0 }; floatText(player.x, player.y - 80, "Poisoned", "#8be05a"); }
 }
@@ -3102,18 +3127,18 @@ function mpShareTick(dt) {
   const R = MP.room; if (!R || MP.mode !== "ws") return;
   if (!MP.isHost && MP.dmgQ.size) { MP.dacc += dt; if (MP.dacc >= .1) { MP.dacc = 0; const e = [...MP.dmgQ].slice(0, 40).map(([id, a]) => [id, Math.round(a)]); MP.dmgQ.clear(); R.emit("dmg", { e }).catch(() => {}); } }
   if (!MP.isHost) { if (MP.dmgQ.size === 0) MP.dacc = 0; return; }
-  if (area !== "world") return;
+  if (!myDomain()) return;
   MP.hacc += dt; if (MP.hacc < .12) return; MP.hacc = 0; MP.fullT -= .12;
-  const others = [...MP.peers.values()].filter(r => r.area === "world"); if (!others.length) { MP.needFull = false; return; }
+  const others = samePeers(); if (!others.length) { MP.needFull = false; return; }
   const live = enemies.filter(e => !e.dead && !e.puppet), full = MP.needFull || MP.fullT <= 0, reset = MP.needFull; MP.needFull = false; if (full) MP.fullT = 6;
   const defs = full ? live : live.filter(e => !e.sent);
   if (defs.length || reset) {
     const rows = defs.map(e => { if (e.gi == null) e.gi = Math.max(0, SPAWNS.indexOf(e.group)); e.sent = true; return [e.id, e.gi, e.type, e.level, Math.round(e.x), Math.round(e.y), Math.round(e.maxHp)]; });
-    for (let i = 0; i < Math.max(1, rows.length); i += 60) R.emit("ed", { r: reset && i === 0 ? 1 : 0, last: i + 60 >= rows.length ? 1 : 0, e: rows.slice(i, i + 60) }).catch(() => {});
+    for (let i = 0; i < Math.max(1, rows.length); i += 60) R.emit("ed", { dm: myDomain(), r: reset && i === 0 ? 1 : 0, last: i + 60 >= rows.length ? 1 : 0, e: rows.slice(i, i + 60) }).catch(() => {});
   }
   const near = []; const pts = [player, ...others].filter(Boolean);
-  for (const e of enemies) { if (e.puppet) continue; let ok = false; for (const q of pts) if (dist(e.x, e.y, q.x, q.y) < 1800) { ok = true; break; } if (ok) near.push([e.id, Math.round(e.x), Math.round(e.y), Math.round(e.hp), (e.dead ? 1 : 0) | (e.state === "chase" ? 2 : 0) | (e.atkT >= 0 && e.atkT < .3 ? 4 : 0) | (e.state === "return" ? 8 : 0), e.fx >= 0 ? 1 : -1]); }
-  for (let i = 0; i < near.length && i < 270; i += 90) R.emit("es", { s: near.slice(i, i + 90) }).catch(() => {});
+  for (const e of enemies) { if (e.puppet) continue; let ok = false; for (const q of pts) if (dist(e.x, e.y, q.x, q.y) < 1800) { ok = true; break; } if (ok) near.push([e.id, Math.round(e.x), Math.round(e.y), Math.round(e.hp), (e.dead ? 1 : 0) | (e.state === "chase" ? 2 : 0) | (e.atkT >= 0 && e.atkT < .3 ? 4 : 0) | (e.state === "return" ? 8 : 0) | (e.tele > 0 ? 16 : 0), e.fx >= 0 ? 1 : -1]); }
+  for (let i = 0; i < near.length && i < 270; i += 90) R.emit("es", { dm: myDomain(), s: near.slice(i, i + 90) }).catch(() => {});
 }
 
 // ---------------------------------------------------------------- multiplayer, stage 3: parties
@@ -3134,6 +3159,10 @@ function mpRaw(m) {
   } else if (m.t === "pinv") {
     MP.invites = MP.invites.filter(i => i.from !== m.from); MP.invites.push({ from: String(m.from), n: String(m.n || "Someone").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || "Someone", exp: Date.now() + 60000 });
     renderInvite(); log(`<b>${escHtml(MP.invites[MP.invites.length - 1].n)}</b> invites you to a party.`, "party");
+  } else if (m.t === "pdg") {
+    const dg = m.dg === "library" ? "library" : "cellars", diff = DIFF[m.diff] ? m.diff : "normal";
+    MP.dgInv = { from: String(m.from), n: String(m.n || "Your leader").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || "Your leader", dg, diff, z: String(m.z || "").replace(/[^a-z0-9-]/gi, "").slice(0, 24), exp: Date.now() + 180000 };
+    if (MP.dgInv.z) { renderInvite(); log(`<b>${escHtml(MP.dgInv.n)}</b> is entering ${escHtml(DUNGEONS[dg].name)}. Accept to join the run.`, "party"); } else MP.dgInv = null;
   } else if (m.t === "note") log(escHtml(String(m.m || "").slice(0, 120)), "party");
 }
 function mpPChat(m) {
@@ -3142,9 +3171,17 @@ function mpPChat(m) {
   log(`[Party] <b>${escHtml(n)}</b>: ${escHtml(t)}`, "party");
 }
 function renderInvite() {
-  const now = Date.now(); MP.invites = MP.invites.filter(i => i.exp > now); const b = $("pinvite"), i = MP.invites[0];
-  if (!i) { b.hidden = true; return; } b.hidden = false;
-  b.innerHTML = `<span><b>${escHtml(i.n)}</b> invites you to a party</span><button class="pb" data-pa="accept" data-id="${escHtml(i.from)}">Accept</button><button class="pb" data-pa="decline" data-id="${escHtml(i.from)}">Decline</button>`;
+  const now = Date.now(); MP.invites = MP.invites.filter(i => i.exp > now); if (MP.dgInv && MP.dgInv.exp < now) MP.dgInv = null;
+  const b = $("pinvite"), i = MP.invites[0], g = MP.dgInv;
+  if (!i && !g) { b.hidden = true; return; } b.hidden = false;
+  b.innerHTML = i ? `<span><b>${escHtml(i.n)}</b> invites you to a party</span><button class="pb" data-pa="accept" data-id="${escHtml(i.from)}">Accept</button><button class="pb" data-pa="decline" data-id="${escHtml(i.from)}">Decline</button>`
+    : `<span><b>${escHtml(g.n)}</b> is entering ${escHtml(DUNGEONS[g.dg].name)} (${escHtml(DIFF[g.diff].n)})</span><button class="pb" data-pa="join">Enter</button><button class="pb" data-pa="dismiss">Not now</button>`;
+}
+function joinPartyDungeon() {
+  const g = MP.dgInv; if (!g) return;
+  if (area !== "world") { log("Return to the open world first, then accept the invite.", "quest"); return; } if (fade) return;
+  MP.dgInv = null; renderInvite(); pendingInst = { mode: "party", role: defaultRole(player), diff: g.diff, z: g.z, owner: false }; closeParty();
+  goTo(g.dg === "library" ? AREAS.world.stairs2 : AREAS.world.stairs);
 }
 const AREA_LBL = { world: "Overworld", inn: "In the inn", null: "In a dungeon" };
 function renderParty() {
@@ -3163,7 +3200,7 @@ function closeParty() { $("partyWin").hidden = true; }
 function wireParty() {
   $("partyBtn").addEventListener("click", toggleParty);
   $("partyWin").addEventListener("click", e => { if (e.target.id === "pwClose") { closeParty(); return; } const b = e.target.closest("[data-pa]"); if (!b) return; mpParty(b.dataset.pa, b.dataset.id); });
-  $("pinvite").addEventListener("click", e => { const b = e.target.closest("[data-pa]"); if (!b) return; mpParty(b.dataset.pa, b.dataset.id); MP.invites = MP.invites.filter(i => i.from !== b.dataset.id); renderInvite(); });
+  $("pinvite").addEventListener("click", e => { const b = e.target.closest("[data-pa]"); if (!b) return; if (b.dataset.pa === "join") { joinPartyDungeon(); return; } if (b.dataset.pa === "dismiss") { MP.dgInv = null; renderInvite(); return; } mpParty(b.dataset.pa, b.dataset.id); MP.invites = MP.invites.filter(i => i.from !== b.dataset.id); renderInvite(); });
   setInterval(() => { if (MP.invites.length) renderInvite(); if (!$("partyWin").hidden) renderParty(); }, 1500);
 }
 function openChat() { const c = $("chatIn"); if (!c || !running || paused) return; c.hidden = false; c.value = ""; for (const k in keys) keys[k] = false; c.focus(); }
