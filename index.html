@@ -1060,6 +1060,83 @@ const RAR = [
   { n: "Rare", c: "#4aa3ff", m: 1.45, aff: 2, v: 5, w: 9 }, { n: "Epic", c: "#b66bff", m: 1.75, aff: 3, v: 12, w: 2.5 },
   { n: "Legendary", c: "#ff9a2e", m: 2.2, aff: 3, v: 40, w: .25 }];
 const RCOL = ["#8b8378", "#4f9a4a", "#3f7fd0", "#9a4fd0", "#e8892a"], RMETAL = ["#8a8f96", "#a9b8a2", "#9fb8dc", "#c3aee0", "#ecc878"];
+
+// ---------------------------------------------------------------- scythes: 5 rarities x 5 looks, drawn as vector sprites
+const SCYTHES = (() => {
+const OLC='#0b0807';
+const SH=[
+ {n:'Sweep',o:[[[86,46],[108,44],[118,18],[96,7]],[[96,7],[84,1],[66,4],[50,14]]],i:[[[50,14],[66,10],[80,12],[88,18]],[[88,18],[94,23],[92,32],[80,40]]]},
+ {n:'Long moon',o:[[[86,46],[104,46],[112,22],[94,10]],[[94,10],[78,-2],[52,4],[26,22]]],i:[[[26,22],[52,12],[76,14],[86,22]],[[86,22],[92,28],[90,36],[80,40]]]},
+ {n:'Hook',o:[[[86,46],[104,46],[116,32],[110,16]],[[110,16],[106,8],[96,6],[90,12]]],i:[[[90,12],[98,14],[100,22],[94,28]],[[94,28],[90,33],[86,38],[80,40]]]}
+];
+SH[3]=SH[0];SH[4]=SH[0];
+const bz=(P,t)=>{const u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;return[a*P[0][0]+b*P[1][0]+c*P[2][0]+d*P[3][0],a*P[0][1]+b*P[1][1]+c*P[2][1]+d*P[3][1]]};
+const segAt=(segs,u)=>{const n=segs.length,k=Math.min(n-1,Math.floor(u*n));return bz(segs[k],u*n-k)};
+const cstr=segs=>segs.map(s=>`C${s[1][0]} ${s[1][1]} ${s[2][0]} ${s[2][1]} ${s[3][0]} ${s[3][1]}`).join('');
+// rarity base: thorns, haft spikes, chain level, ornament slot, glow
+const R=[
+ {n:'Common',c:'#8b8378',th:0,hth:0,chain:0,orn:0,glow:0,sub:'Plain farm tools. Different woods and metals, no decoration.'},
+ {n:'Uncommon',c:'#4f9a4a',th:2,hth:0,chain:0,orn:0,glow:0,sub:'Tinted steel with a few small barbs.'},
+ {n:'Rare',c:'#3f7fd0',th:4,hth:3,chain:1,orn:0,glow:1,sub:'Blackened thorned blades, bone knobs and a faint chain.'},
+ {n:'Epic',c:'#9a4fd0',th:8,hth:4,chain:2,orn:1,glow:1,sub:'Heavy thorns, skulls or eye-gems and a glowing chain with a hanging weight.'},
+ {n:'Legendary',c:'#e8892a',th:11,hth:6,chain:3,orn:2,glow:1,sub:'Crowned in skulls and horns, burning edges and chains wrapped around the whole weapon.'}
+];
+// variants: [name, desc, wood, blade, edge/glow, shape, haft style, ornament]
+const V=[
+ [['Farm Hand','Straight ash haft, soft iron.','#6a4a2a','#8a8f96',null,0,0,'-'],['Old Reaper','Dark oak, rusty brown blade.','#4a3322','#8c735a',null,1,0,'-'],['Crescent Hoe','Pale wood and a short hook.','#8a7048','#9a9a96',null,2,0,'-'],['Twin Tines','A small second blade below.','#5a4a3a','#7f8a8a',null,3,0,'-'],['Saw Edge','Toothed inner edge.','#4a3a2a','#96969c',null,4,0,'-']],
+ [['Moss Steel','Green steel, tiny barbs.','#3a2a1c','#a9b8a2','#c8e8c0',0,0,'-'],['Verdigris','Teal copper, long blade.','#2e2a22','#6f9f94','#a8e8d8',1,1,'-'],['Hedge Cutter','Olive hook with banded haft.','#3a3320','#8d9a62','#d0e090',2,3,'-'],['Mantis','Twin green blades.','#2a3020','#7fa070','#b8f0a0',3,2,'-'],['Bramble','Saw edge, thorn haft.','#33281c','#9aa88a','#e0f0c0',4,0,'-']],
+ [['Nightglass','Black blade, blue chain.','#1c1822','#2a2c3a','#9fb8dc',0,0,'-'],['Frostbite','Long pale-blue moon blade.','#1c2430','#3a4a60','#bfe4ff',1,1,'-'],['Hooked Gale','Hook blade, banded haft.','#1a1e2a','#2a3448','#8fd0ff',2,3,'-'],['Tidecaller','Twin blades, twisted haft.','#14202a','#243a48','#80e0f0',3,2,'-'],['Stormsaw','Saw edge, indigo glow.','#1a1a30','#2a2a48','#a8a8ff',4,0,'-']],
+ [['Voidwhisper','Violet blade, skull at the socket.','#17121f','#221a30','#c3aee0',0,0,'skull'],['Plague Moon','Long blade, glaring eye-gem.','#1a1428','#2c1c3a','#e0a8ff',1,1,'gem'],['Crypt Hook','Hook blade, horn and skull.','#161020','#28183a','#b080ff',2,3,'hornskull'],['Wraith Twin','Twin blades, two skulls.','#1a1020','#301838','#ff80d0',3,2,'skulls'],['Bone Choir','Saw edge, eye-gem.','#140e1c','#241a34','#a0a0ff',4,0,'gem']],
+ [['Reaper King','Gold edge, three skulls and a horn.','#120d10','#1a1216','#f0c870',0,0,'crown'],['Emberwake','Long hellfire blade, skull.','#1a0c0c','#2a1210','#ff7a3a',1,1,'skull'],['Moonreaver','White-gold hook, horn.','#14121a','#1e1c26','#fff2c8',2,3,'horn'],['Gravemother','Twin blades, red-gold crown.','#180c10','#2a1018','#ff5a4a',3,2,'crown'],['Soulsaw','Emerald saw edge, skulls.','#0e1612','#142018','#7fffa8',4,0,'skulls']]
+];
+function draw(r,v){const [vn,vd,wood,blade,edge,sh,hs,orn]=v;const S=SH[sh],th=r.th,aura=edge,s0=[];let s='';
+ const cx=80,cy=25;
+ if(r.glow)s+=`<path d="M${S.o[0][0][0]} ${S.o[0][0][1]}${cstr(S.o)}${cstr(S.i)}Z" fill="${aura}" opacity=".5" filter="url(#bl)"/>`;
+ const lp=(d,w,col,op)=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="2.600 1.600" opacity="${op}" stroke-linecap="round"/>`;
+ if(r.chain){const D="M14 50Q46 84 86 50";s+=lp(D,4.500,aura,.45)+lp(D,2,'#f4f0ff',.95);
+  if(r.chain>=2)s+=lp("M8 49v12",2,'#f4f0ff',.95)+`<path d="M8 61l-2.500 3.500h5z" fill="#f4f0ff"/>`;
+  if(r.chain>=3)s+=lp("M86 48Q104 52 100 30",4.500,aura,.4)+lp("M86 48Q104 52 100 30",2,'#f4f0ff',.95);}
+ // haft
+ s+=`<path d="M0 47.500h90v6H0z" fill="${wood}" stroke="${OLC}" stroke-width="2" stroke-linejoin="round"/>`;
+ if(hs===1)for(let x=10;x<76;x+=14)s+=`<ellipse cx="${x}" cy="50.500" rx="3" ry="3.600" fill="#d8d0b8" stroke="${OLC}" stroke-width="1.200"/>`;
+ if(hs===2)for(let x=6;x<84;x+=6)s+=`<path d="M${x} 47.500l4 6" stroke="#000" stroke-width="1.300" opacity=".55"/>`;
+ if(hs===3)for(let x=14;x<80;x+=16)s+=`<rect x="${x}" y="46.500" width="3.500" height="8" rx="1" fill="${r.c}" stroke="${OLC}" stroke-width="1"/>`;
+ if(r.th===0)s+=`<path d="M20 49h1M44 49h1M62 49h1" stroke="#8a6a44" stroke-width="1"/>`;
+ for(let i=0;i<r.hth;i++){const x=34+i*(46/Math.max(1,r.hth)),h=3+(i/r.hth)*5;s+=`<path d="M${x-3} 47.500L${x+2} ${47.500-h}L${x+4} 47.500Z" fill="${wood}" stroke="${OLC}" stroke-width="1.400" stroke-linejoin="round"/>`;}
+ if(r.hth>=5)s+=`<path d="M0 46L-7 50.500 0 55z" fill="${wood}" stroke="${OLC}" stroke-width="1.400" stroke-linejoin="round"/>`;
+ else if(r.hth>=1)s+=`<circle cx="2" cy="50.500" r="3.200" fill="#d8d0b8" stroke="${OLC}" stroke-width="1.400"/>`;
+ s+=`<rect x="80" y="44" width="10" height="12" rx="2" fill="${r.hth?'#2a2530':'#59616a'}" stroke="${OLC}" stroke-width="1.800"/>`;
+ // twin blade (below)
+ if(sh===3)s+=`<path d="M84 52C102 54 112 64 106 78 100 68 90 62 76 58Z" fill="${blade}" stroke="${OLC}" stroke-width="2" stroke-linejoin="round"/>`+(edge?`<path d="M106 78C100 68 90 62 76 58" fill="none" stroke="${edge}" stroke-width="1.300" opacity=".9"/>`:'');
+ // main blade
+ const bp=`M${S.o[0][0][0]} ${S.o[0][0][1]}${cstr(S.o)}${cstr(S.i)}Z`;
+ let thn='';for(let i=0;i<th;i++){const u=.1+.8*(i+.5)/th,p=segAt(S.o,u),a=segAt(S.o,Math.max(0,u-.03)),b=segAt(S.o,Math.min(1,u+.03));let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;let nx=dy,ny=-dx;if((p[0]-cx)*nx+(p[1]-cy)*ny<0){nx=-nx;ny=-ny}
+  const len=(th>=8?13:th>=4?8:5)*(1-.5*u)+(i%2)*2;thn+=`<path d="M${a[0]} ${a[1]}L${p[0]+nx*len+dx*4} ${p[1]+ny*len+dy*4}L${b[0]} ${b[1]}Z" fill="${blade}" stroke="${OLC}" stroke-width="1.600" stroke-linejoin="round"/>`;}
+ s+=`<path d="${bp}" fill="${blade}" stroke="${OLC}" stroke-width="2.400" stroke-linejoin="round"/>`+thn;
+ // saw teeth on inner edge
+ if(sh===4){const k=r.th?7:5;for(let i=0;i<k;i++){const u=.08+.55*(i+.5)/k,p=segAt(S.i,u),a=segAt(S.i,u-.04),b=segAt(S.i,u+.04);let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;let nx=dy,ny=-dx;if((p[0]-cx)*nx+(p[1]-cy)*ny>0){nx=-nx;ny=-ny}
+  s+=`<path d="M${a[0]} ${a[1]}L${p[0]+nx*4-dx*2} ${p[1]+ny*4-dy*2}L${b[0]} ${b[1]}Z" fill="${blade}" stroke="${OLC}" stroke-width="1.300" stroke-linejoin="round"/>`;}}
+ if(th>=4)for(let u=.1;u<.5;u+=.09){const p=segAt(S.o,u),a=segAt(S.o,u-.02),b=segAt(S.o,u+.02);let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;let nx=dy,ny=-dx;if((p[0]-cx)*nx+(p[1]-cy)*ny>0){nx=-nx;ny=-ny}s+=`<path d="M${p[0]} ${p[1]}l${nx*9} ${ny*9}" stroke="#000" stroke-width="1.300" opacity=".5"/>`;}
+ if(edge){const e=S.i;s+=`<path d="M${e[0][0][0]} ${e[0][0][1]}${cstr(e)}" fill="none" stroke="${edge}" stroke-width="${th>=11?2.600:1.700}" opacity=".95" stroke-linecap="round"/>`;}
+ const sk=(x,y,rr)=>`<ellipse cx="${x}" cy="${y}" rx="${rr}" ry="${rr*.9}" fill="#e6dfcc" stroke="${OLC}" stroke-width="1.400"/><rect x="${x-rr*.5}" y="${y+rr*.6}" width="${rr}" height="${rr*.5}" rx="1" fill="#e6dfcc" stroke="${OLC}" stroke-width="1.100"/><circle cx="${x-rr*.38}" cy="${y}" r="${rr*.26}" fill="${aura||'#222'}"/><circle cx="${x+rr*.38}" cy="${y}" r="${rr*.26}" fill="${aura||'#222'}"/>`;
+ const horn=`<path d="M90 24L108 12 98 32z" fill="${blade}" stroke="${OLC}" stroke-width="1.600" stroke-linejoin="round"/>`;
+ const gem=`<path d="M87 33l5 6-5 7-5-7z" fill="${aura}" stroke="${OLC}" stroke-width="1.500"/><path d="M85 38l2-3 2 3" stroke="#fff" stroke-width="1" opacity=".8" fill="none"/>`;
+ if(orn==='skull')s+=sk(87,38,5.2);
+ if(orn==='skulls')s+=sk(87,38,5.2)+sk(95,31,3.300)+sk(79,36,3.300);
+ if(orn==='gem')s+=gem;
+ if(orn==='horn')s+=horn+gem;
+ if(orn==='hornskull')s+=horn+sk(87,38,5.2);
+ if(orn==='crown')s+=horn+sk(87,38,5.2)+sk(95,31,3.300)+sk(79,36,3.300);
+ return s;}
+
+  const names = V.map(r => r.map(x => x[0])), cache = {};
+  const svg = (r, v) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -2 134 84" width="268" height="168"><defs><filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>${draw(R[r], V[r][v])}</svg>`;
+  const clamp = (x, n) => Math.max(0, Math.min(n, (+x | 0) || 0));
+  function sprite(r, v) { r = clamp(r, 4); v = clamp(v, 4); const k = r * 5 + v; let e = cache[k]; if (!e) { e = cache[k] = new Image(); e.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg(r, v)); } return e.complete && e.naturalWidth ? e : null; }
+  const look = it => it.vis && it.vis.v != null ? clamp(it.vis.v, 4) : (([...String(it.id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7) >>> 0) % 5);
+  for (let r = 0; r < 5; r++) for (let v = 0; v < 5; v++) sprite(r, v);
+  return { sprite, names, look };
+})();
 const EQSLOTS = [["head", "Head"], ["cloak", "Cloak"], ["chest", "Chest"], ["legs", "Legs"], ["boots", "Boots"], ["weapon", "Weapon"], ["offhand", "Off hand"], ["ring1", "Ring"], ["ring2", "Ring"]];
 const SLOTHP = { head: .9, cloak: .6, chest: 1.5, legs: 1.1, boots: .8 };
 const NOUN = {
@@ -1090,6 +1167,7 @@ function makeItem(slot, rar, ilvl, cls, o = {}) {
   let [noun, type] = slot === "weapon" ? pick(NOUN.weapon[cls]) : isArm ? pick(ARMOR[mat][slot]) : pick(NOUN[slot]);
   if (o.type) type = o.type;
   const it = { id: Math.random().toString(36).slice(2, 9), slot, rar, ilvl, req: Math.max(1, ilvl - 2), st: {}, vis: { type }, mat: isArm ? mat : null, cls: slot === "weapon" || slot === "offhand" ? cls : null };
+  if (slot === "weapon" && type === "scythe") it.vis.v = Math.floor(rnd() * 5);
   if (slot === "weapon") it.st.attack = Math.max(1, Math.round(b * .45));
   else if (slot === "offhand") { it.st.hp = Math.max(2, Math.round(b * .8)); it.st.dr = Math.round((.01 + ilvl * .002) * R.m * 1000) / 1000; }
   else if (slot === "ring") { it.st.attack = Math.max(1, Math.round(b * .12)); it.st.hp = Math.max(1, Math.round(b * .35)); }
@@ -1107,6 +1185,7 @@ function makeItem(slot, rar, ilvl, cls, o = {}) {
   if (o.fixed) it.st = Object.assign({}, o.fixed);
   const best = keys[0] || (slot === "weapon" ? "attack" : "hp");
   if (o.name) it.name = o.name.replace("{n}", noun);
+  else if (slot === "weapon" && type === "scythe") { const vn = SCYTHES.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn} Scythe` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (rar === 4) { const L = LEGEND[slot]; it.name = slot === "weapon" ? L[cls] : L; it.lore = pick(LEGEND_LORE); }
   else it.name = `${pick(ADJ[rar])} ${noun}` + (rar >= 1 ? ` ${SUFFIX[best]}` : "");
   it.sell = o.sell || Math.max(1, Math.round(b * R.v * .6));
@@ -1385,7 +1464,7 @@ function gearLook(p) {
   if (E.legs) L.pants = E.legs.vis.col;
   if (E.boots) L.boots = E.boots.vis.col;
   if (E.cloak) L.cape = E.cloak.vis.col;
-  if (E.weapon) { const w = E.weapon, v = w.vis; L.weapon = v.type; if (v.type === "staff" || v.type === "bow") L.wood = v.col; else if (v.type === "scythe") { L.wood = v.col; L.wcol = RMETAL[w.rar]; } else L.wcol = v.col; L.wcol2 = v.col2; L.wglow = w.rar >= 2 ? RCOL[w.rar] : null; }
+  if (E.weapon) { const w = E.weapon, v = w.vis; L.weapon = v.type; if (v.type === "staff" || v.type === "bow") L.wood = v.col; else if (v.type === "scythe") { L.wood = v.col; L.wcol = RMETAL[w.rar]; L.scr = String(w.rar); L.scv = String(SCYTHES.look(w)); } else L.wcol = v.col; L.wcol2 = v.col2; L.wglow = w.rar >= 2 ? RCOL[w.rar] : null; }
   if (p.equip) { const c = setCounts(p), sid = SETIDS.find(i => c[i]); if (sid) { const S = SETS[sid]; L.sv = { id: sid, head: !!(E.head && E.head.set), chest: !!(E.chest && E.chest.set), legs: !!(E.legs && E.legs.set), boots: !!(E.boots && E.boots.set), cloak: !!(E.cloak && E.cloak.set), n: c[sid] }; if (L.sv.chest) L.trim = S.trim; } }
   if (E.offhand) { const o = E.offhand, v = o.vis; if (v.type === "shield") { L.shield = true; L.shieldCol = v.col; L.shieldTrim = RCOL[o.rar]; } else if (isBerserker(p)) L.off = { type: v.type, col: v.col, col2: v.col2, glow: o.rar >= 2 ? RCOL[o.rar] : null }; }
   return L;
@@ -2585,6 +2664,8 @@ function weapon2(ctx, type, o, C, st, atk, off, wa) {
     ctx.fillStyle = C(o.wcol2 || "#c9a24c"); ctx.strokeStyle = OL2; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(31, 0); ctx.lineTo(37, -6); ctx.lineTo(41, -2); ctx.lineTo(41, 2); ctx.lineTo(37, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.save(); ctx.globalCompositeOperation = "lighter"; const pr = 5 + Math.sin(st.t * 6) * .8 + (atk >= 0 ? 3 : 0), col = o.wglow || "#ff7a2a"; const og = ctx.createRadialGradient(40, 0, 0, 40, 0, pr * 2.6); og.addColorStop(0, "rgba(255,255,230,.95)"); og.addColorStop(.35, col); og.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = og; ctx.beginPath(); ctx.arc(40, 0, pr * 2.6, 0, 7); ctx.fill(); ctx.restore();
     ctx.fillStyle = "#fff6d8"; ctx.beginPath(); ctx.arc(40, 0, pr * .42, 0, 7); ctx.fill();
+  } else if (type === "scythe" && SCYTHES.sprite(o.scr, o.scv)) {
+    ctx.drawImage(SCYTHES.sprite(o.scr, o.scv), -26.2, -32.2, 83.1, 52.1);
   } else if (type === "scythe") {
     cel2(ctx, wood, C, c => c.roundRect(-20, -1.8, 56, 3.6, 1.7), { cx: 8, w: 56, flat: true, lw: 1.4 });
     cel2(ctx, wc || "#b8c4cc", C, c => { c.moveTo(33, -2); c.quadraticCurveTo(47, -3, 45, -23); c.quadraticCurveTo(35, -14, 21, -12); c.quadraticCurveTo(33, -8, 31, -1); c.closePath(); }, { cx: 36, w: 20, lw: 1.6 });
@@ -5144,6 +5225,7 @@ function drawItemIcon(g, it) {
     if (v.type === "sword") { g.fillStyle = "#4a3320"; g.fillRect(-26, -2.5, 16, 5); g.beginPath(); g.moveTo(-8, -3.5); g.lineTo(26, -3.5); g.lineTo(36, 0); g.lineTo(26, 3.5); g.lineTo(-8, 3.5); g.closePath(); fillStroke(v.col); g.fillStyle = rc; g.fillRect(-10, -11, 5, 22); g.strokeRect(-10, -11, 5, 22); }
     else if (v.type === "axe") { g.beginPath(); g.moveTo(-28, 0); g.lineTo(28, 0); g.lineWidth = 5; g.strokeStyle = "#4a3320"; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; g.beginPath(); g.moveTo(10, -2); g.quadraticCurveTo(14, -24, 32, -20); g.quadraticCurveTo(26, 0, 32, 20); g.quadraticCurveTo(14, 24, 10, 2); g.closePath(); fillStroke(v.col); }
     else if (v.type === "staff") { g.beginPath(); g.moveTo(-32, 0); g.lineTo(22, 0); g.lineWidth = 5; g.strokeStyle = v.col; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; const og = g.createRadialGradient(28, 0, 1, 28, 0, 12); og.addColorStop(0, "#fff"); og.addColorStop(.45, rc); og.addColorStop(1, sh(rc, -.5)); g.beginPath(); g.arc(28, 0, 9, 0, 7); fillStroke(og); }
+    else if (v.type === "scythe" && SCYTHES.sprite(it.rar, SCYTHES.look(it))) { g.drawImage(SCYTHES.sprite(it.rar, SCYTHES.look(it)), -42.9, -26.5, 104.5, 65.5); }
     else if (v.type === "scythe") { g.beginPath(); g.moveTo(-32, 0); g.lineTo(22, 0); g.lineWidth = 5; g.strokeStyle = v.col; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; g.beginPath(); g.moveTo(20, -2); g.quadraticCurveTo(40, -4, 36, -28); g.quadraticCurveTo(24, -18, 8, -14); g.quadraticCurveTo(20, -9, 18, -1); g.closePath(); fillStroke(RMETAL[it.rar]); g.fillStyle = rc; g.beginPath(); g.arc(18, 2, 3, 0, 7); g.fill(); }
     else { g.beginPath(); g.arc(-12, 0, 30, -1.15, 1.15); g.lineWidth = 5; g.strokeStyle = v.col; g.stroke(); g.lineWidth = 1.4; g.strokeStyle = "rgba(235,230,215,.9)"; g.beginPath(); g.moveTo(-12 + Math.cos(-1.15) * 30, Math.sin(-1.15) * 30); g.lineTo(-18, 0); g.lineTo(-12 + Math.cos(1.15) * 30, Math.sin(1.15) * 30); g.stroke(); g.beginPath(); g.arc(-4, 0, 0, 0, 0); g.strokeStyle = rc; g.lineWidth = 3; g.beginPath(); g.moveTo(-14, -3); g.lineTo(-14, 3); g.stroke(); }
   } else if (it.slot === "head") {
@@ -5741,7 +5823,7 @@ function mpApply(r, P) {
   }
 }
 // Worn gear that other players see: the colours and shapes of helm, chest, legs, boots, cloak, weapon and shield.
-const GEAR_KEYS = ["helm", "hood", "bandana", "helmCol", "tunic", "trim", "armor", "pants", "boots", "cape", "weapon", "wood", "wcol", "wcol2", "wglow", "shield", "shieldCol", "shieldTrim"];
+const GEAR_KEYS = ["helm", "hood", "bandana", "helmCol", "tunic", "trim", "armor", "pants", "boots", "cape", "weapon", "wood", "wcol", "wcol2", "wglow", "scr", "scv", "shield", "shieldCol", "shieldTrim"];
 function gearSync(p) { const L = p.look || {}, o = {}; for (const k of GEAR_KEYS) if (L[k] !== undefined && L[k] !== null && L[k] !== false) o[k] = L[k]; if (L.off && typeof L.off === "object") o.off = { type: L.off.type, col: L.off.col, col2: L.off.col2, glow: L.off.glow || null }; return o; }
 const okGearVal = v => typeof v === "boolean" || (typeof v === "string" && v.length <= 32 && /^[#\w(),.% -]*$/.test(v));
 function applyGear(L, gl) {
@@ -6041,7 +6123,7 @@ function cleanItem(o) {
   const nm = (v, a, b) => Math.max(a, Math.min(b, +v || 0)), tx = (v, n) => String(v == null ? "" : v).replace(/[^\p{L}\p{N} '\-,.]/gu, "").slice(0, n);
   const st = {}; for (const k of ["attack", "hp", "dmg", "crit", "haste", "speed", "dr", "leech"]) if (o.st && +o.st[k]) st[k] = nm(o.st[k], 0, 9999);
   const rar = nm(o.rar, 0, 4) | 0, ilvl = nm(o.ilvl, 1, 60) | 0, v = o.vis || {};
-  const it = { id: Math.random().toString(36).slice(2, 9), slot, rar, ilvl, req: nm(o.req, 1, 60) | 0, st, vis: { type: tx(v.type, 14), col: HEXC.test(v.col) ? v.col : "#888888", col2: HEXC.test(v.col2) ? v.col2 : "#cccccc" },
+  const it = { id: Math.random().toString(36).slice(2, 9), slot, rar, ilvl, req: nm(o.req, 1, 60) | 0, st, vis: Object.assign({ type: tx(v.type, 14), col: HEXC.test(v.col) ? v.col : "#888888", col2: HEXC.test(v.col2) ? v.col2 : "#cccccc" }, v.v != null ? { v: nm(v.v, 0, 4) | 0 } : {}),
     mat: ["cloth", "leather", "plate"].includes(o.mat) ? o.mat : null, cls: ["Warrior", "Mage", "Ranger", "Priest", "Necromancer"].includes(o.cls) ? o.cls : null, name: tx(o.name, 40) || "Item", sell: nm(o.sell, 1, 99999) | 0 };
   if (SETS[o.set]) { it.set = o.set; it.vis.set = o.set; }
   if (o.lore) it.lore = tx(o.lore, 90); return it;
