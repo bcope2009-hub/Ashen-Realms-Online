@@ -83,7 +83,7 @@ function partyOp(c, room, m) {
     const key = String(m.to); c.inv.delete(key); const l = room.get(key); if (l) note(l, me + " declined your invite.");
   } else if (op === "enter") {
     const p = parties.get(c.party); if (!p || p.leader !== c.id) return;
-    const dg = m.dg === "library" ? "library" : "cellars", diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal", z = str(m.z, 24).replace(/[^a-z0-9-]/gi, ""); if (!z) return;
+    const dg = (["library", "oath"].includes(m.dg) ? m.dg : "cellars"), diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal", z = str(m.z, 24).replace(/[^a-z0-9-]/gi, ""); if (!z) return;
     for (const id of p.members) { if (id === c.id) continue; const o = room.get(id); if (o) send(o, { t: "pdg", from: c.id, n: me, dg, diff, z }); }
   } else if (op === "leave") { leaveParty(c, room); }
   else if (op === "kick") {
@@ -136,7 +136,7 @@ function gfOp(c, room, m) {
   if (m.op !== "join") return;
   if (c.party) return note(c, "Leave your party before using the Group Finder.");
   const role = ["tank", "healer", "dps"].includes(m.role) ? m.role : "dps";
-  const dg = m.dg === "library" ? "library" : "cellars", diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal";
+  const dg = (["library", "oath"].includes(m.dg) ? m.dg : "cellars"), diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal";
   c.gf = { role, dg, diff, since: Date.now() }; send(c, { t: "gfs", q: 1, n: 1, w: 0 });
 }
 function gfTick() {
@@ -275,6 +275,7 @@ function cleanPresence(p) {
   if ("z" in p) o.z = p.z === null ? null : str(p.z, 24).replace(/[^a-z0-9-]/gi, "");
   if ("o" in p) o.o = p.o ? 1 : 0;
   if ("h" in p) o.h = num(p.h, 0, 100) | 0;
+  if ("s" in p) o.s = num(p.s, 0, 255) | 0;
   if (p.app && typeof p.app === "object") { o.app = {}; for (const k of APP_KEYS) o.app[k] = num(p.app[k], 0, 9) | 0; }
   return o;
 }

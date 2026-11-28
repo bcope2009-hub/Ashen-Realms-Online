@@ -593,6 +593,72 @@ const SPAWNS = [
 ];
 
 // The Old Watchtower Cellars (dungeon). Enemies here do not respawn; leaving and coming back resets the dungeon.
+
+// ---------------------------------------------------------------- Hall of the First Oath (level 30 mini-raid)
+Object.assign(ENEMIES, {
+  hollowguard: { name: "Hollow Oathguard", chill: 1, raid: true, hp: 130, damage: 14, speed: 120, xp: 90, radius: 24, gear: 0.22, kind: "human", scale: 1.2,
+    look: { skin: "#7fa0a8", tunic: "#1c2a34", trim: "#8fe0ff", pants: "#141e26", boots: "#0e151a", helm: "plate", armor: "#3a5060", weapon: "sword", shield: true, cape: "#16303c", eyes: "#6ad0ff" } },
+  choirwraith: { name: "Choir Wraith", chill: 1, raid: true, hp: 90, damage: 15, speed: 135, xp: 80, radius: 20, gear: 0.2, kind: "human", scale: 1.1,
+    look: { skin: "#b8d8e8", tunic: "#3a5a78", trim: "#d8f4ff", pants: "#22364a", boots: "#16222e", helm: "hood", hood: "#2a4660", weapon: "staff", robe: true, eyes: "#aef0ff", wcol2: "#9fe8ff" } },
+  forgethrall: { name: "Forge Thrall", raid: true, hp: 190, damage: 17, speed: 110, xp: 110, radius: 28, gear: 0.24, kind: "human", scale: 1.5,
+    look: { skin: "#8a5a48", tunic: "#3a1c14", trim: "#ff9a3c", pants: "#2a1510", boots: "#1a0e0a", helm: "none", eyes: "#ff7a2a", hair: { style: 3, color: "#2a1a14" }, weapon: "axe", armor: "#4a3028" } },
+  pactshade: { name: "Pact Shade", raid: true, hp: 100, damage: 16, speed: 145, xp: 95, radius: 20, gear: 0.2, kind: "human", scale: 1.1,
+    look: { skin: "#8a7aa8", tunic: "#241438", trim: "#c49aff", pants: "#160c24", boots: "#0e0818", helm: "hood", hood: "#1a0e2c", weapon: "dagger", robe: true, eyes: "#d8a8ff" } },
+  edrik: { name: "Captain Edrik Vowsworn", chill: 1, raid: true, hp: 1300, damage: 20, speed: 130, xp: 1300, radius: 38, gear: 1.0, kind: "human", boss: true, aggro: 460, scale: 1.9,
+    look: { skin: "#7fa0a8", tunic: "#1c2a34", trim: "#ff9a50", pants: "#141e26", boots: "#0e151a", helm: "horned", armor: "#34495a", weapon: "sword", shield: true, cape: "#8a3a1a", eyes: "#ffb060" } },
+  veyra: { name: "Veyra, the Winter Choir", chill: 1, raid: true, hp: 1500, damage: 18, speed: 125, xp: 1500, radius: 36, gear: 1.0, kind: "human", boss: true, aggro: 460, scale: 1.8,
+    look: { skin: "#c8e4f0", tunic: "#3a6a90", trim: "#e8faff", pants: "#22405a", boots: "#16283a", helm: "hood", hood: "#2a5070", weapon: "staff", robe: true, cape: "#4a86b0", eyes: "#aef0ff", wcol2: "#bff4ff" } },
+  gorrim: { name: "Gorrim Ironvow, the Cinder-Forger", raid: true, hp: 1900, damage: 24, speed: 118, xp: 1800, radius: 42, gear: 1.0, kind: "human", boss: true, aggro: 460, scale: 2.15,
+    look: { skin: "#7a4a38", tunic: "#2a1410", trim: "#ff8a2a", pants: "#1e0f0b", boots: "#120905", helm: "horned", armor: "#4a3228", weapon: "axe", cape: "#6a2a14", eyes: "#ff9a3a" } },
+  morwen: { name: "Morwen Nightvow, Voice of the Pact", raid: true, hp: 1700, damage: 22, speed: 150, xp: 2000, radius: 34, gear: 1.0, kind: "human", boss: true, aggro: 460, scale: 1.8,
+    look: { skin: "#9a8ab8", tunic: "#2a1a42", trim: "#d0a0ff", pants: "#1a0f2c", boots: "#0e0818", helm: "hood", hood: "#1e1234", weapon: "dagger", robe: true, cape: "#3a2260", eyes: "#e8b8ff" } },
+  kaer: { name: "Kaer, the First Oathkeeper", chill: 1, raid: true, hp: 2800, damage: 26, speed: 135, xp: 3200, radius: 44, gear: 1.0, kind: "human", boss: true, aggro: 480, scale: 2.3,
+    look: { skin: "#d8e8f0", tunic: "#c8b070", trim: "#8fe8ff", pants: "#3a4a5a", boots: "#2a3440", helm: "horned", armor: "#d8d0b0", weapon: "sword", cape: "#2a5a7a", eyes: "#8fe8ff", wcol: "#cfeaff", wcol2: "#6fdcff", wglow: "#6fdcff" } },
+});
+const OATH_SPAWNS = [
+  { area: "oath", type: "hollowguard", tile: [22, 16], r: 1.5, n: 3, lv: [29, 29], respawn: 0 }, { area: "oath", type: "hollowguard", tile: [22, 22], r: 1.5, n: 3, lv: [29, 29], respawn: 0 },
+  { area: "oath", type: "hollowguard", tile: [28, 19], r: 2, n: 2, lv: [29, 30], respawn: 0 }, { area: "oath", type: "choirwraith", tile: [28, 19.5], r: 2, n: 2, lv: [29, 30], respawn: 0 },
+  { area: "oath", type: "hollowguard", tile: [33.5, 19], r: .8, n: 2, lv: [30, 30], respawn: 0 },
+  { area: "oath", type: "edrik", tile: [49, 19], r: 0, n: 1, lv: [30, 30], respawn: 0 },
+  { area: "oath", type: "choirwraith", tile: [63, 16], r: 1.5, n: 3, lv: [29, 30], respawn: 0 }, { area: "oath", type: "choirwraith", tile: [63, 22], r: 1.5, n: 3, lv: [29, 30], respawn: 0 },
+  { area: "oath", type: "hollowguard", tile: [68, 19], r: 1.5, n: 2, lv: [30, 30], respawn: 0 }, { area: "oath", type: "choirwraith", tile: [71, 16.5], r: 1.5, n: 3, lv: [30, 30], respawn: 0 },
+  { area: "oath", type: "choirwraith", tile: [75.5, 19], r: .8, n: 2, lv: [30, 30], respawn: 0 },
+  { area: "oath", type: "veyra", tile: [91, 19], r: 0, n: 1, lv: [30, 30], respawn: 0 },
+  { area: "oath", type: "forgethrall", tile: [105, 16], r: 1.5, n: 2, lv: [30, 30], respawn: 0 }, { area: "oath", type: "forgethrall", tile: [105, 22], r: 1.5, n: 2, lv: [30, 30], respawn: 0 },
+  { area: "oath", type: "forgethrall", tile: [111, 19], r: 2, n: 3, lv: [30, 31], respawn: 0 }, { area: "oath", type: "forgethrall", tile: [117.5, 19], r: .8, n: 2, lv: [31, 31], respawn: 0 },
+  { area: "oath", type: "gorrim", tile: [133, 19], r: 0, n: 1, lv: [31, 31], respawn: 0 },
+  { area: "oath", type: "pactshade", tile: [147, 16], r: 1.5, n: 3, lv: [30, 31], respawn: 0 }, { area: "oath", type: "pactshade", tile: [147, 22], r: 1.5, n: 3, lv: [30, 31], respawn: 0 },
+  { area: "oath", type: "pactshade", tile: [153, 19], r: 1.5, n: 2, lv: [31, 31], respawn: 0 }, { area: "oath", type: "hollowguard", tile: [153, 19.5], r: 1.5, n: 2, lv: [31, 31], respawn: 0 },
+  { area: "oath", type: "pactshade", tile: [159.5, 19], r: .8, n: 2, lv: [31, 31], respawn: 0 },
+  { area: "oath", type: "morwen", tile: [175, 19], r: 0, n: 1, lv: [31, 31], respawn: 0 },
+  { area: "oath", type: "kaer", tile: [200, 19], r: 0, n: 1, lv: [32, 32], respawn: 0 },
+];
+const RAIDSLOT = { edrik: "boots", veyra: "cloak", gorrim: "legs", morwen: "head", kaer: "chest" };
+const RB_PAL = [
+  { tc: [20, 50, 80], sc: [120, 210, 255], pc: [40, 110, 170], dk: [8, 14, 26], mc: [120, 200, 240] },
+  { tc: [90, 36, 12], sc: [255, 150, 60], pc: [210, 90, 24], dk: [44, 14, 6], mc: [255, 170, 70] },
+  { tc: [30, 70, 100], sc: [180, 238, 255], pc: [90, 170, 220], dk: [10, 30, 50], mc: [210, 242, 255] },
+  { tc: [50, 20, 80], sc: [196, 128, 255], pc: [124, 54, 204], dk: [20, 8, 36], mc: [196, 136, 255] },
+  { tc: [90, 70, 20], sc: [255, 232, 150], pc: [224, 172, 54], dk: [40, 30, 8], mc: [255, 238, 168] },
+];
+const RAIDAI = {
+  edrik: { say: "Captain Edrik", intro: "“Halt. None pass the First Gate who have not sworn.”", every: [["pools", 9, { n: 2, r: 90, ci: 1, lin: 4 }]],
+    ph: [[.7, "adds", "hollowguard", 3, "“The oath holds. Rise, brothers.”"], [.4, "shield", .1, "“Hold the line!” Edrik braces behind a wall of oath-light."], [.4, "adds", "hollowguard", 4, null]], enr: .2, enrLine: "“I will not fail the gate again!”",
+    death: "Edrik kneels, and the iron of his oath crumbles to rust. “I kept the gate… let me rest.”" },
+  veyra: { say: "Veyra", intro: "“Sing with us, little ember. Sing until you are cold.”", every: [["pools", 7, { n: "p", r: 100, ci: 2, lin: 5 }], ["nova", 16, { r: 290, ci: 2 }]],
+    ph: [[.6, "adds", "choirwraith", 3, "“The Choir answers.”"], [.3, "shield", .12, "“Winter is patient.” A shell of ice closes around her."], [.3, "adds", "choirwraith", 3, null]], enr: .2, enrLine: "“Louder. LOUDER.”",
+    death: "The song cracks, and the Choir falls silent for the first time in a thousand years." },
+  gorrim: { say: "Gorrim", intro: "“Every chain in this hall came off my anvil. Let me forge you another.”", every: [["pools", 8, { n: 3, r: 105, ci: 1, lin: 6 }], ["leap", 15, {}]],
+    ph: [[.65, "shield", .12, "“Molten shell!” Gorrim armours himself in slag."], [.35, "adds", "forgethrall", 2, "“Up, you lazy iron!”"]], enr: .25, enrLine: "“The forge burns hottest at the end!”",
+    death: "Gorrim drops his hammer. “The fire… goes out.” The forge-light dies with him." },
+  morwen: { say: "Morwen", intro: "“Did you think the oath was broken by a sword? It was broken by a whisper.”", every: [["pools", 6, { n: 2, r: 85, ci: 3, lin: 4 }], ["adds", 14, ["pactshade", 2, "“Voices of the Pact, come.”"]], ["leap", 20, {}]],
+    ph: [[.5, "shield", .1, "“You cannot hurt what you cannot hear.”"], [.25, "adds", "pactshade", 3, "“Louder now.”"]], enr: .2, enrLine: "“No more whispers. NOW I SHOUT.”",
+    death: "Morwen unravels into a hundred whispers, and every one of them says the same thing: “Sorry.”" },
+  kaer: { say: "Kaer", intro: "“I am the First Oath. I was never broken. I was waiting.”", every: [["pools", 8, { n: 3, r: 95, ci: 4, lin: 4 }]],
+    ph: [[.66, "sched", "nova", 14, { r: 300, ci: 4 }, "“Then kneel before what you swore to protect.”"], [.66, "shield", .12, null], [.66, "adds", "hollowguard", 2, null], [.66, "adds", "choirwraith", 2, null], [.33, "rage", .7, "“OATH UNBOUND.” The Hall shakes as Kaer tears free of his own chains."], [.33, "sched", "leap", 12, {}, null]],
+    enr: .12, enrLine: "“I will not be set down again!”",
+    death: "Kaer lowers his sword. “Oath… kept.” The First Oath unspools into light, and the Hall of the First Oath falls still." },
+};
 const LIB_SPAWNS = [
   { area: "library", type: "acolyte", tile: [8.0, 13.5], r: 1, n: 2, lv: [18, 18], respawn: 0 },
   { area: "library", type: "acolyte", tile: [8.0, 17.0], r: 1, n: 2, lv: [18, 18], respawn: 0 },
@@ -717,6 +783,94 @@ function sellItem(idx) {
   if (!isSafe(p.x, p.y)) { log("You can sell items in Emberwatch Village.", "bad"); return; }
   p.gold += it.sell; p.bag.splice(idx, 1); floatText(p.x, p.y - 70, `+${it.sell} gold`, "#ffd65a"); log(`Sold ${itemLink(it)} for ${it.sell} gold.`, "loot"); save(); renderInv();
 }
+
+// ---------------------------------------------------------------- tier sets (dropped by the Hall of the First Oath raid)
+const SETSLOTS = ["head", "chest", "legs", "boots", "cloak"];
+const SETS = {
+  vow: { cls: "Warrior", name: "Vowbreaker Warplate", col: "#2a3342", trim: "#9fe8ff", glow: "#6fdcff", types: { head: "horned", chest: "plate", legs: "plate", boots: "plate", cloak: "cloak" },
+    names: { head: "Vowbreaker Greathelm", chest: "Vowbreaker Cuirass", legs: "Vowbreaker Greaves", boots: "Vowbreaker Sabatons", cloak: "Vowbreaker Warbanner" },
+    lore: "Black steel, cold-forged and cut with oath-runes that burn the colour of frost.",
+    bon: [[2, { hpPct: .08 }, "+8% maximum health."], [4, { dr: .06, dmg: .06 }, "Take 6% less damage and deal 6% more."], [5, { wwTwice: 1, cdr: .15 }, "Whirlwind strikes twice and recharges 15% faster."]] },
+  cin: { cls: "Mage", name: "Cinderlord's Regalia", col: "#3a1218", trim: "#ffb04a", glow: "#ff8a2a", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
+    names: { head: "Cinderlord's Crown", chest: "Cinderlord's Robes", legs: "Cinderlord's Leggings", boots: "Cinderlord's Slippers", cloak: "Cinderlord's Embercloak" },
+    lore: "Spun from the Forgemaster's last fire. The hem never stops smouldering.",
+    bon: [[2, { dmg: .06, crit: .04 }, "+6% damage and +4% critical strike chance."], [4, { burn: .3, splash: .2, healPow: .12 }, "Bolts burn for 30% of their damage and splash 20%. Healing is 12% stronger."], [5, { multibolt: 1, critDmg: .25 }, "Each cast fires two extra bolts. Critical hits deal 25% more."]] },
+  win: { cls: "Ranger", name: "Wintervein Stalker's Garb", col: "#2d4a52", trim: "#c8f6ff", glow: "#7ffff0", types: { head: "hood", chest: "leather", legs: "leather", boots: "leather", cloak: "cloak" },
+    names: { head: "Wintervein Antlered Hood", chest: "Wintervein Jerkin", legs: "Wintervein Leggings", boots: "Wintervein Treads", cloak: "Wintervein Mantle" },
+    lore: "Cut from the pelt of something that hunted the mountain before the mountain had a name.",
+    bon: [[2, { crit: .05, speed: .04 }, "+5% critical strike chance and 4% movement speed."], [4, { dmg: .08, haste: .06, range: .15 }, "+8% damage, 6% faster attacks and arrows fly 15% further."], [5, { arrows: 2, pierce: 1, critDmg: .2 }, "Volley fires 2 extra arrows, arrows pierce one more enemy, and critical hits deal 20% more."]] },
+  vig: { cls: "Priest", name: "Vestments of the Last Vigil", col: "#efe6c8", trim: "#ffd24a", glow: "#fff0a0", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
+    names: { head: "Vigil Mitre", chest: "Vigil Vestments", legs: "Vigil Leggings", boots: "Vigil Sandals", cloak: "Vigil Wingcloak" },
+    lore: "Worn by those who kept the Beacon lit after everyone else had gone home.",
+    bon: [[2, { healPow: .1, hpPct: .05 }, "Healing is 10% stronger and +5% maximum health."], [4, { cdr: .1, scd: .1, leech: .03, dmg: .06 }, "Abilities recharge 10% faster. Heal for 3% of damage dealt and deal 6% more."], [5, { mendBlast: 2.5, mendShield: .2, haste: .06 }, "Holy Light also bursts outward for 2.5x your attack and shields you for 20% less damage. Cast 6% faster."]] },
+};
+const SETIDS = Object.keys(SETS), SETFOR = {}; for (const id of SETIDS) SETFOR[SETS[id].cls] = id;
+function makeSetPiece(slot, ilvl, cls, rarBoost) {
+  const id = SETFOR[cls]; if (!id) return null; const S = SETS[id];
+  const it = makeItem(slot, 4, ilvl, cls, { type: S.types[slot], name: S.names[slot] });
+  it.set = id; it.req = Math.max(it.req, 28); it.lore = S.lore; it.vis.set = id; it.vis.type = S.types[slot];
+  if (slot === "chest" && S.types.chest === "plate") { it.vis.col = hshade(S.col, .12); it.vis.col2 = S.col; } else { it.vis.col = S.col; it.vis.col2 = S.trim; }
+  if (slot === "head") { it.vis.col = S.col; it.vis.col2 = S.col; if (S.types.head === "hood") it.vis.col = S.col; }
+  it.mat = CLASSMAT[cls]; it.cls = null; it.sell = Math.max(it.sell, 60 + ilvl * 6);
+  return it;
+}
+function setCounts(p) { const c = {}; for (const sl of SETSLOTS) { const it = p.equip && p.equip[sl]; if (it && it.set) c[it.set] = (c[it.set] || 0) + 1; } return c; }
+function setBonus(p) { const fx = {}, c = setCounts(p); for (const id in c) for (const [n, f] of SETS[id].bon) if (c[id] >= n) for (const k in f) fx[k] = (fx[k] || 0) + f[k]; return fx; }
+const setCode = p => { const c = setCounts(p), id = SETIDS.find(i => c[i]); if (!id) return 0; let m = 0; SETSLOTS.forEach((sl, k) => { if (p.equip[sl] && p.equip[sl].set === id) m |= 1 << k; }); return (SETIDS.indexOf(id) + 1) * 32 + m; };
+function setLookFromCode(L, code) {
+  code = code | 0; const id = SETIDS[(code >> 5) - 1]; if (!id) return L; const S = SETS[id], m = code & 31, has = k => !!(m & (1 << k));
+  L.sv = { id, head: has(0), chest: has(1), legs: has(2), boots: has(3), cloak: has(4), n: [0, 1, 2, 3, 4].filter(has).length };
+  if (has(0)) { L.helm = S.types.head; if (L.helm === "hood") L.hood = S.col; L.helmCol = S.col; }
+  if (has(1)) { L.tunic = S.types.chest === "plate" ? hshade(S.col, .12) : S.col; if (S.types.chest === "plate") L.armor = S.col; L.trim = S.trim; }
+  if (has(2)) L.pants = S.col; if (has(3)) L.boots = hshade(S.col, -.1); if (has(4)) L.cape = S.col;
+  return L;
+}
+function drawSetFx(ctx, L, front, st, sw, layer) {
+  const V = L.sv; if (!V) return; const S = SETS[V.id]; if (!S) return; const t = st.t || 0, gl = S.glow, ra = a => rgbaOf(gl, a), id = V.id;
+  const add = fn => { ctx.save(); ctx.globalCompositeOperation = "lighter"; fn(); ctx.restore(); };
+  if (layer === "back") {
+    if (V.n >= 5) add(() => { const pu = .5 + .3 * Math.sin(t * 3); ctx.strokeStyle = ra(.35 + .25 * pu); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -1, 19, 6.5, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = ra(.18); ctx.beginPath(); ctx.ellipse(0, -1, 25, 9, 0, 0, 7); ctx.stroke(); });
+    if (!V.cloak) return;
+    if (id === "vig") { const fl = Math.sin(t * 2.2) * 2.4 + (st.moving ? sw * 2.5 : 0);
+      for (const k of [-1, 1]) { ctx.save(); ctx.scale(k, 1);
+        for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 ? "rgba(255,246,200,.92)" : "rgba(255,226,140,.92)"; ctx.strokeStyle = "rgba(190,140,40,.9)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(5, -39 + i * 1.6); ctx.quadraticCurveTo(20 + i * 5, -64 + i * 6 - fl, 35 + i * 3, -54 + i * 10 - fl); ctx.quadraticCurveTo(23 + i * 3, -44 + i * 6, 7, -30 + i * 2); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        ctx.restore(); }
+      add(() => { const g = ctx.createRadialGradient(0, -36, 2, 0, -36, 38); g.addColorStop(0, ra(.4)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -36, 38, 0, 7); ctx.fill(); }); }
+    else if (id === "vow") { const f = sw * 2;
+      ctx.fillStyle = hshade(S.col, -.15); ctx.strokeStyle = "rgba(15,10,8,.85)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-9, -39); ctx.lineTo(9, -39); ctx.lineTo(15 + f, -3); ctx.lineTo(10 + f, -9); ctx.lineTo(6 + f, 1); ctx.lineTo(1 + f, -8); ctx.lineTo(-4 + f, 2); ctx.lineTo(-9 + f, -8); ctx.lineTo(-15 + f, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      add(() => { ctx.strokeStyle = ra(.8); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-14 + f, -4); ctx.lineTo(-9 + f, -9); ctx.lineTo(-4 + f, 1); ctx.lineTo(1 + f, -7); ctx.lineTo(6 + f, 0); ctx.lineTo(10 + f, -8); ctx.lineTo(14 + f, -4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(0, -16); ctx.moveTo(-4, -28); ctx.lineTo(4, -24); ctx.moveTo(4, -28); ctx.lineTo(-4, -24); ctx.stroke(); }); }
+    else if (id === "cin") { add(() => { for (let k = 0; k < 4; k++) { const ph = t * 2 + k * 1.7, x0 = -9 + k * 6; ctx.strokeStyle = ra(.55); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x0, -38); ctx.bezierCurveTo(x0 + Math.sin(ph) * 5, -26, x0 - Math.sin(ph) * 6, -14, x0 + Math.sin(ph + 1) * 5 + sw * 3, -2); ctx.stroke(); } const g = ctx.createRadialGradient(0, -22, 2, 0, -22, 30); g.addColorStop(0, ra(.28)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -22, 30, 0, 7); ctx.fill(); }); }
+    else if (id === "win") { const f = sw * 2;
+      ctx.fillStyle = hshade(S.col, -.1); ctx.strokeStyle = "rgba(15,10,8,.85)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-10, -40); ctx.lineTo(10, -40); ctx.lineTo(14 + f, -4); ctx.quadraticCurveTo(5 + f, -9, 0 + f, -2); ctx.quadraticCurveTo(-5 + f, -9, -14 + f, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      add(() => { ctx.strokeStyle = ra(.7); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-14 + f, -4); ctx.quadraticCurveTo(-5 + f, -9, 0 + f, -2); ctx.quadraticCurveTo(5 + f, -9, 14 + f, -4); ctx.stroke(); for (let k = 0; k < 4; k++) { const q = (t * .8 + k * .27) % 1; ctx.fillStyle = ra(.7 * (1 - q)); ctx.fillRect(-10 + k * 7, -34 + q * 28, 1.6, 1.6); } }); }
+    return;
+  }
+  if (layer === "body") {
+    if (V.legs || V.boots) add(() => { for (const k of [-1, 1]) { const off = k * sw * 6; if (V.legs) { ctx.fillStyle = ra(.85); ctx.beginPath(); ctx.arc(k * 3.8 + off * .5, -12, 1.8, 0, 7); ctx.fill(); ctx.strokeStyle = ra(.6); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(k * 3.5, -19); ctx.lineTo(k * 4 + off, -5); ctx.stroke(); } if (V.boots) { ctx.strokeStyle = ra(.9); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(k * 4 + off - 3, -5); ctx.lineTo(k * 4 + off + 5, -5); ctx.stroke(); } } });
+    if (V.chest) {
+      if (id === "vow") { for (const k of [-1, 1]) { ctx.fillStyle = hshade(S.col, .1); ctx.strokeStyle = S.trim; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(k * 11.5, -39, 7, 5, k * .35, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = hshade(S.col, -.1); ctx.beginPath(); ctx.moveTo(k * 8, -42); ctx.lineTo(k * 19, -53); ctx.lineTo(k * 15, -38); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        add(() => { ctx.strokeStyle = ra(.9); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, -38); ctx.lineTo(0, -22); ctx.moveTo(-5, -33); ctx.lineTo(5, -28); ctx.moveTo(5, -33); ctx.lineTo(-5, -28); ctx.stroke(); ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(0, -27, 1.8, 0, 7); ctx.fill(); }); }
+      else if (id === "cin") { add(() => { for (const k of [-1, 1]) { const g = ctx.createRadialGradient(k * 11, -40, 0, k * 11, -40, 9 + Math.sin(t * 5 + k) * 1.2); g.addColorStop(0, "rgba(255,240,190,.95)"); g.addColorStop(.4, ra(.8)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(k * 11, -40, 10, 0, 7); ctx.fill(); } ctx.strokeStyle = ra(.85); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-12 + sw, -7); ctx.lineTo(12 + sw, -7); ctx.stroke(); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(0, -8); ctx.stroke(); }); }
+      else if (id === "win") { for (const k of [-1, 1]) for (let i = 0; i < 3; i++) { ctx.fillStyle = i === 1 ? "#dff8fb" : hshade(S.col, i ? -.1 : .15); ctx.strokeStyle = "rgba(15,10,8,.75)"; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(k * 7, -41); ctx.quadraticCurveTo(k * (14 + i * 2), -42 + i * 2, k * (16 + i * 3), -33 + i * 5); ctx.quadraticCurveTo(k * (9 + i * 2), -36 + i * 3, k * 5, -36); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        ctx.fillStyle = "#e8fbff"; ctx.beginPath(); ctx.ellipse(0, -41, 10, 3.2, 0, 0, 7); ctx.fill(); add(() => { ctx.strokeStyle = ra(.7); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, -41, 10, 3.2, 0, 0, 7); ctx.stroke(); }); }
+      else if (id === "vig") { for (const k of [-1, 1]) { ctx.fillStyle = "#ffd96a"; ctx.strokeStyle = "rgba(120,80,10,.9)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(k * 11, -39, 5, 0, 7); ctx.fill(); ctx.stroke(); }
+        add(() => { ctx.strokeStyle = ra(.8); ctx.lineWidth = 1.2; for (const k of [-1, 1]) for (let r = 0; r < 6; r++) { const a = r / 6 * 6.283 + t; ctx.beginPath(); ctx.moveTo(k * 11 + Math.cos(a) * 5, -39 + Math.sin(a) * 5); ctx.lineTo(k * 11 + Math.cos(a) * 9, -39 + Math.sin(a) * 9); ctx.stroke(); } ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(0, -33, 2.4, 0, 7); ctx.fill(); ctx.strokeStyle = ra(.5); ctx.beginPath(); ctx.moveTo(-8, -38); ctx.quadraticCurveTo(0, -30, 8, -38); ctx.stroke(); }); }
+    }
+    return;
+  }
+  if (layer === "head") {
+    if (V.head) {
+      if (id === "vow") { ctx.fillStyle = hshade(S.col, -.05); ctx.strokeStyle = "rgba(15,10,8,.85)"; ctx.lineWidth = 1; for (const x of [-5, 0, 5]) { ctx.beginPath(); ctx.moveTo(x - 2.4, -56); ctx.lineTo(x, -66 - (x === 0 ? 4 : 0)); ctx.lineTo(x + 2.4, -56); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        add(() => { if (front) { ctx.fillStyle = ra(.95); ctx.fillRect(-1, -50, 9, 2.2); } ctx.strokeStyle = ra(.8); ctx.lineWidth = 1.5; for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(k * 14, -68); ctx.lineTo(k * 14.5, -71); ctx.stroke(); } }); }
+      else if (id === "cin") { add(() => { const fl = i => Math.sin(t * 8 + i * 2) * 2; for (let i = -2; i <= 2; i++) { const h = 11 - Math.abs(i) * 2.2 + fl(i); const g = ctx.createLinearGradient(0, -60, 0, -60 - h); g.addColorStop(0, "rgba(255,240,180,.95)"); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(i * 3.2 - 2.6, -60); ctx.quadraticCurveTo(i * 3.2 - 1, -60 - h * .6, i * 3.2, -60 - h); ctx.quadraticCurveTo(i * 3.2 + 1, -60 - h * .6, i * 3.2 + 2.6, -60); ctx.fill(); } ctx.strokeStyle = ra(.8); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(0, -60, 9, 2.6, 0, 0, 7); ctx.stroke(); if (front) { ctx.fillStyle = "rgba(255,230,150,.95)"; ctx.fillRect(2, -51, 2, 1.8); ctx.fillRect(5.5, -51, 2, 1.8); } }); }
+      else if (id === "win") { ctx.strokeStyle = "#e4f6f8"; ctx.lineCap = "round"; for (const k of [-1, 1]) { ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(k * 4, -57); ctx.quadraticCurveTo(k * 11, -62, k * 9, -73); ctx.stroke(); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(k * 8.6, -65); ctx.lineTo(k * 15, -68); ctx.moveTo(k * 9.6, -70); ctx.lineTo(k * 14, -76); ctx.moveTo(k * 6.6, -61); ctx.lineTo(k * 11, -60); ctx.stroke(); }
+        add(() => { ctx.fillStyle = ra(.95); if (front) { ctx.beginPath(); ctx.arc(3, -50, 1.6, 0, 7); ctx.arc(6.8, -50, 1.6, 0, 7); ctx.fill(); } ctx.strokeStyle = ra(.45); ctx.lineWidth = 1; for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(k * 9, -73); ctx.lineTo(k * 9.4, -76); ctx.stroke(); } }); }
+      else if (id === "vig") { ctx.fillStyle = "#f3ead0"; ctx.strokeStyle = "#c9972a"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-7, -56); ctx.lineTo(0, -75); ctx.lineTo(7, -56); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#ffd24a"; ctx.fillRect(-1, -70, 2, 8); ctx.fillRect(-3.5, -67, 7, 2);
+        add(() => { ctx.strokeStyle = ra(.9); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -79, 9, 3, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = ra(.35); ctx.lineWidth = 4; ctx.stroke(); }); }
+    }
+    if (V.n >= 5) add(() => { for (let k = 0; k < 5; k++) { const a = t * 1.6 + k * 1.2566, r = 15 + Math.sin(t * 2 + k) * 2; ctx.fillStyle = ra(.85); ctx.beginPath(); ctx.arc(Math.cos(a) * r, -30 + Math.sin(a) * r * .45 - Math.sin(t * 2 + k * 2) * 8, 1.7, 0, 7); ctx.fill(); } });
+  }
+}
 function gearLook(p) {
   const L = buildLook(p.cls, p.app), E = p.equip || {};
   if (E.head) { const v = E.head.vis; L.helm = v.type; if (v.type === "hood") L.hood = v.col; if (v.type === "bandana") L.bandana = v.col; L.helmCol = v.col2 || v.col; }
@@ -725,6 +879,7 @@ function gearLook(p) {
   if (E.boots) L.boots = E.boots.vis.col;
   if (E.cloak) L.cape = E.cloak.vis.col;
   if (E.weapon) { const w = E.weapon, v = w.vis; L.weapon = v.type; if (v.type === "staff" || v.type === "bow") L.wood = v.col; else L.wcol = v.col; L.wcol2 = v.col2; L.wglow = w.rar >= 2 ? RCOL[w.rar] : null; }
+  if (p.equip) { const c = setCounts(p), sid = SETIDS.find(i => c[i]); if (sid) { const S = SETS[sid]; L.sv = { id: sid, head: !!(E.head && E.head.set), chest: !!(E.chest && E.chest.set), legs: !!(E.legs && E.legs.set), boots: !!(E.boots && E.boots.set), cloak: !!(E.cloak && E.cloak.set), n: c[sid] }; if (L.sv.chest) L.trim = S.trim; } }
   if (E.offhand) { const o = E.offhand, v = o.vis; if (v.type === "shield") { L.shield = true; L.shieldCol = v.col; L.shieldTrim = RCOL[o.rar]; } else if (isBerserker(p)) L.off = { type: v.type, col: v.col, col2: v.col2, glow: o.rar >= 2 ? RCOL[o.rar] : null }; }
   return L;
 }
@@ -772,6 +927,7 @@ function step(dx, dy, amt) { const mx = dx, my = dy * 2, l = Math.hypot(mx, my);
 function clampToMap(p) { const t = toTile(p.x, p.y); t.i = Math.max(1.2, Math.min(MAP_W - 1.2, t.i)); t.j = Math.max(1.2, Math.min(MAP_H - 1.2, t.j)); const s = toScreen(t.i, t.j); p.x = s.x; p.y = s.y; }
 const isSafe = (x, y) => { if (area === "inn") return true; if (area !== "world") return false; const t = toTile(x, y); return t.i < 12.6 || (t.i >= 73.5 && t.i <= 87.5 && t.j >= 10.5 && t.j <= 21.5) || frostSafe(t); };
 function zoneOf(x, y) {
+  if (area === "oath") return ["Hall of the First Oath", "Raid · Level 28 – 30"];
   if (area === "library") return ["The Drowned Library", "Dungeon · Level 18 – 20"];
   if (area === "cellars") return ["Old Watchtower Cellars", "Dungeon · Level 6 – 10"];
   if (area === "inn") return ["Ember Hearth Inn", "Safe haven"];
@@ -1516,6 +1672,7 @@ function drawHumanoid(ctx, x, y, look, st) {
   ctx.translate(0, -bob);
   const atk = st.atk >= 0 ? st.atk : -1;
   const outline = "rgba(15,10,8,.85)";
+  if (L.sv) drawSetFx(ctx, L, front, st, sw, "back");
   // cape behind
   if (L.cape && front) { ctx.fillStyle = C(L.cape, -.15); ctx.beginPath(); ctx.moveTo(-9, -39); ctx.lineTo(9, -39); ctx.lineTo(12 + sw * 2, -8); ctx.lineTo(-12 + sw * 2, -8); ctx.fill(); }
   if (L.quiver && front) { ctx.fillStyle = C("#5a3a1e"); ctx.fillRect(4, -42, 6, 20); ctx.fillStyle = "#d8cfb8"; ctx.fillRect(4, -46, 2, 5); ctx.fillRect(7, -47, 2, 6); }
@@ -1541,6 +1698,7 @@ function drawHumanoid(ctx, x, y, look, st) {
   ctx.fillStyle = C(L.trim || "#553", -.1); ctx.fillRect(-9.5, -23, 19, 3);
   if (!front && L.quiver) { ctx.fillStyle = C("#5a3a1e"); ctx.fillRect(-3, -44, 7, 22); ctx.fillStyle = "#d8cfb8"; ctx.fillRect(-2, -49, 2, 6); ctx.fillRect(1, -50, 2, 7); }
   if (L.cape && !front) { ctx.fillStyle = C(L.cape); ctx.beginPath(); ctx.moveTo(-10, -40); ctx.lineTo(10, -40); ctx.lineTo(13 + sw * 2, -6); ctx.lineTo(-13 + sw * 2, -6); ctx.fill(); ctx.strokeStyle = outline; ctx.lineWidth = 1; ctx.stroke(); }
+  if (L.sv) drawSetFx(ctx, L, front, st, sw, "body");
   drawHairBack(ctx, L, front, C, sw);
   // head
   ctx.fillStyle = C(L.skin); ctx.strokeStyle = outline; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, -49, 7.5, 0, 7); ctx.fill(); ctx.stroke();
@@ -1556,6 +1714,7 @@ function drawHumanoid(ctx, x, y, look, st) {
   } else if (L.helm === "bandana") {
     ctx.fillStyle = C(L.bandana); ctx.beginPath(); ctx.arc(0, -51, 8, Math.PI * 1.05, -0.05); ctx.fill(); ctx.fillRect(-8, -52, 16, 3); if (front) { ctx.fillStyle = C(L.bandana, -.2); ctx.fillRect(-2, -47, 10, 4); }
   }
+  if (L.sv) drawSetFx(ctx, L, front, st, sw, "head");
   // front arm + weapon
   let wa; // weapon angle (radians, 0 = pointing forward/right)
   if (L.weapon === "bow") wa = 0; else if (L.weapon === "staff" || L.weapon === "flame") wa = -1.2; else wa = -1.0;
@@ -1633,7 +1792,7 @@ let EID = 0, mpMyId = null;
 function makeEnemy(type, lvl, home) {
   const d = ENEMIES[type], g = 1 + .25 * (lvl - 1);
   return { id: (mpMyId || "l") + (++EID), type, d, level: lvl, name: d.name, maxHp: d.hp * g * 1.7875, hp: d.hp * g * 1.7875, damage: d.damage * (1 + .15 * (lvl - 1)), speed: d.speed, xp: Math.floor(d.xp * (1 + .3 * (lvl - 1))),
-    radius: d.radius, boss: !!d.boss, aggro: d.aggro || 250, leash: 620, home, x: home.x, y: home.y, state: "idle", wx: home.x, wy: home.y, wt: rr(0, 3),
+    radius: d.radius, boss: !!d.boss, raid: !!d.raid, aggro: d.aggro || 250, leash: 620, home, x: home.x, y: home.y, state: "idle", wx: home.x, wy: home.y, wt: rr(0, 3),
     fx: rnd() < .5 ? -1 : 1, fy: 1, walk: rr(0, 6), moving: false, atkT: -1, atkTimer: 0, flash: 0, dead: 0, t: rr(0, 9), slam: 6, tele: 0 };
 }
 
@@ -1799,6 +1958,7 @@ function recalcTalents(p) {
   for (const tr of TALENTS[p.cls]) for (const n of tr.nodes) { const r = p.talents[n.id] || 0; if (!r) continue; for (const [k, v] of Object.entries(n.fx)) m[k] = (m[k] || 0) + v * r; }
   const G = {}; for (const [sl, it] of Object.entries(p.equip)) if (it && !(sl === "offhand" && it.slot === "weapon" && !isBerserker(p))) for (const [k, v] of Object.entries(it.st)) G[k] = (G[k] || 0) + v;
   for (const k in G) if (k !== "attack" && k !== "hp") m[k] = (m[k] || 0) + G[k];
+  { const sb = setBonus(p); for (const k in sb) m[k] = (m[k] || 0) + sb[k]; }
   if (m.haste > .6) m.haste = .6; if (m.speed > .5) m.speed = .5; if (m.dr > .6) m.dr = .6;
   p.mods = m; p.gearStats = G;
   const lv = p.level - 1, mx = (p.d.hp * (1 + .15 * lv) + (m.hpFlat || 0) + (G.hp || 0)) * (1 + (m.hpPct || 0)), diff = mx - p.maxHp;
@@ -1865,12 +2025,14 @@ function drawPreviews(t) {
 
 // ---------------------------------------------------------------- areas: the open world and the cellars
 const AREAS = {};
-function inDg() { return area === "cellars" || area === "library"; }
+function inDg() { return area === "cellars" || area === "library" || area === "oath"; }
 const DUNGEONS = {
   cellars: { name: "Old Watchtower Cellars", sub: "Old Watchtower Cellars · Levels 6–10 · Five-player instance", rec: 6, short: "the cellars", entry: "stairs" },
-  library: { name: "The Drowned Library", sub: "The Drowned Library · Levels 18–20 · Five-player instance", rec: 18, short: "the library", entry: "stairs2" }
+  library: { name: "The Drowned Library", sub: "The Drowned Library · Levels 18–20 · Five-player instance", rec: 18, short: "the library", entry: "stairs2" },
+  oath: { name: "Hall of the First Oath", sub: "Hall of the First Oath · Level 30 mini-raid · Five bosses · Tier sets", rec: 28, short: "the Hall of the First Oath", entry: "stairs3" }
 };
-const dgKey = (dg, k) => dg === "library" ? "lib_" + k : k;
+const DGS = ["cellars", "library", "oath"], okDg = d => DGS.includes(d) ? d : "cellars", dgStairs = dg => dg === "library" ? AREAS.world.stairs2 : dg === "oath" ? AREAS.world.stairs3 : AREAS.world.stairs;
+const dgKey = (dg, k) => dg === "library" ? "lib_" + k : dg === "oath" ? "oath_" + k : k;
 function snapshotArea(extra) { return Object.assign({ biome, ashLv, props, blockers, decals, W: MAP_W, H: MAP_H, fire: fireList, mini: miniBase }, extra); }
 function newAreaArrays() { biome = []; ashLv = []; props = []; blockers = new Map(); decals = []; fireList = []; miniBase = null; }
 function useArea(n) { const A = AREAS[n]; biome = A.biome; ashLv = A.ashLv; props = A.props; blockers = A.blockers; decals = A.decals; MAP_W = A.W; MAP_H = A.H; fireList = A.fire; miniBase = A.mini; }
@@ -1880,21 +2042,21 @@ function instScale(I) {
 }
 function spawnInstanceEnemies() {
   const I = instance; if (!I || I.spawned) return; I.spawned = true; const DD = DIFF[I.diff];
-  for (const g of (I.dg === "library" ? LIB_SPAWNS : CELLAR_SPAWNS)) for (let k = 0; k < g.n; k++) spawnFrom(g);
+  for (const g of (I.dg === "library" ? LIB_SPAWNS : I.dg === "oath" ? OATH_SPAWNS : CELLAR_SPAWNS)) for (let k = 0; k < g.n; k++) spawnFrom(g);
   const { hm, dm } = instScale(I);
   for (const e of enemies) { e.maxHp *= hm; e.hp = e.maxHp; e.damage *= dm; e.xp = Math.round(e.xp * DD.xp); e.ilvlBonus = DD.ilvl; } I.hm = hm; I.dm = dm;
 }
 function switchArea(name, ti, tj) {
   areaEnemies[area] = enemies; area = name; useArea(name);
   projectiles = []; loots = []; effects = []; particles = []; floaters = []; target = null; groundFx = []; bossFx = [];
-  if (name === "cellars" || name === "library") {
+  if (name === "cellars" || name === "library" || name === "oath") {
     const pi = pendingInst || { mode: "solo", role: defaultRole(player), diff: "normal" }; pendingInst = null;
     instance = { mode: pi.mode, role: pi.role, bots: [], dg: name, z: pi.z || null, owner: !!pi.owner, spawned: false };
     areaEnemies[name] = []; enemies = areaEnemies[name];
     instance.diff = pi.diff || "normal"; if (pi.mode === "party" && pi.z) MP.lastRun = { z: pi.z, dg: name, diff: instance.diff, t: Date.now() }; instance.stats = { t: 0, kills: 0, deaths: 0, gold: 0, items: [], done: false };
     if (pi.mode !== "party" || pi.owner) spawnInstanceEnemies();   // party members who join later wait for the leader's monsters
     if (pi.mode === "party" && pi.owner) setTimeout(() => { if (instance && instance.owner && MP.room && MP.room.send) MP.room.send({ t: "party", op: "enter", dg: instance.dg, diff: instance.diff, z: instance.z }); }, 600);
-    log(name === "library" ? "You wade into the Drowned Library. Ink and black water, and somewhere a page turning." : "You descend into the Old Watchtower Cellars. Torchlight, and the smell of old smoke.", "lore");
+    log(name === "oath" ? "The Oath-Seal breaks. Cold air rolls out of the Hall of the First Oath, and somewhere deep inside, a choir begins to sing." : name === "library" ? "You wade into the Drowned Library. Ink and black water, and somewhere a page turning." : "You descend into the Old Watchtower Cellars. Torchlight, and the smell of old smoke.", "lore");
   } else { instance = null; enemies = areaEnemies[name] || (areaEnemies[name] = []); }
   const s = toScreen(ti, tj); player.x = s.x; player.y = s.y; cam.x = s.x; cam.y = s.y - 40; lastZone = "";
   if (instance && instance.mode === "bots") spawnBots(ti, tj);
@@ -1955,7 +2117,7 @@ function showClear() {
   $("clear").hidden = false;
 }
 function closeClear() { $("clear").hidden = true; }
-function teleportOut() { closeClear(); if (instance && area === "library") goTo({ to: "world", ti: 85.0, tj: 14.8 }); else if (instance && area === "cellars") goTo({ to: "world", ti: 61.9, tj: 22.8 }); }
+function teleportOut() { closeClear(); if (instance && area === "library") goTo({ to: "world", ti: 85.0, tj: 14.8 }); else if (instance && area === "oath") goTo({ to: "world", ti: 284, tj: 129 }); else if (instance && area === "cellars") goTo({ to: "world", ti: 61.9, tj: 22.8 }); }
 function wireClear() { $("clrTp").addEventListener("click", teleportOut); $("clrStay").addEventListener("click", closeClear); $("leaveBtn").addEventListener("click", teleportOut); }
 
 // ---------------------------------------------------------------- dungeon shrine + instances + bot party
@@ -2021,7 +2183,7 @@ function updateParty() {
   bots.forEach((b, i) => { const r = box.children[i]; if (!r) return; r.classList.toggle("dead", !!b.dead); r.querySelector("i").style.transform = `scaleX(${Math.max(0, b.hp / b.maxHp)})`; });
 }
 let shrineRole = null, shrineDiff = "normal", shrineDg = "cellars";
-const nearShrine = p => { const W = AREAS.world; if (!W) return false; const sh = shrineDg === "library" ? W.shrine2 : W.shrine; return sh && dist(p.x, p.y, sh.x, sh.y) < 320; };
+const nearShrine = p => { const W = AREAS.world; if (!W) return false; const sh = shrineDg === "library" ? W.shrine2 : shrineDg === "oath" ? W.shrine3 : W.shrine; return sh && dist(p.x, p.y, sh.x, sh.y) < 320; };
 function openShrine(dg) { if (!player) return; shrineDg = dg || "cellars"; $("shSub").textContent = DUNGEONS[shrineDg].sub; closeTalents(); closeInv(); closeVendor(); if (!shrineRole) shrineRole = defaultRole(player); if (!diffOpen(player, shrineDiff)) shrineDiff = "normal"; renderShrine(); $("shrine").hidden = false; }
 function closeShrine() { $("shrine").hidden = true; }
 function renderShrine() {
@@ -2042,7 +2204,7 @@ function renderShrine() {
     ${partyCard}
     ${gfCard}`;
 }
-function enterInstance(mode) { closeShrine(); const pi = { mode, role: shrineRole || defaultRole(player), diff: shrineDiff }; if (mode === "party") { pi.z = String(MP.myId || "l").toLowerCase().replace(/[^a-z0-9]/g, "") + "-" + Date.now().toString(36); pi.owner = true; } pendingInst = pi; goTo(shrineDg === "library" ? AREAS.world.stairs2 : AREAS.world.stairs); }
+function enterInstance(mode) { closeShrine(); const pi = { mode, role: shrineRole || defaultRole(player), diff: shrineDiff }; if (mode === "party") { pi.z = String(MP.myId || "l").toLowerCase().replace(/[^a-z0-9]/g, "") + "-" + Date.now().toString(36); pi.owner = true; } pendingInst = pi; goTo(dgStairs(shrineDg)); }
 function wireShrine() {
   $("shClose").addEventListener("click", closeShrine);
   $("shRoles").addEventListener("click", e => { const b = e.target.closest(".rchip"); if (b) { shrineRole = b.dataset.r; renderShrine(); } });
@@ -2194,6 +2356,7 @@ function buildFrost() {
     label(ci, 114.4, "Iceheart Camp"); clear(ci, cj, 10); }
   // --- Hall of the First Oath: a ring of oath-stones and a sealed gate
   { const ci = 284, cj = 124; ring(ci, cj - 1, 6.4, 9, (i, j, k) => addProp(i, j, oathStoneImg(k % 3), 16)); addProp(ci - 3, cj + 3.4, pillarImg(1), 20); addProp(ci + 3, cj + 3.4, pillarImg(0), 20); addProp(ci, cj + 3.6, bannerImg(), 8);
+    addProp(ci + .6, cj - 2.6, shrineImg(), 26, { glow: true });
     label(ci, cj - 3.4, "Hall of the First Oath"); clear(ci, cj, 6); }
   // --- Skald's Fall: a broken watch
   { const ci = 162, cj = 120; tower(158, 117, false); tower(167.4, 123, false); for (const [i, j] of [[161, 123], [164, 117.4], [157, 123.4]]) addProp(i, j, pillarImg(R() < .5 ? 0 : 1), 20); for (const [i, j] of [[162, 120], [165, 120.4]]) addProp(i, j, snowRockImg(ri(0, 2)), 22);
@@ -2213,7 +2376,7 @@ function buildFrost() {
   }
 }
 const FROST_RESPAWN = FROST_HUBS.filter(h => h.ri);
-function respawnTile() { const t = toTile(player.x, player.y); if (area === "world" && inFrost(t)) { let b = null, bd = 1e9; for (const h of FROST_RESPAWN) { const d = Math.hypot(h.i - t.i, h.j - t.j); if (d < bd) { bd = d; b = h; } } if (b) return [b.ri, b.rj, b.name]; } return [SPAWN_TILE[0], SPAWN_TILE[1], "Emberwatch"]; }
+function respawnTile() { if (area === "oath") return [284, 129.5, "the Hall of the First Oath"]; const t = toTile(player.x, player.y); if (area === "world" && inFrost(t)) { let b = null, bd = 1e9; for (const h of FROST_RESPAWN) { const d = Math.hypot(h.i - t.i, h.j - t.j); if (d < bd) { bd = d; b = h; } } if (b) return [b.ri, b.rj, b.name]; } return [SPAWN_TILE[0], SPAWN_TILE[1], "Emberwatch"]; }
 
 // ---------------------------------------------------------------- Frostveil: the cold
 function warmAt(x, y) { if (isSafe(x, y)) return true; for (const f of fireList) if (Math.abs(f.x - x) < 300 && Math.abs(f.y - y) < 160 && dist(x, y, f.x, f.y) < 300) return true; return false; }
@@ -2404,6 +2567,35 @@ function buildLibrary() {
   for (const i of [31, 35, 39]) addProp(i + .5, 14.5, bannerImg(), 8);
   decals.push({ ...toScreen(36.5, 15), type: "sigil" });
   decals.push({ ...toScreen(3.6, 15), type: "stairs", up: true });
+}
+
+
+const OATH_W = 212, OATH_H = 38;
+function buildOath() {
+  const R = mulberry(311);
+  // [i0, i1, j0, j1, floor]
+  const rooms = [[2, 11, 13, 25, B.STONE], [11, 17, 18, 20, B.STONE], [17, 31, 12, 26, B.STONE], [31, 36, 18, 20, B.STONE], [36, 54, 9, 29, B.STONE], [54, 59, 18, 20, B.STONE],
+    [59, 73, 12, 26, B.STONE], [73, 78, 18, 20, B.STONE], [78, 96, 9, 29, B.ICE], [96, 101, 18, 20, B.STONE], [101, 115, 12, 26, B.STONE], [115, 120, 18, 20, B.STONE],
+    [120, 138, 9, 29, B.SCORCH], [138, 143, 18, 20, B.STONE], [143, 157, 12, 26, B.STONE], [157, 162, 18, 20, B.STONE], [162, 180, 9, 29, B.STONE], [180, 185, 18, 20, B.STONE], [185, 207, 6, 32, B.ICE]];
+  const arenas = [[36, 54, 9, 29], [78, 96, 9, 29], [120, 138, 9, 29], [162, 180, 9, 29], [185, 207, 6, 32]];
+  const pillars = [];
+  for (const [i0, i1, j0, j1] of arenas) { const cj = (j0 + j1) / 2; for (const [a, b] of [[i0 + 4, j0 + 4], [i0 + 4, j1 - 4], [i1 - 4, j0 + 4], [i1 - 4, j1 - 4], [i0 + 8, cj - 5], [i0 + 8, cj + 5]]) pillars.push([Math.round(a), Math.round(b)]); }
+  for (const [i0, i1, j0, j1] of [[17, 31, 12, 26], [59, 73, 12, 26], [101, 115, 12, 26], [143, 157, 12, 26]]) { const ci = (i0 + i1) / 2; for (const [a, b] of [[ci - 2, j0 + 3], [ci - 2, j1 - 3], [ci + 2, j0 + 3], [ci + 2, j1 - 3]]) pillars.push([Math.round(a), Math.round(b)]); }
+  const solid = Array.from({ length: OATH_W }, () => Array(OATH_H).fill(true)), floor = {};
+  for (const [i0, i1, j0, j1, fl] of rooms) for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { solid[i][j] = false; floor[i + "," + j] = fl; }
+  for (const [i, j] of pillars) solid[i][j] = true;
+  for (let i = 0; i < OATH_W; i++) { biome[i] = []; ashLv[i] = []; for (let j = 0; j < OATH_H; j++) { biome[i][j] = solid[i][j] ? B.VOID : floor[i + "," + j]; ashLv[i][j] = 0; } }
+  const nearFloor = (i, j) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < OATH_W && y < OATH_H && !solid[x][y]) return true; } return false; };
+  for (let i = 0; i < OATH_W; i++) for (let j = 0; j < OATH_H; j++) if (solid[i][j] && nearFloor(i, j)) { addProp(i + .5, j + .5, wallImg((i * 3 + j * 5) % 3), 0); const s = toScreen(i + .5, j + .5); addBlocker(s.x, s.y, 46, true); }
+  const brazier = (i, j) => addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } });
+  for (const [i0, i1, j0, j1] of rooms) if (i1 - i0 >= 8) { brazier(i0 + .8, j0 + .8); brazier(i1 + .2, j1 + .2); brazier(i0 + .8, j1 + .2); brazier(i1 + .2, j0 + .8); }
+  for (const [i0, i1, j0, j1] of rooms) if (i1 - i0 >= 8 && i1 - i0 < 15) for (let i = i0 + 3; i < i1 - 2; i += 4) { addProp(i + .5, j0 + .6, bannerImg(), 8); addProp(i + .5, j1 + .4, bannerImg(), 8); }
+  for (const [i0, i1, j0, j1] of arenas) { const cj = (j0 + j1) / 2, ci = i1 - 5; decals.push({ ...toScreen(ci, cj), type: "sigil" }); }
+  { const [i0, i1, j0, j1] = arenas[4], ci = 201, cj = 19; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; addProp(ci + Math.cos(a) * 7.5, cj + Math.sin(a) * 7.5, oathStoneImg(k % 3), 16); } }
+  for (let k = 0; k < 6; k++) addProp(4 + R() * 5, 14.5 + R() * 9, crateImg(k % 2), 12);
+  const lab = (i, j, text) => decals.push({ ...toScreen(i, j), y: toScreen(i, j).y - 110, type: "label", text });
+  lab(6, 17, "The Oath-Seal"); lab(24, 15, "Hall of Banners"); lab(46, 14, "The First Gate"); lab(66, 15, "Choir Antechamber"); lab(88, 14, "The Winter Choir"); lab(108, 15, "The Chain-Forge Road"); lab(130, 14, "The Cinder Forge"); lab(150, 15, "The Shadowed Nave"); lab(172, 14, "Nightvow's Vigil"); lab(198, 12, "The Oath Throne");
+  decals.push({ ...toScreen(3.6, 19), type: "stairs", up: true });
 }
 
 // ---------------------------------------------------------------- side quests
@@ -2658,6 +2850,7 @@ function nearby() {
   if (area === "world" && dist(player.x, player.y, vendor.x, vendor.y) < 150) return { kind: "vendor", text: "Browse wares · Quartermaster Brannoch" };
   const sh = AREAS[area] && AREAS[area].shrine; if (sh && dist(player.x, player.y, sh.x, sh.y) < 120) return { kind: "shrine", text: "Use the Dungeon Shrine · Old Watchtower Cellars" };
   const sh2 = AREAS[area] && AREAS[area].shrine2; if (sh2 && dist(player.x, player.y, sh2.x, sh2.y) < 120) return { kind: "shrine", dg: "library", text: "Use the Ferry Waystone · The Drowned Library" };
+  const sh3 = AREAS[area] && AREAS[area].shrine3; if (sh3 && dist(player.x, player.y, sh3.x, sh3.y) < 120) return { kind: "shrine", dg: "oath", text: "Break the Oath-Seal · Hall of the First Oath" };
   const st = AREAS[area] && AREAS[area].stairs;
   if (st && dist(player.x, player.y, st.x, st.y) < 130) return area === "world" ? { kind: "shrine", text: "Use the Dungeon Shrine to enter the Old Watchtower Cellars" } : { kind: "stairs", st, text: st.label };
   return null;
@@ -2693,6 +2886,7 @@ function hurtEnemy(e, dmg, crit) {
   if (e.state === "return") { floatText(e.x, e.y - 60 * (e.d.scale || 1), "Evade", "#bbb"); return; }
   dmg *= .9; if (e.mark > 0) dmg *= 1.25; if (e.hp < e.maxHp * .3) dmg *= 1 + mod("execute");
   if (e.puppet) { mpPuppetHit(e, dmg, crit); return; }
+  if (e.shieldHp > 0) { e.shieldHp -= dmg; e.flash = .06; floatText(e.x, e.y - 60 * (e.d.scale || 1), "Shielded", "#9fd8ff"); if (e.shieldHp <= 0) { e.shieldHp = 0; e.stun = 3; log(`${e.name}'s shield shatters!`, "quest"); burst(e.x, e.y, 40, 30, [180, 230, 255], 160, .7, 3); shake = 8; } return; }
   e.hp -= dmg; e.flash = .12; e.state = "chase"; if (player && mod("leech")) heal(player, dmg * mod("leech")); if (player && (!target || target.dead)) target = e;
   floatText(e.x, e.y - 60 * (e.d.scale || 1), Math.round(dmg) + (crit ? "!" : ""), crit ? "#ffd65a" : "#fff", crit);
   burst(e.x, e.y, 30, crit ? 10 : 5, e.d.kind === "wolf" ? [180, 170, 160] : [200, 40, 30], 110, .4, 2, false);
@@ -2700,17 +2894,18 @@ function hurtEnemy(e, dmg, crit) {
 }
 function killEnemy(e, by) {
   e.dead = .001; e.hp = 0;
+  if (e.raid && e.boss) for (const o of enemies) if (o.addOf === e && !o.dead) { o.dead = .001; o.hp = 0; burst(o.x, o.y, 26, 18, [180, 220, 255], 90, .6, 2.4); }
   if (MP.isHost && MP.room && shareArea()) MP.room.emit("kill", { dm: myDomain(), id: e.id }).catch(() => {});
   if (by !== "remote" || (e.boss && inDg()) || (player && dist(player.x, player.y, e.x, e.y) < 1400)) killRewards(e);
   const g = e.group; if (g && g.respawn) timers.push({ t: g.respawn, fn: () => spawnFrom(g) });
 }
 function killRewards(e) {
   const kxp = Math.max(1, Math.round(Math.max(1, Math.round(e.xp * KILL_XP)) * .8)); player.gainXp(Math.max(1, Math.round(e.xp * KILL_XP))); log(`Defeated ${e.name} <span style="color:var(--rune)">+${kxp} XP</span>`);
-  if (e.boss) { if (e.type === "garrick") log("Garrick Thorne falls. A Kindled flame is branded into his armour…", "lore"); else log("The Border-Warden of Valdren sinks at last. The road to the Drowned Library is open…", "lore"); shake = 14; }
+  if (e.boss) { if (e.type === "garrick") log("Garrick Thorne falls. A Kindled flame is branded into his armour…", "lore"); else if (e.raid) log(RAIDAI[e.type].death, "lore"); else log("The Border-Warden of Valdren sinks at last. The road to the Drowned Library is open…", "lore"); shake = 14; }
   questKill(e);
   if (e.type === "archivist") log("The Archivist comes apart into loose pages. A voice in your mind, old and tired: “You read it. Now you know.”", "lore");
   dropLoot(e);
-  if (instance && instance.stats) { instance.stats.kills++; if (e.boss && inDg()) completeDungeon(); }
+  if (instance && instance.stats) { instance.stats.kills++; if (e.boss && inDg() && (area !== "oath" || e.type === "kaer")) completeDungeon(); }
 }
 function dropLoot(e) {
   const toss = (kind, value) => loots.push({ kind, value, x: e.x + rr(-24, 24), y: e.y + rr(-12, 12), z: 0, vz: rr(180, 260), t: 0 });
@@ -2718,6 +2913,7 @@ function dropLoot(e) {
   if (rnd() < .25 || e.boss) toss("potion", 1);
   { const q = curQuest(); if (q && quest.state === "active" && q.kind === "item" && e.type === q.type && rnd() < .6) toss("brand", 1); }
   for (const q of SIDE) if (q.kind === "item" && q.type === e.type && sideState(q.id) === "active" && rnd() < .55) toss("qitem", q.id);
+  if (e.raid && e.boss && RAIDSLOT[e.type]) { const pc = makeSetPiece(RAIDSLOT[e.type], e.level + 1 + (e.ilvlBonus || 0), player.cls); if (pc) toss("gear", pc); }
   if (rnd() < Math.min(1, e.d.gear * 1.7)) toss("gear", rollDrop(e));
   if (e.boss) for (let k = 1; k < (instance ? BOSS_DROPS[instance.diff] : 2); k++) toss("gear", rollDrop(e));
 }
@@ -2741,16 +2937,46 @@ function archivistAI(e, dt, p) {
     log("The Archivist: “Let the ink fall.”", "bad"); }
 }
 function bossTick(dt) {
-  for (const g of bossFx) { g.t += dt;
-    if (!g.done && g.t >= g.max) { g.done = true; if (!g.vis) for (const v of partyList()) if (dist(g.x, g.y, v.x, v.y) < g.r + v.radius) hurtVic(v, g.dmg); burst(g.x, g.y, 40, 24, [30, 60, 90], 120, .8, 3); shake = Math.max(shake, 5); }
-    else if (g.done) { g.tick -= dt; if (g.tick <= 0) { g.tick = .5; if (!g.vis) for (const v of partyList()) if (dist(g.x, g.y, v.x, v.y) < g.r * .85) hurtVic(v, g.dmg * .12); } } }
-  bossFx = bossFx.filter(g => g.t < g.max + 5);
+  for (const g of bossFx) { g.t += dt; const lin = g.lin == null ? 5 : g.lin, pal = RB_PAL[g.ci || 0];
+    if (!g.done && g.t >= g.max) { g.done = true; if (!g.vis) for (const v of partyList()) if (dist(g.x, g.y, v.x, v.y) < g.r + v.radius) { hurtVic(v, g.dmg); if (g.ci === 2) chillVic(v); } burst(g.x, g.y, 40, 24, pal.pc, 120, .8, 3); shake = Math.max(shake, 5); }
+    else if (g.done) { g.tick -= dt; if (g.tick <= 0) { g.tick = .5; if (!g.vis && lin > 1) for (const v of partyList()) if (dist(g.x, g.y, v.x, v.y) < g.r * .85) { hurtVic(v, g.dmg * .12); if (g.ci === 2) chillVic(v); } } } }
+  bossFx = bossFx.filter(g => g.t < g.max + (g.lin == null ? 5 : g.lin));
 }
 function drawBossFx() {
-  for (const g of bossFx) { ctx.save(); ctx.translate(g.x, g.y); ctx.scale(1, .5);
-    if (!g.done) { const k = g.t / g.max; ctx.fillStyle = "rgba(20,50,80,.28)"; ctx.strokeStyle = `rgba(120,210,255,${.5 + .4 * Math.sin(g.t * 18)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, g.r, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "rgba(40,110,170,.45)"; ctx.beginPath(); ctx.arc(0, 0, g.r * k, 0, 7); ctx.fill(); }
-    else { const a = Math.min(1, (g.max + 5 - g.t) / 1.5); ctx.fillStyle = `rgba(8,14,26,${.78 * a})`; ctx.strokeStyle = `rgba(90,170,220,${.5 * a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, g.r * .9, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = `rgba(120,200,240,${.25 * a})`; for (let n = 0; n < 5; n++) { const q = gameT * 1.2 + n * 1.3; ctx.beginPath(); ctx.arc(Math.cos(q * 1.7 + n) * g.r * .55, Math.sin(q * 1.3 + n * 2) * g.r * .55, 6 + 3 * Math.sin(q * 3), 0, 7); ctx.fill(); } }
+  for (const e of enemies) if (e.shieldHp > 0 && !e.dead) { ctx.save(); ctx.globalCompositeOperation = "lighter"; const R = 46 * (e.d.scale || 1), a = .35 + .15 * Math.sin(gameT * 6); ctx.strokeStyle = `rgba(160,220,255,${a + .3})`; ctx.fillStyle = `rgba(120,190,255,${a * .5})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(e.x, e.y - 40 * (e.d.scale || 1), R * .7, R, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  for (const g of bossFx) { const P = RB_PAL[g.ci || 0], lin = g.lin == null ? 5 : g.lin, rgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`; ctx.save(); ctx.translate(g.x, g.y); ctx.scale(1, .5);
+    if (!g.done) { const k = g.t / g.max; ctx.fillStyle = rgb(P.tc, .28); ctx.strokeStyle = rgb(P.sc, .5 + .4 * Math.sin(g.t * 18)); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, g.r, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = rgb(P.pc, .45); ctx.beginPath(); ctx.arc(0, 0, g.r * k, 0, 7); ctx.fill(); }
+    else { const a = Math.min(1, (g.max + lin - g.t) / Math.min(1.5, lin)); ctx.fillStyle = rgb(P.dk, .78 * a); ctx.strokeStyle = rgb(P.sc, .5 * a); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, g.r * .9, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = rgb(P.mc, .25 * a); for (let n = 0; n < 5; n++) { const q = gameT * 1.2 + n * 1.3; ctx.beginPath(); ctx.arc(Math.cos(q * 1.7 + n) * g.r * .55, Math.sin(q * 1.3 + n * 2) * g.r * .55, 6 + 3 * Math.sin(q * 3), 0, 7); ctx.fill(); } }
     ctx.restore(); }
+}
+// ---- raid boss mechanics: ground pools, novas, leaps, adds, shields, phases
+function rbEmit(n) { if (MP.isHost && MP.room && shareArea()) MP.room.emit("bfx", { dm: myDomain(), z: bossFx.slice(-n).map(g => [Math.round(g.x), Math.round(g.y), Math.round(g.r), g.ci || 0, g.lin == null ? 5 : g.lin, g.max]) }).catch(() => {}); }
+function rbAdds(e, type, n, line) {
+  const A = RAIDAI[e.type]; if (line) log(`${A.say}: ${line}`, "bad"); const I = instance, DD = I ? DIFF[I.diff] : DIFF.normal;
+  const alive = enemies.filter(o => !o.dead && o.addOf === e).length; n = Math.max(0, Math.min(n, 8 - alive));
+  for (let k = 0; k < n; k++) { const a = k * 6.283 / Math.max(1, n) + rr(0, .6), s = { x: e.x + Math.cos(a) * 190, y: e.y + Math.sin(a) * 95 };
+    const m = makeEnemy(type, e.level - 1, s); m.group = { respawn: 0 }; m.addOf = e; m.xp = 0; m.d = Object.assign({}, m.d, { gear: 0 }); if (I) { m.maxHp *= I.hm; m.hp = m.maxHp; m.damage *= I.dm; m.ilvlBonus = DD.ilvl; } m.state = "chase"; resolve(m); enemies.push(m);
+    burst(m.x, m.y, 26, 18, RB_PAL[e.type === "gorrim" ? 1 : e.type === "morwen" ? 3 : 2].mc, 90, .7, 2.4); }
+}
+function rbDo(e, p, a) {
+  const A = RAIDAI[e.type], R = e.rb, vs = partyList(), k = a[0];
+  if (k === "pools") { const P = a[1], n = P.n === "p" ? Math.min(vs.length + 1, 5) : P.n;
+    for (let q = 0; q < n; q++) { const v = q === 0 ? p : pick(vs) || p; bossFx.push({ x: v.x + (q ? rr(-40, 40) : 0), y: v.y + (q ? rr(-20, 20) : 0), t: 0, max: 1.6, r: P.r, dmg: e.damage * 1.5, tick: 0, done: false, ci: P.ci, lin: P.lin }); } rbEmit(n); }
+  else if (k === "nova") { const P = a[1]; log(`${A.say} gathers a terrible power…`, "bad"); bossFx.push({ x: e.x, y: e.y, t: 0, max: 2.2, r: P.r || 300, dmg: e.damage * 2, tick: 0, done: false, ci: P.ci, lin: .6 }); rbEmit(1); shake = 6; }
+  else if (k === "leap") { const v = pick(vs) || p, g = { x: v.x, y: v.y, t: 0, max: 1.2, r: 125, dmg: e.damage * 2, tick: 0, done: false, ci: e.type === "gorrim" ? 1 : e.type === "morwen" ? 3 : 4, lin: .6 }; bossFx.push(g); rbEmit(1); timers.push({ t: 1.2, fn: () => { if (!e.dead && e.state === "chase") { e.x = g.x; e.y = g.y; resolve(e); shake = 8; } } }); }
+  else if (k === "adds") { if (Array.isArray(a[1])) rbAdds(e, a[1][0], a[1][1], a[1][2]); else rbAdds(e, a[1], a[2], a[3]); }
+  else if (k === "shield") { e.shieldHp = e.shieldMax = e.maxHp * a[1]; if (a[2]) log(`${A.say}: ${a[2]}`, "bad"); else log(`${A.say} is shielded! Break the shield.`, "bad"); }
+  else if (k === "sched") { R.ev.push({ k: a[1], i: a[2], p: a[3], t: a[2] * .6 }); if (a[4]) log(`${A.say}: ${a[4]}`, "bad"); }
+  else if (k === "rage") { R.mult = a[1]; e.damage *= 1.25; if (a[2]) log(`${A.say}: ${a[2]}`, "bad"); shake = 12; }
+}
+function raidReset(e) { if (!e.rb) return; e.damage = e.baseDmg; e.speed = e.baseSpd; e.rb = null; e.shieldHp = 0; e.tele = 0; e.slam = 6; for (const o of enemies) if (o.addOf === e && !o.dead) { o.dead = .001; o.hp = 0; } }
+function raidBossAI(e, dt, p) {
+  const A = RAIDAI[e.type]; if (!A) return;
+  if (!e.rb) { e.rb = { ev: (A.every || []).map(x => ({ k: x[0], i: x[1], p: x[2], t: x[1] * .6 })), ph: 0, mult: 1, enr: false }; e.baseDmg = e.damage; e.baseSpd = e.speed; log(`${A.say}: ${A.intro}`, "bad"); shake = 8; }
+  const R = e.rb, f = e.hp / e.maxHp, PH = A.ph || [];
+  while (R.ph < PH.length && f <= PH[R.ph][0]) { rbDo(e, p, PH[R.ph].slice(1)); R.ph++; }
+  if (A.enr && !R.enr && f <= A.enr) { R.enr = true; e.damage *= 1.35; e.speed *= 1.2; log(`${A.say}: ${A.enrLine}`, "bad"); shake = 10; }
+  for (const v of R.ev) { v.t -= dt; if (v.t <= 0) { v.t = v.i * R.mult * (R.enr ? .8 : 1); rbDo(e, p, [v.k, v.p]); } }
 }
 
 // ---------------------------------------------------------------- player behaviour
@@ -2984,6 +3210,7 @@ function enemyUpdate(e, dt) {
     if (!ok || dist(e.x, e.y, e.home.x, e.home.y) > e.leash) { e.state = "return"; e.tele = 0; return; }
     if (inDg()) { e.lost = lineClear(e.x, e.y, p.x, p.y) ? 0 : (e.lost || 0) + dt; if (e.lost > 2.5) { e.state = "return"; e.tele = 0; e.lost = 0; return; } }
     if (e.type === "archivist") archivistAI(e, dt, p);
+    if (e.raid && e.boss) raidBossAI(e, dt, p);
     if (e.boss && e.type !== "archivist" && e.tele > 0) { e.tele -= dt; if (e.tele <= 0) { for (const v of partyList()) if (dist(e.x, e.y, v.x, v.y) < 140 + v.radius) hurtVic(v, e.damage * 2); effects.push({ type: "quake", x: e.x, y: e.y, t: 0, max: .5 }); shake = 12; e.slam = 7; } return; }
     if (e.boss && e.type !== "archivist") { e.slam -= dt; if (e.slam <= 0) { e.tele = 1; e.atkT = -1; return; } }
     const reach = e.radius + p.radius + 16;
@@ -2991,7 +3218,7 @@ function enemyUpdate(e, dt) {
     else { e.fx = p.x >= e.x ? 1 : -1; e.fy = p.y - e.y; if (e.atkTimer <= 0) { e.atkTimer = 1.2; e.atkT = 0; timers.push({ t: .12, fn: () => { if (!e.dead && dist(e.x, e.y, p.x, p.y) < reach + 20) { hurtVic(p, e.damage * rr(.85, 1.15)); if (e.d.poison) poisonVic(p, e); if (e.d.chill) chillVic(p); } } }); } }
   } else if (e.state === "return") {
     moveTo(e.home.x, e.home.y, e.speed * 1.4); e.hp = Math.min(e.maxHp, e.hp + e.maxHp * .5 * dt);
-    if (dist(e.x, e.y, e.home.x, e.home.y) < 10) { e.state = "idle"; e.hp = e.maxHp; if (e.type === "archivist") { e.ph = 0; e.ink = null; e.damage = e.d.damage * (1 + .15 * (e.level - 1)) * (instance ? instance.dm : 1); e.speed = e.d.speed; } }
+    if (dist(e.x, e.y, e.home.x, e.home.y) < 10) { e.state = "idle"; e.hp = e.maxHp; if (e.raid) raidReset(e); if (e.type === "archivist") { e.ph = 0; e.ink = null; e.damage = e.d.damage * (1 + .15 * (e.level - 1)) * (instance ? instance.dm : 1); e.speed = e.d.speed; } }
   }
 }
 
@@ -3455,7 +3682,7 @@ function showSlotTip(i, el) {
 // ---------------------------------------------------------------- inventory screen
 const rgbaOf = (h, a) => { const c = hex(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
 function drawItemIcon(g, it) {
-  const v = it.vis, rc = RCOL[it.rar], dk = "rgba(15,10,8,.9)", sh = (c, d) => hshade(c, d);
+  const v = it.vis, rc = it.set && SETS[it.set] ? SETS[it.set].trim : RCOL[it.rar], dk = "rgba(15,10,8,.9)", sh = (c, d) => hshade(c, d);
   g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = dk; g.lineWidth = 2.2;
   const fillStroke = c => { g.fillStyle = c; g.fill(); g.stroke(); };
   if (it.slot === "weapon") {
@@ -3494,12 +3721,14 @@ function paintCell(cv, it) {
   const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 64, 64); if (!it) return;
   const bg = g.createRadialGradient(32, 32, 4, 32, 32, 44); bg.addColorStop(0, rgbaOf(RCOL[it.rar], .38)); bg.addColorStop(1, "rgba(10,7,5,.9)"); g.fillStyle = bg; g.fillRect(0, 0, 64, 64);
   g.translate(32, 33); g.scale(.78, .78); drawItemIcon(g, it);
+  if (it.set && SETS[it.set]) { g.setTransform(1, 0, 0, 1, 0, 0); g.strokeStyle = SETS[it.set].glow; g.lineWidth = 2; g.globalAlpha = .85; g.strokeRect(2, 2, 60, 60); g.globalAlpha = 1; g.fillStyle = SETS[it.set].glow; g.beginPath(); g.moveTo(54, 6); g.lineTo(58, 12); g.lineTo(54, 18); g.lineTo(50, 12); g.closePath(); g.fill(); }
 }
 function itemTipHTML(it, cmp, hint) {
   const R = RAR[it.rar], slotName = it.slot === "ring" ? "Ring" : EQSLOTS.find(x => x[0] === it.slot)[1], p = player;
-  let h = `<b style="color:${R.c}">${it.name}</b><div class="m" style="color:${R.c}">${R.n} ${kindText(it)}</div><div class="m">Item level ${it.ilvl}</div>`;
+  let h = `<b style="color:${it.set ? SETS[it.set].glow : R.c}">${it.name}</b><div class="m" style="color:${R.c}">${it.set ? "Tier " : ""}${R.n} ${kindText(it)}</div><div class="m">Item level ${it.ilvl}</div>`;
   for (const k of STATORDER) if (it.st[k]) h += `<div class="st ${k === "attack" || k === "hp" ? "pri" : "sec"}">${statStr(k, it.st[k])}</div>`;
   if (it.lore) h += `<div class="lore">${it.lore}</div>`;
+  if (it.set && SETS[it.set]) { const S = SETS[it.set], cnt = setCounts(p)[it.set] || 0; h += `<div class="m" style="color:${S.glow};margin-top:6px"><b>${S.name} (${cnt}/5)</b></div>` + SETSLOTS.map(sl => `<div class="m" style="color:${p.equip[sl] && p.equip[sl].set === it.set ? S.glow : "#7a7066"}">· ${S.names[sl]}</div>`).join("") + S.bon.map(([n, f, t]) => `<div class="m" style="color:${cnt >= n ? "#9fe08f" : "#7a7066"}">(${n}) ${t}</div>`).join(""); }
   h += `<div class="m ${p.level < it.req ? "bad" : ""}">Requires level ${it.req}</div>`;
   if (cmp) { const ks = STATORDER.filter(k => (it.st[k] || 0) !== (cmp.st[k] || 0)); if (ks.length) h += `<div class="cmp">Compared to equipped:${ks.map(k => { const d = (it.st[k] || 0) - (cmp.st[k] || 0), pc = STATN[k][1], t = pc ? (Math.abs(d) * 100).toFixed(1).replace(/\.0$/, "") + "%" : Math.abs(Math.round(d * 100) / 100); return `<span class="${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"} ${t} ${STATN[k][0]}</span>`; }).join("")}</div>`; }
   h += `<div class="m">Sells for ${it.sell} gold</div>`; if (hint) h += `<div class="hint">${hint}</div>`;
@@ -3749,8 +3978,8 @@ function mpApply(r, P) {
   if (isFinite(i) && isFinite(j)) { const q = toScreen(Math.max(0, Math.min(400, i)), Math.max(0, Math.min(200, j))); r.tx = q.x; r.ty = q.y; if (r.fresh) { r.x = q.x; r.y = q.y; r.fresh = false; } }
   r.guild = typeof P.gd === "string" ? P.gd.replace(/[^A-Za-z0-9 '\-]/g, "").slice(0, 20) : ""; r.fx = P.f === -1 ? -1 : 1; r.dead = P.d ? 1 : 0; r.h = P.h == null ? 100 : Math.max(0, Math.min(100, P.h | 0));
   if (P.app && typeof P.app === "object" && r.cls) {
-    const key = r.cls + JSON.stringify(P.app);
-    if (r.lookKey !== key) { try { const A = { name: r.name }; for (const k of ["skin", "hair", "hairColor", "beard", "mark", "eyes", "outfit", "helm"]) A[k] = Math.max(0, Math.min(7, +P.app[k] | 0)); r.look = buildLook(r.cls, A); r.lookKey = key; } catch (e) { r.look = null; } }
+    const key = r.cls + JSON.stringify(P.app) + "|" + (P.s | 0); r.s = P.s | 0;
+    if (r.lookKey !== key) { try { const A = { name: r.name }; for (const k of ["skin", "hair", "hairColor", "beard", "mark", "eyes", "outfit", "helm"]) A[k] = Math.max(0, Math.min(7, +P.app[k] | 0)); r.look = setLookFromCode(buildLook(r.cls, A), r.s); r.lookKey = key; } catch (e) { r.look = null; } }
   }
 }
 function mpPeers(ch) {
@@ -3782,7 +4011,7 @@ function mpTick(dt) {
   if (!running || !player) { if (MP.live) { MP.live = false; MP.last = ""; MP.sentApp = ""; R.presence({ a: null }).catch(() => {}); } return; }
   MP.live = true; MP.acc += dt; if (MP.acc < .12) return; MP.acc = 0;
   const t = toTile(player.x, player.y), a = area === "world" || area === "inn" ? area : "dg";
-  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0 };
+  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0, s: setCode(player) };
   const key = JSON.stringify(patch), ak = player.cls + JSON.stringify(player.app || {});
   if (key === MP.last && ak === MP.sentApp) return; MP.last = key;
   if (ak !== MP.sentApp) { patch.app = player.app || {}; MP.sentApp = ak; }
@@ -3868,7 +4097,7 @@ function mpOnDmg(m) {
 }
 function mpOnBfx(m) {
   if (MP.isHost || MP.mode !== "ws" || m.peer !== MP.hostId || !domOk(m) || !Array.isArray(m.data.z)) return;
-  for (const z of m.data.z.slice(0, 6)) if (Array.isArray(z)) bossFx.push({ x: mpNum(z[0], -1e5, 1e6), y: mpNum(z[1], -1e5, 1e6), t: 0, max: 1.6, r: 100, dmg: 0, tick: 0, done: false, vis: true });
+  for (const z of m.data.z.slice(0, 6)) if (Array.isArray(z)) bossFx.push({ x: mpNum(z[0], -1e5, 1e6), y: mpNum(z[1], -1e5, 1e6), t: 0, max: z[5] ? mpNum(z[5], .3, 4) : 1.6, r: z[2] ? mpNum(z[2], 30, 400) : 100, ci: Math.min(4, mpNum(z[3], 0, 4) | 0), lin: z[4] == null ? 5 : mpNum(z[4], 0, 8), dmg: 0, tick: 0, done: false, vis: true });
 }
 function mpSendHit(v, amt, pois) { if (!MP.room) return; MP.room.emit("hit", { to: v.peer, a: Math.round(amt), p: pois ? Math.round(pois * 10) / 10 : 0 }).catch(() => {}); }
 // ---- healing other players: click an ally (or their frame) to target them, then cast heals
@@ -3959,6 +4188,7 @@ function cleanItem(o) {
   const rar = nm(o.rar, 0, 4) | 0, ilvl = nm(o.ilvl, 1, 60) | 0, v = o.vis || {};
   const it = { id: Math.random().toString(36).slice(2, 9), slot, rar, ilvl, req: nm(o.req, 1, 60) | 0, st, vis: { type: tx(v.type, 14), col: HEXC.test(v.col) ? v.col : "#888888", col2: HEXC.test(v.col2) ? v.col2 : "#cccccc" },
     mat: ["cloth", "leather", "plate"].includes(o.mat) ? o.mat : null, cls: ["Warrior", "Mage", "Ranger", "Priest"].includes(o.cls) ? o.cls : null, name: tx(o.name, 40) || "Item", sell: nm(o.sell, 1, 99999) | 0 };
+  if (SETS[o.set]) { it.set = o.set; it.vis.set = o.set; }
   if (o.lore) it.lore = tx(o.lore, 90); return it;
 }
 function itemSummary(it) { return `${it.name} (${RAR[it.rar].n}, item level ${it.ilvl}) ` + STATORDER.filter(k => it.st[k]).map(k => statStr(k, it.st[k])).join(", "); }
@@ -4013,7 +4243,7 @@ function mpRaw(m) {
     MP.invites = MP.invites.filter(i => i.from !== m.from); MP.invites.push({ from: String(m.from), n: String(m.n || "Someone").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || "Someone", exp: Date.now() + 60000 });
     renderInvite(); log(`<b>${escHtml(MP.invites[MP.invites.length - 1].n)}</b> invites you to a party.`, "party");
   } else if (m.t === "pdg") {
-    const dg = m.dg === "library" ? "library" : "cellars", diff = DIFF[m.diff] ? m.diff : "normal";
+    const dg = okDg(m.dg), diff = DIFF[m.diff] ? m.diff : "normal";
     MP.dgInv = { from: String(m.from), n: String(m.n || "Your leader").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || "Your leader", dg, diff, z: String(m.z || "").replace(/[^a-z0-9-]/gi, "").slice(0, 24), exp: Date.now() + 180000 };
     if (MP.dgInv.z) { renderInvite(); log(`<b>${escHtml(MP.dgInv.n)}</b> is entering ${escHtml(DUNGEONS[dg].name)}. Accept to join the run.`, "party"); } else MP.dgInv = null;
   } else if (m.t === "note") log(escHtml(String(m.m || "").slice(0, 120)), "party");
@@ -4041,7 +4271,7 @@ function mpRaw(m) {
   else if (m.t === "tend") tradeEnd(String(m.why || "Trade cancelled.").slice(0, 80));
   else if (m.t === "gfs") { MP.gf = m.q ? { q: 1, n: m.n | 0, w: m.w | 0, dg: MP.gf ? MP.gf.dg : shrineDg, diff: MP.gf ? MP.gf.diff : shrineDiff } : null; if (!$("shrine").hidden) renderShrine(); }
   else if (m.t === "gfound") {
-    const dg = m.dg === "library" ? "library" : "cellars", diff = DIFF[m.diff] ? m.diff : "normal"; MP.gf = null; MP.gfRole = ROLES[m.role] ? m.role : MP.gfRole;
+    const dg = okDg(m.dg), diff = DIFF[m.diff] ? m.diff : "normal"; MP.gf = null; MP.gfRole = ROLES[m.role] ? m.role : MP.gfRole;
     MP.gfFound = { dg, diff, lead: !!m.lead, role: MP.gfRole, exp: Date.now() + 240000 }; renderInvite(); if (!$("shrine").hidden) renderShrine();
     log(`<b>Group found!</b> ${m.lead ? "You are the party leader. Enter " + escHtml(DUNGEONS[dg].name) + " from the open world." : "Your leader will start the run for " + escHtml(DUNGEONS[dg].name) + "."}`, "party");
   }
@@ -4067,13 +4297,13 @@ function rejoinRun() {
   const L = MP.lastRun; if (!L) return; if (area !== "world" || fade) { log("Return to the open world first.", "quest"); return; }
   if (![...MP.peers.values()].some(r => r.dg === L.z)) { log("That run has ended.", "quest"); MP.lastRun = null; renderInvite(); return; }
   pendingInst = { mode: "party", role: MP.gfRole || defaultRole(player), diff: L.diff, z: L.z, owner: false }; closeParty(); closeGuild(); renderInvite();
-  goTo(L.dg === "library" ? AREAS.world.stairs2 : AREAS.world.stairs);
+  goTo(dgStairs(L.dg));
 }
 function joinPartyDungeon() {
   const g = MP.dgInv; if (!g) return;
   if (area !== "world") { log("Return to the open world first, then accept the invite.", "quest"); return; } if (fade) return;
   MP.dgInv = null; renderInvite(); pendingInst = { mode: "party", role: MP.gfRole || defaultRole(player), diff: g.diff, z: g.z, owner: false }; MP.gfFound = null; closeParty();
-  goTo(g.dg === "library" ? AREAS.world.stairs2 : AREAS.world.stairs);
+  goTo(dgStairs(g.dg));
 }
 const AREA_LBL = { world: "Overworld", inn: "In the inn", null: "In a dungeon" };
 function renderParty() {
@@ -4163,9 +4393,11 @@ fireList = props.filter(p => p.fire);
 for (const id in NPCS) { const N = NPCS[id], q = toScreen(N.tile[0], N.tile[1]); N.x = q.x; N.y = q.y; N.t = 0; }
 { const s = toScreen(7.6, 14.6); maren.x = s.x; maren.y = s.y; const v = toScreen(8.4, 18.8); vendor.x = v.x; vendor.y = v.y; }
 buildMinimap();
-{ const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(9.3, 10.0), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.7, 21.4), shrine2: toScreen(86.2, 13.2), stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 13 } }); }
+{ const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(9.3, 10.0), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.7, 21.4), shrine2: toScreen(86.2, 13.2), shrine3: toScreen(284.6, 121.4), stairs3: { ...toScreen(284.6, 121.4), label: "Enter the Hall of the First Oath", to: "oath", ti: 5.5, tj: 19 }, stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 13 } }); }
 newAreaArrays(); MAP_W = LIB_W; MAP_H = LIB_H; buildLibrary(); fireList = props.filter(p => p.fire); buildMinimap();
 { const ls = toScreen(3.6, 15); AREAS.library = snapshotArea({ stairs: { x: ls.x, y: ls.y, label: "Climb back out of the Drowned Library", to: "world", ti: 85.0, tj: 14.8 } }); }
+newAreaArrays(); MAP_W = OATH_W; MAP_H = OATH_H; buildOath(); fireList = props.filter(p => p.fire); buildMinimap();
+{ const os = toScreen(3.6, 19); AREAS.oath = snapshotArea({ stairs: { x: os.x, y: os.y, label: "Leave the Hall of the First Oath", to: "world", ti: 284, tj: 129 } }); }
 newAreaArrays(); MAP_W = CELLAR_W; MAP_H = CELLAR_H; buildCellars(); fireList = props.filter(p => p.fire); buildMinimap();
 { const cs = toScreen(3.6, 13); AREAS.cellars = snapshotArea({ stairs: { x: cs.x, y: cs.y, label: "Climb back up to Thorne's Hold", to: "world", ti: 63, tj: 25 } }); }
 newAreaArrays(); MAP_W = INN_W; MAP_H = INN_H; buildInn(); fireList = props.filter(p => p.fire); buildMinimap();
