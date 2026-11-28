@@ -260,6 +260,14 @@ button.mini { all: unset; cursor: pointer; font-family: var(--body); font-size: 
 .cc-name { display: grid; gap: 4px; width: min(300px, 100%); }
 #ccName { font: inherit; font-size: 18px; text-align: center; color: var(--bone); background: #15110f; border: 1px solid #5a4a3e; border-radius: 5px; padding: 6px 10px; user-select: text; -webkit-user-select: text; }
 #ccName:focus { outline: 2px solid var(--ember); outline-offset: 1px; }
+#allies { position: fixed; left: 14px; top: 200px; width: 210px; z-index: 5; background: rgba(20,14,10,.82); border: 1px solid #5a4630; border-radius: 8px; padding: 6px 8px; display: none; font-size: 14px; color: #f2dcb6; }
+#allies h5 { margin: 0 0 4px; font: 400 13px var(--display); letter-spacing: .08em; color: #ffe27a; text-transform: uppercase; }
+#allies h5 small { font: 12px sans-serif; color: #a89a80; text-transform: none; letter-spacing: 0; float: right; }
+#allies .al { position: relative; padding: 3px 6px; margin: 2px 0; border: 1px solid transparent; border-radius: 5px; cursor: pointer; overflow: hidden; background: #2a1f16; }
+#allies .al i { position: absolute; left: 0; bottom: 0; height: 4px; width: var(--w); background: #5fd06a; }
+#allies .al span { position: relative; }
+#allies .al.sel { border-color: #7dffa0; background: #25382a; }
+#allies .al.far { opacity: .55 } #allies .al.dead { opacity: .4; text-decoration: line-through; }
 #ccClasses { display: grid; gap: 6px; }
 .cls { all: unset; cursor: pointer; box-sizing: border-box; padding: 8px 10px; border: 1px solid #45382f; border-radius: 6px; background: #191310; display: grid; gap: 1px; }
 .cls b { font-family: var(--display); font-weight: 400; font-size: 20px; color: #f2dcb6; }
@@ -490,6 +498,7 @@ body.touch #touchnote { display: none; }
   </div>
 </div>
 
+<div id="allies"></div>
 <script>
 "use strict";
 // =====================================================================
@@ -2751,7 +2760,7 @@ function playerUpdate(p, dt) {
   p.atkTimer -= dt; p.potTimer -= dt; p.flash -= dt; p.sinceHit += dt; p.swingFull -= dt; p.lsCd -= dt; p.shield -= dt;
   for (const k in p.cds) p.cds[k] -= dt;
   for (const k in p.buffs) if (p.buffs[k] > 0) p.buffs[k] -= dt;
-  if (p.buffs.regen > 0) heal(p, p.maxHp * .04 * (1 + mod("healPow")) * dt); if (p.buffs.renew > 0) { const rn = p.maxHp * .05 * (1 + mod("healPow")) * dt; heal(p, rn); if (instance) for (const b of instance.bots) if (!b.dead && dist(p.x, p.y, b.x, b.y) < 420) b.hp = Math.min(b.maxHp, b.hp + rn); } if (!(p.buffs.barrier > 0)) p.absorb = 0;
+  if (p.buffs.regen > 0) heal(p, p.maxHp * .04 * (1 + mod("healPow")) * dt); if (p.buffs.renew > 0) { const rn = p.maxHp * (p.renewRate || .05) * dt; heal(p, rn); if (instance) for (const b of instance.bots) if (!b.dead && dist(p.x, p.y, b.x, b.y) < 420) b.hp = Math.min(b.maxHp, b.hp + rn); } if (!(p.buffs.barrier > 0)) p.absorb = 0;
   if (p.atkT >= 0) { p.atkT += dt / .28; if (p.atkT >= 1) p.atkT = -1; }
   if (p.dash) { dashStep(p, dt); return; }
   let mx = 0, my = 0;
@@ -2839,19 +2848,23 @@ const ABIL = {
     if (mod("mendShield")) p.shield = 4;
     if (mod("mendBlast")) { for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < 150 + e.radius) hurtEnemy(e, p.attack * mod("mendBlast"), false); effects.push({ type: "whirl", x: p.x, y: p.y, t: 0, max: .35 }); }
     for (let k = 0; k < 26; k++) particles.push({ x: p.x + rr(-18, 18), y: p.y + rr(-6, 6), z: rr(0, 30), vx: 0, vy: 0, vz: rr(40, 90), life: 1, max: 1, col: [230, 30, 40], size: rr(2, 3.5), add: true }); },
-  holylight(p) { const a = p.maxHp * .30 * (1 + mod("healPow")); heal(p, a, true); healAllies(p, a); log("Holy Light washes over you.");
+  holylight(p) { const T = healTargetPeer(); if (T === false) return false; const a = p.maxHp * .30 * (1 + mod("healPow"));
+    if (T) { sendHeal(T, "h", .30 * (1 + mod("healPow"))); healAllies(p, a); log("Holy Light washes over " + T.name + ".");
+      if (mod("mendBlast")) { for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < 150 + e.radius) hurtEnemy(e, p.attack * mod("mendBlast"), false); effects.push({ type: "whirl", x: p.x, y: p.y, t: 0, max: .35 }); }
+      return; }
+    heal(p, a, true); healAllies(p, a); log("Holy Light washes over you.");
     if (mod("mendShield")) p.shield = 4;
     if (mod("mendBlast")) { for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < 150 + e.radius) hurtEnemy(e, p.attack * mod("mendBlast"), false); effects.push({ type: "whirl", x: p.x, y: p.y, t: 0, max: .35 }); }
     effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1 });
     for (let k = 0; k < 26; k++) particles.push({ x: p.x + rr(-18, 18), y: p.y + rr(-6, 6), z: rr(0, 30), vx: 0, vy: 0, vz: rr(40, 90), life: 1, max: 1, col: [255, 235, 140], size: rr(2, 3.5), add: true }); },
   radiance(p) { for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < 150 + e.radius) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm * 1.2, c); }
     heal(p, p.maxHp * .08 * (1 + mod("healPow")), true); effects.push({ type: "nova", x: p.x, y: p.y, t: 0, max: .5 }); burst(p.x, p.y, 20, 30, [255, 230, 140], 170, .6, 3); },
-  pshield(p) { p.buffs.barrier = 8; p.absorb = p.maxHp * .25 * (1 + mod("healPow")); log("Mending Shield absorbs the next " + Math.round(p.absorb) + " damage.", "quest"); burst(p.x, p.y, 30, 30, [255, 230, 150], 100, .8, 3); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.2 }); },
+  pshield(p) { const T = healTargetPeer(); if (T === false) return false; if (T) { sendHeal(T, "w", .25 * (1 + mod("healPow")), 8); log("Mending Shield wraps " + T.name + "."); return; } p.buffs.barrier = 8; p.absorb = p.maxHp * .25 * (1 + mod("healPow")); log("Mending Shield absorbs the next " + Math.round(p.absorb) + " damage.", "quest"); burst(p.x, p.y, 30, 30, [255, 230, 150], 100, .8, 3); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.2 }); },
   judgement(p) { let gx = mouse.wx, gy = mouse.wy; const dd = dist(p.x, p.y, gx, gy); if (dd > 520) { const k = 520 / dd; gx = p.x + (gx - p.x) * k; gy = p.y + (gy - p.y) * k; }
     const [dm, c] = roll(p.attack); effects.push({ type: "nova", x: gx, y: gy, t: 0, max: .6 }); burst(gx, gy, 10, 14, [255, 235, 160], 40, .9, 3);
     timers.push({ t: 1, fn: () => { if (p.dead) return; for (const e of enemies) if (!e.dead && dist(gx, gy, e.x, e.y) < 130 + e.radius) hurtEnemy(e, dm * 2.8, c); heal(p, p.maxHp * .1 * (1 + mod("healPow")), true); effects.push({ type: "quake", x: gx, y: gy, t: 0, max: .4 }); burst(gx, gy, 20, 40, [255, 240, 170], 190, .7, 3); shake = 5; } }); },
-  renew(p) { p.buffs.renew = 8; log("Renew soothes your wounds over time.", "quest"); for (let k = 0; k < 20; k++) particles.push({ x: p.x + rr(-16, 16), y: p.y + rr(-6, 6), z: rr(0, 30), vx: 0, vy: 0, vz: rr(40, 90), life: 1, max: 1, col: [255, 235, 140], size: rr(2, 3.5), add: true }); },
-  ward(p) { p.buffs.barrier = 10; p.absorb = p.maxHp * .45 * (1 + mod("healPow")); log("Power Word: Ward absorbs the next " + Math.round(p.absorb) + " damage.", "quest"); burst(p.x, p.y, 30, 30, [255, 235, 170], 100, .8, 3); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.2 }); },
+  renew(p) { const T = healTargetPeer(); if (T === false) return false; const rate = .05 * (1 + mod("healPow")); if (T) { sendHeal(T, "r", rate); healAllies(p, p.maxHp * .1); log("Renew soothes " + T.name + "."); return; } p.renewRate = rate; p.buffs.renew = 8; log("Renew soothes your wounds over time.", "quest"); for (let k = 0; k < 20; k++) particles.push({ x: p.x + rr(-16, 16), y: p.y + rr(-6, 6), z: rr(0, 30), vx: 0, vy: 0, vz: rr(40, 90), life: 1, max: 1, col: [255, 235, 140], size: rr(2, 3.5), add: true }); },
+  ward(p) { const T = healTargetPeer(); if (T === false) return false; if (T) { sendHeal(T, "w", .45 * (1 + mod("healPow")), 10); log("Power Word: Ward shields " + T.name + "."); return; } p.buffs.barrier = 10; p.absorb = p.maxHp * .45 * (1 + mod("healPow")); log("Power Word: Ward absorbs the next " + Math.round(p.absorb) + " damage.", "quest"); burst(p.x, p.y, 30, 30, [255, 235, 170], 100, .8, 3); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.2 }); },
   swpain(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "shadow", 560, 560, dm * 1.5, c); const pr = projectiles[projectiles.length - 1]; pr.dot = { t: 8, dps: dm * 2.5 / 8, tick: 0 }; burst(p.x + dir.x * 20, p.y + dir.y * 10, 40, 12, [170, 90, 255], 120, .4, 3); },
   voidnova(p) { groundFx.push({ kind: "zone", x: p.x, y: p.y, t: 0, max: 6, r: 170, dmg: p.attack * .6, acc: 0, col: [150, 70, 255], drain: .3 }); log("Void Eruption opens around you.", "quest"); },
   volley(p, aim) { const dir = aimDir(aim), a0 = Math.atan2(dir.y, dir.x), n = 5 + mod("arrows"); for (let k = 0; k < n; k++) { const a = a0 - (n - 1) * .1 + k * .2; const [dm, c] = roll(p.attack); fire(p, { x: Math.cos(a), y: Math.sin(a) }, "arrow", 720, 560, dm * .9, c); } },
@@ -3083,7 +3096,7 @@ addEventListener("resize", () => { if (!$("wmap").hidden) drawWorldMap(); });
 addEventListener("keyup", e => { keys[e.code] = false; });
 addEventListener("blur", () => { for (const k in keys) keys[k] = false; mouse.down = false; });
 canvas.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-canvas.addEventListener("mousedown", e => { if (e.button === 0) { mouse.down = true; pickTarget((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y); } });
+canvas.addEventListener("mousedown", e => { if (e.button === 0) { mouse.down = true; if (allyPick((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y)) return; pickTarget((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y); } });
 addEventListener("mouseup", () => { mouse.down = false; });
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 
@@ -3721,7 +3734,7 @@ function wsRoom(url) {
 function mpInit() {
   const url = (new URLSearchParams(location.search).get("server") || MP_SERVER || "").trim();
   const use = (room) => { MP.room = room; room.onPeers(mpPeers); room.on("chat", mpChat);
-    if (room.shared) { MP.mode = "ws"; room.onHost(mpSetHost); room.onRaw(mpRaw); room.on("pchat", mpPChat); room.on("gchat", mpGChat); room.on("ed", mpOnDefs); room.on("es", mpOnState); room.on("kill", mpOnKill); room.on("dmg", mpOnDmg); room.on("hit", mpOnHit); room.on("bfx", mpOnBfx); room.on("fx", mpOnFx); } };
+    if (room.shared) { MP.mode = "ws"; room.onHost(mpSetHost); room.onRaw(mpRaw); room.on("pchat", mpPChat); room.on("heal", mpOnHeal); room.on("gchat", mpGChat); room.on("ed", mpOnDefs); room.on("es", mpOnState); room.on("kill", mpOnKill); room.on("dmg", mpOnDmg); room.on("hit", mpOnHit); room.on("bfx", mpOnBfx); room.on("fx", mpOnFx); } };
   if (/^wss?:\/\//.test(url)) { use(wsRoom(url + (url.includes("?") ? "&" : "?") + "room=main")); return; }
   try {
     if (!window.claude || !window.claude.use) return;
@@ -3858,6 +3871,50 @@ function mpOnBfx(m) {
   for (const z of m.data.z.slice(0, 6)) if (Array.isArray(z)) bossFx.push({ x: mpNum(z[0], -1e5, 1e6), y: mpNum(z[1], -1e5, 1e6), t: 0, max: 1.6, r: 100, dmg: 0, tick: 0, done: false, vis: true });
 }
 function mpSendHit(v, amt, pois) { if (!MP.room) return; MP.room.emit("hit", { to: v.peer, a: Math.round(amt), p: pois ? Math.round(pois * 10) / 10 : 0 }).catch(() => {}); }
+// ---- healing other players: click an ally (or their frame) to target them, then cast heals
+let healTarget = null;
+function healTargetPeer() {
+  const p = player, r = healTarget; if (!r) return null;
+  if (MP.peers.get(r.peer) !== r || !peerHere(r) || r.dead || !MP.room || !myDomain()) { healTarget = null; return null; }
+  if (dist(p.x, p.y, r.x, r.y) > 650) { log(r.name + " is out of range.", "bad"); return false; }
+  return r;
+}
+function sendHeal(r, k, a, dur) { MP.room.emit("heal", { to: r.peer, k, a: Math.round(a * 1000) / 1000, u: dur || 0 }).catch(() => {});
+  floatText(r.x, r.y - 90, "Healing", "#6dff7a"); burst(r.x, r.y, 20, 18, [255, 235, 140], 80, .8, 3); effects.push({ type: "levelup", x: r.x, y: r.y, t: 0, max: 1 }); }
+function allyPick(wx, wy) {
+  if (!player || player.cls !== "Priest" || !MP.room) return false;
+  for (const r of samePeers()) if (!r.dead && Math.hypot(r.x - wx, r.y - 40 - wy) < 38) { healTarget = r; renderAllies(true); return true; }
+  return false;
+}
+function cycleAlly() {
+  const list = samePeers().filter(r => !r.dead).sort((a, b) => dist(player.x, player.y, a.x, a.y) - dist(player.x, player.y, b.x, b.y));
+  const seq = [null].concat(list), k = seq.indexOf(healTarget); healTarget = seq[(k + 1) % seq.length]; renderAllies(true);
+  if (healTarget) log("Healing target: " + healTarget.name, "quest"); else log("Healing target: yourself", "quest");
+}
+let healRate = {};
+function mpOnHeal(m) {
+  const d = m.data; if (!d || d.to !== MP.myId || m.isMe || !player || player.dead || !shareArea()) return;
+  const k = String(d.k), now = performance.now(); if (now - (healRate[k] || 0) < 250) return; healRate[k] = now;
+  const who = MP.peers.get(m.peer), n = who ? who.name : "A priest", p = player;
+  if (k === "h") { const a = mpNum(d.a, 0, .6) * p.maxHp; if (a > 0) { heal(p, a, true); log(`<b>${escHtml(n)}</b> heals you for ${Math.round(a)}.`, "loot"); burst(p.x, p.y, 20, 18, [255, 235, 140], 80, .8, 3); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1 }); } }
+  else if (k === "r") { const r = mpNum(d.a, 0, .12); if (r > 0) { p.renewRate = r; p.buffs.renew = 8; log(`<b>${escHtml(n)}</b> casts Renew on you.`, "loot"); } }
+  else if (k === "w") { const a = mpNum(d.a, 0, .9) * p.maxHp, u = mpNum(d.u, 0, 12) || 8; if (a > 0) { p.absorb = Math.max(p.absorb || 0, a); p.buffs.barrier = u; log(`<b>${escHtml(n)}</b> shields you (${Math.round(a)}).`, "loot"); burst(p.x, p.y, 30, 30, [255, 235, 170], 100, .8, 3); } }
+}
+let alliesKey = "";
+function renderAllies(force) {
+  const el = document.getElementById("allies"); if (!el) return;
+  if (!player || player.cls !== "Priest" || !running || !MP.room || !myDomain()) { if (el.style.display !== "none") el.style.display = "none"; alliesKey = ""; return; }
+  const list = samePeers().filter(r => r.cls).slice(0, 7);
+  if (healTarget && !list.includes(healTarget)) healTarget = null;
+  const key = (healTarget ? healTarget.peer : "me") + "|" + list.map(r => r.peer + ":" + r.h + ":" + (r.dead ? 1 : 0) + ":" + (dist(player.x, player.y, r.x, r.y) > 650 ? 1 : 0)).join(",") + "|" + Math.round(player.hp / player.maxHp * 50);
+  if (!force && key === alliesKey) return; alliesKey = key; el.style.display = "block";
+  const row = (id, name, pct, cls, sel, far, dead) => `<div class="al${sel ? " sel" : ""}${far ? " far" : ""}${dead ? " dead" : ""}" data-p="${id}"><span>${name}</span><i style="--w:${pct}%"></i></div>`;
+  el.innerHTML = '<h5>Healing target <small>V to cycle</small></h5>' + row("", "You", Math.round(player.hp / player.maxHp * 100), "", !healTarget, false, false) +
+    list.map(r => row(r.peer, escHtml(r.name) + " · " + r.level, r.h, r.cls, healTarget === r, dist(player.x, player.y, r.x, r.y) > 650, r.dead)).join("");
+}
+setInterval(() => { try { renderAllies(false); } catch (e) {} }, 250);
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("#allies .al"); if (!a) return; const id = a.dataset.p; healTarget = id ? MP.peers.get(id) || null : null; renderAllies(true); });
+addEventListener("keydown", e => { if (!running || paused || e.repeat || !player || player.cls !== "Priest") return; if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; if (e.code === "KeyV") { cycleAlly(); e.preventDefault(); } }, true);
 function mpOnHit(m) {
   const d = m.data; if (!d || d.to !== MP.myId || m.peer !== MP.hostId || !player || player.dead || !shareArea()) return;
   const a = mpNum(d.a, 0, 3000); if (a > 0) hurtPlayer(player, a);
@@ -4093,6 +4150,7 @@ function sendChat() {
 }
 function drawRemote(o) {
   if (!o.look || !o.cls || o.dead) return;
+  if (o === healTarget) { ctx.save(); ctx.strokeStyle = "rgba(120,255,150,.9)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 24, 12, 0, 0, 7); ctx.stroke(); ctx.restore(); }
   drawHumanoid(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: -1, flash: 0, dead: 0, scale: 1.05, t: o.t });
   nameplate(o.x, o.y - 82, `${inMyParty(o.peer) ? "★ " : ""}${o.name} · ${o.level}`, inMyParty(o.peer) ? "#ffe08a" : (CLS_COL[o.cls] || "#9fe08f"), null);
   if (o.guild) nameplate(o.x, o.y - 96, "<" + o.guild + ">", "#6fe08a", null);

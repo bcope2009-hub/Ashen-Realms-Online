@@ -313,6 +313,7 @@ function handle(c, text) {
     const isHost = !!c.host && c.host === c.id, d = dom(c);
     if ((m.topic === "es" || m.topic === "ed" || m.topic === "kill" || m.topic === "bfx") && isHost) { for (const o of room.values()) if (o !== c && dom(o) === d) send(o, { t: "ev", id: c.id, topic: m.topic, d: m.d }); }
     else if (m.topic === "fx" && d && JSON.stringify(m.d).length < 3500) { for (const o of room.values()) if (o !== c && dom(o) === d) send(o, { t: "ev", id: c.id, topic: "fx", d: m.d }); }
+    else if (m.topic === "heal" && d && typeof m.d.to === "string" && JSON.stringify(m.d).length < 200) { const o = room.get(String(m.d.to)); if (o && o !== c && dom(o) === d) send(o, { t: "ev", id: c.id, topic: "heal", d: { to: String(m.d.to), k: str(m.d.k, 2), a: num(m.d.a, 0, 1), u: num(m.d.u, 0, 12) } }); }
     else if (m.topic === "dmg" && c.host && !isHost) { const h = room.get(c.host); if (h) send(h, { t: "ev", id: c.id, topic: "dmg", d: m.d }); }
     else if (m.topic === "hit" && isHost) { const o = room.get(String(m.d.to)); if (o && dom(o) === d) send(o, { t: "ev", id: c.id, topic: "hit", d: m.d }); }
   }
