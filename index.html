@@ -483,6 +483,17 @@ body.touch #lootWin .tl-title { font-size: 18px; } body.touch #lwList { max-heig
 body.touch #lootWin .tl-btns { display: flex; gap: 6px; } body.touch #lootWin .tl-btns button { min-height: 40px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
 body.touch #lwAll { background: linear-gradient(#f08a3a, #c4561a); color: #1a0e06; border-color: #ffd0a0; font-weight: 700; }
 body.touch .lrow { min-height: 52px; padding: 4px 6px; background: #231a14; border-color: #3a2c22; } body.touch .lrow .ln { font-size: 14px; }
+
+/* player menu, inspect window, duel banner */
+#pmenu { position: fixed; z-index: 40; width: 200px; padding: 8px; display: grid; gap: 5px; pointer-events: auto; background: #1b1511; border: 1px solid #5a4630; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
+#pmenu .pm-h { font-family: var(--display); font-size: 17px; line-height: 1.1; padding: 2px 4px 4px; border-bottom: 1px solid #3a2c22; } #pmenu .pm-h small { display: block; font: 12px var(--ui, inherit); color: var(--ash); letter-spacing: .06em; text-transform: uppercase; margin-top: 2px; }
+#pmenu button, #inspWin .iw-x, #duelBanner button { all: unset; box-sizing: border-box; cursor: pointer; padding: 8px 10px; border-radius: 6px; background: #261c15; border: 1px solid #4a3a2e; color: var(--bone); font-size: 14px; text-align: left; min-height: 34px; }
+#pmenu button:hover { border-color: var(--ember); } #pmenu button[disabled] { opacity: .45; cursor: default; } #pmenu button.duel { color: #ffb08a; }
+#inspWin { position: fixed; z-index: 41; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100vw - 20px)); max-height: calc(100vh - 20px); overflow: auto; padding: 12px 14px; pointer-events: auto; background: #1b1511; border: 1px solid #5a4630; border-radius: 12px; }
+#inspWin h3 { margin: 0; font: 400 22px var(--display); } #inspWin .iw-sub { color: var(--ash); font-size: 13px; margin: 2px 0 8px; } #inspWin .iw-x { position: absolute; top: 8px; right: 8px; min-height: 0; padding: 4px 10px; }
+#inspWin .iw-row { padding: 5px 0; border-top: 1px solid #2e231b; font-size: 14px; } #inspWin .iw-row b { font-weight: 600; } #inspWin .iw-row i { display: block; font-style: normal; font-size: 12px; color: var(--ash); } #inspWin .iw-row .iw-sl { color: #8d8174; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+#duelBanner { position: fixed; z-index: 35; top: 64px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; padding: 6px 12px; background: rgba(27,21,17,.92); border: 1px solid #c4561a; border-radius: 999px; color: #ffd0a8; font-size: 15px; pointer-events: auto; } #duelBanner b { font-family: var(--display); font-weight: 400; font-size: 18px; color: #ff9a5a; } #duelBanner.big { top: 28%; font-size: 40px; padding: 10px 28px; border-width: 2px; } #duelBanner button { padding: 4px 12px; min-height: 30px; }
+body.touch #pmenu { width: 220px; } body.touch #pmenu button { min-height: 42px; font-size: 15px; } body.touch #duelBanner { top: 44px; }
 body.touch #zone { top: 62px; } body.touch #zone .title { font-size: 20px; }
 body.touch #chill { top: 62px; left: auto; right: 8px; width: 126px; font-size: 11px; }
 body.touch #touchnote { display: none; }
@@ -670,6 +681,9 @@ body:not(.touch) #log { left: 20px; bottom: 20px; background: none; border: 0; b
 <div id="rotate">Please turn your device sideways to play Ashen Realms.</div>
 <div id="wmap" hidden><div class="wm-head">World Map <em>M or Esc to close</em></div><canvas id="wmc"></canvas></div>
 <div class="hud panel" id="pinvite" hidden></div>
+<div class="hud panel" id="pmenu" hidden></div>
+<div class="hud panel" id="inspWin" hidden></div>
+<div class="hud" id="duelBanner" hidden></div>
 <div class="hud panel" id="tradeWin" hidden></div>
 <div class="hud panel" id="guildWin" hidden></div>
 <input id="chatIn" maxlength="120" placeholder="Say something… (Enter to send, Esc to cancel)" autocomplete="off" hidden>
@@ -4341,6 +4355,7 @@ function hurtPlayer(p, amt) {
   amt *= Math.max(.2, 1 - (mod("dr") + (p.hp < p.maxHp * .4 ? mod("lowDr") : 0) + (p.shield > 0 ? mod("mendShield") : 0)));
   if (p.absorb > 0) { const a = Math.min(p.absorb, amt); p.absorb -= a; amt -= a; floatText(p.x, p.y - 85, "Absorbed " + Math.round(a), "#e06a90"); if (p.absorb <= 0) p.buffs.barrier = 0; if (amt <= 0) return; }
   p.hp -= amt; p.flash = .15; p.sinceHit = 0; floatText(p.x, p.y - 70, Math.round(amt), "#ff5a4a"); shake = Math.max(shake, 3);
+  if (p.hp <= 0 && p === player && MP.duel && MP.duel.state === "live") { p.hp = 1; duelLose(); return; }
   if (p.hp <= 0 && mod("lastStand") && p.lsCd <= 0) { p.hp = p.maxHp * .3; p.lsCd = 90; log("Last Stand! You refuse to fall.", "lvl"); floatText(p.x, p.y - 90, "Last Stand!", "#ffd36b", true); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.4 }); }
   else if (p.hp <= 0) { p.hp = 0; p.dead = .001; if (instance && instance.stats) instance.stats.deaths++; const lost = Math.floor(p.gold * .1); p.gold -= lost; log(`You have fallen. You lose ${lost} gold and wake at ${respawnTile()[2]}…`, "bad");
     const rt = respawnTile(); timers.push({ t: 3, fn: () => { if (area !== "world") switchArea("world", rt[0], rt[1]); const s = toScreen(rt[0], rt[1]); p.x = s.x; p.y = s.y; p.hp = p.maxHp; p.dead = 0; p.cold = 0; cam.x = p.x; cam.y = p.y - 40; } }); }
@@ -4511,9 +4526,9 @@ addEventListener("resize", () => { if (!$("wmap").hidden) drawWorldMap(); });
 addEventListener("keyup", e => { keys[e.code] = false; });
 addEventListener("blur", () => { for (const k in keys) keys[k] = false; mouse.down = false; });
 canvas.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; if (running) canvas.style.cursor = corpseAt((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y) ? "pointer" : ""; });
-canvas.addEventListener("mousedown", e => { if (e.button === 0) { { const cp = corpseAt((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y); if (cp) { clickCorpse(cp); return; } } mouse.down = true; if (allyPick((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y)) return; pickTarget((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y); } });
+canvas.addEventListener("mousedown", e => { if (e.button === 0) { { const cp = corpseAt((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y); if (cp) { clickCorpse(cp); return; } } { const wx0 = (e.clientX - W / 2) / zoom + cam.x, wy0 = (e.clientY - H / 2) / zoom + cam.y; if (peerClick(wx0, wy0, e.clientX, e.clientY)) return; hidePeerMenu(); } mouse.down = true; if (allyPick((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y)) return; pickTarget((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y); } });
 addEventListener("mouseup", () => { mouse.down = false; });
-canvas.addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("contextmenu", e => { e.preventDefault(); const pr = typeof peerAtPoint === "function" ? peerAtPoint((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y) : null; if (pr) openPeerMenu(pr, e.clientX, e.clientY); });
 
 function update(dt) {
   gameT += dt;
@@ -4617,7 +4632,7 @@ function draw() {
   const list = [];
   for (const p of props) { const c = p.cull; if (c ? (p.x - c.l < x1 && p.x + c.r > x0 && p.cy - c.t < y1 && p.cy + c.b > y0) : (p.x > x0 - 200 && p.x < x1 + 200 && p.y > y0 - 40 && p.y < y1 + 320)) list.push({ y: p.y, k: 0, o: p }); }
   const vis = o => o.x > x0 - 220 && o.x < x1 + 220 && o.y > y0 - 120 && o.y < y1 + 260;
-  for (const e of enemies) if (vis(e)) list.push({ y: e.y, k: 1, o: e });
+  for (const e of enemies) if (vis(e) && !e.duel) list.push({ y: e.y, k: 1, o: e });
   for (const l of loots) if (vis(l)) list.push({ y: l.y, k: 2, o: l });
   for (const pr of projectiles) list.push({ y: pr.y, k: 3, o: pr });
   if (area === "inn") list.push({ y: innk.y, k: 9, o: innk });
@@ -4877,7 +4892,7 @@ const MM_LEVELS = [1, .6, .3]; let mmLvl = 0; try { mmLvl = Math.max(0, Math.min
 mini.addEventListener("click", () => { mmLvl = (mmLvl + 1) % MM_LEVELS.length; try { localStorage.setItem("ashenMM", mmLvl); } catch (e) {} });
 function drawMinimap() {
   if (!miniBase) return; const { c, sc: bsc, off, big } = miniBase, mz = big ? MM_LEVELS[mmLvl] : 1, sc = bsc * mz; mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, 400, 208); mctx.save(); if (big && player) { const ox = Math.max(0, Math.min(c.width * mz - 400, (player.x + off) * sc - 200)), oy = Math.max(0, Math.min(c.height * mz - 208, player.y * sc + 2 - 104)); mctx.translate(-ox, -oy); } mctx.imageSmoothingEnabled = true; mctx.drawImage(c, 0, 0, c.width * mz, c.height * mz);
-  for (const e of enemies) { if (e.dead) continue; mctx.fillStyle = e.boss ? "#ffcf5a" : "#d0463a"; const ez = e.boss ? 8 : big && mz > .5 ? 5 : 3.5; mctx.fillRect((e.x + off) * sc - ez / 2, e.y * sc + 2 - ez / 2, ez, ez); }
+  for (const e of enemies) { if (e.dead || e.duel) continue; mctx.fillStyle = e.boss ? "#ffcf5a" : "#d0463a"; const ez = e.boss ? 8 : big && mz > .5 ? 5 : 3.5; mctx.fillRect((e.x + off) * sc - ez / 2, e.y * sc + 2 - ez / 2, ez, ez); }
   const A = AREAS[area];
   if (A && A.stairs) { mctx.fillStyle = "#e8702a"; mctx.fillRect((A.stairs.x + off) * sc - 3, A.stairs.y * sc + 2 - 3, 6, 6); }
   if (area === "world") { mctx.fillStyle = "#9fd0ff"; mctx.beginPath(); mctx.arc((maren.x + off) * sc, maren.y * sc + 2, 3, 0, 7); mctx.fill(); for (const id in NPCS) { const N = NPCS[id]; if (N.actOnly && quest.i < QUESTS.length) continue; const mk = npcMarker(id); mctx.fillStyle = mk && mk[1] === "#ffd36b" ? "#ffd36b" : "#7fa6c8"; mctx.beginPath(); mctx.arc((N.x + off) * sc, N.y * sc + 2, 2.2, 0, 7); mctx.fill(); } }
@@ -5520,7 +5535,7 @@ function drawAttract(dt) { cam.x = Math.sin(gameT * .05) * 300 + 400; cam.y = 90
 // ---------------------------------------------------------------- multiplayer, stage 1: shared presence + chat
 // Other players who have this page open are drawn in the open world and the inn. Monsters, loot and quests are still
 // your own copy; only players, movement and chat are shared. Dungeons stay private.
-const MP = { party: null, invites: [], dgInv: null, mode: "", hostId: null, myId: null, isHost: false, needFull: false, hacc: 0, dacc: 0, fullT: 0, defSeen: null, dmgQ: new Map(), room: null, peers: new Map(), online: 1, acc: 0, live: false, sentApp: "", last: "" };
+const MP = { party: null, invites: [], dreqs: [], duel: null, duelQ: 0, dgInv: null, mode: "", hostId: null, myId: null, isHost: false, needFull: false, hacc: 0, dacc: 0, fullT: 0, defSeen: null, dmgQ: new Map(), room: null, peers: new Map(), online: 1, acc: 0, live: false, sentApp: "", last: "" };
 const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CLS_COL = { Warrior: "#f0b070", Ranger: "#9fe08f", Mage: "#9fc4ff", Priest: "#fff0b0", Necromancer: "#b6f0a0" };
 // Put your relay server's address here once it is hosted, for example "wss://ashen-realms.onrender.com".
@@ -5538,7 +5553,7 @@ function wsRoom(url) {
       else if (m.t === "pres") { peers.set(m.id, m.p); emitPeers(); }
       else if (m.t === "left") { peers.delete(m.id); emitPeers(); }
       else if (m.t === "host") { for (const f of hl) f(m.id, myId); }
-      else if (/^(party|pinv|pdg|note|treq|tstart|tstate|tdone|tend|gfs|gfound|guild|ginv|gcreated)$/.test(m.t)) { for (const f of rl) f(m); }
+      else if (/^(party|pinv|pdg|note|treq|tstart|tstate|tdone|tend|gfs|gfound|guild|ginv|gcreated|insp|dreq|dstart|dhit|dend)$/.test(m.t)) { for (const f of rl) f(m); }
       else if (m.t === "ev") { for (const f of ev[m.topic] || []) f({ topic: m.topic, data: m.d, peer: m.id, isMe: m.id === myId, sameTab: m.id === myId }); } };
     ws.onclose = () => { peers.clear(); emitPeers(); setTimeout(connect, Math.min(15000, 1000 * Math.pow(2, tries++))); };
     ws.onerror = () => {};
@@ -5647,12 +5662,14 @@ function mpSetHost(hostId, myId) {
   if (!MP.isHost && was) MP.defSeen = null;
 }
 function mpPuppetHit(e, dmg, crit) {
+  if (e.duel) { duelHit(e, dmg, crit); return; }
   e.hp = Math.max(1, e.hp - dmg); e.flash = .12; if (player && mod("leech")) heal(player, dmg * mod("leech")); if (player && (!target || target.dead)) target = e;
   floatText(e.x, e.y - 60 * (e.d.scale || 1), Math.round(dmg) + (crit ? "!" : ""), crit ? "#ffd65a" : "#fff", crit);
   burst(e.x, e.y, 30, crit ? 10 : 5, ({ wolf: [180, 170, 160], boar: [180, 150, 130], bear: [170, 140, 110], spider: [120, 200, 90], bat: [140, 110, 170], golem: [170, 165, 155] }[e.d.kind] || [200, 40, 30]), 110, .4, 2, false);
   MP.dmgQ.set(e.id, (MP.dmgQ.get(e.id) || 0) + dmg);
 }
 function mpPuppetUpdate(e, dt) {
+  if (e.duel) { const r = MP.duel && MP.peers.get(MP.duel.id); if (r) { e.x = r.x; e.y = r.y; e.tx = r.x; e.ty = r.y; e.hp = Math.max(1, r.h == null ? 100 : r.h); e.maxHp = 100; e.fx = r.fx; e.level = r.level || e.level; e.flash -= dt; } return; }
   if (e.dead) { e.dead += dt * .8; return; }
   e.flash -= dt; if (e.atkT >= 0) { e.atkT += dt / .3; if (e.atkT >= 1) e.atkT = -1; }
   const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy);
@@ -5673,7 +5690,7 @@ function mpOnDefs(m) {
     if (!e) { const x = mpNum(a[4], -1e5, 1e6), y = mpNum(a[5], -1e5, 1e6); e = makeEnemy(type, mpNum(a[3], 1, 60) | 0, { x, y }); e.id = id; e.puppet = true; e.group = inDg() ? { respawn: 0 } : (SPAWNS[a[1] | 0] || SPAWNS[0]); e.tx = x; e.ty = y; arr.push(e); byId.set(id, e); }
     e.maxHp = mpNum(a[6], 1, 1e7); if (e.hp > e.maxHp) e.hp = e.maxHp;
   }
-  if (d.last && d.r && MP.defSeen) { const seen = MP.defSeen; arr = arr.filter(e => seen.has(e.id)); MP.defSeen = null; }
+  if (d.last && d.r && MP.defSeen) { const seen = MP.defSeen; arr = arr.filter(e => e.duel || seen.has(e.id)); MP.defSeen = null; }
   setWorldEnemies(arr);
 }
 function mpOnState(m) {
@@ -5705,6 +5722,91 @@ function mpOnBfx(m) {
   for (const z of m.data.z.slice(0, 6)) if (Array.isArray(z)) bossFx.push({ x: mpNum(z[0], -1e5, 1e6), y: mpNum(z[1], -1e5, 1e6), t: 0, max: z[5] ? mpNum(z[5], .3, 4) : 1.6, r: z[2] ? mpNum(z[2], 30, 400) : 100, ci: Math.min(4, mpNum(z[3], 0, 4) | 0), lin: z[4] == null ? 5 : mpNum(z[4], 0, 8), dmg: 0, tick: 0, done: false, vis: true });
 }
 function mpSendHit(v, amt, pois) { if (!MP.room) return; MP.room.emit("hit", { to: v.peer, a: Math.round(amt), p: pois ? Math.round(pois * 10) / 10 : 0 }).catch(() => {}); }
+// ---- clicking other players: a little menu (party invite, trade, inspect, duel)
+const cleanN = (v, d) => String(v == null ? "" : v).replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || d;
+let pmTarget = null;
+function peerAtPoint(wx, wy) { if (!player || !MP.room || MP.mode !== "ws") return null; let b = null, bd = 42; for (const r of samePeers()) { if (r.dead || !r.look) continue; const d = Math.hypot(r.x - wx, (r.y - 40) - wy); if (d < bd) { bd = d; b = r; } } return b; }
+function peerClick(wx, wy, cx, cy) {
+  const r = peerAtPoint(wx, wy); if (!r) return false;
+  if (player.cls === "Priest" && healTarget !== r) { healTarget = r; renderAllies(true); return true; }
+  openPeerMenu(r, cx, cy); return true;
+}
+function hidePeerMenu() { const m = $("pmenu"); if (!m.hidden) m.hidden = true; }
+function openPeerMenu(r, cx, cy) {
+  pmTarget = r; const m = $("pmenu"), inP = inMyParty(r.peer), busy = !!MP.duel;
+  m.innerHTML = `<div class="pm-h" style="color:${CLS_COL[r.cls] || "#ece2d0"}">${escHtml(r.name)}<small>Level ${r.level | 0} ${escHtml(r.cls || "")} · ${r.h == null ? 100 : r.h}% health</small></div>
+    <button data-pm="inv"${inP ? " disabled" : ""}>${inP ? "In your party" : "Invite to party"}</button><button data-pm="trade">Trade</button><button data-pm="insp">Inspect armor</button><button class="duel" data-pm="duel"${busy ? " disabled" : ""}>Challenge to a duel</button><button data-pm="x">Close</button>`;
+  m.hidden = false; const w = 220, h = m.offsetHeight || 230; m.style.left = Math.max(6, Math.min(innerWidth - w - 6, cx + 12)) + "px"; m.style.top = Math.max(6, Math.min(innerHeight - h - 6, cy - 20)) + "px";
+}
+function wirePeerMenu() {
+  $("pmenu").addEventListener("click", e => {
+    const b = e.target.closest("[data-pm]"); if (!b || b.disabled || !pmTarget) { return; } const r = pmTarget, k = b.dataset.pm; hidePeerMenu();
+    if (k === "inv") mpParty("invite", r.peer); else if (k === "trade") mpTrade("req", { to: r.peer }); else if (k === "insp") mpInspect(r); else if (k === "duel") mpDuel("req", { to: r.peer });
+  });
+  $("inspWin").addEventListener("click", e => { if (e.target.closest(".iw-x")) $("inspWin").hidden = true; });
+  $("duelBanner").addEventListener("click", e => { if (e.target.closest("[data-yield]")) duelLose(true); });
+  addEventListener("keydown", e => { if (e.code === "Escape") { hidePeerMenu(); $("inspWin").hidden = true; } }, true);
+}
+// inspecting: ask the other player's game for the gear they wear, then show a plain read-only list
+function mpInspect(r) { if (!MP.room || !MP.room.send) return; MP.room.send({ t: "insp", op: "q", to: r.peer }); log(`Inspecting <b>${escHtml(r.name)}</b>…`, "quest"); }
+let inspSent = 0;
+function mpOnInspect(m) {
+  if (m.op === "q") {
+    const now = performance.now(); if (now - inspSent < 800 || !player || !MP.room) return; inspSent = now;
+    const eq = {}; for (const [sl, it] of Object.entries(player.equip || {})) if (it) eq[sl] = { n: String(it.name).slice(0, 48), r: it.rar | 0, i: it.ilvl | 0, k: kindText(it), s: it.set && SETS[it.set] ? String(SETS[it.set].name).slice(0, 30) : "", st: Object.fromEntries(STATORDER.filter(k => it.st && it.st[k]).map(k => [k, +it.st[k]])) };
+    MP.room.send({ t: "insp", op: "r", to: m.from, d: { n: player.name, c: player.cls, l: player.level, hp: Math.round(player.maxHp), at: Math.round(player.attack), eq } });
+  } else if (m.op === "r" && m.d && typeof m.d === "object") {
+    const d = m.d, num = v => (isFinite(+v) ? +v : 0), w = $("inspWin"), rows = EQSLOTS.map(([sl, lab]) => { const it = d.eq && d.eq[sl]; if (!it || typeof it !== "object") return `<div class="iw-row"><span class="iw-sl">${lab}</span><i>Empty</i></div>`;
+      const R = RAR[Math.max(0, Math.min(4, num(it.r) | 0))], stats = STATORDER.filter(k => it.st && num(it.st[k])).map(k => escHtml(statStr(k, num(it.st[k])))).join(" · ");
+      return `<div class="iw-row"><span class="iw-sl">${lab}</span><b style="color:${R.c}">${escHtml(String(it.n || "").slice(0, 48))}</b><i>${escHtml(String(it.k || "").slice(0, 40))} · item level ${num(it.i) | 0}${it.s ? " · " + escHtml(String(it.s).slice(0, 30)) : ""}</i>${stats ? `<i>${stats}</i>` : ""}</div>`; }).join("");
+    w.innerHTML = `<button class="iw-x">✕</button><h3 style="color:${CLS_COL[d.c] || "#ece2d0"}">${escHtml(cleanN(d.n, "Player"))}</h3><div class="iw-sub">Level ${num(d.l) | 0} ${escHtml(String(d.c || "").slice(0, 14))} · ${num(d.hp) | 0} health · ${num(d.at) | 0} attack</div>${rows}`; w.hidden = false;
+  }
+}
+// ---- duels: both players agree, count down, then every hit on your opponent is sent to their game
+const DUEL_SCALE = .6;
+function mpDuel(op, extra) { if (!MP.room || MP.mode !== "ws" || !MP.room.send) { log("Duels need the online server.", "quest"); return; } MP.room.send(Object.assign({ t: "duel", op }, extra || {})); }
+function duelBanner(html, big) { const b = $("duelBanner"); if (!html) { b.hidden = true; return; } b.className = big ? "big" : ""; b.innerHTML = html; b.hidden = false; }
+function duelProxyOn(r) {
+  if (enemies.some(x => x.duel)) return;
+  const d = { name: r.name, hp: 100, damage: 0, speed: 0, xp: 0, radius: 18, kind: "human", look: r.look || {} };
+  enemies.push({ id: "duel", type: "__duel", d, level: r.level || 1, name: r.name, maxHp: 100, hp: 100, damage: 0, speed: 0, xp: 0, radius: 18, boss: false, raid: false, aggro: 0, leash: 0, home: { x: r.x, y: r.y }, x: r.x, y: r.y, state: "idle", wx: r.x, wy: r.y, wt: 9, fx: 1, fy: 1, walk: 0, moving: false, atkT: -1, atkTimer: 0, flash: 0, dead: 0, t: 0, slam: 99, tele: 0, puppet: true, duel: true, tx: r.x, ty: r.y });
+}
+function duelProxyOff() { const i = enemies.findIndex(x => x.duel); if (i >= 0) { if (target === enemies[i]) target = null; enemies.splice(i, 1); } }
+function duelStart(m) {
+  const r = MP.peers.get(String(m.with)); if (!r || area !== "world") { mpDuel("cancel"); return; }
+  MP.duel = { id: String(m.with), n: cleanN(m.n, r.name), state: "count", go: performance.now() + Math.max(500, Math.min(6000, +m.go || 3000)), q: 0 }; MP.dreqs = [];
+  hidePeerMenu(); closeTalk(); duelProxyOn(r); target = enemies.find(x => x.duel) || target; renderInvite();
+  log(`Duel with <b>${escHtml(MP.duel.n)}</b>! Get ready…`, "party");
+}
+function duelHit(e, dmg, crit) {
+  const D = MP.duel; if (!D || D.state !== "live") return;
+  e.flash = .12; floatText(e.x, e.y - 60, Math.round(dmg) + (crit ? "!" : ""), crit ? "#ffd65a" : "#fff", crit); if (player && mod("leech")) heal(player, dmg * mod("leech"));
+  D.q += dmg * DUEL_SCALE;
+}
+function duelTake(m) {
+  const D = MP.duel; if (!D || D.state !== "live" || !player || player.dead) return;
+  const a = mpNum(m.a, 0, 1500); if (a > 0) hurtPlayer(player, a);
+}
+function duelLose(yielded) {
+  const D = MP.duel; if (!D || D.state === "over") return; D.state = "over"; if (player) player.hp = Math.max(1, player.hp);
+  mpDuel("lose"); if (yielded) log("You yielded the duel.", "party");
+}
+function duelEnd(m) {
+  const D = MP.duel; MP.duel = null; duelProxyOff(); if (!D) return;
+  const won = m.win && m.win === MP.myId, lost = m.win && !won;
+  if (lost && player) { player.hp = Math.max(player.hp, player.maxHp * .4); player.dead = 0; }
+  const why = String(m.why || "").slice(0, 80);
+  if (won) { duelBanner("<b>Victory!</b>", true); log(`You defeated <b>${escHtml(D.n)}</b> in a duel!`, "lvl"); }
+  else if (lost) { duelBanner("<b>Defeated</b>", true); log(`<b>${escHtml(D.n)}</b> wins the duel.`, "party"); }
+  else { duelBanner("<b>Duel ended</b>", true); if (why) log(escHtml(why), "party"); }
+  setTimeout(() => { if (!MP.duel) duelBanner(""); }, 2600);
+}
+setInterval(() => {
+  const D = MP.duel; if (!D) return; const r = MP.peers.get(D.id);
+  if (!r || area !== "world" || !peerHere(r) || !player) { if (D.state !== "over") mpDuel("cancel"); MP.duel = null; duelProxyOff(); duelBanner(""); return; }
+  if (D.state === "count") { const left = D.go - performance.now(); if (left > 0) duelBanner(`<b>${Math.ceil(left / 1000)}</b>`, true); else { D.state = "live"; duelBanner("<b>FIGHT!</b>", true); setTimeout(() => { if (MP.duel === D) duelBanner(`Dueling <b>${escHtml(D.n)}</b> <button data-yield>Yield</button>`); }, 900); } }
+  if (D.state === "live" && D.q > 0) { const a = Math.round(D.q); D.q = 0; if (a > 0) MP.room.send({ t: "duel", op: "hit", a }); }
+}, 100);
 // ---- healing other players: click an ally (or their frame) to target them, then cast heals
 let healTarget = null;
 function healTargetPeer() {
@@ -5852,6 +5954,11 @@ function mpRaw(m) {
     MP.dgInv = { from: String(m.from), n: String(m.n || "Your leader").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || "Your leader", dg, diff, z: String(m.z || "").replace(/[^a-z0-9-]/gi, "").slice(0, 24), exp: Date.now() + 180000 };
     if (MP.dgInv.z) { renderInvite(); log(`<b>${escHtml(MP.dgInv.n)}</b> is entering ${escHtml(DUNGEONS[dg].name)}. Accept to join the run.`, "party"); } else MP.dgInv = null;
   } else if (m.t === "note") log(escHtml(String(m.m || "").slice(0, 120)), "party");
+  else if (m.t === "insp") mpOnInspect(m);
+  else if (m.t === "dreq") { MP.dreqs = MP.dreqs.filter(i => i.from !== m.from); MP.dreqs.push({ from: String(m.from), n: cleanN(m.n, "Someone"), exp: Date.now() + 60000 }); renderInvite(); log(`<b>${escHtml(MP.dreqs[MP.dreqs.length - 1].n)}</b> challenges you to a duel!`, "party"); }
+  else if (m.t === "dstart") duelStart(m);
+  else if (m.t === "dhit") duelTake(m);
+  else if (m.t === "dend") duelEnd(m);
   else if (m.t === "treq") {
     MP.treqs = MP.treqs.filter(i => i.from !== m.from); MP.treqs.push({ from: String(m.from), n: String(m.n || "Someone").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || "Someone", exp: Date.now() + 60000 });
     renderInvite(); log(`<b>${escHtml(MP.treqs[MP.treqs.length - 1].n)}</b> wants to trade with you.`, "party");
@@ -5887,10 +5994,11 @@ function mpPChat(m) {
   log(`[Party] <b>${escHtml(n)}</b>: ${escHtml(t)}`, "party");
 }
 function renderInvite() {
-  const now = Date.now(); MP.invites = MP.invites.filter(i => i.exp > now); MP.treqs = MP.treqs.filter(i => i.exp > now); MP.ginvs = MP.ginvs.filter(i => i.exp > now); if (MP.dgInv && MP.dgInv.exp < now) MP.dgInv = null; if (MP.gfFound && MP.gfFound.exp < now) MP.gfFound = null; if (MP.lastRun && now - MP.lastRun.t > 1800000) MP.lastRun = null;
-  const b = $("pinvite"), i = MP.invites[0], g = MP.dgInv, tq = MP.trade ? null : MP.treqs[0], gi = MP.ginvs[0], gf = MP.gfFound, L = MP.lastRun;
+  const now = Date.now(); MP.invites = MP.invites.filter(i => i.exp > now); MP.treqs = MP.treqs.filter(i => i.exp > now); MP.dreqs = MP.dreqs.filter(i => i.exp > now); MP.ginvs = MP.ginvs.filter(i => i.exp > now); if (MP.dgInv && MP.dgInv.exp < now) MP.dgInv = null; if (MP.gfFound && MP.gfFound.exp < now) MP.gfFound = null; if (MP.lastRun && now - MP.lastRun.t > 1800000) MP.lastRun = null;
+  const b = $("pinvite"), i = MP.invites[0], g = MP.dgInv, tq = MP.trade ? null : MP.treqs[0], gi = MP.ginvs[0], gf = MP.gfFound, L = MP.lastRun, dq = MP.duel ? null : MP.dreqs[0];
   const rj = L && area === "world" && !fade && [...MP.peers.values()].some(r => r.dg === L.z) ? L : null;
-  if (!i && !g && !tq && !gi && !gf && !rj) { b.hidden = true; return; } b.hidden = false;
+  if (!i && !g && !tq && !gi && !gf && !rj && !dq) { b.hidden = true; return; } b.hidden = false;
+  if (!i && !g && dq) { b.innerHTML = `<span><b>${escHtml(dq.n)}</b> challenges you to a duel</span><button class="pb" data-da="accept" data-id="${escHtml(dq.from)}">Accept</button><button class="pb" data-da="decline" data-id="${escHtml(dq.from)}">Decline</button>`; return; }
   if (!i && !g && tq) { b.innerHTML = `<span><b>${escHtml(tq.n)}</b> wants to trade</span><button class="pb" data-ta="accept" data-id="${escHtml(tq.from)}">Accept</button><button class="pb" data-ta="decline" data-id="${escHtml(tq.from)}">Decline</button>`; return; }
   if (!i && !g && gi) { b.innerHTML = `<span><b>${escHtml(gi.n)}</b> invites you to <b>&lt;${escHtml(gi.gn)}&gt;</b></span><button class="pb" data-ga2="accept" data-id="${escHtml(gi.from)}">Join</button><button class="pb" data-ga2="decline" data-id="${escHtml(gi.from)}">Decline</button>`; return; }
   if (!i && !g && gf) { b.innerHTML = gf.lead ? `<span><b>Group found!</b> ${escHtml(DUNGEONS[gf.dg].name)} (${escHtml(DIFF[gf.diff].n)})</span><button class="pb" data-pa="gfenter">Enter with group</button><button class="pb" data-pa="gfno">Later</button>` : `<span><b>Group found!</b> Waiting for your leader to enter ${escHtml(DUNGEONS[gf.dg].name)}.</span><button class="pb" data-pa="gfno">Okay</button>`; return; }
@@ -5971,8 +6079,8 @@ function wireParty() {
   $("partyBtn").addEventListener("click", toggleParty);
   $("partyWin").addEventListener("click", e => { if (e.target.id === "pwClose") { closeParty(); return; } const b = e.target.closest("[data-pa]"); if (!b) return; if (b.dataset.pa === "trade") { mpTrade("req", { to: b.dataset.id }); return; } mpParty(b.dataset.pa, b.dataset.id); });
   wireTrade();
-  $("pinvite").addEventListener("click", e => { const gb = e.target.closest("[data-ga2]"); if (gb) { MP.room && MP.room.send({ t: "guild", op: gb.dataset.ga2, to: gb.dataset.id }); MP.ginvs = MP.ginvs.filter(i => i.from !== gb.dataset.id); renderInvite(); return; } const t = e.target.closest("[data-ta]"); if (t) { mpTrade(t.dataset.ta, { to: t.dataset.id }); MP.treqs = MP.treqs.filter(i => i.from !== t.dataset.id); renderInvite(); return; } const b = e.target.closest("[data-pa]"); if (!b) return; if (b.dataset.pa === "join") { joinPartyDungeon(); return; } if (b.dataset.pa === "dismiss") { MP.dgInv = null; renderInvite(); return; } if (b.dataset.pa === "rejoin") { rejoinRun(); return; } if (b.dataset.pa === "rjno") { MP.lastRun = null; renderInvite(); return; } if (b.dataset.pa === "gfno") { MP.gfFound = null; renderInvite(); return; } if (b.dataset.pa === "gfenter") { const f = MP.gfFound; if (!f) return; if (area !== "world" || fade) { log("Return to the open world first, then press Enter with group.", "quest"); return; } shrineDg = f.dg; shrineDiff = f.diff; shrineRole = f.role || defaultRole(player); MP.gfFound = null; renderInvite(); if (!MP.party || MP.party.leader !== MP.myId) { log("Only the party leader can start the run.", "quest"); return; } enterInstance("party"); return; } mpParty(b.dataset.pa, b.dataset.id); MP.invites = MP.invites.filter(i => i.from !== b.dataset.id); renderInvite(); });
-  setInterval(() => { if (MP.invites.length || MP.treqs.length || MP.gfFound || MP.dgInv || MP.ginvs.length || MP.lastRun) renderInvite(); if (!$("partyWin").hidden) renderParty(); }, 1500);
+  $("pinvite").addEventListener("click", e => { const gb = e.target.closest("[data-ga2]"); if (gb) { MP.room && MP.room.send({ t: "guild", op: gb.dataset.ga2, to: gb.dataset.id }); MP.ginvs = MP.ginvs.filter(i => i.from !== gb.dataset.id); renderInvite(); return; } const da = e.target.closest("[data-da]"); if (da) { mpDuel(da.dataset.da, { to: da.dataset.id }); MP.dreqs = MP.dreqs.filter(i => i.from !== da.dataset.id); renderInvite(); return; } const t = e.target.closest("[data-ta]"); if (t) { mpTrade(t.dataset.ta, { to: t.dataset.id }); MP.treqs = MP.treqs.filter(i => i.from !== t.dataset.id); renderInvite(); return; } const b = e.target.closest("[data-pa]"); if (!b) return; if (b.dataset.pa === "join") { joinPartyDungeon(); return; } if (b.dataset.pa === "dismiss") { MP.dgInv = null; renderInvite(); return; } if (b.dataset.pa === "rejoin") { rejoinRun(); return; } if (b.dataset.pa === "rjno") { MP.lastRun = null; renderInvite(); return; } if (b.dataset.pa === "gfno") { MP.gfFound = null; renderInvite(); return; } if (b.dataset.pa === "gfenter") { const f = MP.gfFound; if (!f) return; if (area !== "world" || fade) { log("Return to the open world first, then press Enter with group.", "quest"); return; } shrineDg = f.dg; shrineDiff = f.diff; shrineRole = f.role || defaultRole(player); MP.gfFound = null; renderInvite(); if (!MP.party || MP.party.leader !== MP.myId) { log("Only the party leader can start the run.", "quest"); return; } enterInstance("party"); return; } mpParty(b.dataset.pa, b.dataset.id); MP.invites = MP.invites.filter(i => i.from !== b.dataset.id); renderInvite(); });
+  setInterval(() => { if (MP.invites.length || MP.treqs.length || MP.dreqs.length || MP.gfFound || MP.dgInv || MP.ginvs.length || MP.lastRun) renderInvite(); if (!$("partyWin").hidden) renderParty(); }, 1500);
 }
 function openChat() { const c = $("chatIn"); if (!c || !running || paused) return; c.hidden = false; c.value = ""; for (const k in keys) keys[k] = false; c.focus(); }
 function closeChat() { const c = $("chatIn"); c.hidden = true; c.blur(); }
@@ -5985,6 +6093,8 @@ function sendChat() {
 }
 function drawRemote(o) {
   if (!o.look || !o.cls || o.dead) return;
+  if (o === pmTarget && !$("pmenu").hidden) { ctx.save(); ctx.strokeStyle = "rgba(255,225,150,.95)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 26, 13, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+  if (MP.duel && MP.duel.id === o.peer) { ctx.save(); ctx.strokeStyle = MP.duel.state === "live" ? "rgba(255,90,70,.95)" : "rgba(255,200,90,.9)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 28, 14, 0, 0, 7); ctx.stroke(); ctx.restore(); }
   if (o === healTarget) { ctx.save(); ctx.strokeStyle = "rgba(120,255,150,.9)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 24, 12, 0, 0, 7); ctx.stroke(); ctx.restore(); }
   drawBody(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: -1, flash: 0, dead: 0, scale: 1.05, t: o.t });
   nameplate(o.x, o.y - 82, `${inMyParty(o.peer) ? "★ " : ""}${o.name} · ${o.level}`, inMyParty(o.peer) ? "#ffe08a" : (CLS_COL[o.cls] || "#9fe08f"), null);
@@ -6009,7 +6119,7 @@ newAreaArrays(); MAP_W = INN_W; MAP_H = INN_H; buildInn(); fireList = props.filt
 AREAS.inn = snapshotArea({ doors: [{ ...toScreen(8.5, 9.9), label: "Leave the inn", to: "world", ti: 9.4, tj: 24.8 }] });
 useArea("world");
 $("tBtn").addEventListener("click", talkAction); $("tClose").addEventListener("click", closeTalk);
-wireParty(); wireGuild(); wireInv(); wireLoot(); wireArmory(); wireShrine(); wireVendor(); wireClear(); wirePause(); wireHearth(); $("helpBtn").addEventListener("click", toggleHelp); $("tlClose").addEventListener("click", closeTalents); $("tlReset").addEventListener("click", resetTalents); $("slotTal").addEventListener("click", toggleTalents);
+wireParty(); wireGuild(); wireInv(); wireLoot(); wirePeerMenu(); wireArmory(); wireShrine(); wireVendor(); wireClear(); wirePause(); wireHearth(); $("helpBtn").addEventListener("click", toggleHelp); $("tlClose").addEventListener("click", closeTalents); $("tlReset").addEventListener("click", resetTalents); $("slotTal").addEventListener("click", toggleTalents);
 $("tlTrees").addEventListener("click", e => { const b = e.target.closest(".node"); if (!b) return; const tr = TALENTS[player.cls][+b.dataset.t]; rankUp(tr, tr.nodes.find(n => n.id === b.dataset.id)); });
 $("tlTrees").addEventListener("mouseover", e => { const b = e.target.closest(".node"); if (!b) return; const tr = TALENTS[player.cls][+b.dataset.t]; showTip(tr, tr.nodes.find(n => n.id === b.dataset.id)); });
 $("tlTrees").addEventListener("focusin", e => { const b = e.target.closest(".node"); if (!b) return; const tr = TALENTS[player.cls][+b.dataset.t]; showTip(tr, tr.nodes.find(n => n.id === b.dataset.id)); });

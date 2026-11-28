@@ -49,7 +49,7 @@ function frame(opcode, payload) {
 }
 function send(c, obj) { if (c.open) { try { c.sock.write(frame(1, Buffer.from(JSON.stringify(obj)))); } catch (e) {} } }
 function closeClient(c, code) {
-  if (!c.open) return; c.open = false; c.gf = null; { const gk = c.gk; c.gk = null; if (gk) setImmediate(() => gPush(gk)); } { const rm = rooms.get(c.room); if (rm) { leaveParty(c, rm); endTrade(c, rm, "The other player left."); } }
+  if (!c.open) return; c.open = false; c.gf = null; { const gk = c.gk; c.gk = null; if (gk) setImmediate(() => gPush(gk)); } { const rm = rooms.get(c.room); if (rm) { leaveParty(c, rm); endTrade(c, rm, "The other player left."); endDuel(c, rm, null, (c.pres.n || "Your opponent") + " disconnected."); } }
   try { const b = Buffer.alloc(2); b.writeUInt16BE(code || 1000); c.sock.write(frame(8, b)); c.sock.end(); } catch (e) {}
   const room = rooms.get(c.room); if (room) { room.delete(c.id); for (const o of room.values()) send(o, { t: "left", id: c.id }); if (!room.size) { rooms.delete(c.room); sims.delete(c.room); } else elect(c.room); }
 }
@@ -64,7 +64,7 @@ server.on("upgrade", (req, sock) => {
   sock.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n");
   sock.setNoDelay(true);
   const n = nextId++; const c = { n, id: "p" + n, sock, room: name, open: true, pres: {}, buf: Buffer.alloc(0), frag: [], tokens: 150, alive: true, chatT: 0, party: null, inv: new Map(), host: null, gf: null, trade: null, treq: new Map(), gk: null, gm: null, gpk: null, ginv: new Map() };
-  room.set(c.id, c);
+  room.set(c.id, c); c.dreq = new Map(); c.duel = null; c.dw = null;
   send(c, { t: "hello", id: c.id, host: null, peers: [...room.values()].filter(o => o !== c && o.pres.a).map(o => ({ id: o.id, p: o.pres })) });
   sock.on("data", d => { c.buf = Buffer.concat([c.buf, d]); if (c.buf.length > MAX_MSG * 4) return closeClient(c, 1009); parse(c); });
   sock.on("close", () => closeClient(c)); sock.on("error", () => closeClient(c));
@@ -146,6 +146,39 @@ function tradeOp(c, room, m) {
       if (A) send(A, { t: "tdone", g: t.off[t.b].g, items: t.off[t.b].items }); if (B) send(B, { t: "tdone", g: t.off[t.a].g, items: t.off[t.a].items });
     } else tradeSend(room, t);
   } else if (op === "cancel") { endTrade(c, room, me + " cancelled the trade."); send(c, { t: "tend", why: "Trade cancelled." }); }
+}
+
+// ---------- inspecting another player's gear, and duels ----------
+function inspOp(c, room, m) {
+  const o = room.get(String(m.to)); if (!o || o === c || !o.open) return;
+  if (m.op === "q") send(o, { t: "insp", op: "q", from: c.id });
+  else if (m.op === "r" && m.d && typeof m.d === "object") { let j = ""; try { j = JSON.stringify(m.d); } catch (e) { return; } if (j.length > 7000) return; send(o, { t: "insp", op: "r", from: c.id, d: m.d }); }
+}
+function endDuel(c, room, win, why) {
+  const d = c.duel; if (!d) return; const a = room.get(d.a), b = room.get(d.b); if (a) a.duel = null; if (b) b.duel = null;
+  for (const o of [a, b]) if (o) send(o, { t: "dend", win: win || null, why: why || "" });
+}
+function duelOp(c, room, m) {
+  const op = m.op, me = c.pres.n || "Someone";
+  if (op === "req") {
+    const o = room.get(String(m.to)); if (!o || o === c || !o.open) return;
+    if (dom(c) !== "world" || dom(o) !== "world") return note(c, "Duels are fought in the open world.");
+    if (c.duel || o.duel) return note(c, c.duel ? "Finish your current duel first." : (o.pres.n || "That player") + " is already dueling.");
+    o.dreq.set(c.id, Date.now() + 60000); send(o, { t: "dreq", from: c.id, n: me }); note(c, "Duel challenge sent to " + (o.pres.n || "player") + ".");
+  } else if (op === "accept") {
+    const key = String(m.to), exp = c.dreq.get(key); c.dreq.delete(key); const o = room.get(key);
+    if (!exp || exp < Date.now() || !o || !o.open || c.duel || o.duel || dom(c) !== "world" || dom(o) !== "world") return note(c, "That duel challenge has expired.");
+    const d = { a: o.id, b: c.id, go: Date.now() + 3200 }; o.duel = d; c.duel = d;
+    send(o, { t: "dstart", with: c.id, n: c.pres.n || "Player", go: 3200 }); send(c, { t: "dstart", with: o.id, n: o.pres.n || "Player", go: 3200 });
+  } else if (op === "decline") {
+    const o = room.get(String(m.to)); c.dreq.delete(String(m.to)); if (o) note(o, me + " declined your duel.");
+  } else if (op === "hit") {
+    const d = c.duel; if (!d || Date.now() < d.go) return; const o = room.get(d.a === c.id ? d.b : d.a); if (!o) return;
+    const now = Date.now(); if (!c.dw || now - c.dw.t > 1000) c.dw = { t: now, s: 0 }; const a = num(m.a, 0, 1500); c.dw.s += a; if (c.dw.s > 2500) return;
+    send(o, { t: "dhit", a });
+  } else if (op === "lose") {
+    const d = c.duel; if (d && Date.now() >= d.go - 500) endDuel(c, room, d.a === c.id ? d.b : d.a);
+  } else if (op === "cancel") endDuel(c, room, null, me + " left the duel.");
 }
 
 // ---------- group finder (queue for a dungeon; players are matched into a party) ----------
@@ -313,6 +346,8 @@ function handle(c, text) {
   const room = rooms.get(c.room); if (!room) return;
   if (m.t === "party") { partyOp(c, room, m); return; }
   if (m.t === "trade") { tradeOp(c, room, m); return; }
+  if (m.t === "insp") { inspOp(c, room, m); return; }
+  if (m.t === "duel") { duelOp(c, room, m); return; }
   if (m.t === "gf") { gfOp(c, room, m); return; }
   if (m.t === "guild") { gOp(c, room, m); return; }
   if (m.t === "pres" && m.p && typeof m.p === "object") {
@@ -320,6 +355,7 @@ function handle(c, text) {
     const before = c.pres.a + "|" + c.pres.z + "|" + c.pres.o;
     for (const k in clean) { if (clean[k] === null) delete c.pres[k]; else c.pres[k] = clean[k]; }
     for (const o of room.values()) if (o !== c) send(o, { t: "pres", id: c.id, p: c.pres });
+    if (c.duel && dom(c) !== "world") endDuel(c, room, null, (c.pres.n || "Your opponent") + " left the area.");
     if (c.gm) gSync(c);
     if (before !== c.pres.a + "|" + c.pres.z + "|" + c.pres.o) elect(c.room);
   } else if (m.t === "ev" && m.topic === "chat" && m.d && typeof m.d === "object") {
