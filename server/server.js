@@ -2,6 +2,8 @@
 // It does not run the game. It only passes players' positions and chat messages between browsers.
 const http = require("http");
 const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
 
 const PORT = process.env.PORT || 8787;
 const MAX_PER_ROOM = 100;
@@ -28,7 +30,7 @@ function frame(opcode, payload) {
 }
 function send(c, obj) { if (c.open) { try { c.sock.write(frame(1, Buffer.from(JSON.stringify(obj)))); } catch (e) {} } }
 function closeClient(c, code) {
-  if (!c.open) return; c.open = false; c.gf = null; { const rm = rooms.get(c.room); if (rm) { leaveParty(c, rm); endTrade(c, rm, "The other player left."); } }
+  if (!c.open) return; c.open = false; c.gf = null; { const gk = c.gk; c.gk = null; if (gk) setImmediate(() => gPush(gk)); } { const rm = rooms.get(c.room); if (rm) { leaveParty(c, rm); endTrade(c, rm, "The other player left."); } }
   try { const b = Buffer.alloc(2); b.writeUInt16BE(code || 1000); c.sock.write(frame(8, b)); c.sock.end(); } catch (e) {}
   const room = rooms.get(c.room); if (room) { room.delete(c.id); for (const o of room.values()) send(o, { t: "left", id: c.id }); if (!room.size) rooms.delete(c.room); else elect(c.room); }
 }
@@ -42,7 +44,7 @@ server.on("upgrade", (req, sock) => {
   const accept = crypto.createHash("sha1").update(key + GUID).digest("base64");
   sock.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n");
   sock.setNoDelay(true);
-  const n = nextId++; const c = { n, id: "p" + n, sock, room: name, open: true, pres: {}, buf: Buffer.alloc(0), frag: [], tokens: 150, alive: true, chatT: 0, party: null, inv: new Map(), host: null, gf: null, trade: null, treq: new Map() };
+  const n = nextId++; const c = { n, id: "p" + n, sock, room: name, open: true, pres: {}, buf: Buffer.alloc(0), frag: [], tokens: 150, alive: true, chatT: 0, party: null, inv: new Map(), host: null, gf: null, trade: null, treq: new Map(), gk: null, gm: null, gpk: null, ginv: new Map() };
   room.set(c.id, c);
   send(c, { t: "hello", id: c.id, host: null, peers: [...room.values()].filter(o => o !== c && o.pres.a).map(o => ({ id: o.id, p: o.pres })) });
   sock.on("data", d => { c.buf = Buffer.concat([c.buf, d]); if (c.buf.length > MAX_MSG * 4) return closeClient(c, 1009); parse(c); });
@@ -158,6 +160,75 @@ function gfTick() {
   }
 }
 setInterval(gfTick, 2000);
+
+// ---------- guilds (ranks, roster, message of the day, guild chat) ----------
+// A guild is kept in memory and saved to guilds.json. Members are recognised by a private key their browser stores with the character.
+const GFILE = process.env.GUILD_FILE || path.join(__dirname, "guilds.json");
+const guilds = new Map(); // lowercase name -> { name, motd, nextMid, members: Map(pk -> { mid, n, c, l, r }) }
+try { for (const g of JSON.parse(fs.readFileSync(GFILE, "utf8"))) guilds.set(g.name.toLowerCase(), { name: g.name, motd: g.motd || "", nextMid: g.nextMid || 1, members: new Map(g.members.map(m => [m.pk, { mid: m.mid, n: m.n, c: m.c, l: m.l, r: m.r }])) }); } catch (e) {}
+function gSave() {
+  clearTimeout(gSave.t); gSave.t = setTimeout(() => { try { fs.writeFileSync(GFILE + ".tmp", JSON.stringify([...guilds.values()].map(g => ({ name: g.name, motd: g.motd, nextMid: g.nextMid, members: [...g.members].map(([pk, m]) => Object.assign({ pk }, m)) })))); fs.renameSync(GFILE + ".tmp", GFILE); } catch (e) {} }, 1500);
+}
+const gName = v => str(v, 24).replace(/[^A-Za-z0-9 '\-]/g, "").replace(/\s+/g, " ").trim().slice(0, 20);
+const G_RANKS = ["Guild Master", "Officer", "Member", "Initiate"];
+function gOnline(key) { const out = []; for (const room of rooms.values()) for (const o of room.values()) if (o.open && o.gk === key && o.gm) out.push(o); return out; }
+function gPush(key) {
+  const g = guilds.get(key); if (!g) return; const on = gOnline(key), onm = new Set(on.map(o => o.gm.mid));
+  const roster = [...g.members.values()].map(m => ({ m: m.mid, n: m.n, c: m.c, l: m.l, r: m.r, on: onm.has(m.mid) ? 1 : 0 }));
+  for (const o of on) send(o, { t: "guild", g: { name: g.name, motd: g.motd, me: o.gm.mid, rank: o.gm.r, roster } });
+}
+function gTag(c, name) { if (name) c.pres.gd = name; else delete c.pres.gd; const room = rooms.get(c.room); if (room) for (const o of room.values()) if (o !== c) send(o, { t: "pres", id: c.id, p: c.pres }); }
+function gSync(c) { if (!c.gm) return; if (c.pres.n) c.gm.n = str(c.pres.n, 16); if (c.pres.c) c.gm.c = str(c.pres.c, 12); if (c.pres.l) c.gm.l = c.pres.l | 0; }
+function gBind(c, key) { const g = guilds.get(key); c.gk = key; c.gm = g.members.get(c.gpk); gSync(c); gTag(c, g.name); gPush(key); gSave(); }
+function gUnbind(c, kicked) { c.gk = null; c.gm = null; gTag(c, null); send(c, { t: "guild", g: null, kicked: kicked ? 1 : 0 }); }
+function gNote(key, m) { for (const o of gOnline(key)) note(o, m); }
+function gOp(c, room, m) {
+  const op = m.op, me = c.pres.n || "Someone";
+  if (op === "hello") {
+    const pk = str(m.pk, 40); if (pk.length < 8) return; c.gpk = pk; const gn = gName(m.gn); if (!gn || c.gk) return;
+    const rk = Math.max(0, Math.min(3, m.rk | 0)), key = gn.toLowerCase(); let g = guilds.get(key);
+    if (!g) { g = { name: gn, motd: "", nextMid: 2, members: new Map() }; g.members.set(pk, { mid: 1, n: me, c: c.pres.c || "", l: c.pres.l || 1, r: rk }); guilds.set(key, g); gBind(c, key); }
+    else if (g.members.has(pk)) gBind(c, key);
+    else if (rk === 0 && ![...g.members.values()].some(x => x.r === 0)) { g.members.set(pk, { mid: g.nextMid++, n: me, c: c.pres.c || "", l: c.pres.l || 1, r: 0 }); gBind(c, key); }
+    else send(c, { t: "guild", g: null, kicked: 1 });
+    return;
+  }
+  if (op === "create") {
+    if (c.gk || !c.gpk) return note(c, c.gk ? "You are already in a guild." : "Try again in a moment."); const gn = gName(m.name), key = gn.toLowerCase();
+    if (gn.length < 3) return note(c, "A guild name needs at least 3 letters."); if (guilds.has(key)) return note(c, "That guild name is taken.");
+    const g = { name: gn, motd: "", nextMid: 2, members: new Map() }; g.members.set(c.gpk, { mid: 1, n: me, c: c.pres.c || "", l: c.pres.l || 1, r: 0 }); guilds.set(key, g);
+    send(c, { t: "gcreated" }); gBind(c, key); note(c, "You founded <" + gn + ">."); return;
+  }
+  if (op === "accept" || op === "decline") {
+    const key = String(m.to), inv = c.ginv.get(key); c.ginv.delete(key); if (op === "decline") return;
+    const g = inv && inv.exp > Date.now() ? guilds.get(inv.gk) : null; if (!g || c.gk || !c.gpk) return note(c, "That guild invite has expired.");
+    if (g.members.size >= 100) return note(c, "That guild is full.");
+    g.members.set(c.gpk, { mid: g.nextMid++, n: me, c: c.pres.c || "", l: c.pres.l || 1, r: 3 }); gBind(c, inv.gk); gNote(inv.gk, me + " joined the guild."); return;
+  }
+  if (op === "sync") { if (c.gk) { gSync(c); gPush(c.gk); } return; }
+  const g = c.gk ? guilds.get(c.gk) : null; if (!g || !c.gm) return; const my = c.gm.r; gSync(c);
+  const find = mid => { for (const [pk, x] of g.members) if (x.mid === (m.mid | 0)) return [pk, x]; return null; };
+  const online = x => gOnline(c.gk).find(o => o.gm === x);
+  if (op === "invite") {
+    if (my > 1) return note(c, "Only officers can invite."); const o = room.get(String(m.to)); if (!o || o === c || !o.open) return;
+    if (o.gk) return note(c, (o.pres.n || "That player") + " is already in a guild."); if (g.members.size >= 100) return note(c, "Your guild is full.");
+    o.ginv.set(c.id, { gk: c.gk, exp: Date.now() + 60000 }); send(o, { t: "ginv", from: c.id, n: me, gn: g.name }); note(c, "Guild invite sent to " + (o.pres.n || "player") + ".");
+  } else if (op === "leave") {
+    if (my === 0 && g.members.size > 1) return note(c, "Make another member Guild Master first, or disband the guild.");
+    const key = c.gk; g.members.delete(c.gpk); gUnbind(c, false); if (!g.members.size) { guilds.delete(key); gSave(); } else { gNote(key, me + " left the guild."); gPush(key); gSave(); }
+  } else if (op === "kick") {
+    const f = find(); if (!f || my > 1 || f[1].r <= my) return; const o = online(f[1]); g.members.delete(f[0]); if (o) { gUnbind(o, true); note(o, "You were removed from the guild."); } gNote(c.gk, f[1].n + " was removed from the guild."); gPush(c.gk); gSave();
+  } else if (op === "promote" || op === "demote") {
+    const f = find(); if (!f || my > 1 || f[1].r <= my) return; const nr = op === "promote" ? f[1].r - 1 : f[1].r + 1; if (nr <= my || nr > 3) return;
+    f[1].r = nr; gNote(c.gk, f[1].n + " is now " + G_RANKS[nr] + "."); gPush(c.gk); gSave();
+  } else if (op === "gm") {
+    const f = find(); if (!f || my !== 0 || f[1] === c.gm) return; f[1].r = 0; c.gm.r = 1; gNote(c.gk, f[1].n + " is the new Guild Master."); gPush(c.gk); gSave();
+  } else if (op === "motd") {
+    if (my > 1) return; g.motd = str(m.t, 120); gNote(c.gk, "Guild message of the day: " + g.motd); gPush(c.gk); gSave();
+  } else if (op === "disband") {
+    if (my !== 0) return; const key = c.gk; for (const o of gOnline(key)) { gUnbind(o, true); note(o, "The guild has been disbanded."); } guilds.delete(key); gSave();
+  }
+}
 // The domain a player is in: the open world, or one party's dungeon run (dungeons you enter alone have no host).
 const dom = c => c.pres.a === "world" ? "world" : (c.pres.a === "dg" && c.pres.z ? "dg:" + c.pres.z : null);
 // The host of a domain is the run's owner if present, otherwise the lowest-numbered player there. If they leave, the next takes over.
@@ -215,11 +286,13 @@ function handle(c, text) {
   if (m.t === "party") { partyOp(c, room, m); return; }
   if (m.t === "trade") { tradeOp(c, room, m); return; }
   if (m.t === "gf") { gfOp(c, room, m); return; }
+  if (m.t === "guild") { gOp(c, room, m); return; }
   if (m.t === "pres" && m.p && typeof m.p === "object") {
     const clean = cleanPresence(m.p);
     const before = c.pres.a + "|" + c.pres.z + "|" + c.pres.o;
     for (const k in clean) { if (clean[k] === null) delete c.pres[k]; else c.pres[k] = clean[k]; }
     for (const o of room.values()) if (o !== c) send(o, { t: "pres", id: c.id, p: c.pres });
+    if (c.gm) gSync(c);
     if (before !== c.pres.a + "|" + c.pres.z + "|" + c.pres.o) elect(c.room);
   } else if (m.t === "ev" && m.topic === "chat" && m.d && typeof m.d === "object") {
     const now = Date.now(); if (now - c.chatT < 400) return; c.chatT = now;
@@ -232,6 +305,10 @@ function handle(c, text) {
       const t = str(m.d.t, 120).trim(); if (!t) return;
       for (const id of p.members) { const o = room.get(id); if (o) send(o, { t: "ev", id: c.id, topic: "pchat", d: { n: str(m.d.n, 16), t } }); }
       return;
+    }
+    if (m.topic === "gchat") {
+      const now = Date.now(); if (!c.gk || now - c.chatT < 400) return; c.chatT = now; const t = str(m.d.t, 120).trim(); if (!t) return;
+      for (const o of gOnline(c.gk)) send(o, { t: "ev", id: c.id, topic: "gchat", d: { n: str(m.d.n, 16), t } }); return;
     }
     const isHost = !!c.host && c.host === c.id, d = dom(c);
     if ((m.topic === "es" || m.topic === "ed" || m.topic === "kill" || m.topic === "bfx") && isHost) { for (const o of room.values()) if (o !== c && dom(o) === d) send(o, { t: "ev", id: c.id, topic: m.topic, d: m.d }); }
