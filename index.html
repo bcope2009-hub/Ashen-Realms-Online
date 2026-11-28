@@ -2215,7 +2215,8 @@ function gearLook(p) {
 }
 const KILL_XP = 0.5;
 const MAX_LEVEL = 50, POTION_HEAL = 0.4, ABILITY_CD = 8;
-const xpForLevel = l => Math.floor(40 * 1.35 * Math.pow(l, 1.5));
+// levels 1-9 need 80% more XP than the base curve; the bonus fades out to nothing by level 18
+const xpForLevel = l => Math.floor(40 * 1.35 * Math.pow(l, 1.5) * (l <= 9 ? 1.8 : l >= 18 ? 1 : 1.8 - .8 * (l - 9) / 9));
 
 // Captain Maren's quest chain (Act I). "kill" counts enemies of a type; "item" counts brands dropped by cultists.
 const QUESTS = [
