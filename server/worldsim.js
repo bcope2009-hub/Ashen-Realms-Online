@@ -1,0 +1,99 @@
+// Server-side open-world monsters. The server runs every monster in the open world (spawning, wandering, chasing,
+// attacking, dying, respawning) and tells all players the same thing, so it no longer depends on one player's browser.
+// It speaks the same messages the old "host" player used (ed / es / kill / hit), so the game client barely changes.
+// Map walls, spawn points and monster stats live in worlddata.json (made by tools/extract-world.js from the game).
+const DATA = require("./worlddata.json");
+const HW = 64, HH = 32, MAP_W = DATA.W, MAP_H = DATA.H;
+const toScreen = (i, j) => ({ x: (i - j) * HW, y: (i + j) * HH });
+const toTile = (x, y) => { const a = x / HW, b = y / HH; return { i: (a + b) / 2, j: (b - a) / 2 }; };
+const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, (by - ay) * 2);
+const rr = (a, b) => a + Math.random() * (b - a), ri = (a, b) => Math.floor(rr(a, b + 1));
+function stepv(dx, dy, amt) { const mx = dx, my = dy * 2, l = Math.hypot(mx, my); if (l < 1e-4) return { x: 0, y: 0 }; return { x: mx / l * amt, y: my / l * amt / 2 }; }
+function clampToMap(p) { const t = toTile(p.x, p.y); t.i = Math.max(1.2, Math.min(MAP_W - 1.2, t.i)); t.j = Math.max(1.2, Math.min(MAP_H - 1.2, t.j)); const s = toScreen(t.i, t.j); p.x = s.x; p.y = s.y; }
+const safeAt = (x, y) => { const t = toTile(x, y); return t.i < 12.6 || (t.i >= 73.5 && t.i <= 87.5 && t.j >= 10.5 && t.j <= 21.5) || (t.i >= DATA.FROST_I0 + 1 && DATA.FROST_HUBS.some(h => Math.hypot(t.i - h.i, t.j - h.j) < h.safe)); };
+
+// props the monsters cannot walk through, bucketed by tile
+const blockers = new Map();
+for (const [x, y, r] of DATA.bl) { const t = toTile(x, y), k = Math.floor(t.i) + "," + Math.floor(t.j); let l = blockers.get(k); if (!l) blockers.set(k, l = []); l.push({ x, y, r }); }
+function resolve(e) {
+  const t = toTile(e.x, e.y), ti = Math.floor(t.i), tj = Math.floor(t.j);
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = blockers.get((ti + a) + "," + (tj + b)); if (!l) continue;
+    for (const o of l) { const d = dist(e.x, e.y, o.x, o.y), m = o.r + e.radius * .8; if (d < m && d > .01) { const p = stepv(e.x - o.x, e.y - o.y, m - d); e.x += p.x; e.y += p.y; } } }
+  clampToMap(e);
+}
+
+function create(host) {
+  // host: { players(): [{id,x,y,dead}], sendTo(id,topic,data), sendAll(topic,data) }
+  const enemies = new Map(); let nid = 1; const timers = [];
+  function make(gi) {
+    const g = DATA.sp[gi], d = DATA.types[g.type], lvl = ri(g.lv[0], g.lv[1]), a = rr(0, 7), dd = rr(0, g.r);
+    const h = toScreen(g.tile[0] + Math.cos(a) * dd, g.tile[1] + Math.sin(a) * dd), gr = 1 + .25 * (lvl - 1), hp = d.hp * gr * 1.7875;
+    const e = { id: "s" + (nid++), gi, g, type: g.type, d, level: lvl, maxHp: hp, hp, damage: d.damage * (1 + .15 * (lvl - 1)), speed: d.speed, radius: d.radius, boss: d.boss, aggro: d.aggro, leash: 620,
+      home: { x: h.x, y: h.y }, x: h.x, y: h.y, state: "idle", wx: h.x, wy: h.y, wt: rr(0, 3), fx: Math.random() < .5 ? -1 : 1, atkT: -1, atkTimer: 0, dead: 0, slam: 6, tele: 0, vic: null };
+    enemies.set(e.id, e); return e;
+  }
+  DATA.sp.forEach((g, gi) => { for (let k = 0; k < g.n; k++) make(gi); });
+  const row = e => [e.id, e.gi, e.type, e.level, Math.round(e.x), Math.round(e.y), Math.round(e.maxHp)];
+  // send every living monster to one player (or, with no id, to everyone), in chunks
+  function sendDefs(id) {
+    const rows = [...enemies.values()].filter(e => !e.dead).map(row);
+    for (let i = 0; i < Math.max(1, rows.length); i += 60) { const d = { dm: "world", r: i === 0 ? 1 : 0, last: i + 60 >= rows.length ? 1 : 0, e: rows.slice(i, i + 60) }; if (id) host.sendTo(id, "ed", d); else host.sendAll("ed", d); }
+  }
+  function kill(e) {
+    e.dead = .001; e.hp = 0; host.sendAll("kill", { dm: "world", id: e.id });
+    if (e.g.respawn) timers.push({ t: e.g.respawn, fn: () => { const n = make(e.gi); host.sendAll("ed", { dm: "world", r: 0, last: 0, e: [row(n)] }); } });
+  }
+  function hurtPlayer(e, v, a, p) { host.sendTo(v.id, "hit", { to: v.id, a: Math.round(a), p: p ? Math.round(p * 10) / 10 : 0 }); }
+  function pick(e, pl) {
+    let best = null, bd = 1e9;
+    for (const v of pl) { let d = dist(e.x, e.y, v.x, v.y); if (v.id === e.vic) d *= .75; if (d < bd) { bd = d; best = v; } }
+    e.vic = best ? best.id : null; return best;
+  }
+  function think(e, dt, all) {
+    e.atkTimer -= dt; if (e.atkT >= 0) { e.atkT += dt / .3; if (e.atkT >= 1) e.atkT = -1; }
+    const pl = all.filter(v => !safeAt(v.x, v.y)), p = pick(e, pl), ok = !!p, d = ok ? dist(e.x, e.y, p.x, p.y) : 1e9;
+    const moveTo = (tx, ty, spd) => { const dd = dist(e.x, e.y, tx, ty); if (dd < 2) return; const s = stepv(tx - e.x, ty - e.y, Math.min(dd, spd * dt)); e.x += s.x; e.y += s.y; e.fx = s.x >= 0 ? 1 : -1; };
+    if (e.state === "idle") {
+      e.wt -= dt; if (e.wt <= 0) { const t = toTile(e.home.x, e.home.y), s = toScreen(t.i + rr(-1.2, 1.2), t.j + rr(-1.2, 1.2)); e.wx = s.x; e.wy = s.y; e.wt = rr(2, 5); }
+      moveTo(e.wx, e.wy, e.speed * .35); resolve(e);
+      if (ok && d < e.aggro) e.state = "chase";
+    } else if (e.state === "chase") {
+      if (!ok || dist(e.x, e.y, e.home.x, e.home.y) > e.leash) { e.state = "return"; e.tele = 0; return; }
+      if (e.boss && e.tele > 0) { e.tele -= dt; if (e.tele <= 0) { for (const v of pl) if (dist(e.x, e.y, v.x, v.y) < 140 + 16) hurtPlayer(e, v, e.damage * 2, 0); e.slam = 7; } return; }
+      if (e.boss) { e.slam -= dt; if (e.slam <= 0) { e.tele = 1; e.atkT = -1; return; } }
+      const reach = e.radius + 16 + 16;
+      if (d > reach) { moveTo(p.x, p.y, e.speed); resolve(e); }
+      else { e.fx = p.x >= e.x ? 1 : -1;
+        if (e.atkTimer <= 0) { e.atkTimer = 1.2; e.atkT = 0; const vid = p.id; timers.push({ t: .12, fn: () => { if (e.dead) return; const v = host.players().find(q => q.id === vid); if (v && !safeAt(v.x, v.y) && dist(e.x, e.y, v.x, v.y) < reach + 20) hurtPlayer(e, v, e.damage * rr(.85, 1.15), e.d.poison ? Math.max(1, e.damage * .2) : 0); } }); } }
+    } else if (e.state === "return") {
+      moveTo(e.home.x, e.home.y, e.speed * 1.4); e.hp = Math.min(e.maxHp, e.hp + e.maxHp * .5 * dt);
+      if (dist(e.x, e.y, e.home.x, e.home.y) < 10) { e.state = "idle"; e.hp = e.maxHp; }
+    }
+  }
+  let acc = 0, fullT = 8;
+  function tick(dt) {
+    const all = host.players(); if (!all.length) return;
+    for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= dt; if (timers[i].t <= 0) { const f = timers[i].fn; timers.splice(i, 1); try { f(); } catch (e) {} } }
+    for (const [id, e] of enemies) { if (e.dead) { e.dead += dt * .8; if (e.dead > 30) enemies.delete(id); continue; } think(e, dt, all); }
+    acc += dt; fullT -= dt; if (fullT <= 0) { fullT = 8; for (const v of all) sendDefs(v.id); }
+    if (acc < .12) return; acc = 0;
+    for (const v of all) {
+      const rows = [];
+      for (const e of enemies.values()) { if (e.dead) continue; if (dist(e.x, e.y, v.x, v.y) > 1800) continue;
+        rows.push([e.id, Math.round(e.x), Math.round(e.y), Math.round(e.hp), (e.state === "chase" ? 2 : 0) | (e.atkT >= 0 && e.atkT < .3 ? 4 : 0) | (e.state === "return" ? 8 : 0) | (e.tele > 0 ? 16 : 0), e.fx >= 0 ? 1 : -1]); }
+      for (let i = 0; i < rows.length && i < 270; i += 90) host.sendTo(v.id, "es", { dm: "world", s: rows.slice(i, i + 90) });
+    }
+  }
+  // damage reported by a player's game: checked for distance and size before it is applied
+  function damage(playerId, list) {
+    const v = host.players().find(q => q.id === playerId); if (!v || !Array.isArray(list)) return;
+    for (const a of list.slice(0, 40)) {
+      if (!Array.isArray(a)) continue; const e = enemies.get(String(a[0])); if (!e || e.dead || e.state === "return") continue;
+      if (dist(e.x, e.y, v.x, v.y) > 2600) continue;
+      const amt = Math.max(0, Math.min(5000, +a[1] || 0)); if (!amt) continue;
+      e.hp -= amt; e.state = "chase"; e.vic = playerId; if (e.hp <= 0) kill(e);
+    }
+  }
+  return { tick, damage, sendDefs, count: () => enemies.size };
+}
+module.exports = { create, toScreen };

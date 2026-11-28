@@ -15,6 +15,23 @@ const parties = new Map(); let nextParty = 1;
 let nextId = 1;
 
 const { handleApi } = require("./accounts");
+// The server runs the open-world monsters itself (set WORLD_SIM=0 to go back to a player acting as host).
+const WORLD_SIM = process.env.WORLD_SIM !== "0";
+const worldsim = require("./worldsim");
+const sims = new Map(); // room name -> world simulation
+function simFor(name) {
+  let s = sims.get(name); if (s) return s;
+  const R = () => rooms.get(name) || new Map(), inWorld = () => [...R().values()].filter(c => c.open && c.pres.a === "world");
+  const out = (c, topic, d) => send(c, { t: "ev", id: "srv", topic, d });
+  s = worldsim.create({
+    players: () => inWorld().filter(c => isFinite(+c.pres.i) && isFinite(+c.pres.j)).map(c => { const p = worldsim.toScreen(+c.pres.i, +c.pres.j); return { id: c.id, x: p.x, y: p.y, dead: !!c.pres.d }; }).filter(v => !v.dead),
+    sendTo: (id, topic, d) => { const c = R().get(id); if (c) out(c, topic, d); },
+    sendAll: (topic, d) => { for (const c of inWorld()) out(c, topic, d); }
+  });
+  sims.set(name, s); return s;
+}
+let lastSim = Date.now();
+setInterval(() => { const now = Date.now(), dt = Math.min(.25, (now - lastSim) / 1000); lastSim = now; for (const [name, s] of sims) { if (!rooms.has(name)) { sims.delete(name); continue; } try { s.tick(dt); } catch (e) { console.error("world sim", e); } } }, 50);
 const server = http.createServer((req, res) => {
   if (handleApi(req, res)) return;
   res.writeHead(200, { "content-type": "text/plain", "access-control-allow-origin": "*" });
@@ -34,7 +51,7 @@ function send(c, obj) { if (c.open) { try { c.sock.write(frame(1, Buffer.from(JS
 function closeClient(c, code) {
   if (!c.open) return; c.open = false; c.gf = null; { const gk = c.gk; c.gk = null; if (gk) setImmediate(() => gPush(gk)); } { const rm = rooms.get(c.room); if (rm) { leaveParty(c, rm); endTrade(c, rm, "The other player left."); } }
   try { const b = Buffer.alloc(2); b.writeUInt16BE(code || 1000); c.sock.write(frame(8, b)); c.sock.end(); } catch (e) {}
-  const room = rooms.get(c.room); if (room) { room.delete(c.id); for (const o of room.values()) send(o, { t: "left", id: c.id }); if (!room.size) rooms.delete(c.room); else elect(c.room); }
+  const room = rooms.get(c.room); if (room) { room.delete(c.id); for (const o of room.values()) send(o, { t: "left", id: c.id }); if (!room.size) { rooms.delete(c.room); sims.delete(c.room); } else elect(c.room); }
 }
 
 server.on("upgrade", (req, sock) => {
@@ -239,7 +256,7 @@ function elect(name) {
   const room = rooms.get(name); if (!room) return;
   const best = new Map();
   for (const c of room.values()) { if (!c.open) continue; const d = dom(c); if (!d) continue; const b = best.get(d); const better = !b || (c.pres.o === 1 && b.pres.o !== 1) || ((c.pres.o === 1) === (b.pres.o === 1) && c.n < b.n); if (better) best.set(d, c); }
-  for (const c of room.values()) { const d = c.open ? dom(c) : null, h = d ? best.get(d).id : null; if (c.host !== h) { c.host = h; send(c, { t: "host", id: h }); } }
+  for (const c of room.values()) { const d = c.open ? dom(c) : null, h = d === "world" && WORLD_SIM ? "srv" : d ? best.get(d).id : null; if (c.host !== h) { c.host = h; send(c, { t: "host", id: h }); if (h === "srv") simFor(name).sendDefs(c.id); } }
 }
 function parse(c) {
   for (;;) {
@@ -325,6 +342,7 @@ function handle(c, text) {
     if ((m.topic === "es" || m.topic === "ed" || m.topic === "kill" || m.topic === "bfx") && isHost) { for (const o of room.values()) if (o !== c && dom(o) === d) send(o, { t: "ev", id: c.id, topic: m.topic, d: m.d }); }
     else if (m.topic === "fx" && d && JSON.stringify(m.d).length < 3500) { for (const o of room.values()) if (o !== c && dom(o) === d) send(o, { t: "ev", id: c.id, topic: "fx", d: m.d }); }
     else if (m.topic === "heal" && d && typeof m.d.to === "string" && JSON.stringify(m.d).length < 200) { const o = room.get(String(m.d.to)); if (o && o !== c && dom(o) === d) send(o, { t: "ev", id: c.id, topic: "heal", d: { to: String(m.d.to), k: str(m.d.k, 2), a: num(m.d.a, 0, 1), u: num(m.d.u, 0, 12) } }); }
+    else if (m.topic === "dmg" && c.host === "srv") { if (d === "world" && m.d && Array.isArray(m.d.e)) simFor(c.room).damage(c.id, m.d.e); }
     else if (m.topic === "dmg" && c.host && !isHost) { const h = room.get(c.host); if (h) send(h, { t: "ev", id: c.id, topic: "dmg", d: m.d }); }
     else if (m.topic === "hit" && isHost) { const o = room.get(String(m.d.to)); if (o && dom(o) === d) send(o, { t: "ev", id: c.id, topic: "hit", d: m.d }); }
   }
