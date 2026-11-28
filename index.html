@@ -456,6 +456,64 @@ body.touch #touchnote { display: none; }
 #slotTal.ready .gl { color: #ffd36b; filter: drop-shadow(0 0 5px #e8702a); }
 body.touch .mbtn .gl { width: 20px; height: 20px; color: #e8d6b0; }
 body.touch #helpBtn { display: none; }
+
+/* ---------------- Mobile HUD: Rail and Arc ---------------- */
+body.touch { --sr: max(8px, env(safe-area-inset-right, 0px)); --sl: max(10px, env(safe-area-inset-left, 0px)); --sb: env(safe-area-inset-bottom, 0px); }
+body.touch #pf { top: 8px; left: var(--sl); width: 176px; padding: 0; background: none; border: 0; box-shadow: none; gap: 8px; }
+body.touch #pf .port, body.touch #pf canvas.pc { width: 40px; height: 40px; }
+body.touch #pf canvas.pc { border: 2px solid #9fc4ff; }
+body.touch #pf .lvlb { min-width: 18px; height: 18px; font-size: 10px; right: -5px; bottom: -3px; border-width: 1px; background: rgba(14,10,8,.85); }
+body.touch #pf .nm { font-size: 15px; color: #f3d9b0; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+body.touch #pf .sub { font-size: 9px; text-shadow: 0 1px 2px #000; }
+body.touch #pf .bar.hp { height: 11px; border-radius: 6px; border: 0; background: rgba(0,0,0,.6); }
+body.touch #pf .bar.hp span { font-size: 9px; }
+body.touch #tf { top: 40px; left: 50%; transform: translateX(-50%); width: 210px; padding: 6px 10px; display: block; background: rgba(14,10,8,.7); border: 1px solid rgba(224,85,74,.45); border-radius: 10px; box-shadow: none; }
+body.touch #tf .port { display: none; }
+body.touch #tf .body { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: baseline; }
+body.touch #tf .bar { grid-column: 1 / -1; height: 9px; border: 0; border-radius: 5px; background: rgba(0,0,0,.6); }
+body.touch #tf .bar span { font-size: 8px; }
+body.touch #tf .nm { font-size: 13px; text-align: left; } body.touch #tf .sub { font-size: 9px; text-align: right; }
+body.touch #zone { top: 4px; } body.touch #zone .title { font-size: 17px; } body.touch #zone .sub { font-size: 9px; }
+body.touch #rcol { width: 124px; top: 8px; right: var(--sr); gap: 0; }
+body.touch #mapbox { padding: 3px; background: rgba(14,10,8,.65); border: 1px solid rgba(236,226,208,.18); border-radius: 12px; }
+body.touch #mapbox .mm-head, body.touch #mapbox .mm-foot { display: none; }
+body.touch #minimap { border-radius: 9px; }
+body.touch #tracker { position: fixed; left: var(--sl); top: 56px; width: 150px; max-height: none; padding: 0; background: none; border: 0; box-shadow: none; text-shadow: 0 1px 4px #000, 0 0 8px #000; }
+body.touch #tracker .t { font-family: var(--body); font-size: 12px; font-weight: 500; } body.touch #tracker .o { font-size: 10px; color: #cbbfae; } body.touch #tracker .k { font-size: 8px; }
+body.touch #chill { top: 100px; left: var(--sl); right: auto; width: 150px; background: rgba(14,10,8,.65); border-radius: 8px; }
+body.touch #micro { left: auto; right: var(--sr); top: 90px; bottom: auto; display: block; }
+body.touch #micro .mrow { flex-direction: column; gap: 4px; }
+body.touch .mbtn { width: 38px; height: 38px; border: 1px solid rgba(236,226,208,.22); border-radius: 10px; background: rgba(14,10,8,.72); }
+body.touch:not(.moreopen) #partyBtn, body.touch:not(.moreopen) #guildBtn, body.touch:not(.moreopen) #hsBtn { display: none; }
+body.touch.moreopen #partyBtn { position: fixed; right: calc(var(--sr) + 46px); top: 90px; }
+body.touch.moreopen #guildBtn { position: fixed; right: calc(var(--sr) + 46px); top: 132px; }
+body.touch.moreopen #hsBtn { position: fixed; right: calc(var(--sr) + 46px); top: 174px; }
+body.touch #tMore { width: 38px; height: 38px; right: var(--sr); top: 216px; border-radius: 10px; border: 1px solid rgba(236,226,208,.22); background: rgba(14,10,8,.72); box-shadow: none; }
+body.touch.moreopen #tMore { border-color: #e8702a; }
+body.touch #tTop { display: contents; }
+body.touch #tTop .tb { display: none; position: absolute; width: 38px; height: 38px; font-size: 10px; border-radius: 10px; border: 1px solid rgba(236,226,208,.22); background: rgba(14,10,8,.85); box-shadow: none; right: calc(var(--sr) + 92px); }
+body.touch.moreopen #tTop .tb { display: grid; }
+body.touch #tTop .tb:nth-child(1) { top: 90px; } body.touch #tTop .tb:nth-child(2) { top: 132px; } body.touch #tTop .tb:nth-child(3) { top: 174px; }
+body.touch #tTop .tb:nth-child(4) { top: 216px; right: calc(var(--sr) + 46px); }
+body.touch #tAtk { width: 66px; height: 66px; right: var(--sr); bottom: calc(14px + var(--sb)); font-size: 26px; }
+body.touch #tTalk { width: 46px; height: 46px; right: calc(var(--sr) + 232px); bottom: calc(14px + var(--sb)); font-size: 11px; }
+body.touch #tTgt { width: 46px; height: 46px; right: calc(var(--sr) + 232px); bottom: calc(66px + var(--sb)); font-size: 10px; }
+body.touch #dock { position: fixed; inset: 0; left: 0; right: 0; transform: none; display: block; pointer-events: none; }
+body.touch #bar, body.touch #slots { display: contents !important; }
+body.touch #xpwrap { position: fixed; left: 0; right: 0; bottom: 0; width: auto; }
+body.touch #xpwrap .bar.xp { height: 3px; border: 0; border-radius: 0; background: rgba(0,0,0,.6); }
+body.touch .slot { position: fixed; width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(236,226,208,.25); background: rgba(10,8,6,.75); pointer-events: auto; }
+body.touch .slot .key { font-size: 9px; top: 1px; left: 3px; } body.touch .slot .count { font-size: 11px; } body.touch .slot .cdtext { font-size: 14px; }
+body.touch #slot0 { display: none; }
+body.touch #slot1 { right: calc(var(--sr) + 80px); bottom: calc(14px + var(--sb)); }
+body.touch #slot2 { right: calc(var(--sr) + 80px); bottom: calc(62px + var(--sb)); }
+body.touch #slot3 { right: calc(var(--sr) + 80px); bottom: calc(110px + var(--sb)); }
+body.touch #slot4 { right: calc(var(--sr) + 130px); bottom: calc(14px + var(--sb)); }
+body.touch #slot5 { right: calc(var(--sr) + 130px); bottom: calc(62px + var(--sb)); }
+body.touch #slot6 { right: calc(var(--sr) + 130px); bottom: calc(110px + var(--sb)); }
+body.touch #slot7 { right: calc(var(--sr) + 180px); bottom: calc(14px + var(--sb)); }
+body.touch #log { left: var(--sl); bottom: calc(130px + var(--sb)); width: 220px; height: 44px; background: none; border: 0; box-shadow: none; text-shadow: 0 1px 3px #000, 0 0 6px #000; font-size: 11px; opacity: 1; }
+body.touch #prompt { left: 38%; bottom: calc(10px + var(--sb)); }
 /* ---------------- Minimal HUD (Edge Rail) ---------------- */
 @media (min-width: 721px) {
 body:not(.touch) .glassy { }
@@ -542,6 +600,7 @@ body:not(.touch) #log { left: 20px; bottom: 20px; background: none; border: 0; b
   <button class="tb" id="tAtk" aria-label="Attack">&#9876;</button>
   <button class="tb" id="tTalk" data-k="KeyF">Talk</button>
   <button class="tb" id="tTgt" data-k="Tab">Target</button>
+  <button class="tb" id="tMore" aria-label="More menus"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
   <div id="tTop"><button class="tb" data-k="KeyM">Map</button><button class="tb" data-k="Enter">Chat</button><button class="tb" id="tFs">Full</button><button class="tb" data-k="Escape">Menu</button></div>
 </div>
 <div id="rotate">Please turn your device sideways to play Ashen Realms.</div>
@@ -4351,6 +4410,9 @@ if (TOUCH) {
   // plain buttons that stand in for keys
   for (const b of document.querySelectorAll("#touchui [data-k]")) b.addEventListener("touchstart", e => { e.preventDefault(); tapKey(b.dataset.k); }, { passive: false });
   $t("tFs").addEventListener("touchstart", e => { e.preventDefault(); const d = document.documentElement; try { if (document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen || d.webkitRequestFullscreen).call(d).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {})).catch(() => {}); } catch (err) {} }, { passive: false });
+  { const mo = () => document.body.classList.toggle("moreopen"), more = $t("tMore");
+    more.addEventListener("touchstart", e => { e.preventDefault(); mo(); }, { passive: false });
+    for (const b of document.querySelectorAll("#tTop .tb, #partyBtn, #guildBtn, #hsBtn")) b.addEventListener("touchstart", () => setTimeout(() => document.body.classList.remove("moreopen"), 60), { passive: true }); }
   castSlot = (f => function (i) { touchAim(); return f.call(this, i); })(castSlot);
   addEventListener("contextmenu", e => e.preventDefault());
   setInterval(() => { const b = document.body.classList; b.toggle("playing", !!running && !paused); b.toggle("uiopen", ["partyWin", "tradeWin", "guildWin", "talents", "inv", "vendor", "clear", "shrine", "talk", "wmap"].some(id => { const e = document.getElementById(id); return e && !e.hidden; })); }, 200);
