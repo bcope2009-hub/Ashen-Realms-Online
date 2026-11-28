@@ -5522,9 +5522,18 @@ function mpApply(r, P) {
     const o = old[k] || { x: c.x, y: c.y, fx: 1, fy: 1, walk: 0, moving: false, t: Math.random() * 9 }; o.tx = c.x; o.ty = c.y; o.big = q[2] ? 1 : 0; o.hp = Math.max(0, Math.min(100, +q[3] | 0)); return o; }).filter(Boolean); } else r.mn = [];
   r.guild = typeof P.gd === "string" ? P.gd.replace(/[^A-Za-z0-9 '\-]/g, "").slice(0, 20) : ""; r.fx = P.f === -1 ? -1 : 1; r.dead = P.d ? 1 : 0; r.h = P.h == null ? 100 : Math.max(0, Math.min(100, P.h | 0));
   if (P.app && typeof P.app === "object" && r.cls) {
-    const key = r.cls + JSON.stringify(P.app) + "|" + (P.s | 0); r.s = P.s | 0;
-    if (r.lookKey !== key) { try { const A = { name: r.name }; for (const k of ["skin", "hair", "hairColor", "beard", "mark", "eyes", "outfit", "helm"]) A[k] = Math.max(0, Math.min(7, +P.app[k] | 0)); r.look = setLookFromCode(buildLook(r.cls, A), r.s); r.lookKey = key; } catch (e) { r.look = null; } }
+    const key = r.cls + JSON.stringify(P.app) + "|" + (P.s | 0) + JSON.stringify(P.gl || 0); r.s = P.s | 0;
+    if (r.lookKey !== key) { try { const A = { name: r.name }; for (const k of ["skin", "hair", "hairColor", "beard", "mark", "eyes", "outfit", "helm"]) A[k] = Math.max(0, Math.min(7, +P.app[k] | 0)); { const L0 = buildLook(r.cls, A); applyGear(L0, P.gl); r.look = setLookFromCode(L0, r.s); } r.lookKey = key; } catch (e) { r.look = null; } }
   }
+}
+// Worn gear that other players see: the colours and shapes of helm, chest, legs, boots, cloak, weapon and shield.
+const GEAR_KEYS = ["helm", "hood", "bandana", "helmCol", "tunic", "trim", "armor", "pants", "boots", "cape", "weapon", "wood", "wcol", "wcol2", "wglow", "shield", "shieldCol", "shieldTrim"];
+function gearSync(p) { const L = p.look || {}, o = {}; for (const k of GEAR_KEYS) if (L[k] !== undefined && L[k] !== null && L[k] !== false) o[k] = L[k]; if (L.off && typeof L.off === "object") o.off = { type: L.off.type, col: L.off.col, col2: L.off.col2, glow: L.off.glow || null }; return o; }
+const okGearVal = v => typeof v === "boolean" || (typeof v === "string" && v.length <= 32 && /^[#\w(),.% -]*$/.test(v));
+function applyGear(L, gl) {
+  if (!gl || typeof gl !== "object") return;
+  for (const k of GEAR_KEYS) if (okGearVal(gl[k]) && gl[k] !== "") L[k] = gl[k];
+  if (gl.off && typeof gl.off === "object" && okGearVal(gl.off.type) && okGearVal(gl.off.col)) L.off = { type: gl.off.type, col: gl.off.col, col2: okGearVal(gl.off.col2) ? gl.off.col2 : gl.off.col, glow: okGearVal(gl.off.glow) ? gl.off.glow : null };
 }
 function mpPeers(ch) {
   const seen = new Set();
@@ -5557,9 +5566,9 @@ function mpTick(dt) {
   MP.live = true; MP.acc += dt; if (MP.acc < .12) return; MP.acc = 0;
   const t = toTile(player.x, player.y), a = area === "world" || area === "inn" ? area : "dg";
   const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0, s: setCode(player), m: minions.length ? minions.filter(q => q.area === area).slice(0, 10).map(q => { const u = toTile(q.x, q.y); return [Math.round(u.i * 10), Math.round(u.j * 10), q.big ? 1 : 0, Math.max(0, Math.min(100, Math.round(q.hp / q.maxHp * 100)))]; }) : 0 };
-  const key = JSON.stringify(patch), ak = player.cls + JSON.stringify(player.app || {});
+  const gl = gearSync(player), key = JSON.stringify(patch), ak = player.cls + JSON.stringify(player.app || {}) + JSON.stringify(gl);
   if (key === MP.last && ak === MP.sentApp) return; MP.last = key;
-  if (ak !== MP.sentApp) { patch.app = player.app || {}; MP.sentApp = ak; }
+  if (ak !== MP.sentApp) { patch.app = player.app || {}; patch.gl = gl; MP.sentApp = ak; }
   R.presence(patch).catch(() => {});
 }
 

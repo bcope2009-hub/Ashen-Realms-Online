@@ -264,6 +264,7 @@ function parse(c) {
 const num = (v, lo, hi) => { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; };
 const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, "").slice(0, n);
 const APP_KEYS = ["skin", "hair", "hairColor", "beard", "mark", "eyes", "outfit", "helm"];
+const GEAR_KEYS = ["helm", "hood", "bandana", "helmCol", "tunic", "trim", "armor", "pants", "boots", "cape", "weapon", "wood", "wcol", "wcol2", "wglow", "shield", "shieldCol", "shieldTrim"];
 function cleanPresence(p) {
   const o = {};
   if (p.a === null) o.a = null;
@@ -280,6 +281,12 @@ function cleanPresence(p) {
   if ("h" in p) o.h = num(p.h, 0, 100) | 0;
   if ("s" in p) o.s = num(p.s, 0, 255) | 0;
   if (p.app && typeof p.app === "object") { o.app = {}; for (const k of APP_KEYS) o.app[k] = num(p.app[k], 0, 9) | 0; }
+  if (p.gl && typeof p.gl === "object") {
+    // worn gear (colours and shapes): short text values only
+    const ok = v => typeof v === "boolean" || (typeof v === "string" && v.length <= 32 && /^[#\w(),.% -]*$/.test(v));
+    o.gl = {}; for (const k of GEAR_KEYS) if (ok(p.gl[k])) o.gl[k] = p.gl[k];
+    if (p.gl.off && typeof p.gl.off === "object") { const f = p.gl.off; o.gl.off = { type: ok(f.type) ? f.type : "", col: ok(f.col) ? f.col : "", col2: ok(f.col2) ? f.col2 : "", glow: ok(f.glow) ? f.glow : null }; }
+  }
   return o;
 }
 function handle(c, text) {
