@@ -2311,7 +2311,7 @@ function hurtPlayer(p, amt) {
     timers.push({ t: 3, fn: () => { if (area !== "world") switchArea("world", SPAWN_TILE[0], SPAWN_TILE[1]); const s = toScreen(SPAWN_TILE[0], SPAWN_TILE[1]); p.x = s.x; p.y = s.y; p.hp = p.maxHp; p.dead = 0; cam.x = p.x; cam.y = p.y - 40; } }); }
 }
 function gainXp(amt) {
-  const p = player; if (p.level >= MAX_LEVEL) return; p.xp += amt;
+  const p = player; if (p.level >= MAX_LEVEL) return; amt = Math.max(1, Math.round(amt * .8)); p.xp += amt;
   while (p.level < MAX_LEVEL && p.xp >= xpForLevel(p.level)) { p.xp -= xpForLevel(p.level); p.level++; recalcTalents(p); p.hp = p.maxHp;
     log(`Level up! You are now level ${p.level}.`, "lvl"); log("You have a new talent point. Press <b>N</b>.", "quest"); if (!$("talents").hidden) renderTalents(); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.4 }); }
   if (p.level >= MAX_LEVEL) { p.xp = 0; }
