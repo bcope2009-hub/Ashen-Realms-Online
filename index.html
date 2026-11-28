@@ -2795,10 +2795,10 @@ function botUpdate(b, dt) {
     const d = dist(b.x, b.y, tg.x, tg.y);
     if (b.role === "tank") { b.tauntT -= dt; if (b.tauntT <= 0 && d < 340) { b.tauntT = 10; for (const e of enemies) if (!e.dead && dist(b.x, b.y, e.x, e.y) < 340 + e.radius) { e.tauntBy = b; e.tauntT = 5; } effects.push({ type: "whirl", x: b.x, y: b.y, t: 0, max: .35 }); floatText(b.x, b.y - 90, "Taunt!", "#ffb04a"); } }
     if (!b.ranged) { const reach = tg.radius + b.radius + 20; if (d > reach) go(tg.x, tg.y, b.speed); else { b.fx = tg.x >= b.x ? 1 : -1; b.fy = tg.y - b.y;
-      if (b.atkTimer <= 0) { b.atkTimer = b.role === "tank" ? 1.1 : .9; b.atkT = 0; const crit = rnd() < .12; hurtEnemy(tg, b.atk * rr(.85, 1.15) * (crit ? 2 : 1), crit); } } }
+      if (b.atkTimer <= 0) { b.atkTimer = b.role === "tank" ? 1.1 : .9; b.atkT = 0; const crit = rnd() < .12; dmgSrc = 1; hurtEnemy(tg, b.atk * rr(.85, 1.15) * (crit ? 2 : 1), crit); dmgSrc = null; } } }
     else { if (d > 340) go(tg.x, tg.y, b.speed); else if (d < 190) go(b.x * 2 - tg.x, b.y * 2 - tg.y, b.speed * .8); b.fx = tg.x >= b.x ? 1 : -1; b.fy = tg.y - b.y;
       if (d < 380 && b.atkTimer <= 0 && !(b.role === "healer" && b.healT < .25 && false)) { b.atkTimer = b.role === "healer" ? 1.6 : 1.1; b.atkT = 0; const crit = rnd() < .12, dm = b.atk * rr(.85, 1.15) * (crit ? 2 : 1) * (b.role === "healer" ? 1 : 1);
-        hurtEnemy(tg, dm, crit); effects.push({ type: "beam", x: b.x, y: b.y, x2: tg.x, y2: tg.y, col: b.cls === "Ranger" ? "rgba(210,235,160,.9)" : b.role === "healer" ? "rgba(255,90,110,.9)" : "rgba(255,150,50,.9)", t: 0, max: .18 }); } }
+        dmgSrc = 1; hurtEnemy(tg, dm, crit); dmgSrc = null; effects.push({ type: "beam", x: b.x, y: b.y, x2: tg.x, y2: tg.y, col: b.cls === "Ranger" ? "rgba(210,235,160,.9)" : b.role === "healer" ? "rgba(255,90,110,.9)" : "rgba(255,150,50,.9)", t: 0, max: .18 }); } }
   } else {
     const i = instance ? instance.bots.indexOf(b) : 0, a = i * 1.7 + 1, ox = Math.cos(a) * 110, oy = Math.sin(a) * 55, dd = dist(b.x, b.y, pl.x, pl.y);
     if (dd > 1100) { b.x = pl.x + ox; b.y = pl.y + oy; resolve(b); } else if (dd > 170) go(pl.x + ox, pl.y + oy, b.speed * (dd > 420 ? 1.35 : 1));
@@ -3534,8 +3534,9 @@ function roll(atk) {
 function floatText(x, y, text, color, big = false) { floaters.push({ x: x + rr(-8, 8), y, text, color, big, t: 0 }); }
 function burst(x, y, z, n, col, spd = 120, life = .6, size = 2.5, add = true) { for (let k = 0; k < n; k++) { const a = rr(0, 7); particles.push({ x, y, z, vx: Math.cos(a) * spd * rr(.3, 1), vy: Math.sin(a) * spd * rr(.3, 1) * .5, vz: rr(40, 160), life, max: life, col, size, add }); } }
 
+let dmgSrc = null, focusE = null, focusT = -99;
 function hurtEnemy(e, dmg, crit) {
-  if (e.dead) return;
+  if (e.dead) return; if (!dmgSrc && player) { focusE = e; focusT = gameT; }
   if (e.state === "return") { floatText(e.x, e.y - 60 * (e.d.scale || 1), "Evade", "#bbb"); return; }
   dmg *= .9; if (e.mark > 0) dmg *= 1.25; if (e.hp < e.maxHp * .3) dmg *= 1 + mod("execute");
   if (e.puppet) { mpPuppetHit(e, dmg, crit); return; }
@@ -3702,20 +3703,18 @@ function updateMinions(dt) {
   for (let i = minions.length - 1; i >= 0; i--) {
     const m = minions[i]; m.t += dt; m.flash -= dt; m.life -= dt; m.atkTimer -= dt; if (m.atkT >= 0) { m.atkT += dt / .3; if (m.atkT >= 1) m.atkT = -1; }
     if (!p || p.dead || m.area !== area || m.life <= 0) {
-      if (m.slain && mod("minionBlast")) { const dm = p.attack * m.atkMul * mod("minionBlast") * (1 + mod("minionDmg")) * 3; for (const e of enemies) if (!e.dead && dist(m.x, m.y, e.x, e.y) < 150 + e.radius) hurtEnemy(e, dm, false); effects.push({ type: "nova", x: m.x, y: m.y, t: 0, max: .4 }); }
+      if (m.slain && mod("minionBlast")) { const dm = p.attack * m.atkMul * mod("minionBlast") * (1 + mod("minionDmg")) * 3; dmgSrc = 1; for (const e of enemies) if (!e.dead && dist(m.x, m.y, e.x, e.y) < 150 + e.radius) hurtEnemy(e, dm, false); dmgSrc = null; effects.push({ type: "nova", x: m.x, y: m.y, t: 0, max: .4 }); }
       if (!m.quiet && m.area === area) { burst(m.x, m.y, 14, 24, [140, 255, 170], 100, .7, 3); burst(m.x, m.y, 6, 16, [210, 205, 180], 90, .6, 3); }
       minions.splice(i, 1); continue; }
     m.moving = false;
     const go = (tx, ty, spd) => { const dd = dist(m.x, m.y, tx, ty); if (dd < 3) return; const st = step(tx - m.x, ty - m.y, Math.min(dd, spd * dt)); m.x += st.x; m.y += st.y; m.fx = st.x >= 0 ? 1 : -1; m.fy = st.y; m.moving = true; m.walk += dt * 11; resolve(m); };
-    let tg = null;
-    if (fr && target && !target.dead && target.state !== "return" && dist(p.x, p.y, target.x, target.y) < 1000) tg = target;
-    else { let bs = 1e9; for (const e of enemies) { if (e.dead || e.state === "return" || e.puppet && false) continue; const dm = dist(m.x, m.y, e.x, e.y), dp = dist(p.x, p.y, e.x, e.y); if (dp > (fr ? 900 : 560) && dm > 300) continue;
-        if (inDg() && !lineClear(m.x, m.y, e.x, e.y)) continue; const sc = dm - (e === target ? 220 : 0) - (e.state === "chase" ? 50 : 0); if (sc < bs) { bs = sc; tg = e; } } }
+    let tg = null; const ok = e => e && !e.dead && e.state !== "return" && dist(p.x, p.y, e.x, e.y) < 1000 && (!inDg() || lineClear(m.x, m.y, e.x, e.y));
+    if (ok(focusE) && gameT - focusT < 8) tg = focusE; else if (ok(target)) tg = target;
     if (tg) {
       const d = dist(m.x, m.y, tg.x, tg.y), reach = tg.radius + m.radius + 18;
       if (d > reach) go(tg.x, tg.y, m.speed * (fr ? 1.3 : 1)); else { m.fx = tg.x >= m.x ? 1 : -1; m.fy = tg.y - m.y;
         if (m.atkTimer <= 0) { m.atkTimer = 1 / ((1 + mod("minionHaste")) * (fr ? 1.5 : 1)); m.atkT = 0; const dm = p.attack * m.atkMul * (1 + mod("minionDmg") + mod("dmg")) * rr(.85, 1.15);
-          hurtEnemy(tg, dm, false); if (mod("minionLeech")) heal(p, dm * mod("minionLeech")); burst(tg.x, tg.y, 30, 6, [220, 215, 190], 90, .35, 2.5); } }
+          dmgSrc = 1; hurtEnemy(tg, dm, false); dmgSrc = null; if (mod("minionLeech")) heal(p, dm * mod("minionLeech")); burst(tg.x, tg.y, 30, 6, [220, 215, 190], 90, .35, 2.5); } }
     } else {
       const k = minions.indexOf(m), a = k * 1.9 + .7, ox = Math.cos(a) * 95, oy = Math.sin(a) * 48, dd = dist(m.x, m.y, p.x, p.y);
       if (dd > 1100) { m.x = p.x + ox; m.y = p.y + oy; resolve(m); } else if (dd > 150) go(p.x + ox, p.y + oy, m.speed * (dd > 420 ? 1.4 : 1));
@@ -4167,7 +4166,7 @@ function draw() {
   if (instance) for (const b of instance.bots) list.push({ y: b.y, k: 6, o: b });
   for (const m of minions) if (vis(m)) list.push({ y: m.y, k: 12, o: m });
   if (player) list.push({ y: player.y, k: 5, o: player });
-  for (const r of MP.peers.values()) if (r.look && peerHere(r)) list.push({ y: r.y, k: 11, o: r });
+  for (const r of MP.peers.values()) if (peerHere(r)) { if (r.look) list.push({ y: r.y, k: 11, o: r }); if (r.mn) for (const q of r.mn) if (vis(q)) list.push({ y: q.y, k: 13, o: q }); }
   list.sort((a, b) => a.y - b.y);
   for (const it of list) {
     const o = it.o;
@@ -4185,6 +4184,7 @@ function draw() {
       drawBody(ctx, o.x, o.y, o.look, { fx: 1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1.02, t: gameT }); nameplate(o.x, o.y - 80, "Quartermaster Brannoch", "#ffd36b", null); }
     else if (it.k === 11) drawRemote(it.o);
     else if (it.k === 12) drawMinion(o);
+    else if (it.k === 13) { const sc = o.big ? 1.7 : 1.02; ctx.save(); ctx.strokeStyle = "rgba(120,255,160,.3)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(o.x, o.y, 20 * sc, 10 * sc, 0, 0, 7); ctx.stroke(); ctx.restore(); drawBody(ctx, o.x, o.y, o.big ? COLO_LOOK : SKEL_LOOK, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: -1, flash: 0, dead: 0, scale: sc, t: o.t }); }
     else if (it.k === 6) { if (!o.dead || o.dead < 1e9) drawBody(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: o.atkT, flash: o.flash, dead: o.dead ? .49 : 0, scale: 1.05, t: o.t }); if (!o.dead) { nameplate(o.x, o.y - 82, o.name, "#8fd0ff", o.hp / o.maxHp); ctx.fillStyle = ROLES[o.role][1]; ctx.beginPath(); ctx.arc(o.x - 34, o.y - 86, 4, 0, 7); ctx.fill(); } }
     else if (it.k === 5) { if (!o.dead || o.dead < 1.2) drawBody(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: o.atkT, flash: o.flash, dead: o.dead ? Math.min(.49, o.dead) : 0, scale: 1.05, t: o.t }); if (!o.dead) nameplate(o.x, o.y - 82, o.name, "#bfe3a5", null); }
     if (lf) ctx.restore();
@@ -4782,6 +4782,8 @@ function mpApply(r, P) {
   r.cls = typeof P.c === "string" && Object.prototype.hasOwnProperty.call(CLASSES, P.c) ? P.c : null; r.level = Math.max(1, Math.min(60, P.l | 0));
   const i = +P.i, j = +P.j;
   if (isFinite(i) && isFinite(j)) { const q = toScreen(Math.max(0, Math.min(400, i)), Math.max(0, Math.min(200, j))); r.tx = q.x; r.ty = q.y; if (r.fresh) { r.x = q.x; r.y = q.y; r.fresh = false; } }
+  if (Array.isArray(P.m)) { const old = r.mn || []; r.mn = P.m.slice(0, 10).map((q, k) => { if (!Array.isArray(q)) return null; const i = +q[0] / 10, j = +q[1] / 10; if (!isFinite(i) || !isFinite(j)) return null; const c = toScreen(Math.max(0, Math.min(400, i)), Math.max(0, Math.min(200, j)));
+    const o = old[k] || { x: c.x, y: c.y, fx: 1, fy: 1, walk: 0, moving: false, t: Math.random() * 9 }; o.tx = c.x; o.ty = c.y; o.big = q[2] ? 1 : 0; o.hp = Math.max(0, Math.min(100, +q[3] | 0)); return o; }).filter(Boolean); } else r.mn = [];
   r.guild = typeof P.gd === "string" ? P.gd.replace(/[^A-Za-z0-9 '\-]/g, "").slice(0, 20) : ""; r.fx = P.f === -1 ? -1 : 1; r.dead = P.d ? 1 : 0; r.h = P.h == null ? 100 : Math.max(0, Math.min(100, P.h | 0));
   if (P.app && typeof P.app === "object" && r.cls) {
     const key = r.cls + JSON.stringify(P.app) + "|" + (P.s | 0); r.s = P.s | 0;
@@ -4812,12 +4814,13 @@ function mpTick(dt) {
     const dx = r.tx - r.x, dy = r.ty - r.y, d = Math.hypot(dx, dy);
     if (d > 700) { r.x = r.tx; r.y = r.ty; } else { const k = Math.min(1, dt * 9); r.x += dx * k; r.y += dy * k; }
     r.moving = d > 4; if (r.moving) { r.walk += dt * 11; r.fy = dy; } r.t += dt; if (r.sayT > 0) r.sayT -= dt;
+    if (r.mn) for (const o of r.mn) { const ex = o.tx - o.x, ey = o.ty - o.y, dd = Math.hypot(ex, ey); if (dd > 700) { o.x = o.tx; o.y = o.ty; } else { const k = Math.min(1, dt * 8); o.x += ex * k; o.y += ey * k; } o.moving = dd > 4; if (o.moving) { o.walk += dt * 11; o.fx = ex >= 0 ? 1 : -1; o.fy = ey; } o.t += dt; }
   }
   const R = MP.room; if (!R) return;
   if (!running || !player) { if (MP.live) { MP.live = false; MP.last = ""; MP.sentApp = ""; R.presence({ a: null }).catch(() => {}); } return; }
   MP.live = true; MP.acc += dt; if (MP.acc < .12) return; MP.acc = 0;
   const t = toTile(player.x, player.y), a = area === "world" || area === "inn" ? area : "dg";
-  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0, s: setCode(player) };
+  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0, s: setCode(player), m: minions.length ? minions.filter(q => q.area === area).slice(0, 10).map(q => { const u = toTile(q.x, q.y); return [Math.round(u.i * 10), Math.round(u.j * 10), q.big ? 1 : 0, Math.max(0, Math.min(100, Math.round(q.hp / q.maxHp * 100)))]; }) : 0 };
   const key = JSON.stringify(patch), ak = player.cls + JSON.stringify(player.app || {});
   if (key === MP.last && ak === MP.sentApp) return; MP.last = key;
   if (ak !== MP.sentApp) { patch.app = player.app || {}; MP.sentApp = ak; }
