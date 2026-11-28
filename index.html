@@ -2027,9 +2027,9 @@ function drawPreviews(t) {
 const AREAS = {};
 function inDg() { return area === "cellars" || area === "library" || area === "oath"; }
 const DUNGEONS = {
-  cellars: { name: "Old Watchtower Cellars", sub: "Old Watchtower Cellars · Levels 6–10 · Five-player instance", rec: 6, short: "the cellars", entry: "stairs" },
-  library: { name: "The Drowned Library", sub: "The Drowned Library · Levels 18–20 · Five-player instance", rec: 18, short: "the library", entry: "stairs2" },
-  oath: { name: "Hall of the First Oath", sub: "Hall of the First Oath · Level 30 mini-raid · Five bosses · Tier sets", rec: 28, short: "the Hall of the First Oath", entry: "stairs3" }
+  cellars: { name: "Old Watchtower Cellars", sub: "Old Watchtower Cellars · Levels 6–10 · Five-player instance", max: 5, rec: 6, short: "the cellars", entry: "stairs" },
+  library: { name: "The Drowned Library", sub: "The Drowned Library · Levels 18–20 · Five-player instance", max: 5, rec: 18, short: "the library", entry: "stairs2" },
+  oath: { name: "Hall of the First Oath", sub: "Hall of the First Oath · Level 30 mini-raid · Ten players · Five bosses · Tier sets", max: 10, rec: 28, short: "the Hall of the First Oath", entry: "stairs3" }
 };
 const DGS = ["cellars", "library", "oath"], okDg = d => DGS.includes(d) ? d : "cellars", dgStairs = dg => dg === "library" ? AREAS.world.stairs2 : dg === "oath" ? AREAS.world.stairs3 : AREAS.world.stairs;
 const dgKey = (dg, k) => dg === "library" ? "lib_" + k : dg === "oath" ? "oath_" + k : k;
@@ -2038,7 +2038,7 @@ function newAreaArrays() { biome = []; ashLv = []; props = []; blockers = new Ma
 function useArea(n) { const A = AREAS[n]; biome = A.biome; ashLv = A.ashLv; props = A.props; blockers = A.blockers; decals = A.decals; MAP_W = A.W; MAP_H = A.H; fireList = A.fire; miniBase = A.mini; }
 function instScale(I) {
   const DD = DIFF[I.diff], n = MP.party ? Math.max(1, MP.party.members.length) : 1;
-  return { hm: (I.mode === "bots" ? 1.6 : I.mode === "party" ? .75 + .2125 * (n - 1) : .75) * DD.hp, dm: (I.mode === "bots" ? 1.1 : I.mode === "party" ? .85 + .0625 * (n - 1) : .85) * DD.dmg };
+  return { hm: (I.mode === "bots" ? (I.dg === "oath" ? 2.6 : 1.6) : I.mode === "party" ? .75 + .2125 * (n - 1) : .75) * DD.hp, dm: (I.mode === "bots" ? (I.dg === "oath" ? 1.4 : 1.1) : I.mode === "party" ? .85 + .0625 * (n - 1) : .85) * DD.dmg };
 }
 function spawnInstanceEnemies() {
   const I = instance; if (!I || I.spawned) return; I.spawned = true; const DD = DIFF[I.diff];
@@ -2123,8 +2123,8 @@ function wireClear() { $("clrTp").addEventListener("click", teleportOut); $("clr
 // ---------------------------------------------------------------- dungeon shrine + instances + bot party
 const ROLES = { tank: ["Tank", "#6aa0e8", "T"], healer: ["Healer", "#6ddc7a", "H"], dps: ["Damage", "#e8643a", "D"] };
 function defaultRole(p) { const sp = mainSpec(p); return sp && sp.role === "Tank" ? "tank" : sp && sp.role === "Healer" ? "healer" : "dps"; }
-function botsNeeded(role) { const need = { tank: 1, healer: 1, dps: 3 }; need[role]--; const l = []; for (const r of ["tank", "healer", "dps"]) for (let k = 0; k < need[r]; k++) l.push(r); return l; }
-const BOT_TPL = { tank: { cls: "Warrior", outfit: 0 }, healer: { cls: "Mage", outfit: 1 }, dps: [{ cls: "Ranger", outfit: 2, ranged: 1 }, { cls: "Mage", outfit: 4, ranged: 1 }, { cls: "Warrior", outfit: 5 }] };
+function botsNeeded(role, dg) { const need = dg === "oath" ? { tank: 2, healer: 2, dps: 6 } : { tank: 1, healer: 1, dps: 3 }; need[role]--; const l = []; for (const r of ["tank", "healer", "dps"]) for (let k = 0; k < need[r]; k++) l.push(r); return l; }
+const BOT_TPL = { tank: { cls: "Warrior", outfit: 0 }, healer: [{ cls: "Mage", outfit: 1 }, { cls: "Priest", outfit: 7 }], dps: [{ cls: "Ranger", outfit: 2, ranged: 1 }, { cls: "Mage", outfit: 4, ranged: 1 }, { cls: "Warrior", outfit: 5 }, { cls: "Ranger", outfit: 2, ranged: 1 }, { cls: "Priest", outfit: 7, ranged: 1 }, { cls: "Mage", outfit: 4, ranged: 1 }] };
 function makeBot(role, tpl, p, used) {
   const L = p.level, d = CLASSES[tpl.cls], gm = 1.25;
   const hp = d.hp * (1 + .15 * (L - 1)) * gm * (role === "tank" ? 1.8 : role === "healer" ? 1.1 : 1);
@@ -2135,8 +2135,8 @@ function makeBot(role, tpl, p, used) {
     fx: 1, fy: 1, walk: 0, moving: false, atkT: -1, atkTimer: rr(0, .6), healT: rr(.5, 1.5), tauntT: 3, flash: 0, dead: 0, t: rr(0, 9) };
 }
 function spawnBots(ti, tj) {
-  const p = player, used = new Set(), need = botsNeeded(instance.role), offs = [[.9, -.9], [.9, .9], [-.3, -1.6], [-.3, 1.6]]; let dpsN = 0;
-  need.forEach((r, i) => { const tpl = r === "dps" ? BOT_TPL.dps[dpsN++] : BOT_TPL[r], b = makeBot(r, tpl, p, used); const s = toScreen(ti + offs[i][0], tj + offs[i][1]); b.x = s.x; b.y = s.y; resolve(b); instance.bots.push(b); });
+  const p = player, used = new Set(), need = botsNeeded(instance.role, instance.dg), offs = need.length > 4 ? need.map((_, i) => [Math.cos(i / need.length * 6.283) * 2 + .6, Math.sin(i / need.length * 6.283) * 2]) : [[.9, -.9], [.9, .9], [-.3, -1.6], [-.3, 1.6]]; let dpsN = 0, hN = 0;
+  need.forEach((r, i) => { const tpl = r === "dps" ? BOT_TPL.dps[dpsN++ % BOT_TPL.dps.length] : r === "healer" ? BOT_TPL.healer[hN++ % BOT_TPL.healer.length] : BOT_TPL[r], b = makeBot(r, tpl, p, used); const s = toScreen(ti + offs[i][0], tj + offs[i][1]); b.x = s.x; b.y = s.y; resolve(b); instance.bots.push(b); });
   log(`Your party: ${instance.bots.map(b => `${b.name} (${ROLES[b.role][0]})`).join(", ")}.`, "quest");
 }
 const partyList = () => { const l = []; if (player && !player.dead) l.push(player); if (instance) for (const b of instance.bots) if (!b.dead) l.push(b); for (const r of remoteVictims()) l.push(r); return l; };
@@ -2191,20 +2191,20 @@ function renderShrine() {
   $("shRoles").innerHTML = Object.entries(ROLES).map(([k, r]) => `<button class="rchip${k === role ? " on" : ""}" data-r="${k}" style="--c:${r[1]}">${r[0]}</button>`).join("");
   $("shDiff").innerHTML = DIFFS.map(k => { const d = DIFF[k], open = diffOpen(p, k); return `<button class="rchip${k === shrineDiff ? " on" : ""}${open ? "" : " lock"}" data-d="${k}" style="--c:${d.c}">${d.n}${open ? (p.cleared[dgKey(shrineDg, k)] ? " ✓" : "") : " (locked)"}</button>`; }).join("")
     + `<span class="m">${shrineDiff === "normal" ? "Clear Normal to unlock Heroic, then Heroic to unlock Mythic." : `Enemies hit harder. Loot is ${D.ilvl} item levels higher with better rarity, and the boss drops ${BOSS_DROPS[shrineDiff]} items.`}</span>`;
-  const need = botsNeeded(role), DG = DUNGEONS[shrineDg], lv = p.level < DG.rec ? `<div class="m bad">Recommended level ${DG.rec} · you are level ${p.level}</div>` : "", pc = m => Math.round(m * 100) + "%";
+  const need = botsNeeded(role, shrineDg), DG = DUNGEONS[shrineDg], lv = p.level < DG.rec ? `<div class="m bad">Recommended level ${DG.rec} · you are level ${p.level}</div>` : "", pc = m => Math.round(m * 100) + "%";
   const pn = MP.party ? MP.party.members.length : 1, canParty = MP.mode === "ws" && MP.party && MP.party.leader === MP.myId, sc = instScale({ mode: "party", diff: shrineDiff });
   const partyCard = canParty ? `<div class="shc"><h3>Enter with party</h3><p>Lead your party into a shared run. Each member gets an invite to join you. Enemy strength scales with the size of your party.</p><ul><li>${pn} party members</li><li>Enemy health ${pc(sc.hm)} · damage ${pc(sc.dm)}</li></ul>${lv}<button class="go" data-m="party">Enter with party · ${D.n}</button></div>`
-    : `<div class="shc off"><h3>Enter with party</h3><p>${MP.mode !== "ws" ? "Needs your own website link with the online server." : MP.party ? "Only the party leader can start a run." : "Press P to invite players and form a party first."}</p><ul><li>Up to five real players</li><li>The leader picks the difficulty</li></ul><button class="go" disabled>${MP.party ? "Leader only" : "No party yet"}</button></div>`;
+    : `<div class="shc off"><h3>Enter with party</h3><p>${MP.mode !== "ws" ? "Needs your own website link with the online server." : MP.party ? "Only the party leader can start a run." : "Press P to invite players and form a party first."}</p><ul><li>Up to ${DG.max} real players</li><li>The leader picks the difficulty</li></ul><button class="go" disabled>${MP.party ? "Leader only" : "No party yet"}</button></div>`;
   const g = MP.gf, ws = MP.mode === "ws", gfBusy = !!MP.party;
-  const gfCard = g ? `<div class="shc"><h3>Group Finder</h3><p>Searching for players for <b>${escHtml(DUNGEONS[g.dg].name)}</b> (${escHtml(DIFF[g.diff].n)}) as <b style="color:${ROLES[MP.gfRole || shrineRole][1]}">${ROLES[MP.gfRole || shrineRole][0]}</b>.</p><ul><li>${g.n} player${g.n === 1 ? "" : "s"} waiting</li><li>Waited ${g.w} seconds</li></ul><p class="m">A group forms when five are ready, or when two or more have waited a little while. A tank and healer are picked first. You can walk around while you wait.</p><button class="go" data-m="gfleave">Leave the queue</button></div>`
+  const gfCard = g ? `<div class="shc"><h3>Group Finder</h3><p>Searching for players for <b>${escHtml(DUNGEONS[g.dg].name)}</b> (${escHtml(DIFF[g.diff].n)}) as <b style="color:${ROLES[MP.gfRole || shrineRole][1]}">${ROLES[MP.gfRole || shrineRole][0]}</b>.</p><ul><li>${g.n} player${g.n === 1 ? "" : "s"} waiting</li><li>Waited ${g.w} seconds</li></ul><p class="m">A group forms when ${DUNGEONS[g.dg].max === 10 ? "ten" : "five"} are ready, or when two or more have waited a little while. A tank and healer are picked first. You can walk around while you wait.</p><button class="go" data-m="gfleave">Leave the queue</button></div>`
     : `<div class="shc${ws && !gfBusy ? "" : " off"}"><h3>Group Finder</h3><p>${ws ? "Queue up with your chosen role and difficulty. Other players looking for the same dungeon are matched into a party for you." : "Needs your own website link with the online server."}</p><ul><li>Role <b style="color:${ROLES[role][1]}">${ROLES[role][0]}</b></li><li>${escHtml(DG.name)} · ${D.n}</li></ul>${lv}<button class="go" data-m="gfjoin" ${ws && !gfBusy ? "" : "disabled"}>${gfBusy ? "Leave your party first" : "Find a group · " + D.n}</button></div>`;
   $("shCards").innerHTML = `
     <div class="shc"><h3>Enter alone</h3><p>Take on ${DG.short} by yourself. Enemies are weakened to compensate.</p><ul><li>Enemy health ${pc(.75 * D.hp)}</li><li>Enemy damage ${pc(.85 * D.dmg)}</li></ul>${lv}<button class="go" data-m="solo">Enter alone · ${D.n}</button></div>
-    <div class="shc"><h3>Party with bots</h3><p>Fill out a five-player party with companions who follow you, fight and heal. They cover every role you are not playing.</p><ul>${need.map(r => `<li><b style="color:${ROLES[r][1]}">${ROLES[r][0]}</b> bot</li>`).join("")}</ul><p class="m">Enemy health ${pc(1.6 * D.hp)} · damage ${pc(1.1 * D.dmg)}</p>${lv}<button class="go" data-m="bots">Enter with bots · ${D.n}</button></div>
+    <div class="shc"><h3>Party with bots</h3><p>Fill out a ${DG.max === 10 ? "ten" : "five"}-player party with companions who follow you, fight and heal. They cover every role you are not playing.</p><ul>${need.map(r => `<li><b style="color:${ROLES[r][1]}">${ROLES[r][0]}</b> bot</li>`).join("")}</ul><p class="m">Enemy health ${pc(1.6 * D.hp)} · damage ${pc(1.1 * D.dmg)}</p>${lv}<button class="go" data-m="bots">Enter with bots · ${D.n}</button></div>
     ${partyCard}
     ${gfCard}`;
 }
-function enterInstance(mode) { closeShrine(); const pi = { mode, role: shrineRole || defaultRole(player), diff: shrineDiff }; if (mode === "party") { pi.z = String(MP.myId || "l").toLowerCase().replace(/[^a-z0-9]/g, "") + "-" + Date.now().toString(36); pi.owner = true; } pendingInst = pi; goTo(dgStairs(shrineDg)); }
+function enterInstance(mode) { if (mode === "party" && MP.party && MP.party.members.length > (DUNGEONS[shrineDg].max || 5)) { log(`${DUNGEONS[shrineDg].name} only fits ${DUNGEONS[shrineDg].max} players. Remove some from your party first.`, "bad"); return; } closeShrine(); const pi = { mode, role: shrineRole || defaultRole(player), diff: shrineDiff }; if (mode === "party") { pi.z = String(MP.myId || "l").toLowerCase().replace(/[^a-z0-9]/g, "") + "-" + Date.now().toString(36); pi.owner = true; } pendingInst = pi; goTo(dgStairs(shrineDg)); }
 function wireShrine() {
   $("shClose").addEventListener("click", closeShrine);
   $("shRoles").addEventListener("click", e => { const b = e.target.closest(".rchip"); if (b) { shrineRole = b.dataset.r; renderShrine(); } });
@@ -2953,14 +2953,14 @@ function drawBossFx() {
 function rbEmit(n) { if (MP.isHost && MP.room && shareArea()) MP.room.emit("bfx", { dm: myDomain(), z: bossFx.slice(-n).map(g => [Math.round(g.x), Math.round(g.y), Math.round(g.r), g.ci || 0, g.lin == null ? 5 : g.lin, g.max]) }).catch(() => {}); }
 function rbAdds(e, type, n, line) {
   const A = RAIDAI[e.type]; if (line) log(`${A.say}: ${line}`, "bad"); const I = instance, DD = I ? DIFF[I.diff] : DIFF.normal;
-  const alive = enemies.filter(o => !o.dead && o.addOf === e).length; n = Math.max(0, Math.min(n, 8 - alive));
+  const alive = enemies.filter(o => !o.dead && o.addOf === e).length; const sf = Math.max(1, partyList().length / 5); n = Math.max(0, Math.min(Math.ceil(n * sf), Math.round(8 * sf) - alive));
   for (let k = 0; k < n; k++) { const a = k * 6.283 / Math.max(1, n) + rr(0, .6), s = { x: e.x + Math.cos(a) * 190, y: e.y + Math.sin(a) * 95 };
     const m = makeEnemy(type, e.level - 1, s); m.group = { respawn: 0 }; m.addOf = e; m.xp = 0; m.d = Object.assign({}, m.d, { gear: 0 }); if (I) { m.maxHp *= I.hm; m.hp = m.maxHp; m.damage *= I.dm; m.ilvlBonus = DD.ilvl; } m.state = "chase"; resolve(m); enemies.push(m);
     burst(m.x, m.y, 26, 18, RB_PAL[e.type === "gorrim" ? 1 : e.type === "morwen" ? 3 : 2].mc, 90, .7, 2.4); }
 }
 function rbDo(e, p, a) {
   const A = RAIDAI[e.type], R = e.rb, vs = partyList(), k = a[0];
-  if (k === "pools") { const P = a[1], n = P.n === "p" ? Math.min(vs.length + 1, 5) : P.n;
+  if (k === "pools") { const P = a[1], n = Math.min(9, P.n === "p" ? Math.min(vs.length + 1, 9) : Math.ceil(P.n * Math.max(1, vs.length / 5)));
     for (let q = 0; q < n; q++) { const v = q === 0 ? p : pick(vs) || p; bossFx.push({ x: v.x + (q ? rr(-40, 40) : 0), y: v.y + (q ? rr(-20, 20) : 0), t: 0, max: 1.6, r: P.r, dmg: e.damage * 1.5, tick: 0, done: false, ci: P.ci, lin: P.lin }); } rbEmit(n); }
   else if (k === "nova") { const P = a[1]; log(`${A.say} gathers a terrible power…`, "bad"); bossFx.push({ x: e.x, y: e.y, t: 0, max: 2.2, r: P.r || 300, dmg: e.damage * 2, tick: 0, done: false, ci: P.ci, lin: .6 }); rbEmit(1); shake = 6; }
   else if (k === "leap") { const v = pick(vs) || p, g = { x: v.x, y: v.y, t: 0, max: 1.2, r: 125, dmg: e.damage * 2, tick: 0, done: false, ci: e.type === "gorrim" ? 1 : e.type === "morwen" ? 3 : 4, lin: .6 }; bossFx.push(g); rbEmit(1); timers.push({ t: 1.2, fn: () => { if (!e.dead && e.state === "chase") { e.x = g.x; e.y = g.y; resolve(e); shake = 8; } } }); }

@@ -69,7 +69,7 @@ function partyOp(c, room, m) {
     const p = parties.get(c.party);
     if (o.party) return note(c, (o.pres.n || "That player") + " is already in a party.");
     if (p && p.leader !== c.id) return note(c, "Only the party leader can invite players.");
-    if (p && p.members.size >= 5) return note(c, "Your party is full.");
+    if (p && p.members.size >= 10) return note(c, "Your party is full.");
     o.inv.set(c.id, Date.now() + 60000); send(o, { t: "pinv", from: c.id, n: me }); note(c, "Invite sent to " + (o.pres.n || "player") + ".");
   } else if (op === "accept") {
     const key = String(m.to), exp = c.inv.get(key); c.inv.delete(key); const l = room.get(key);
@@ -77,7 +77,7 @@ function partyOp(c, room, m) {
     if (c.party) return;
     let p = parties.get(l.party);
     if (!p) { p = { id: nextParty++, leader: l.id, members: new Set([l.id]) }; parties.set(p.id, p); l.party = p.id; }
-    if (p.members.size >= 5) return note(c, "That party is full.");
+    if (p.members.size >= 10) return note(c, "That party is full.");
     p.members.add(c.id); c.party = p.id; sendParty(room, p);
   } else if (op === "decline") {
     const key = String(m.to); c.inv.delete(key); const l = room.get(key); if (l) note(l, me + " declined your invite.");
@@ -146,9 +146,10 @@ function gfTick() {
     for (const c of room.values()) { if (!c.gf) continue; if (c.party || !c.open) { c.gf = null; send(c, { t: "gfs", q: 0 }); continue; } const k = c.gf.dg + "|" + c.gf.diff; if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(c); }
     for (const list of buckets.values()) {
       list.sort((x, y) => x.gf.since - y.gf.since);
-      while (list.length >= 2 && (list.length >= 5 || now - list[0].gf.since >= GF_WAIT)) {
-        const pick = []; const take = c => { if (c && !pick.includes(c) && pick.length < 5) pick.push(c); };
-        take(list.find(c => c.gf.role === "tank")); take(list.find(c => c.gf.role === "healer")); for (const c of list) take(c);
+      const SZ = list[0].gf.dg === "oath" ? 10 : 5;
+      while (list.length >= 2 && (list.length >= SZ || now - list[0].gf.since >= GF_WAIT)) {
+        const pick = []; const take = c => { if (c && !pick.includes(c) && pick.length < SZ) pick.push(c); };
+        for (const role of SZ === 10 ? ["tank", "tank", "healer", "healer"] : ["tank", "healer"]) take(list.find(c => c.gf.role === role && !pick.includes(c))); for (const c of list) take(c);
         for (const c of pick) list.splice(list.indexOf(c), 1);
         const lead = pick.find(c => c.gf.role === "tank") || pick[0];
         const p = { id: nextParty++, leader: lead.id, members: new Set(pick.map(c => c.id)) }; parties.set(p.id, p);
