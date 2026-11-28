@@ -2102,7 +2102,7 @@ function killEnemy(e, by) {
   const g = e.group; if (g && g.respawn) timers.push({ t: g.respawn, fn: () => spawnFrom(g) });
 }
 function killRewards(e) {
-  const kxp = Math.max(1, Math.round(e.xp * KILL_XP)); player.gainXp(kxp); log(`Defeated ${e.name} <span style="color:var(--rune)">+${kxp} XP</span>`);
+  const kxp = Math.max(1, Math.round(Math.max(1, Math.round(e.xp * KILL_XP)) * .8)); player.gainXp(Math.max(1, Math.round(e.xp * KILL_XP))); log(`Defeated ${e.name} <span style="color:var(--rune)">+${kxp} XP</span>`);
   if (e.boss) { if (e.type === "garrick") log("Garrick Thorne falls. A Kindled flame is branded into his armour…", "lore"); else log("The Border-Warden of Valdren sinks at last. The road to the Drowned Library is open…", "lore"); shake = 14; }
   questKill(e);
   if (e.type === "archivist") log("The Archivist comes apart into loose pages. A voice in your mind, old and tired: “You read it. Now you know.”", "lore");
