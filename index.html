@@ -5038,7 +5038,7 @@ function basicAttack(p, aim) {
   p.atkTimer = p.d.cooldown * (1 - mod("haste")); p.atkT = 0;
   const dir = aimDir(aim);
   if (p.cls === "Warrior") {
-    for (const e of enemies) { if (e.dead) continue; const dx = e.x - p.x, dy = (e.y - p.y) * 2, d = Math.hypot(dx, dy); if (d < 92 + e.radius && (d < 1 || (dx * dir.x + dy * dir.y) / d > .15)) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm, c); } }
+    for (const e of enemies) { if (e.dead) continue; const dx = e.x - p.x, dy = (e.y - p.y) * 2, d = Math.hypot(dx, dy); if (d < 92 + e.radius && (d < 1 || (dx * dir.x + dy * dir.y) / d > .15)) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm, c); burst(e.x, e.y, 30, 7, [255, 235, 170], 210, .4, 2.5); } }
     effects.push({ type: "slash", x: p.x, y: p.y, a: Math.atan2(dir.y / 2, dir.x), t: 0, max: .22 });
   } else if (p.cls === "Mage") { const [dm, c] = roll(p.attack); fire(p, dir, "bolt", 520, 470, dm, c);
     if (mod("multibolt")) for (const da of [-.22, .22]) { const a1 = Math.atan2(dir.y, dir.x) + da; fire(p, { x: Math.cos(a1), y: Math.sin(a1) }, "bolt", 520, 470, dm * .6, c); } }
@@ -5205,9 +5205,9 @@ const ABIL = {
   volley(p, aim) { const dir = aimDir(aim), a0 = Math.atan2(dir.y, dir.x), n = 5 + mod("arrows"); for (let k = 0; k < n; k++) { const a = a0 - (n - 1) * .1 + k * .2; const [dm, c] = roll(p.attack); fire(p, { x: Math.cos(a), y: Math.sin(a) }, "arrow", 720, 560, dm * .9, c); } },
   charge(p, aim) { const d = aimDir(aim); p.dash = { dx: d.x, dy: d.y, left: 430, hit: true }; },
   slam(p, aim) { const dir = aimDir(aim);
-    for (const e of enemies) { if (e.dead) continue; const dx = e.x - p.x, dy = (e.y - p.y) * 2, d = Math.hypot(dx, dy); if (d < 120 + e.radius && (d < 1 || (dx * dir.x + dy * dir.y) / d > 0)) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm * 2, c); stun(e, 2); } }
-    effects.push({ type: "quake", x: p.x + dir.x * 60, y: p.y + dir.y * 30, t: 0, max: .4 }); shake = 6; },
-  shout(p) { p.buffs.shout = 12; log("Battle Shout! Your damage is increased.", "quest"); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.2 }); burst(p.x, p.y, 30, 20, [255, 200, 90], 90, .7, 2.5); },
+    for (const e of enemies) { if (e.dead) continue; const dx = e.x - p.x, dy = (e.y - p.y) * 2, d = Math.hypot(dx, dy); if (d < 120 + e.radius && (d < 1 || (dx * dir.x + dy * dir.y) / d > 0)) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm * 2, c); stun(e, 2); effects.push({ type: "wstars", e, t: 0, max: 2 }); burst(e.x, e.y, 25, 10, [255, 235, 170], 200, .5, 3); } }
+    effects.push({ type: "wcone", x: p.x, y: p.y, a: Math.atan2(dir.y / 2, dir.x), t: 0, max: .6 }); shake = 6; },
+  shout(p) { p.buffs.shout = 12; log("Battle Shout! Your damage is increased.", "quest"); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,110,60", r: 240, t: 0, max: 1.1 }); burst(p.x, p.y, 30, 20, [255, 200, 90], 90, .7, 2.5); },
   nova(p) {
     for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < 140 + e.radius) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm * 1.4, c); if (!e.dead) { const kd = step(e.x - p.x, e.y - p.y, 90); e.x += kd.x; e.y += kd.y; resolve(e); if (mod("burn")) e.burn = { t: 3, dps: dm * mod("burn") / 3, tick: 0 }; } }
     effects.push({ type: "fnova", x: p.x, y: p.y, t: 0, max: .9 }); effects.push({ type: "scorch", x: p.x, y: p.y, t: 0, max: 2.2, r: 160, a: .4 }); shake = 4; burst(p.x, p.y, 20, 36, [255, 140, 40], 200, .7, 3); },
@@ -5215,14 +5215,14 @@ const ABIL = {
   meteor(p) { let gx = mouse.wx, gy = mouse.wy; const dd = dist(p.x, p.y, gx, gy); if (dd > 520) { const k = 520 / dd; gx = p.x + (gx - p.x) * k; gy = p.y + (gy - p.y) * k; } const [dm, c] = roll(p.attack); groundFx.push({ type: "meteor", x: gx, y: gy, t: 0, max: 1, dmg: dm * 3, crit: c, done: false }); },
   roll(p, aim) { const d = aimDir(aim); p.dash = { dx: -d.x, dy: -d.y, left: 300, hit: false }; p.buffs.roll = 3; },
   hamstring(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "arrow", 720, 560 * (1 + mod("range")), dm * 1.2, c); projectiles[projectiles.length - 1].slow = true; },
-  shieldwall(p) { p.buffs.swall = 6; log("Shield Wall! You take half damage.", "quest"); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.4 }); burst(p.x, p.y, 30, 26, [120, 170, 255], 90, .8, 2.5); },
+  shieldwall(p) { p.buffs.swall = 6; log("Shield Wall! You take half damage.", "quest"); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "150,195,255", r: 120, t: 0, max: .8 }); burst(p.x, p.y, 30, 26, [120, 170, 255], 90, .8, 2.5); },
   roar(p) { for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < 380 + e.radius) { e.state = "chase"; e.slow = 4; floatText(e.x, e.y - 85, "Taunted", "#ffb04a"); hurtEnemy(e, p.attack * .6, false); }
-    effects.push({ type: "nova", x: p.x, y: p.y, t: 0, max: .5 }); burst(p.x, p.y, 20, 24, [255, 160, 60], 160, .6, 3); shake = 5; },
+    effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,170,60", r: 330, t: 0, max: 1 }); burst(p.x, p.y, 20, 24, [255, 160, 60], 160, .6, 3); shake = 5; },
   bloodthirst(p, aim) { const dir = aimDir(aim); let hit = 0;
     for (const e of enemies) { if (e.dead) continue; const dx = e.x - p.x, dy = (e.y - p.y) * 2, d = Math.hypot(dx, dy); if (d < 125 + e.radius && (d < 1 || (dx * dir.x + dy * dir.y) / d > 0)) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm * 2.5, c); hit++; } }
-    effects.push({ type: "slash", x: p.x + dir.x * 50, y: p.y + dir.y * 25, a: Math.atan2(dir.y / 2, dir.x), t: 0, max: .25 }); shake = 4;
+    effects.push({ type: "slash", x: p.x + dir.x * 50, y: p.y + dir.y * 25, a: Math.atan2(dir.y / 2, dir.x), col: "255,90,90", t: 0, max: .3 }); shake = 4;
     if (hit) { heal(p, p.maxHp * .1, true); burst(p.x, p.y, 25, 14, [220, 30, 40], 80, .6, 3); } },
-  reckless(p) { p.buffs.reck = 10; log("Recklessness! You fight with abandon.", "quest"); burst(p.x, p.y, 30, 30, [255, 70, 40], 120, .8, 3); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.2 }); },
+  reckless(p) { p.buffs.reck = 10; log("Recklessness! You fight with abandon.", "quest"); burst(p.x, p.y, 30, 30, [255, 70, 40], 120, .8, 3); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,50,40", r: 200, t: 0, max: 1 }); },
   rejuv(p) { p.buffs.regen = 8; log("Rejuvenating Blood mends you over time.", "quest"); for (let k = 0; k < 20; k++) particles.push({ x: p.x + rr(-16, 16), y: p.y + rr(-6, 6), z: rr(0, 30), vx: 0, vy: 0, vz: rr(40, 90), life: 1, max: 1, col: [230, 30, 40], size: rr(2, 3.5), add: true }); },
   barrier(p) { p.buffs.barrier = 10; p.absorb = p.maxHp * .4 * (1 + mod("healPow")); log("Sanguine Barrier absorbs the next " + Math.round(p.absorb) + " damage.", "quest"); burst(p.x, p.y, 30, 30, [210, 40, 70], 100, .8, 3); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.2 }); },
   fireball(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "bolt", 420, 620, dm * 4, c); const pr = projectiles[projectiles.length - 1]; pr.ignite = true; burst(p.x + dir.x * 20, p.y + dir.y * 10, 40, 12, [255, 140, 40], 120, .4, 3); },
@@ -5253,8 +5253,9 @@ function dashStep(p, dt) {
   p.x += D.dx * amt; p.y += D.dy * amt / 2; D.left -= amt; resolve(p);
   p.fx = D.dx >= 0 ? 1 : -1; p.fy = D.dy; p.moving = true; p.walk += dt * 30;
   if (rnd() < .7) particles.push({ x: p.x + rr(-6, 6), y: p.y, z: rr(2, 12), vx: rr(-20, 20), vy: 0, vz: rr(10, 40), life: .4, max: .4, col: [200, 190, 170], size: rr(2, 4), add: false });
+  if (D.hit) { particles.push({ x: p.x - D.dx * 8, y: p.y - D.dy * 4, z: 34, vx: 0, vy: 0, vz: 0, life: .3, max: .3, col: [255, 250, 235], size: 7, add: true }); D.sc = (D.sc || 0) + amt; if (D.sc > 45) { D.sc = 0; effects.push({ type: "wscuff", x: p.x, y: p.y, t: 0, max: .8 }); } }
   if (D.hit) for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < e.radius + p.radius + 24) {
-    const [dm, c] = roll(p.attack); hurtEnemy(e, dm * 1.2, c); stun(e, 1.5); effects.push({ type: "slash", x: p.x, y: p.y, a: Math.atan2(D.dy / 2, D.dx), t: 0, max: .22 }); shake = 6; p.dash = null; return; }
+    const [dm, c] = roll(p.attack); hurtEnemy(e, dm * 1.2, c); stun(e, 1.5); effects.push({ type: "slash", x: p.x, y: p.y, a: Math.atan2(D.dy / 2, D.dx), t: 0, max: .3 }); effects.push({ type: "wshock", x: e.x, y: e.y, t: 0, max: .5 }); effects.push({ type: "wstars", e, t: 0, max: 1.5 }); burst(e.x, e.y, 25, 12, [255, 210, 140], 220, .6, 3); shake = 6; p.dash = null; return; }
   if (D.left <= 0) p.dash = null;
 }
 // targeting: click an enemy, or press Tab to cycle through the nearest ones
@@ -5264,7 +5265,7 @@ function cycleTarget() {
   const list = enemies.filter(e => !e.dead && dist(p.x, p.y, e.x, e.y) < 700).sort((a, b) => dist(p.x, p.y, a.x, a.y) - dist(p.x, p.y, b.x, b.y));
   if (!list.length) { target = null; return; } target = list[(list.indexOf(target) + 1) % list.length];
 }
-function whirl(p) { const R = 125 * (1 + mod("aoe")); for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < R + e.radius) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm * 1.5, c); } effects.push({ type: "whirl", x: p.x, y: p.y, t: 0, max: .35 }); shake = 5; }
+function whirl(p) { const R = 125 * (1 + mod("aoe")); for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < R + e.radius) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm * 1.5, c); } effects.push({ type: "whirl", x: p.x, y: p.y, t: 0, max: .6 }); burst(p.x, p.y, 10, 20, [150, 130, 100], 130, .6, 4, false); shake = 5; }
 function fire(p, dir, kind, spd, range, dmg, crit) { projectiles.push({ kind, x: p.x + dir.x * 16, y: p.y + dir.y * 8, vx: dir.x * spd, vy: dir.y * spd / 2, dmg, crit, left: range, z: 30, t: 0, dir, pierce: kind === "arrow" ? mod("pierce") : 0, hit: [] }); }
 function heal(p, amt, show) { p.hp = Math.min(p.maxHp, p.hp + amt); if (show) floatText(p.x, p.y - 70, "+" + Math.round(amt), "#6dff7a"); }
 function drinkPotion(p) { p.potTimer = 1; if (p.potions <= 0) { log("You have no health potions.", "bad"); return; } p.potions--; if (p.poison) { p.poison = null; log("The potion purges the poison.", "loot"); } heal(p, p.maxHp * POTION_HEAL * (1 + mod("potionPow")), true); burst(p.x, p.y, 20, 12, [255, 80, 80], 60, .6, 2); }
@@ -5599,7 +5600,7 @@ function draw() {
     if (lf) ctx.restore();
   }
   // effects on top
-  drawBoneShell(); for (const f of effects) drawEffect(f);
+  drawBoneShell(); drawWarAura(); for (const f of effects) drawEffect(f);
   for (const g of groundFx) if (!g.done && !g.kind) { const k = g.t / g.max, ry = g.y - (1 - k) * 520, rx = g.x + (1 - k) * 140; ctx.save(); ctx.globalCompositeOperation = "lighter"; const gr = ctx.createRadialGradient(rx, ry, 0, rx, ry, 46); gr.addColorStop(0, "rgba(255,240,180,1)"); gr.addColorStop(.35, "rgba(255,130,40,.85)"); gr.addColorStop(1, "rgba(255,60,10,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(rx, ry, 46, 0, 7); ctx.fill(); ctx.restore(); }
   // particles
   ctx.save();
@@ -5833,6 +5834,26 @@ function drawMageFx(f, k) {
     ctx.strokeStyle = `rgba(255,190,100,${.9 * (1 - k)})`; ctx.lineWidth = 14 * (1 - k) + 2; ctx.beginPath(); ctx.ellipse(f.x, f.y, 24 + k * 190, (24 + k * 190) * .45, 0, 0, T); ctx.stroke();
     ctx.fillStyle = `rgba(255,120,30,${.8 * (1 - k)})`; ctx.beginPath(); ctx.ellipse(f.x, f.y - 30 * k - 12, 56 * (1 - k * .4), 70 * (1 - k * .3) * Math.min(1, k * 5), 0, Math.PI, T); ctx.fill(); }
 }
+const WARFX = ["wshout", "wcone", "wstars", "wshock", "wscuff"];
+function drawWarFx(f, k) {
+  const L = "lighter", T = Math.PI * 2; ctx.globalCompositeOperation = L;
+  if (f.type === "wshout") { const p = f.p, x = p ? p.x : f.x, y = p ? p.y : f.y, c = f.c || "255,110,60", R0 = f.r || 240;
+    for (let i = 0; i < 3; i++) { const kk = fxClamp((k - i * .15) / .6); if (kk <= 0 || kk >= 1) continue; ctx.strokeStyle = `rgba(${c},${.85 * (1 - kk)})`; ctx.lineWidth = 8 * (1 - kk) + 1.5; ctx.beginPath(); ctx.ellipse(x, y - 4, 24 + kk * R0, (24 + kk * R0) * .45, 0, 0, T); ctx.stroke(); }
+    if (k < .35) fxGlow(x, y - 60, 60 * (1 - k / .35) + 20, c, .65 * (1 - k / .35));
+    for (let i = 0; i < 12; i++) { const ph = fxClamp((k * 1.2 + i / 12) % 1), an = i * 2.1; fxGlow(x + Math.cos(an) * 28, y - 16 - ph * 70, 4.5 * (1 - ph) + 1.5, c, .8 * (1 - ph) * (1 - k * .5)); } }
+  else if (f.type === "wcone") { const a0 = f.a, ch = fxClamp(k / .8); const x = f.x, y = f.y - 20, rx = 40 + ch * 190, ry = rx * .55;
+    ctx.fillStyle = `rgba(255,235,170,${.5 * (1 - ch)})`; ctx.beginPath(); ctx.moveTo(x, y); ctx.ellipse(x, y, rx, ry, 0, a0 - .75, a0 + .75); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = `rgba(255,250,215,${.9 * (1 - ch)})`; ctx.lineWidth = 7 * (1 - ch) + 1.5; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, a0 - .75, a0 + .75); ctx.stroke(); if (k < .3) fxGlow(x + Math.cos(a0) * 24, y + Math.sin(a0) * 12 - 6, 34 * (1 - k / .3) + 8, "255,250,220", .8 * (1 - k / .3)); }
+  else if (f.type === "wstars") { const e = f.e; if (!e || e.dead) return; const y = e.y - 62 * (e.d && e.d.scale || 1) - 6; for (let i = 0; i < 3; i++) { const an = f.t * 6 + i / 3 * T; fxGlow(e.x + Math.cos(an) * 14, y + Math.sin(an) * 4, 5, "255,230,120", .9 * (1 - fxClamp((k - .8) / .2))); } }
+  else if (f.type === "wshock") { ctx.strokeStyle = `rgba(255,220,150,${.9 * (1 - k)})`; ctx.lineWidth = 8 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(f.x, f.y, 20 + k * 110, (20 + k * 110) * .42, 0, 0, T); ctx.stroke(); fxGlow(f.x, f.y - 30, 50 * (1 - k) + 10, "255,240,200", .7 * (1 - k)); }
+  else if (f.type === "wscuff") { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = `rgba(20,12,6,${.5 * (1 - k)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(f.x, f.y + 4); ctx.lineTo(f.x - 12, f.y + 10); ctx.moveTo(f.x, f.y + 4); ctx.lineTo(f.x - 4, f.y + 14); ctx.stroke(); }
+}
+function drawWarAura() { const p = player; if (!p || p.dead || p.cls !== "Warrior") return; ctx.save(); ctx.globalCompositeOperation = "lighter";
+  if (p.buffs.shout > 0 || p.buffs.reck > 0) { const rk = p.buffs.reck > 0, c = rk ? "255,60,40" : "255,150,70"; for (let i = 0; i < 5; i++) { const fx = p.x - 16 + i * 8, fh = 20 + Math.sin(gameT * 10 + i * 2) * 7; fxGlow(fx, p.y - 6 - fh * .4, fh, c, rk ? .26 : .16); } }
+  if (p.buffs.swall > 0) { const as = fxClamp((6 - p.buffs.swall + .05) / .25), fd = fxClamp(p.buffs.swall / .5), px = p.x + (p.fx || 1) * 52, a = as * fd; const gr = ctx.createLinearGradient(px - 24, 0, px + 24, 0); gr.addColorStop(0, "rgba(120,170,255,0)"); gr.addColorStop(.5, `rgba(150,195,255,${.28 * a})`); gr.addColorStop(1, "rgba(120,170,255,0)");
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(px - 16, p.y - 112); ctx.lineTo(px + 20, p.y - 98); ctx.lineTo(px + 20, p.y + 10); ctx.lineTo(px - 16, p.y); ctx.closePath(); ctx.fill(); ctx.strokeStyle = `rgba(190,220,255,${.9 * a})`; ctx.lineWidth = 3; ctx.stroke();
+    fxGlow(px + 2, p.y - 54, 80, "120,170,255", .2 * a); ctx.fillStyle = `rgba(210,230,255,${.8 * a})`; ctx.beginPath(); ctx.moveTo(px + 2, p.y - 78); ctx.lineTo(px + 12, p.y - 52); ctx.lineTo(px + 2, p.y - 26); ctx.lineTo(px - 8, p.y - 52); ctx.closePath(); ctx.fill(); }
+  ctx.restore(); }
 const PRIFX = ["holyimp", "holylight", "radiance", "judgewarn", "pillar", "cracks", "bubblepop"];
 function drawPriFx(f, k) {
   const L = "lighter", T = Math.PI * 2, GOLD = "255,226,122"; ctx.globalCompositeOperation = L;
@@ -5882,9 +5903,11 @@ function drawEffect(f) {
   const k = f.t / f.max; ctx.save();
   if (NECFX.includes(f.type)) { drawNecFx(f, k); ctx.restore(); return; }
   if (PRIFX.includes(f.type)) { drawPriFx(f, k); ctx.restore(); return; }
+  if (WARFX.includes(f.type)) { drawWarFx(f, k); ctx.restore(); return; }
   if (f.type === "fbimp" || f.type === "scorch" || f.type === "mend" || f.type === "fnova" || f.type === "blinkout" || f.type === "blinkstreak" || f.type === "blinkin" || f.type === "meteorimp") { drawMageFx(f, k); ctx.restore(); return; }
-  if (f.type === "slash") { ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = `rgba(255,240,210,${.8 * (1 - k)})`; ctx.lineWidth = 6 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(f.x, f.y - 26, 70, 40, 0, f.a - 1 + k * .4, f.a + 1 + k * .4); ctx.stroke(); }
-  else if (f.type === "whirl") { ctx.globalCompositeOperation = "lighter"; for (let r = 0; r < 3; r++) { ctx.strokeStyle = `rgba(255,${200 - r * 40},150,${.6 * (1 - k)})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(f.x, f.y - 20, 125 * (.6 + k * .4) - r * 12, 62 * (.6 + k * .4) - r * 6, 0, k * 9 + r, k * 9 + r + 4.5); ctx.stroke(); } }
+  if (f.type === "slash") { ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round"; const sw = fxClamp(k / .7), c = f.col || "235,240,250"; for (let i = 0; i < 5; i++) { const kk = i / 5, hd = f.a - 1.1 + sw * 2.2; ctx.strokeStyle = `rgba(${c},${.85 * (1 - kk) * (1 - k * .6)})`; ctx.lineWidth = 11 * (1 - kk) + 1.5; ctx.beginPath(); ctx.ellipse(f.x, f.y - 30, 74, 44, 0, hd - kk * .55 - .45, hd - kk * .55 + .1); ctx.stroke(); } }
+  else if (f.type === "whirl") { ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round"; const fd = 1 - fxClamp((k - .5) / .5); for (let r = 0; r < 2; r++) { const rad = (70 + r * 30) * (.8 + k * .5); for (let i = 0; i < 3; i++) { const base = f.t * (r ? -14 : 16) + i * 2.1; ctx.strokeStyle = `rgba(235,240,250,${.75 * fd * (1 - i * .2)})`; ctx.lineWidth = 9; ctx.beginPath(); ctx.ellipse(f.x, f.y - 34, rad, rad * .46, 0, base, base + 1); ctx.stroke(); } }
+    for (let i = 0; i < 12; i++) { const an = i / 12 * 6.283 + f.t * 7, rr0 = 40 + ((f.t * 1.6 + i * .17) % 1) * 140; ctx.strokeStyle = `rgba(255,250,235,${.5 * fd * (1 - rr0 / 190)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(f.x + Math.cos(an) * rr0, f.y + 4 + Math.sin(an) * rr0 * .4); ctx.lineTo(f.x + Math.cos(an + .25) * (rr0 + 18), f.y + 4 + Math.sin(an + .25) * (rr0 + 18) * .4); ctx.stroke(); } }
   else if (f.type === "beam") { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = f.col; ctx.lineWidth = 3 * (1 - k) + 1; ctx.beginPath(); ctx.moveTo(f.x, f.y - 30); ctx.lineTo(f.x2, f.y2 - 30); ctx.stroke(); ctx.restore(); }
   else if (f.type === "nova") { ctx.globalCompositeOperation = "lighter"; const r = 40 + k * 120; ctx.strokeStyle = `rgba(255,${150 - k * 80 | 0},40,${.9 * (1 - k)})`; ctx.lineWidth = 8 * (1 - k) + 2; ctx.beginPath(); ctx.ellipse(f.x, f.y - 10, r, r / 2, 0, 0, 7); ctx.stroke(); ctx.fillStyle = `rgba(255,120,30,${.2 * (1 - k)})`; ctx.fill(); }
   else if (f.type === "quake") { ctx.strokeStyle = `rgba(255,120,40,${1 - k})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(f.x, f.y, 150 * k + 20, 75 * k + 10, 0, 0, 7); ctx.stroke(); ctx.fillStyle = `rgba(90,70,50,${.4 * (1 - k)})`; ctx.beginPath(); ctx.ellipse(f.x, f.y, 140 * k, 70 * k, 0, 0, 7); ctx.fill(); }
