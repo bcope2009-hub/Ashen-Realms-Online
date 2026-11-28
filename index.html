@@ -1275,6 +1275,124 @@ function drawAxe(r, v) {
   for (let r = 0; r < 5; r++) for (let v = 0; v < 5; v++) sprite(r, v);
   return { sprite, names, look };
 })();
+
+// ---------------------------------------------------------------- bows: 5 rarities x 5 looks, drawn as vector sprites
+const BOWS = (() => {
+const OLC = '#0b0807';
+const RB = [
+  { n: 'Common', c: '#8b8378', glow: 0, sub: 'Plain hunting bows. Different woods and limb shapes, no decoration.' },
+  { n: 'Uncommon', c: '#4f9a4a', glow: 0, sub: 'Tinted limbs with a small gem set into the grip.' },
+  { n: 'Rare', c: '#3f7fd0', glow: 1, sub: 'Dark limbs with glowing runes and a faint halo.' },
+  { n: 'Epic', c: '#9a4fd0', glow: 2, sub: 'Spiked tips, bone ribs and skull grips, with a burning edge.' },
+  { n: 'Legendary', c: '#e8892a', glow: 3, sub: 'Huge crowned bows wreathed in flame and light.' }
+];
+// [name, desc, shape, body, accent, metal, grip, deco]
+const BV = [
+  [['Hunter\'s Longbow','Gentle long arc.','long','#8a6a3a',null,'#6a6a70','#4a3322','-'],['Short Bow','Tight and quick.','short','#7a5a30',null,'#6a6a70','#3a2a1c','-'],['Yew Recurve','Tips curl forward.','recurve','#6a4a2a',null,'#6a6a70','#4a3322','-'],['Horn Bow','Pale horn limbs.','horn','#a89870',null,'#6a5a4a','#3a2a1c','-'],['Twin Limb','Double-limbed training bow.','twin','#7a6040',null,'#6a6a70','#4a3322','-']],
+  [['Verdant Longbow','Green wood, vine wrap.','long','#5a7a4a','#c8e8c0','#6a7a60','#3a3020','gem'],['Teal Recurve','Teal limbs.','recurve','#4a7a74','#a8e8d8','#4a6a62','#2e2a22','gem'],['Briar Short','Thorny short bow.','short','#6a7a3a','#d0e090','#6a7040','#3a3320','gem'],['Ashen Horn','Grey horn composite.','horn','#8a9a82','#e0f0c0','#5a6a50','#33281c','gem'],['Mossy Twin','Twin limbs, mossy.','twin','#4a6a40','#b8f0a0','#5a7a50','#2a3020','gem']],
+  [['Nightglass Bow','Dark limbs, blue runes.','long','#2a3248','#9fb8dc','#222a44','#1c1822','gem'],['Frostbite','Icy recurve.','recurve','#4a6a88','#bfe4ff','#34506a','#1c2430','gem'],['Stormcaller','Short and storm-lit.','short','#2a3a60','#8fd0ff','#222a44','#1a1e2a','gem'],['Tidebreaker','Teal horn bow.','horn','#2a5a68','#80e0f0','#1c3a44','#14202a','gem'],['Indigo Twin','Twin indigo limbs.','twin','#34346a','#a8a8ff','#24244a','#1a1a30','gem']],
+  [['Voidwhisper','Skull grip, violet glow.','long','#3a2a52','#c3aee0','#2a1c3c','#17121f','skull'],['Plague Recurve','Spiked curling tips.','recurve','#3c2a4a','#e0a8ff','#2c1c3a','#1a1428','skull'],['Crypt Horn','Bone-ribbed horn bow.','horn','#2a1c3a','#b080ff','#241838','#161020','bone'],['Wraith Short','Short bow, pink fire.','short','#3a1c3a','#ff80d0','#2a1428','#1a1020','skull'],['Bone Choir','Twin bone limbs.','twin','#d8d0b8','#a0a0ff','#222038','#140e1c','bone']],
+  [['Dawnbreaker','Gold longbow, burning.','long','#f0e0b0','#ffd060','#b08a30','#2a1c10','flame'],['Emberwake','Flaming recurve.','recurve','#6a2a20','#ff7a3a','#2a1210','#1a0c0c','flame'],['Moonreaver','White-gold horn bow.','horn','#e8e8f0','#fff2c8','#a09878','#14121a','gem'],['Gravemother','Short, red fire.','short','#4a2028','#ff5a4a','#2a1018','#180c10','flame'],['Soulsaw','Emerald twin limbs.','twin','#24503a','#7fffa8','#142018','#0e1612','flame']]
+];
+const BOW_PATH = { long: 'M17 3C44 12 44 68 17 77', short: 'M17 3C62 8 62 72 17 77', recurve: 'M17 3C22 12 20 14 28 18C52 28 52 52 28 62C20 66 22 68 17 77', horn: 'M17 3C46 12 46 68 17 77', twin: 'M17 3C44 12 44 68 17 77' };
+function drawBow(r, v) {
+  const [, , shape, body, acc, metal, grip, deco] = v, G = RB[r].glow, d = BOW_PATH[shape], ac = acc || '#fff';
+  const bx = shape === 'short' ? 51 : shape === 'recurve' ? 41 : 37, w = shape === 'horn' ? 8 : shape === 'short' ? 5.500 : 5;
+  let s = '';
+  if (G) s += `<path d="${d}" fill="none" stroke="${ac}" stroke-width="${w + 6}" opacity="${G >= 3 ? .6 : .4}" filter="url(#bl)"/>`;
+  const limb = (dd, ww, col) => `<path d="${dd}" fill="none" stroke="${OLC}" stroke-width="${ww + 3}" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="${col}" stroke-width="${ww}" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="#fff" stroke-width="1" opacity=".25" transform="translate(-1 0)"/>`;
+  if (shape === 'twin') s += limb('M17 16C36 24 36 56 17 64', 3.500, body) + `<path d="M25 24L31 21M25 56L31 59" stroke="${metal}" stroke-width="2"/>`;
+  s += limb(d, w, body);
+  if (deco === 'bone') for (let i = 0; i < 5; i++) { const t = (i + 1) / 6, y = 3 + t * 74, x = bx - 3 - 6 * Math.sin(Math.PI * t); s += `<path d="M${(x - 3).toFixed(1)} ${y.toFixed(1)}l7 0" stroke="${OLC}" stroke-width="2.600"/><path d="M${(x - 3).toFixed(1)} ${y.toFixed(1)}l7 0" stroke="#e6dfcc" stroke-width="1.300"/>`; }
+  if (G) s += `<path d="${d}" fill="none" stroke="${ac}" stroke-width="1.400" opacity=".95" transform="translate(2 0)"/>`;
+  if (G) for (const y of [20, 32, 48, 60]) { const x = bx - 3 + (y < 40 ? -(40 - y) * .12 : -(y - 40) * .12); s += `<path d="M${x - 2} ${y}l4 2-4 2" fill="none" stroke="${ac}" stroke-width="1.200" opacity=".95"/>`; }
+  // tips
+  const tip = y => { const k = y < 40 ? -1 : 1; if (G >= 2) return `<path d="M13 ${y}L17 ${y + k * 9}L21 ${y}Z" fill="${metal}" stroke="${OLC}" stroke-width="1.600" stroke-linejoin="round"/>`; return `<circle cx="17" cy="${y}" r="3" fill="${metal}" stroke="${OLC}" stroke-width="1.400"/>`; };
+  s += tip(3) + tip(77);
+  // grip
+  s += `<rect x="${bx - 4}" y="31" width="9" height="18" rx="3" fill="${grip}" stroke="${OLC}" stroke-width="1.800"/>`;
+  for (let y = 34; y < 48; y += 4) s += `<path d="M${bx - 4} ${y}l9 2" stroke="#000" stroke-width="1" opacity=".5"/>`;
+  if (deco === 'gem' || deco === 'flame') s += `<path d="M${bx + .5} 34l3 6-3 6-3-6z" fill="${acc || '#d9b24c'}" stroke="${OLC}" stroke-width="1.200"/>`;
+  if (deco === 'skull') s += `<ellipse cx="${bx + .5}" cy="40" rx="5" ry="5.500" fill="#e6dfcc" stroke="${OLC}" stroke-width="1.400"/><circle cx="${bx - 1.200}" cy="39" r="1.300" fill="${ac}"/><circle cx="${bx + 2.200}" cy="39" r="1.300" fill="${ac}"/>`;
+  if (deco === 'flame') { const fl = (x, y, dir) => `<path d="M${x} ${y}q-4 ${-5 * dir} 0 ${-12 * dir} q1 ${5 * dir} 4 ${5 * dir} q2 ${-3 * dir} 0 ${-7 * dir} q6 ${6 * dir} 0 ${14 * dir}z" fill="${ac}" opacity=".9" stroke="${OLC}" stroke-width=".6"/>`; s += fl(bx + 8, 24, 1) + fl(bx + 8, 56, -1) + fl(22, 8, 1) + fl(22, 72, -1); }
+  return s;
+}
+
+  const names = BV.map(r => r.map(x => x[0])), cache = {};
+  const svg = (r, v) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 -8 66 96" width="264" height="384"><defs><filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>${drawBow(r, BV[r][v])}</svg>`;
+  const clamp = (x, n) => Math.max(0, Math.min(n, (+x | 0) || 0));
+  function sprite(r, v) { r = clamp(r, 4); v = clamp(v, 4); const k = r * 5 + v; let e = cache[k]; if (!e) { e = cache[k] = new Image(); e.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg(r, v)); } return e.complete && e.naturalWidth ? e : null; }
+  const look = it => it.vis && it.vis.v != null ? clamp(it.vis.v, 4) : (([...String(it.id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 17) >>> 0) % 5);
+  for (let r = 0; r < 5; r++) for (let v = 0; v < 5; v++) sprite(r, v);
+  return { sprite, names, look };
+})();
+
+// ---------------------------------------------------------------- staffs (Mage) and scepters (Priest): looks 0-4 are mage, 5-9 are priest
+const STAFFS = (() => {
+const OLC = '#0b0807';
+const RT = [
+  { n: 'Common', c: '#8b8378', glow: 0 }, { n: 'Uncommon', c: '#4f9a4a', glow: 0 }, { n: 'Rare', c: '#3f7fd0', glow: 1 }, { n: 'Epic', c: '#9a4fd0', glow: 2 }, { n: 'Legendary', c: '#e8892a', glow: 3 }
+];
+// [name, desc, head, body, accent, metal, wood]
+const TV = {
+  mage: [
+    [['Apprentice Staff','Plain wood, iron claw.','claw','#9a9a9e',null,'#6a6a70','#6a4a2a'],['Crooked Branch','A twisting branch.','branch','#6a4a2a',null,'#5a4026','#6a4a2a'],['Wanderer\'s Staff','Moon cradle.','crescent','#8f959c',null,'#6a6a70','#7a6040'],['Iron Cage Staff','Ring cage.','cage','#8f959c',null,'#5a5a62','#4a3322'],['Shard Staff','A raw crystal shard.','spire','#a0a0a4',null,'#5a5a60','#5a4026']],
+    [['Verdant Staff','Green claw.','claw','#a9b8a2','#c8e8c0','#6a7a60','#3a3020'],['Teal Crescent','Teal moon cradle.','crescent','#6f9f94','#a8e8d8','#4a6a62','#2e2a22'],['Briar Staff','Thorny branch.','branch','#8d9a62','#d0e090','#6a7040','#3a3320'],['Moss Cage','Mossy ring cage.','cage','#9aa88a','#e0f0c0','#5a6a50','#33281c'],['Jade Spire','Jade shards.','spire','#7fa070','#b8f0a0','#5a7a50','#2a3020']],
+    [['Nightglass Staff','Dark claw, blue runes.','claw','#5a6a8a','#9fb8dc','#2a3248','#1c1822'],['Frostbite','Icy crescent.','crescent','#7a9ab8','#bfe4ff','#34506a','#1c2430'],['Stormcaller','Storm-lit branch.','branch','#4a5a80','#8fd0ff','#222a44','#1a1e2a'],['Tidebreaker','Teal ring cage.','cage','#3a6a78','#80e0f0','#1c3a44','#14202a'],['Indigo Spire','Indigo shards.','spire','#4a4a7a','#a8a8ff','#24244a','#1a1a30']],
+    [['Voidwhisper','Skull-clawed staff.','claw','#4a3a62','#c3aee0','#2a1c3c','#17121f'],['Plague Branch','Thorned branch.','branch','#4c3a5a','#e0a8ff','#2c1c3a','#1a1428'],['Crypt Cage','Bone cage.','cage','#3c2c4c','#b080ff','#241838','#161020'],['Wraith Crescent','Pink-fire cradle.','crescent','#4a2c4a','#ff80d0','#2a1428','#1a1020'],['Bone Choir','Bone spire.','spire','#d8d0b8','#a0a0ff','#222038','#140e1c']],
+    [['Dawnbreaker','Gold claw, burning.','claw','#f0e0b0','#ffd060','#b08a30','#2a1c10'],['Emberwake','Flaming branch.','branch','#6a2a20','#ff7a3a','#2a1210','#1a0c0c'],['Moonreaver','White-gold crescent.','crescent','#e8e8f0','#fff2c8','#a09878','#14121a'],['Gravemother','Red-fire cage.','cage','#4a2028','#ff5a4a','#2a1018','#180c10'],['Soulsaw','Emerald spire.','spire','#24503a','#7fffa8','#142018','#0e1612']]
+  ],
+  priest: [
+    [['Pilgrim\'s Rod','A simple sun rod.','sun','#b0a070',null,'#8a7a50','#6a4a2a'],['Chapel Scepter','Plain cross.','cross','#9a9a9e',null,'#6a6a70','#5a4026'],['Altar Mace','Flanged mace head.','mace','#8f959c',null,'#5a5a62','#4a3322'],['Votive Staff','Winged holy staff.','wing','#a8a8a0',null,'#6a6a70','#7a6040'],['Humble Halo','A ring of iron.','halo','#9a9a9e',null,'#5a5a60','#6a4a2a']],
+    [['Verdant Scepter','Green sun.','sun','#a9b8a2','#c8e8c0','#6a7a60','#3a3020'],['Teal Mace','Teal flanges.','mace','#6f9f94','#a8e8d8','#4a6a62','#2e2a22'],['Briar Rod','Thorny wings.','wing','#8d9a62','#d0e090','#6a7040','#3a3320'],['Moss Halo','Mossy ring.','halo','#9aa88a','#e0f0c0','#5a6a50','#33281c'],['Jade Cross','Jade cross.','cross','#7fa070','#b8f0a0','#5a7a50','#2a3020']],
+    [['Dawnlight','Blue-lit sun.','sun','#5a6a8a','#9fb8dc','#2a3248','#1c1822'],['Frostgrace','Icy cross.','cross','#7a9ab8','#bfe4ff','#34506a','#1c2430'],['Stormward','Storm mace.','mace','#4a5a80','#8fd0ff','#222a44','#1a1e2a'],['Tidewarden','Teal wings.','wing','#3a6a78','#80e0f0','#1c3a44','#14202a'],['Indigo Vigil','Indigo halo.','halo','#4a4a7a','#a8a8ff','#24244a','#1a1a30']],
+    [['Voidward','Dark sun, skull.','sun','#4a3a62','#c3aee0','#2a1c3c','#17121f'],['Plague Saint','Violet cross.','cross','#4c3a5a','#e0a8ff','#2c1c3a','#1a1428'],['Crypt Warden','Heavy flanged mace.','mace','#3c2c4c','#b080ff','#241838','#161020'],['Wraith Choir','Pink-fire wings.','wing','#4a2c4a','#ff80d0','#2a1428','#1a1020'],['Bone Hymn','Bone halo.','halo','#d8d0b8','#a0a0ff','#222038','#140e1c']],
+    [['Sunbreaker','Golden sun, burning.','sun','#f0e0b0','#ffd060','#b08a30','#2a1c10'],['Emberhalo','Flaming halo.','halo','#6a2a20','#ff7a3a','#2a1210','#1a0c0c'],['Moonhalo','White-gold wings.','wing','#e8e8f0','#fff2c8','#a09878','#14121a'],['Gravewarden','Red-fire mace.','mace','#4a2028','#ff5a4a','#2a1018','#180c10'],['Soulwarden','Emerald cross.','cross','#24503a','#7fffa8','#142018','#0e1612']]
+  ]
+};
+function drawStaff(r, v, orb) {
+  const [, , head, body, acc, metal, wood] = v, G = RT[r].glow, ac = acc || '#ffb060', cx = 126, cy = 40;
+  const st = (d, w, col) => `<path d="${d}" fill="none" stroke="${OLC}" stroke-width="${w + 3}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const fp = (d, col) => `<path d="${d}" fill="${col}" stroke="${OLC}" stroke-width="2" stroke-linejoin="round"/>`;
+  let s = '', H = '';
+  switch (head) {
+    case 'claw': H = st('M110 38C116 22 124 14 138 20', 4, metal) + st('M110 42C116 58 124 66 138 60', 4, metal) + st('M112 40C122 36 130 34 142 40', 3, metal); break;
+    case 'crescent': H = st('M116 20C144 26 144 54 116 60', 6, body) + fp('M114 17l8 6-9 3z', metal) + fp('M114 63l8-6-9-3z', metal); break;
+    case 'cage': H = `<circle cx="${cx}" cy="${cy}" r="17" fill="none" stroke="${OLC}" stroke-width="6.500"/><circle cx="${cx}" cy="${cy}" r="17" fill="none" stroke="${metal}" stroke-width="3.500"/><ellipse cx="${cx}" cy="${cy}" rx="7" ry="17" fill="none" stroke="${OLC}" stroke-width="5"/><ellipse cx="${cx}" cy="${cy}" rx="7" ry="17" fill="none" stroke="${metal}" stroke-width="2.200"/>`; break;
+    case 'branch': H = st('M110 40C118 30 112 22 120 12', 3.500, wood) + st('M110 40C118 50 112 58 120 68', 3.500, wood) + st('M112 40C124 34 130 26 140 30', 3, wood) + st('M112 40C124 46 130 54 140 50', 3, wood) + fp('M118 12l-6-8 10 4z', body) + fp('M118 68l-6 8 10-4z', body); break;
+    case 'spire': H = fp('M116 34L128 6L138 32Z', body) + fp('M116 46L128 74L138 48Z', body) + fp('M122 36L150 40 122 44Z', body) + `<path d="M128 10L132 30M128 70L132 50" stroke="#fff" stroke-width="1" opacity=".4"/>`; break;
+    case 'sun': { let rays = ''; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, c = Math.cos(a), si = Math.sin(a), x1 = cx + c * 13, y1 = cy + si * 13, x2 = cx + c * (i % 2 ? 21 : 29), y2 = cy + si * (i % 2 ? 21 : 29), px = -si * 4, py = c * 4; rays += `<path d="M${(x1 + px).toFixed(1)} ${(y1 + py).toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${(x1 - px).toFixed(1)} ${(y1 - py).toFixed(1)}Z" fill="${body}" stroke="${OLC}" stroke-width="1.700" stroke-linejoin="round"/>`; } H = rays + `<circle cx="${cx}" cy="${cy}" r="14" fill="${metal}" stroke="${OLC}" stroke-width="2"/>`; break; }
+    case 'cross': H = fp(`M122 8h9v24h16v9h-16v24h-9V41h-16v-9h16z`, body) + `<path d="M124 12v50M108 36h38" stroke="#fff" stroke-width="1" opacity=".3"/>`; break;
+    case 'mace': H = fp('M112 40L120 22L136 22L144 40L136 58L120 58Z', body) + fp('M126 14l-6 10h12z', metal) + fp('M126 66l-6-10h12z', metal) + fp('M148 40l-8-6v12z', metal); break;
+    case 'wing': H = fp('M114 36C100 22 106 6 134 2C126 14 134 26 132 36Z', body) + fp('M114 44C100 58 106 74 134 78C126 66 134 54 132 44Z', body) + `<path d="M118 28C118 18 124 12 130 8M118 52C118 62 124 68 130 72" stroke="#fff" stroke-width="1" opacity=".35" fill="none"/>`; break;
+    case 'halo': H = `<ellipse cx="${cx + 2}" cy="${cy}" rx="10" ry="26" fill="none" stroke="${OLC}" stroke-width="7"/><ellipse cx="${cx + 2}" cy="${cy}" rx="10" ry="26" fill="none" stroke="${body}" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${OLC}" stroke-width="5.500"/><circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${metal}" stroke-width="3"/>`; break;
+  }
+  if (G) s += `<ellipse cx="${cx + 4}" cy="${cy}" rx="24" ry="${head === 'sun' || head === 'halo' || head === 'wing' || head === 'cross' ? 34 : 24}" fill="${ac}" opacity="${G >= 3 ? .45 : .28}" filter="url(#bl)"/>`;
+  // shaft
+  s += `<rect x="2" y="37.500" width="118" height="5" rx="2.500" fill="${wood}" stroke="${OLC}" stroke-width="2"/>`;
+  for (let x = 14; x < 46; x += 7) s += `<path d="M${x} 37.500l3 5" stroke="#000" stroke-width="1.200" opacity=".45"/>`;
+  if (G) for (const x of [58, 78, 98]) s += `<rect x="${x}" y="36" width="4" height="8" rx="1" fill="${metal}" stroke="${OLC}" stroke-width="1.200"/>`;
+  if (G) for (const x of [66, 86]) s += `<path d="M${x} 36l2 4-2 4" fill="none" stroke="${ac}" stroke-width="1.300" stroke-linecap="round"/>`;
+  s += `<circle cx="3" cy="40" r="4.500" fill="${metal}" stroke="${OLC}" stroke-width="1.700"/>`;
+  s += H;
+  s += `<rect x="108" y="35" width="10" height="10" rx="2.500" fill="${metal}" stroke="${OLC}" stroke-width="1.800"/>`;
+  if (G >= 2) s += `<ellipse cx="112" cy="50" rx="4.500" ry="4.200" fill="#e6dfcc" stroke="${OLC}" stroke-width="1.300"/><circle cx="110.500" cy="49.500" r="1.100" fill="${ac}"/><circle cx="113.500" cy="49.500" r="1.100" fill="${ac}"/>`;
+  if (G >= 3) { const fl = (x, y) => `<path d="M${x} ${y}q-4-5 0-12 q1 5 4 5 q2-3 0-7 q6 6 0 14z" fill="${ac}" opacity=".9" stroke="${OLC}" stroke-width=".6"/>`; s += fl(120, 20) + fl(132, 14) + fl(144, 22); }
+  if (orb) s += `<circle cx="${cx}" cy="${cy}" r="12" fill="${ac}" opacity=".5" filter="url(#bl)"/><circle cx="${cx}" cy="${cy}" r="8" fill="${ac}" stroke="${OLC}" stroke-width="1.600"/><circle cx="${cx - 2}" cy="${cy - 2}" r="3" fill="#fff" opacity=".85"/>`;
+  return s;
+}
+
+  const fam = v => (v >= 5 ? TV.priest : TV.mage), cache = {};
+  const clamp = (x, n) => Math.max(0, Math.min(n, (+x | 0) || 0));
+  const row = (r, v) => fam(v)[clamp(r, 4)][v % 5];
+  const names = (r, v) => row(r, clamp(v, 9))[0];
+  const orb = (r, v) => row(r, clamp(v, 9))[4] || "#ffb060";
+  const svg = (r, v) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 2 164 76" width="656" height="304"><defs><filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>${drawStaff(r, row(r, v), false)}</svg>`;
+  function sprite(r, v) { r = clamp(r, 4); v = clamp(v, 9); const k = r * 10 + v; let e = cache[k]; if (!e) { e = cache[k] = new Image(); e.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg(r, v)); } return e.complete && e.naturalWidth ? e : null; }
+  const look = it => (it.vis && it.vis.v != null ? clamp(it.vis.v, 4) : (([...String(it.id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 19) >>> 0) % 5)) + (it.cls === "Priest" ? 5 : 0);
+  for (let r = 0; r < 5; r++) for (let v = 0; v < 10; v++) sprite(r, v);
+  return { sprite, names, look, orb };
+})();
 const EQSLOTS = [["head", "Head"], ["cloak", "Cloak"], ["chest", "Chest"], ["legs", "Legs"], ["boots", "Boots"], ["weapon", "Weapon"], ["offhand", "Off hand"], ["ring1", "Ring"], ["ring2", "Ring"]];
 const SLOTHP = { head: .9, cloak: .6, chest: 1.5, legs: 1.1, boots: .8 };
 const NOUN = {
@@ -1305,7 +1423,7 @@ function makeItem(slot, rar, ilvl, cls, o = {}) {
   let [noun, type] = slot === "weapon" ? pick(NOUN.weapon[cls]) : isArm ? pick(ARMOR[mat][slot]) : pick(NOUN[slot]);
   if (o.type) type = o.type;
   const it = { id: Math.random().toString(36).slice(2, 9), slot, rar, ilvl, req: Math.max(1, ilvl - 2), st: {}, vis: { type }, mat: isArm ? mat : null, cls: slot === "weapon" || slot === "offhand" ? cls : null };
-  if (slot === "weapon" && (type === "scythe" || type === "sword" || type === "axe")) it.vis.v = Math.floor(rnd() * 5);
+  if (slot === "weapon" && (type === "scythe" || type === "sword" || type === "axe" || type === "bow" || type === "staff")) it.vis.v = Math.floor(rnd() * 5);
   if (slot === "weapon") it.st.attack = Math.max(1, Math.round(b * .45));
   else if (slot === "offhand") { it.st.hp = Math.max(2, Math.round(b * .8)); it.st.dr = Math.round((.01 + ilvl * .002) * R.m * 1000) / 1000; }
   else if (slot === "ring") { it.st.attack = Math.max(1, Math.round(b * .12)); it.st.hp = Math.max(1, Math.round(b * .35)); }
@@ -1323,6 +1441,8 @@ function makeItem(slot, rar, ilvl, cls, o = {}) {
   if (o.fixed) it.st = Object.assign({}, o.fixed);
   const best = keys[0] || (slot === "weapon" ? "attack" : "hp");
   if (o.name) it.name = o.name.replace("{n}", noun);
+  else if (slot === "weapon" && type === "bow") { const vn = BOWS.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn}` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
+  else if (slot === "weapon" && type === "staff") { const vn = STAFFS.names(rar, it.vis.v + (cls === "Priest" ? 5 : 0)); it.name = rar === 4 ? vn : `${vn}` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (slot === "weapon" && type === "axe") { const vn = AXES.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn}` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (slot === "weapon" && type === "sword") { const vn = SWORDS.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn}` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (slot === "weapon" && type === "scythe") { const vn = SCYTHES.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn} Scythe` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
@@ -1604,7 +1724,7 @@ function gearLook(p) {
   if (E.legs) L.pants = E.legs.vis.col;
   if (E.boots) L.boots = E.boots.vis.col;
   if (E.cloak) L.cape = E.cloak.vis.col;
-  if (E.weapon) { const w = E.weapon, v = w.vis; L.weapon = v.type; if (v.type === "staff" || v.type === "bow") L.wood = v.col; else if (v.type === "scythe") { L.wood = v.col; L.wcol = RMETAL[w.rar]; L.scr = String(w.rar); L.scv = String(SCYTHES.look(w)); } else L.wcol = v.col; L.wcol2 = v.col2; L.wglow = w.rar >= 2 ? RCOL[w.rar] : null; if (v.type === "sword") { L.scr = String(w.rar); L.scv = String(SWORDS.look(w)); } else if (v.type === "axe") { L.scr = String(w.rar); L.scv = String(AXES.look(w)); } }
+  if (E.weapon) { const w = E.weapon, v = w.vis; L.weapon = v.type; if (v.type === "staff" || v.type === "bow") L.wood = v.col; else if (v.type === "scythe") { L.wood = v.col; L.wcol = RMETAL[w.rar]; L.scr = String(w.rar); L.scv = String(SCYTHES.look(w)); } else L.wcol = v.col; L.wcol2 = v.col2; L.wglow = w.rar >= 2 ? RCOL[w.rar] : null; if (v.type === "sword") { L.scr = String(w.rar); L.scv = String(SWORDS.look(w)); } else if (v.type === "axe") { L.scr = String(w.rar); L.scv = String(AXES.look(w)); } else if (v.type === "bow") { L.scr = String(w.rar); L.scv = String(BOWS.look(w)); } else if (v.type === "staff") { L.scr = String(w.rar); L.scv = String(STAFFS.look(w)); } }
   if (p.equip) { const c = setCounts(p), sid = SETIDS.find(i => c[i]); if (sid) { const S = SETS[sid]; L.sv = { id: sid, head: !!(E.head && E.head.set), chest: !!(E.chest && E.chest.set), legs: !!(E.legs && E.legs.set), boots: !!(E.boots && E.boots.set), cloak: !!(E.cloak && E.cloak.set), n: c[sid] }; if (L.sv.chest) L.trim = S.trim; } }
   if (E.offhand) { const o = E.offhand, v = o.vis; if (v.type === "shield") { L.shield = true; L.shieldCol = v.col; L.shieldTrim = RCOL[o.rar]; } else if (isBerserker(p)) L.off = { type: v.type, col: v.col, col2: v.col2, glow: o.rar >= 2 ? RCOL[o.rar] : null }; }
   return L;
@@ -2804,9 +2924,11 @@ function weapon2(ctx, type, o, C, st, atk, off, wa) {
     cel2(ctx, wc2 || "#9a7a3c", C, c => c.rect(2.6, -4, 2.6, 8), { cx: 4, w: 3, flat: true, lw: 1.1 });
     cel2(ctx, wc || "#d6dce1", C, c => { c.moveTo(5, -2.4); c.quadraticCurveTo(14, -3.4, 22, 0); c.quadraticCurveTo(14, 2.6, 5, 2.4); c.closePath(); }, { cx: 13, w: 5, lw: 1.4 });
   } else if (type === "staff") {
-    cel2(ctx, wood, C, c => c.roundRect(-18, -1.8, 53, 3.6, 1.7), { cx: 8, w: 53, flat: true, lw: 1.4 });
-    ctx.fillStyle = C(o.wcol2 || "#c9a24c"); ctx.strokeStyle = OL2; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(31, 0); ctx.lineTo(37, -6); ctx.lineTo(41, -2); ctx.lineTo(41, 2); ctx.lineTo(37, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.save(); ctx.globalCompositeOperation = "lighter"; const pr = 5 + Math.sin(st.t * 6) * .8 + (atk >= 0 ? 3 : 0), col = o.wglow || "#ff7a2a"; const og = ctx.createRadialGradient(40, 0, 0, 40, 0, pr * 2.6); og.addColorStop(0, "rgba(255,255,230,.95)"); og.addColorStop(.35, col); og.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = og; ctx.beginPath(); ctx.arc(40, 0, pr * 2.6, 0, 7); ctx.fill(); ctx.restore();
+    const stSpr = o.scr != null && STAFFS.sprite(o.scr, o.scv);
+    if (stSpr) ctx.drawImage(stSpr, -20.8, -17.5, 75.4, 35);
+    else { cel2(ctx, wood, C, c => c.roundRect(-18, -1.8, 53, 3.6, 1.7), { cx: 8, w: 53, flat: true, lw: 1.4 });
+    ctx.fillStyle = C(o.wcol2 || "#c9a24c"); ctx.strokeStyle = OL2; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(31, 0); ctx.lineTo(37, -6); ctx.lineTo(41, -2); ctx.lineTo(41, 2); ctx.lineTo(37, 6); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; const pr = 5 + Math.sin(st.t * 6) * .8 + (atk >= 0 ? 3 : 0), col = stSpr ? STAFFS.orb(o.scr, o.scv) : (o.wglow || "#ff7a2a"); const og = ctx.createRadialGradient(40, 0, 0, 40, 0, pr * 2.6); og.addColorStop(0, "rgba(255,255,230,.95)"); og.addColorStop(.35, col); og.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = og; ctx.beginPath(); ctx.arc(40, 0, pr * 2.6, 0, 7); ctx.fill(); ctx.restore();
     ctx.fillStyle = "#fff6d8"; ctx.beginPath(); ctx.arc(40, 0, pr * .42, 0, 7); ctx.fill();
   } else if (type === "scythe" && SCYTHES.sprite(o.scr, o.scv)) {
     ctx.drawImage(SCYTHES.sprite(o.scr, o.scv), -26.2, -32.2, 83.1, 52.1);
@@ -2816,8 +2938,9 @@ function weapon2(ctx, type, o, C, st, atk, off, wa) {
     ctx.fillStyle = C(wc2 || "#7fe08a"); ctx.strokeStyle = OL2; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(32, 1, 2.6, 0, 7); ctx.fill(); ctx.stroke();
     ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = "rgba(150,255,170,.35)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(44, -21); ctx.quadraticCurveTo(35, -14, 22, -12); ctx.stroke(); ctx.restore();
   } else if (type === "bow") {
-    ctx.strokeStyle = OL2; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(-6, 0, 19, -1.15, 1.15); ctx.stroke(); ctx.strokeStyle = C(o.wood || "#7a4e28"); ctx.lineWidth = 2.8; ctx.beginPath(); ctx.arc(-6, 0, 19, -1.15, 1.15); ctx.stroke();
-    ctx.strokeStyle = C(o.wood || "#7a4e28", .3); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(-6, 0, 20, -.9, .2); ctx.stroke();
+    if (o.scr != null && BOWS.sprite(o.scr, o.scv)) ctx.drawImage(BOWS.sprite(o.scr, o.scv), -3.7, -22.1, 30.4, 44.2);
+    else { ctx.strokeStyle = OL2; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(-6, 0, 19, -1.15, 1.15); ctx.stroke(); ctx.strokeStyle = C(o.wood || "#7a4e28"); ctx.lineWidth = 2.8; ctx.beginPath(); ctx.arc(-6, 0, 19, -1.15, 1.15); ctx.stroke();
+    ctx.strokeStyle = C(o.wood || "#7a4e28", .3); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(-6, 0, 20, -.9, .2); ctx.stroke(); }
     const pull = atk >= 0 ? Math.sin(atk * Math.PI) * 8 : 0, tx = -6 + Math.cos(1.15) * 19, ty = Math.sin(1.15) * 19; ctx.strokeStyle = "rgba(235,230,215,.9)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx, -ty); ctx.lineTo(-6 + 14 - pull * 1.5, 0); ctx.lineTo(tx, ty); ctx.stroke();
     if (atk >= 0) { ctx.strokeStyle = "#d8cfb8"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-6 + 14 - pull * 1.5, 0); ctx.lineTo(22, 0); ctx.stroke(); ctx.fillStyle = "#cfd4d8"; ctx.beginPath(); ctx.moveTo(22, -2); ctx.lineTo(27, 0); ctx.lineTo(22, 2); ctx.fill(); }
   } else if (type === "flame") {
@@ -5370,6 +5493,8 @@ function drawItemIcon(g, it) {
     else if (v.type === "sword") { g.fillStyle = "#4a3320"; g.fillRect(-26, -2.5, 16, 5); g.beginPath(); g.moveTo(-8, -3.5); g.lineTo(26, -3.5); g.lineTo(36, 0); g.lineTo(26, 3.5); g.lineTo(-8, 3.5); g.closePath(); fillStroke(v.col); g.fillStyle = rc; g.fillRect(-10, -11, 5, 22); g.strokeRect(-10, -11, 5, 22); }
     else if (v.type === "axe" && AXES.sprite(it.rar, AXES.look(it))) { g.drawImage(AXES.sprite(it.rar, AXES.look(it)), -35, -26, 74, 52); }
     else if (v.type === "axe") { g.beginPath(); g.moveTo(-28, 0); g.lineTo(28, 0); g.lineWidth = 5; g.strokeStyle = "#4a3320"; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; g.beginPath(); g.moveTo(10, -2); g.quadraticCurveTo(14, -24, 32, -20); g.quadraticCurveTo(26, 0, 32, 20); g.quadraticCurveTo(14, 24, 10, 2); g.closePath(); fillStroke(v.col); }
+    else if (v.type === "staff" && STAFFS.sprite(it.rar, STAFFS.look(it))) { g.drawImage(STAFFS.sprite(it.rar, STAFFS.look(it)), -33.4, -16.7, 72.2, 33.4); }
+    else if (v.type === "bow" && BOWS.sprite(it.rar, BOWS.look(it))) { g.drawImage(BOWS.sprite(it.rar, BOWS.look(it)), -13.75, -26.4, 36.3, 52.8); }
     else if (v.type === "staff") { g.beginPath(); g.moveTo(-32, 0); g.lineTo(22, 0); g.lineWidth = 5; g.strokeStyle = v.col; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; const og = g.createRadialGradient(28, 0, 1, 28, 0, 12); og.addColorStop(0, "#fff"); og.addColorStop(.45, rc); og.addColorStop(1, sh(rc, -.5)); g.beginPath(); g.arc(28, 0, 9, 0, 7); fillStroke(og); }
     else if (v.type === "scythe" && SCYTHES.sprite(it.rar, SCYTHES.look(it))) { g.drawImage(SCYTHES.sprite(it.rar, SCYTHES.look(it)), -42.9, -26.5, 104.5, 65.5); }
     else if (v.type === "scythe") { g.beginPath(); g.moveTo(-32, 0); g.lineTo(22, 0); g.lineWidth = 5; g.strokeStyle = v.col; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; g.beginPath(); g.moveTo(20, -2); g.quadraticCurveTo(40, -4, 36, -28); g.quadraticCurveTo(24, -18, 8, -14); g.quadraticCurveTo(20, -9, 18, -1); g.closePath(); fillStroke(RMETAL[it.rar]); g.fillStyle = rc; g.beginPath(); g.arc(18, 2, 3, 0, 7); g.fill(); }
