@@ -1,0 +1,34 @@
+name: Build Windows game
+on:
+  push:
+    branches: [main, master]
+    paths: ["index.html", "desktop/**", "icon-*.png", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Copy the game into the app
+        shell: bash
+        run: |
+          mkdir -p desktop/app
+          cp index.html desktop/app/index.html
+      - name: Build
+        working-directory: desktop
+        run: |
+          npm install
+          npm run dist
+      - name: Publish to the Releases page
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete desktop-latest --yes --cleanup-tag || true
+          gh release create desktop-latest desktop/dist/Ashen-Realms-Setup.exe desktop/dist/Ashen-Realms-Portable.exe --title "Ashen Realms for Windows" --notes "Download Ashen-Realms-Setup.exe to install, or Ashen-Realms-Portable.exe to run without installing. Windows may show a blue warning screen: click More info, then Run anyway. Built from commit ${{ github.sha }}."
+      - uses: actions/upload-artifact@v4
+        with: { name: ashen-realms-windows, path: desktop/dist/*.exe }

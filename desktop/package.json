@@ -1,0 +1,19 @@
+{
+  "name": "ashen-realms",
+  "productName": "Ashen Realms",
+  "version": "1.0.0",
+  "description": "Ashen Realms desktop game",
+  "main": "main.js",
+  "author": "Ashen Realms",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "build": {
+    "appId": "com.ashenrealms.game",
+    "productName": "Ashen Realms",
+    "files": ["main.js", "app/**/*"],
+    "directories": { "buildResources": "build", "output": "dist" },
+    "win": { "target": ["nsis", "portable"], "icon": "build/icon.png" },
+    "nsis": { "oneClick": true, "perMachine": false, "artifactName": "Ashen-Realms-Setup.${ext}" },
+    "portable": { "artifactName": "Ashen-Realms-Portable.${ext}" }
+  }
+}
