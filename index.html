@@ -24,7 +24,7 @@
 html, body { height: 100%; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(--body); font-size: 15px; overflow: hidden; user-select: none; -webkit-user-select: none; }
-#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: default; }
 #vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(8,5,3,.55) 100%); }
 
 .hud { position: fixed; pointer-events: none; }
@@ -6005,7 +6005,31 @@ addEventListener("keydown", e => { if (e.code === "Escape" && !$("wmap").hidden)
 addEventListener("resize", () => { if (!$("wmap").hidden) drawWorldMap(); });
 addEventListener("keyup", e => { keys[e.code] = false; });
 addEventListener("blur", () => { for (const k in keys) keys[k] = false; mouse.down = false; });
-canvas.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; if (running) canvas.style.cursor = corpseAt((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y) ? "pointer" : ""; });
+const CUR = (() => {
+  const mk = (svg, x, y) => `url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">' + svg + '</svg>')}") ${x} ${y}, auto`;
+  return {
+    aim: mk('<path d="M6 4 L6 30 L13 24 L18 35 L22 33 L17 22 L27 22 Z" fill="#c9ced6" stroke="#1b1612" stroke-width="2" stroke-linejoin="round"/><path d="M6 4 L6 30" stroke="#ff9a3c" stroke-width="2.5" stroke-linecap="round"/>', 6, 4),
+    attack: mk('<path d="M6 6 L26 26" stroke="#1b1612" stroke-width="9" stroke-linecap="round"/><path d="M6 6 L26 26" stroke="#e6e9ee" stroke-width="5" stroke-linecap="round"/><path d="M24 24 L33 33" stroke="#7a5632" stroke-width="5" stroke-linecap="round"/><path d="M19 29 L29 19" stroke="#e0a040" stroke-width="4" stroke-linecap="round"/><circle cx="6" cy="6" r="3" fill="#ff5a3a"/>', 6, 6),
+    talk: mk('<path d="M6 6 H32 Q35 6 35 9 V22 Q35 25 32 25 H20 L12 33 V25 H9 Q6 25 6 22 V9 Q6 6 9 6Z" fill="#f4e6cf" stroke="#1b1612" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14" cy="15.5" r="2" fill="#1b1612"/><circle cx="21" cy="15.5" r="2" fill="#1b1612"/><circle cx="28" cy="15.5" r="2" fill="#1b1612"/>', 20, 20),
+    loot: mk('<path d="M12 16 Q8 28 14 33 H26 Q32 28 28 16 Z" fill="#8a6a34" stroke="#1b1612" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 16 L16 8 L24 8 L27 16" fill="#a8843e" stroke="#1b1612" stroke-width="2.2" stroke-linejoin="round"/><circle cx="20" cy="25" r="3.2" fill="#ffd65a" stroke="#1b1612" stroke-width="1.4"/>', 20, 22),
+    blocked: mk('<rect x="9" y="17" width="22" height="16" rx="3" fill="#6a645e" stroke="#1b1612" stroke-width="2.2"/><path d="M13 17 V12 A7 7 0 0 1 27 12 V17" fill="none" stroke="#c9ced6" stroke-width="3.5"/><circle cx="20" cy="25" r="2.6" fill="#1b1612"/>', 20, 22)
+  };
+})();
+let curNow = "", curT = 0;
+function curState() {
+  if (!running || !player) return "aim";
+  const wx = mouse.wx, wy = mouse.wy;
+  if (corpseAt(wx, wy)) return "loot";
+  for (const o of enemies) if (!o.dead && dist(wx, wy, o.x, o.y - 22) < (o.radius || 18) + 26) return "attack";
+  const near = (o, r) => o && dist(wx, wy, o.x, o.y - 26) < (r || 46);
+  if (area === "world") { if (near(maren) || near(vendor)) return "talk"; for (const id in NPCS) { const N = NPCS[id]; if (N.actOnly && quest.i < QUESTS.length) continue; if (near(N)) return "talk"; } }
+  if (area === "inn" && near(innk)) return "talk";
+  if (area === "cellars") for (const g of CELLAR_GATES) if (!gateOpen(g.id)) { const q = toScreen(g.i, g.j); if (dist(wx, wy, q.x, q.y - 20) < 64) return "blocked"; }
+  return "aim";
+}
+function curApply() { const s = curState(); if (s !== curNow) { curNow = s; canvas.style.cursor = CUR[s]; } }
+canvas.style.cursor = CUR.aim;
+canvas.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; if (running) { mouse.wx = (e.clientX - W / 2) / zoom + cam.x; mouse.wy = (e.clientY - H / 2) / zoom + cam.y; if (player && area === "world") mouse.wy += TownGfx.liftAt(player.x, player.y); curApply(); } });
 canvas.addEventListener("mousedown", e => { if (e.button === 0) { { const cp = corpseAt((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y); if (cp) { clickCorpse(cp); return; } } { const wx0 = (e.clientX - W / 2) / zoom + cam.x, wy0 = (e.clientY - H / 2) / zoom + cam.y; if (peerClick(wx0, wy0, e.clientX, e.clientY)) return; hidePeerMenu(); } mouse.down = true; if (allyPick((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y)) return; pickTarget((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y); } });
 addEventListener("mouseup", () => { mouse.down = false; });
 canvas.addEventListener("contextmenu", e => { e.preventDefault(); const pr = typeof peerAtPoint === "function" ? peerAtPoint((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y) : null; if (pr) openPeerMenu(pr, e.clientX, e.clientY); });
@@ -6015,6 +6039,7 @@ function update(dt) {
   if (fade) { fade.t += dt; if (!fade.did && fade.t >= .3) { fade.did = true; fade.fn(); } if (fade.t >= .6) fade = null; }
   for (let k = timers.length - 1; k >= 0; k--) { timers[k].t -= dt; if (timers[k].t <= 0) { const f = timers[k].fn; timers.splice(k, 1); f(); } }
   mouse.wx = (mouse.x - W / 2) / zoom + cam.x; mouse.wy = (mouse.y - H / 2) / zoom + cam.y; if (player && area === "world") mouse.wy += TownGfx.liftAt(player.x, player.y);
+  curT -= dt; if (curT <= 0) { curT = .1; curApply(); }
   if (player) { if (!fade) playerUpdate(player, dt); if (player.dead) player.dead += dt; }
   for (const e of enemies) enemyUpdate(e, dt);
   hsTick(dt); poisonTick(dt); coldTick(dt); mpTick(dt);
