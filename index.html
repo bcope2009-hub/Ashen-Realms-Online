@@ -187,6 +187,11 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 .ar-top { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; align-items: start; }
 #arChar { width: 100%; height: auto; aspect-ratio: 200 / 270; border: 2px solid #3f3328; border-radius: 6px; display: block; background: radial-gradient(ellipse at 50% 80%, #3d2f24, #14100d); }
 .ar-turn { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+.ar-mode { display: flex; gap: 6px; margin-bottom: 2px; } .ar-mode button { all: unset; cursor: pointer; flex: 1; text-align: center; padding: 7px 6px; border: 1px solid #4a3a2e; border-radius: 8px; background: #120f0d; font-size: 13px; color: var(--ash); } .ar-mode button.on { border-color: #c9a24c; color: #f1e6cf; background: #2a2018; }
+.lk-sec { margin-top: 4px; } .lk-sec h4 { margin: 8px 0 4px; font-family: var(--display); font-weight: 400; font-size: 16px; }
+.lk-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.lk { all: unset; cursor: pointer; box-sizing: border-box; display: grid; gap: 3px; justify-items: center; padding: 5px 3px; border: 1px solid #3a2e24; border-radius: 8px; background: #120f0d; text-align: center; } .lk:hover { border-color: #8a5a3a; } .lk.on { border-color: #e0b84c; background: #241b13; }
+.lk canvas { width: 56px; height: 56px; border-radius: 6px; } .lk span { font-size: 11px; line-height: 1.15; color: #d8cdb8; }
 .ar-info h3, .ar-sec h3 { margin: 0 0 6px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ash); font-weight: 500; }
 .ar-name { font-family: var(--display); font-size: 28px; line-height: 1.1; color: var(--c); } .ar-lore { font-style: italic; color: #e0b87a; font-size: 14px; margin: 4px 0 10px; }
 .ar-how { font-size: 14.5px; line-height: 1.45; color: #e2d8c6; display: grid; gap: 4px; } .ar-how b { color: #ffd88a; font-weight: 600; }
@@ -5982,7 +5987,26 @@ function setDestroy(on) { destroyMode = on; destroyIdx = -1; $("destroyBtn").cla
 function askDestroy(idx) { const it = player.bag[idx]; if (!it) return; destroyIdx = idx; $("destroyBar").hidden = false; $("destroyBar").innerHTML = `Destroy ${itemLink(it)}? This cannot be undone. <button class="go" id="dYes">Destroy</button> <button id="dNo">Keep</button>`; $("dYes").onclick = () => { const i = destroyIdx, t = player.bag[i]; if (t) { player.bag.splice(i, 1); log(`Destroyed ${itemLink(t)}.`, "loot"); save(); } destroyIdx = -1; renderInv(); setDestroy(destroyMode); }; $("dNo").onclick = () => { destroyIdx = -1; setDestroy(destroyMode); }; }
 // ---------------------------------------------------------------- armory: the class sets and where to get them
 const SLOTNAME = { head: "Head", chest: "Chest", legs: "Legs", boots: "Boots", cloak: "Cloak" };
-let arSel = 0, arFace = 1, arRaf = 0;
+let arSel = 0, arFace = 1, arRaf = 0, arMode = "sets", arSlot = "head", arPrev = null, arPrevLook = null;
+const LOOKSLOTS = [["head", "Helmets and hoods"], ["chest", "Chest armour"], ["legs", "Legs"], ["boots", "Boots"], ["cloak", "Cloaks"], ["offhand", "Shields"], ["ring", "Rings"]];
+const lookSlots = () => LOOKSLOTS.filter(([s]) => s !== "offhand" || player.cls === "Warrior");
+function lookName(slot, mat, r, v) { return slot === "head" ? ARM.names.head(mat, r, v) : slot === "chest" ? CHEST.name(mat, r, v) : slot === "legs" || slot === "boots" ? LB.name(slot, mat, r, v) : slot === "cloak" ? ARM.names.cloak(r, v) : slot === "offhand" ? ARM.names.offhand(r, v) : LB.name("ring", null, r, v); }
+const lookCache = {};
+function lookItem(slot, r, v) { const k = slot + r + v + player.cls; let it = lookCache[k]; if (!it) { it = lookCache[k] = makeItem(slot, r, 10, player.cls); it.vis.v = v; it.id = "look" + k; it.name = lookName(slot, it.mat, r, v); } return it; }
+function armModeBar() { return `<div class="ar-mode"><button data-mode="sets" class="${arMode === "sets" ? "on" : ""}">Class sets</button><button data-mode="looks" class="${arMode === "looks" ? "on" : ""}">Item looks</button></div>`; }
+function setArPrev(slot, r, v) { arPrev = { slot, r, v }; const it = lookItem(slot, r, v); try { arPrevLook = gearLook({ cls: player.cls, app: player.app, equip: { [slot]: it }, talents: {}, level: player.level }); } catch (e) { arPrevLook = null; } }
+function renderLooks() {
+  const p = player, slots = lookSlots(); if (!slots.some(s => s[0] === arSlot)) arSlot = slots[0][0];
+  $("arSub").textContent = `${p.cls} looks · five per rarity, every slot`;
+  $("arTabs").innerHTML = armModeBar() + slots.map(([s, n]) => `<button class="ar-tab${s === arSlot ? " on" : ""}" data-slot="${s}" style="--c:#e0b84c"><b>${n}</b><span>25 looks · common to legendary</span></button>`).join("");
+  if (!arPrev || arPrev.slot !== arSlot) setArPrev(arSlot, 4, 0);
+  const rows = RAR.map((R, r) => `<div class="lk-sec"><h4 style="color:${R.c}">${R.n}</h4><div class="lk-row">${[0, 1, 2, 3, 4].map(v => { const it = lookItem(arSlot, r, v); return `<button class="lk${arPrev && arPrev.r === r && arPrev.v === v ? " on" : ""}" data-r="${r}" data-v="${v}"><canvas class="lkc" width="64" height="64"></canvas><span>${it.name}</span></button>`; }).join("")}</div></div>`).join("");
+  const cur = lookItem(arSlot, arPrev.r, arPrev.v);
+  $("arMain").style.setProperty("--c", RCOL[arPrev.r]);
+  $("arMain").innerHTML = `<div class="ar-top"><div><canvas id="arChar" width="200" height="270"></canvas><div class="ar-turn"><button class="mini" id="arL" aria-label="Face left">◀</button><button class="mini" id="arR" aria-label="Face right">▶</button></div></div><div class="ar-info"><div class="ar-name">${cur.name}</div><div class="ar-lore">${RAR[arPrev.r].n} · ${LOOKSLOTS.find(s => s[0] === arSlot)[1]}</div><h3>Try it on</h3><div class="ar-how"><div>Click any look below to see it on your ${p.cls}.</div><div>Drops roll one of the five looks at random, so everyone ends up with something different. Higher rarities get more trim, glow and detail.</div>${arSlot === "ring" ? "<div>Rings show in your bags and equipment, not on your character.</div>" : ""}</div></div></div><div class="ar-sec">${rows}</div>`;
+  const cvs = $("arMain").querySelectorAll("canvas.lkc"); let n = 0; for (let r = 0; r < 5; r++) for (let v = 0; v < 5; v++) paintCell(cvs[n++], lookItem(arSlot, r, v));
+  $("arL").onclick = () => { arFace = -1; }; $("arR").onclick = () => { arFace = 1; };
+}
 function armorySets() {
   const c = player.cls, o = [];
   if (GSETFOR[c]) o.push({ id: GSETFOR[c], kind: "dg", dg: "cellars", boss: "Garrick Thorne", ilvl: 11, rarity: "Epic" });
@@ -5992,9 +6016,9 @@ function armorySets() {
 }
 function armoryOwned(id) { const p = player, r = {}; for (const [sl, it] of Object.entries(p.equip)) if (it && it.set === id) r[it.slot] = "eq"; for (const it of p.bag) if (it && it.set === id && !r[it.slot]) r[it.slot] = "bag"; return r; }
 function renderArmory() {
-  const p = player; if (!p) return; const L = armorySets(); if (arSel >= L.length) arSel = 0;
+  const p = player; if (!p) return; if (arMode === "looks") { renderLooks(); return; } const L = armorySets(); if (arSel >= L.length) arSel = 0;
   $("arSub").textContent = `${p.cls} sets · what to work towards`;
-  $("arTabs").innerHTML = L.map((x, i) => { const S = SETS[x.id], own = armoryOwned(x.id), n = Object.keys(own).length, D = DUNGEONS[x.dg];
+  $("arTabs").innerHTML = armModeBar() + L.map((x, i) => { const S = SETS[x.id], own = armoryOwned(x.id), n = Object.keys(own).length, D = DUNGEONS[x.dg];
     return `<button class="ar-tab${i === arSel ? " on" : ""}" data-i="${i}" style="--c:${S.glow}"><b>${S.name}</b><span>${D.name}</span><span>${n} / 5 collected</span><div class="pg"><i style="width:${n * 20}%"></i></div></button>`; }).join("");
   const x = L[arSel], S = SETS[x.id], own = armoryOwned(x.id), cnt = setCounts(p)[x.id] || 0, D = DUNGEONS[x.dg];
   let how;
@@ -6009,17 +6033,18 @@ function renderArmory() {
 }
 function armoryLoop() {
   if ($("armory").hidden || !player) { arRaf = 0; return; }
-  const cv = $("arChar"), x = cv && armorySets()[arSel];
-  if (cv && x) { const g = cv.getContext("2d"), S = SETS[x.id]; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 200, 270);
+  const cv = $("arChar"), x = cv && (arMode === "looks" ? { id: SETIDS[0] } : armorySets()[arSel]);
+  if (cv && x) { const g = cv.getContext("2d"), S = arMode === "looks" ? { glow: RCOL[arPrev ? arPrev.r : 4] } : SETS[x.id]; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 200, 270);
     const gr = g.createRadialGradient(100, 235, 6, 100, 215, 150); gr.addColorStop(0, rgbaOf(S.glow, .35)); gr.addColorStop(1, rgbaOf(S.glow, 0)); g.fillStyle = gr; g.fillRect(0, 0, 200, 270);
     g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(100, 246, 52, 12, 0, 0, 7); g.fill();
-    const L = setLookFromCode(buildLook(player.cls, player.app), (SETIDS.indexOf(x.id) + 1) * 32 + 31);
+    const L = arMode === "looks" && arPrevLook ? arPrevLook : setLookFromCode(buildLook(player.cls, player.app), (SETIDS.indexOf(x.id) + 1) * 32 + 31);
     g.save(); g.translate(100, 244); g.scale(2.7, 2.7); drawHumanoid(g, 0, 0, L, { fx: arFace, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1, t: performance.now() / 1000 }); g.restore(); }
   arRaf = requestAnimationFrame(armoryLoop);
 }
 function toggleArmory() { if (!player) return; if ($("armory").hidden) { closeTalents(); closeShrine(); closeInv(); closeLoot(); renderArmory(); $("armory").hidden = false; if (!arRaf) armoryLoop(); } else closeArmory(); }
 function closeArmory() { $("armory").hidden = true; }
-function wireArmory() { $("arClose").addEventListener("click", closeArmory); $("armBtn").addEventListener("click", toggleArmory); $("arTabs").addEventListener("click", e => { const b = e.target.closest(".ar-tab"); if (b) { arSel = +b.dataset.i; renderArmory(); } }); }
+function wireArmory() { $("arClose").addEventListener("click", closeArmory); $("armBtn").addEventListener("click", toggleArmory); $("arTabs").addEventListener("click", e => { const m = e.target.closest(".ar-mode button"); if (m) { arMode = m.dataset.mode; arPrev = null; renderArmory(); return; } const b = e.target.closest(".ar-tab"); if (!b) return; if (arMode === "looks") { arSlot = b.dataset.slot; arPrev = null; renderArmory(); } else { arSel = +b.dataset.i; renderArmory(); } });
+  $("arMain").addEventListener("click", e => { const b = e.target.closest(".lk"); if (b && arMode === "looks") { setArPrev(arSlot, +b.dataset.r, +b.dataset.v); renderArmory(); } }); }
 
 // ---------------------------------------------------------------- loot window: kills leave a sack you click to open
 let lootCorpse = null;
