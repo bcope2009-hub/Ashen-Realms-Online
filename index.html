@@ -179,6 +179,21 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 #lootWin .tl-title { font-size: 22px; } #lwList { display: grid; gap: 4px; max-height: 40vh; overflow: auto; }
 .lrow { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 4px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; } .lrow:hover { background: #2a1f18; border-color: #5a4630; }
 .lrow canvas { width: 44px; height: 44px; border-radius: 5px; display: block; } .lrow .ln { font-size: 15px; } .lrow i { display: block; font-style: normal; font-size: 12px; color: var(--ash); }
+#armory { top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(920px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; pointer-events: auto; padding: 14px 16px; display: grid; gap: 12px; z-index: 5; background: #1b1511; border-color: #5a4630; }
+.ar-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+#arTabs { display: grid; gap: 8px; }
+.ar-tab { all: unset; cursor: pointer; box-sizing: border-box; display: grid; gap: 2px; padding: 10px 12px; border: 1px solid #4a3a2e; border-radius: 8px; background: #120f0d; } .ar-tab:hover { border-color: #8a5a3a; } .ar-tab.on { border-color: var(--c); background: #231a14; box-shadow: 0 0 0 1px var(--c); }
+.ar-tab b { font-family: var(--display); font-weight: 400; font-size: 18px; color: var(--c); } .ar-tab span { font-size: 12.5px; color: var(--ash); } .ar-tab .pg { height: 5px; border-radius: 3px; background: #2a211b; margin-top: 4px; overflow: hidden; } .ar-tab .pg i { display: block; height: 100%; background: var(--c); }
+.ar-top { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; align-items: start; }
+#arChar { width: 100%; height: auto; aspect-ratio: 200 / 270; border: 2px solid #3f3328; border-radius: 6px; display: block; background: radial-gradient(ellipse at 50% 80%, #3d2f24, #14100d); }
+.ar-turn { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+.ar-info h3, .ar-sec h3 { margin: 0 0 6px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ash); font-weight: 500; }
+.ar-name { font-family: var(--display); font-size: 28px; line-height: 1.1; color: var(--c); } .ar-lore { font-style: italic; color: #e0b87a; font-size: 14px; margin: 4px 0 10px; }
+.ar-how { font-size: 14.5px; line-height: 1.45; color: #e2d8c6; display: grid; gap: 4px; } .ar-how b { color: #ffd88a; font-weight: 600; }
+.ar-pieces { display: grid; gap: 4px; } .ar-pc { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 6px 10px; background: #120f0d; border-radius: 6px; font-size: 14.5px; } .ar-pc .sl { font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ash); } .ar-pc .st { font-size: 12.5px; color: #7a6c5e; text-align: right; } .ar-pc.have .st { color: #7fe07f; } .ar-pc.have b { color: var(--c); } .ar-pc.no b { color: #8d8377; font-weight: 400; } .ar-pc small { display: block; color: var(--ash); font-size: 12px; }
+.ar-bon { display: grid; gap: 4px; } .ar-bon div { padding: 5px 10px 5px 12px; border-left: 3px solid #4a3a2e; background: #120f0d; border-radius: 0 6px 6px 0; font-size: 14px; color: #8d8377; } .ar-bon div.on { border-left-color: var(--c); color: #e2d8c6; } .ar-bon b { color: var(--c); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; margin-right: 8px; }
+.ar-sec { display: grid; gap: 4px; }
+@media (max-width: 760px) { .ar-body, .ar-top { grid-template-columns: 1fr; } #arChar { max-width: 220px; margin: 0 auto; } }
 #inv { top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(780px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; pointer-events: auto; padding: 14px 16px; display: grid; gap: 12px; z-index: 5; background: #1b1511; border-color: #5a4630; }
 .inv-body { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
 .paper { display: grid; grid-template-columns: 62px 1fr 62px; gap: 8px; align-items: start; }
@@ -458,8 +473,8 @@ body.touch #touchnote { display: none; }
   <div class="panel" id="bar"><div id="slots"></div></div>
 </div>
 <div class="hud" id="micro" hidden>
-  <div class="panel" id="help" hidden><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse aim · <kbd>Click</kbd> or <kbd>1</kbd> attack<br><kbd>2</kbd>–<kbd>6</kbd> abilities and potion · <kbd>7</kbd>–<kbd>8</kbd> spec abilities · <kbd>Tab</kbd> target<br><kbd>F</kbd> talk / enter · <kbd>N</kbd> talents · <kbd>?</kbd> hide this · <kbd>H</kbd> hearthstone · <kbd>Enter</kbd> chat · <kbd>Esc</kbd> menu</div>
-  <div class="mrow"><button class="mbtn" id="invBtn" title="Bags and equipment (I)"><span class="glyph">▣</span>Bags <kbd>I</kbd><i class="badge" id="bagBadge"></i></button><button class="mbtn" id="slotTal" title="Talents (N)"><span class="glyph">✦</span>Talents <kbd>N</kbd><i class="badge" id="talCount"></i></button><button class="mbtn" id="partyBtn" title="Party (P)"><span class="glyph">☗</span>Party <kbd>P</kbd></button><button class="mbtn" id="guildBtn" title="Guild (G)"><span class="glyph">⚜</span>Guild <kbd>G</kbd></button><button class="mbtn" id="hsBtn" title="Hearthstone (H): return to your inn. 15 minute cooldown."><span class="glyph">◈</span>Hearth <kbd>H</kbd><i class="hscd" id="hsCd"></i></button><button class="mbtn" id="helpBtn" title="Controls (?)">Help <kbd>?</kbd></button></div>
+  <div class="panel" id="help" hidden><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse aim · <kbd>Click</kbd> or <kbd>1</kbd> attack<br><kbd>2</kbd>–<kbd>6</kbd> abilities and potion · <kbd>7</kbd>–<kbd>8</kbd> spec abilities · <kbd>Tab</kbd> target<br><kbd>F</kbd> talk / enter · <kbd>N</kbd> talents · <kbd>O</kbd> armory · <kbd>?</kbd> hide this · <kbd>H</kbd> hearthstone · <kbd>Enter</kbd> chat · <kbd>Esc</kbd> menu</div>
+  <div class="mrow"><button class="mbtn" id="invBtn" title="Bags and equipment (I)"><span class="glyph">▣</span>Bags <kbd>I</kbd><i class="badge" id="bagBadge"></i></button><button class="mbtn" id="slotTal" title="Talents (N)"><span class="glyph">✦</span>Talents <kbd>N</kbd><i class="badge" id="talCount"></i></button><button class="mbtn" id="armBtn" title="Armory: class sets and how to get them (O)"><span class="glyph">⛨</span>Armory <kbd>O</kbd></button><button class="mbtn" id="partyBtn" title="Party (P)"><span class="glyph">☗</span>Party <kbd>P</kbd></button><button class="mbtn" id="guildBtn" title="Guild (G)"><span class="glyph">⚜</span>Guild <kbd>G</kbd></button><button class="mbtn" id="hsBtn" title="Hearthstone (H): return to your inn. 15 minute cooldown."><span class="glyph">◈</span>Hearth <kbd>H</kbd><i class="hscd" id="hsCd"></i></button><button class="mbtn" id="helpBtn" title="Controls (?)">Help <kbd>?</kbd></button></div>
   <div class="panel" id="bags"><span class="coin"></span><b id="sGold">0</b><span>Attack <b id="sAtk">0</b></span><span>Item lvl <b id="sGear">0</b></span></div>
 </div>
 <div class="hud panel" id="log" aria-live="polite" hidden></div>
@@ -484,6 +499,10 @@ body.touch #touchnote { display: none; }
   <div class="tl-tip" id="tlTip">Hover a talent for details. Click to spend a point.</div>
 </div>
 <div class="hud panel" id="lootWin" hidden><div class="tl-head"><div><div class="tl-title" id="lwTitle"></div><div class="tl-free" id="lwSub"></div></div><div class="tl-btns"><button id="lwAll">Loot all</button><button id="lwClose" aria-label="Close">×</button></div></div><div id="lwList"></div></div>
+<div class="hud panel" id="armory" hidden>
+  <div class="tl-head"><div><div class="tl-title" id="arTitle">Armory</div><div class="tl-free" id="arSub"></div></div><div class="tl-btns"><button id="arClose">Close [O]</button></div></div>
+  <div class="ar-body"><div id="arTabs"></div><div id="arMain"></div></div>
+</div>
 <div class="hud panel" id="inv" hidden>
   <div class="tl-head"><div><div class="tl-title" id="invTitle"></div><div class="tl-free" id="invSub"></div></div><div class="tl-btns"><button id="invClose">Close [I]</button></div></div>
   <div class="inv-body">
@@ -4192,9 +4211,9 @@ const cam = { x: 0, y: 0 };
 let dprCap = 2, perfN = 0, perfT = 0;
 function resize() { DPR = Math.min(dprCap, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; canvas.width = W * DPR; canvas.height = H * DPR; zoom = Math.max(.62, Math.min(1.25, Math.min(W / 1280, H / 760) * 1.05)); }
 addEventListener("resize", resize);
-addEventListener("keydown", e => { if (document.activeElement && /^(trGold|gName|gMotd)$/.test(document.activeElement.id)) { if (e.code === "Enter" || e.code === "Escape") document.activeElement.blur(); return; } if (e.code === "Escape" && !$("guildWin").hidden && !e.repeat) { closeGuild(); e.preventDefault(); return; } if (e.code === "Escape" && MP.trade && !e.repeat) { mpTrade("cancel"); tradeEnd("Trade cancelled."); e.preventDefault(); return; } if (document.activeElement === $("chatIn")) { if (e.code === "Enter") { sendChat(); e.preventDefault(); } else if (e.code === "Escape") { closeChat(); e.preventDefault(); } return; } keys[e.code] = true; if (running && paused) { if (e.code === "Escape" && !e.repeat) closePause(); e.preventDefault(); return; } if (running && !e.repeat) { if (e.code === "KeyF") interact(); else if (e.code === "Enter") { openChat(); e.preventDefault(); } else if (e.code === "KeyP") toggleParty(); else if (e.code === "KeyG") toggleGuild(); else if (e.code === "KeyN" && document.activeElement !== $("ccName")) toggleTalents(); else if (e.code === "KeyH") startHearth(); else if (e.code === "Slash" || e.code === "F1") toggleHelp(); else if (e.code === "KeyI" || e.code === "KeyB") toggleInv(); else if (e.code === "Tab") cycleTarget();
+addEventListener("keydown", e => { if (document.activeElement && /^(trGold|gName|gMotd)$/.test(document.activeElement.id)) { if (e.code === "Enter" || e.code === "Escape") document.activeElement.blur(); return; } if (e.code === "Escape" && !$("guildWin").hidden && !e.repeat) { closeGuild(); e.preventDefault(); return; } if (e.code === "Escape" && MP.trade && !e.repeat) { mpTrade("cancel"); tradeEnd("Trade cancelled."); e.preventDefault(); return; } if (document.activeElement === $("chatIn")) { if (e.code === "Enter") { sendChat(); e.preventDefault(); } else if (e.code === "Escape") { closeChat(); e.preventDefault(); } return; } keys[e.code] = true; if (running && paused) { if (e.code === "Escape" && !e.repeat) closePause(); e.preventDefault(); return; } if (running && !e.repeat) { if (e.code === "KeyF") interact(); else if (e.code === "Enter") { openChat(); e.preventDefault(); } else if (e.code === "KeyP") toggleParty(); else if (e.code === "KeyG") toggleGuild(); else if (e.code === "KeyN" && document.activeElement !== $("ccName")) toggleTalents(); else if (e.code === "KeyH") startHearth(); else if (e.code === "Slash" || e.code === "F1") toggleHelp(); else if (e.code === "KeyI" || e.code === "KeyB") toggleInv(); else if (e.code === "KeyO") toggleArmory(); else if (e.code === "Tab") cycleTarget();
     else if (/^Digit[0-9]$/.test(e.code)) castSlot((+e.code.slice(5) + 9) % 10);
-    else if (e.code === "Escape") { if (talkOpen || !$("talents").hidden || !$("inv").hidden || !$("shrine").hidden || !$("vendor").hidden || !$("clear").hidden || !$("partyWin").hidden) { closeTalk(); closeTalents(); closeInv(); closeShrine(); closeVendor(); closeClear(); closeParty(); } else if (!$("lootWin").hidden) closeLoot(); else { target = null; openPause(); } } } if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && running) e.preventDefault(); });
+    else if (e.code === "Escape") { if (talkOpen || !$("talents").hidden || !$("inv").hidden || !$("shrine").hidden || !$("vendor").hidden || !$("clear").hidden || !$("partyWin").hidden) { closeTalk(); closeTalents(); closeInv(); closeShrine(); closeVendor(); closeClear(); closeParty(); } else if (!$("lootWin").hidden) closeLoot(); else if (!$("armory").hidden) closeArmory(); else { target = null; openPause(); } } } if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && running) e.preventDefault(); });
 
 // ---------------------------------------------------------------- world map (M)
 function drawWorldMap() {
@@ -4830,6 +4849,47 @@ function closeInv() { $("inv").hidden = true; $("itip").hidden = true; }
 let destroyMode = false, destroyIdx = -1;
 function setDestroy(on) { destroyMode = on; destroyIdx = -1; $("destroyBtn").classList.toggle("on", on); $("destroyBtn").textContent = on ? "Cancel destroy" : "Destroy items"; $("inv").classList.toggle("destroying", on); $("destroyBar").hidden = true; if (on) { $("destroyBar").hidden = false; $("destroyBar").innerHTML = "Click an item in your bags to destroy it."; } }
 function askDestroy(idx) { const it = player.bag[idx]; if (!it) return; destroyIdx = idx; $("destroyBar").hidden = false; $("destroyBar").innerHTML = `Destroy ${itemLink(it)}? This cannot be undone. <button class="go" id="dYes">Destroy</button> <button id="dNo">Keep</button>`; $("dYes").onclick = () => { const i = destroyIdx, t = player.bag[i]; if (t) { player.bag.splice(i, 1); log(`Destroyed ${itemLink(t)}.`, "loot"); save(); } destroyIdx = -1; renderInv(); setDestroy(destroyMode); }; $("dNo").onclick = () => { destroyIdx = -1; setDestroy(destroyMode); }; }
+// ---------------------------------------------------------------- armory: the class sets and where to get them
+const SLOTNAME = { head: "Head", chest: "Chest", legs: "Legs", boots: "Boots", cloak: "Cloak" };
+let arSel = 0, arFace = 1, arRaf = 0;
+function armorySets() {
+  const c = player.cls, o = [];
+  if (GSETFOR[c]) o.push({ id: GSETFOR[c], kind: "dg", dg: "cellars", boss: "Garrick Thorne", ilvl: 11, rarity: "Epic" });
+  if (LSETFOR[c]) o.push({ id: LSETFOR[c], kind: "dg", dg: "library", boss: "The Archivist", ilvl: 21, rarity: "Epic" });
+  if (SETFOR[c]) o.push({ id: SETFOR[c], kind: "raid", dg: "oath", ilvl: 31, rarity: "Legendary" });
+  return o;
+}
+function armoryOwned(id) { const p = player, r = {}; for (const [sl, it] of Object.entries(p.equip)) if (it && it.set === id) r[it.slot] = "eq"; for (const it of p.bag) if (it && it.set === id && !r[it.slot]) r[it.slot] = "bag"; return r; }
+function renderArmory() {
+  const p = player; if (!p) return; const L = armorySets(); if (arSel >= L.length) arSel = 0;
+  $("arSub").textContent = `${p.cls} sets · what to work towards`;
+  $("arTabs").innerHTML = L.map((x, i) => { const S = SETS[x.id], own = armoryOwned(x.id), n = Object.keys(own).length, D = DUNGEONS[x.dg];
+    return `<button class="ar-tab${i === arSel ? " on" : ""}" data-i="${i}" style="--c:${S.glow}"><b>${S.name}</b><span>${D.name}</span><span>${n} / 5 collected</span><div class="pg"><i style="width:${n * 20}%"></i></div></button>`; }).join("");
+  const x = L[arSel], S = SETS[x.id], own = armoryOwned(x.id), cnt = setCounts(p)[x.id] || 0, D = DUNGEONS[x.dg];
+  let how;
+  if (x.kind === "raid") how = `<div><b>Where:</b> ${D.name} · level ${D.rec + 2} mini-raid for ten players, five bosses. Each boss drops one piece of your class's set, always in the same slot.</div><div><b>Requires:</b> level 28 to wear. Higher difficulties raise the item level.</div>`;
+  else how = `<div><b>Where:</b> ${D.name} · ${D.sub.split("·")[1].trim().toLowerCase()}, five-player instance. Enter from the stairs in the world (press F at the stairs).</div><div><b>Boss:</b> ${x.boss}. Each kill drops one piece of this set for your class, with a 25% chance of a second. Pieces you already own are skipped until the set is complete.</div><div><b>Requires:</b> level ${S.req} to wear.</div>`;
+  const rows = SETSLOTS.map(sl => { const st = own[sl], boss = x.kind === "raid" ? (Object.entries(RAIDSLOT).find(([, v]) => v === sl) || [])[0] : null, bn = boss && ENEMIES[boss] ? ENEMIES[boss].name : null;
+    return `<div class="ar-pc ${st ? "have" : "no"}"><span class="sl">${SLOTNAME[sl]}</span><span><b>${S.names[sl]}</b>${bn ? `<small>Dropped by ${bn}</small>` : ""}</span><span class="st">${st === "eq" ? "Equipped" : st === "bag" ? "In your bags" : "Not found yet"}</span></div>`; }).join("");
+  const bon = S.bon.map(([n, , t]) => `<div class="${cnt >= n ? "on" : ""}"><b>${n} pieces</b>${t}</div>`).join("");
+  $("arMain").style.setProperty("--c", S.glow);
+  $("arMain").innerHTML = `<div class="ar-top"><div><canvas id="arChar" width="200" height="270"></canvas><div class="ar-turn"><button class="mini" id="arL" aria-label="Face left">◀</button><button class="mini" id="arR" aria-label="Face right">▶</button></div></div><div class="ar-info"><div class="ar-name">${S.name}</div><div class="ar-lore">${S.lore}</div><h3>How to get it</h3><div class="ar-how">${how}</div></div></div><div class="ar-sec"><h3>Pieces · ${x.rarity}, item level ${x.ilvl}+</h3><div class="ar-pieces">${rows}</div></div><div class="ar-sec"><h3>Set bonuses · ${cnt} of 5 worn</h3><div class="ar-bon">${bon}</div></div>`;
+  $("arL").onclick = () => { arFace = -1; }; $("arR").onclick = () => { arFace = 1; };
+}
+function armoryLoop() {
+  if ($("armory").hidden || !player) { arRaf = 0; return; }
+  const cv = $("arChar"), x = cv && armorySets()[arSel];
+  if (cv && x) { const g = cv.getContext("2d"), S = SETS[x.id]; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 200, 270);
+    const gr = g.createRadialGradient(100, 235, 6, 100, 215, 150); gr.addColorStop(0, rgbaOf(S.glow, .35)); gr.addColorStop(1, rgbaOf(S.glow, 0)); g.fillStyle = gr; g.fillRect(0, 0, 200, 270);
+    g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(100, 246, 52, 12, 0, 0, 7); g.fill();
+    const L = setLookFromCode(buildLook(player.cls, player.app), (SETIDS.indexOf(x.id) + 1) * 32 + 31);
+    g.save(); g.translate(100, 244); g.scale(2.7, 2.7); drawHumanoid(g, 0, 0, L, { fx: arFace, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1, t: performance.now() / 1000 }); g.restore(); }
+  arRaf = requestAnimationFrame(armoryLoop);
+}
+function toggleArmory() { if (!player) return; if ($("armory").hidden) { closeTalents(); closeShrine(); closeInv(); closeLoot(); renderArmory(); $("armory").hidden = false; if (!arRaf) armoryLoop(); } else closeArmory(); }
+function closeArmory() { $("armory").hidden = true; }
+function wireArmory() { $("arClose").addEventListener("click", closeArmory); $("armBtn").addEventListener("click", toggleArmory); $("arTabs").addEventListener("click", e => { const b = e.target.closest(".ar-tab"); if (b) { arSel = +b.dataset.i; renderArmory(); } }); }
+
 // ---------------------------------------------------------------- loot window: kills leave a sack you click to open
 let lootCorpse = null;
 function corpseAt(wx, wy) { let b = null, bd = 36; for (const l of loots) if (l.kind === "corpse") { const d = dist(wx, wy, l.x, l.y - 8); if (d < bd) { bd = d; b = l; } } return b; }
@@ -5545,7 +5605,7 @@ newAreaArrays(); MAP_W = INN_W; MAP_H = INN_H; buildInn(); fireList = props.filt
 AREAS.inn = snapshotArea({ doors: [{ ...toScreen(8.5, 9.9), label: "Leave the inn", to: "world", ti: 9.4, tj: 24.8 }] });
 useArea("world");
 $("tBtn").addEventListener("click", talkAction); $("tClose").addEventListener("click", closeTalk);
-wireParty(); wireGuild(); wireInv(); wireLoot(); wireShrine(); wireVendor(); wireClear(); wirePause(); wireHearth(); $("helpBtn").addEventListener("click", toggleHelp); $("tlClose").addEventListener("click", closeTalents); $("tlReset").addEventListener("click", resetTalents); $("slotTal").addEventListener("click", toggleTalents);
+wireParty(); wireGuild(); wireInv(); wireLoot(); wireArmory(); wireShrine(); wireVendor(); wireClear(); wirePause(); wireHearth(); $("helpBtn").addEventListener("click", toggleHelp); $("tlClose").addEventListener("click", closeTalents); $("tlReset").addEventListener("click", resetTalents); $("slotTal").addEventListener("click", toggleTalents);
 $("tlTrees").addEventListener("click", e => { const b = e.target.closest(".node"); if (!b) return; const tr = TALENTS[player.cls][+b.dataset.t]; rankUp(tr, tr.nodes.find(n => n.id === b.dataset.id)); });
 $("tlTrees").addEventListener("mouseover", e => { const b = e.target.closest(".node"); if (!b) return; const tr = TALENTS[player.cls][+b.dataset.t]; showTip(tr, tr.nodes.find(n => n.id === b.dataset.id)); });
 $("tlTrees").addEventListener("focusin", e => { const b = e.target.closest(".node"); if (!b) return; const tr = TALENTS[player.cls][+b.dataset.t]; showTip(tr, tr.nodes.find(n => n.id === b.dataset.id)); });
