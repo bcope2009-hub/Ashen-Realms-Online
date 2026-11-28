@@ -1522,6 +1522,95 @@ function cloakSvg(r, i) {
   for (let r = 0; r < 5; r++) for (let v = 0; v < 5; v++) { for (const f of FAMS) helm(f, r, v); shield(r, v); cloak(r, v); }
   return { helm, shield, cloak, look, fam, pal, names: { head: (f, r, v) => NAMES[f][r][v], offhand: (r, v) => NAMES.shield[r][v], cloak: (r, v) => NAMES.cloak[r][v] } };
 })();
+const CHEST = (() => {
+  let NA = false;
+
+
+const OLC = '#0b0807';
+const RR = [
+  { n: 'Common', c: '#8b8378', G: 0 }, { n: 'Uncommon', c: '#4f9a4a', G: 0 }, { n: 'Rare', c: '#3f7fd0', G: 1 }, { n: 'Epic', c: '#9a4fd0', G: 2 }, { n: 'Legendary', c: '#e8892a', G: 3 }
+];
+// palettes [main, dark trim, accent] per rarity, 5 each
+const PAL = [
+  [['#9a9a9e','#6a6a70',null],['#7a5a30','#4a3322',null],['#8a7a60','#5a4a3a',null],['#8c7a6a','#5a4a3a',null],['#6a6a74','#3a3a44',null]],
+  [['#a9b8a2','#6a7a60','#c8e8c0'],['#6f9f94','#4a6a62','#a8e8d8'],['#8d9a62','#6a7040','#d0e090'],['#9aa88a','#5a6a50','#e0f0c0'],['#7fa070','#5a7a50','#b8f0a0']],
+  [['#5a6a8a','#2a3248','#9fb8dc'],['#7a9ab8','#34506a','#bfe4ff'],['#4a5a80','#222a44','#8fd0ff'],['#3a6a78','#1c3a44','#80e0f0'],['#4a4a7a','#24244a','#a8a8ff']],
+  [['#4a3a62','#2a1c3c','#c3aee0'],['#4c3a5a','#2c1c3a','#e0a8ff'],['#3c2c4c','#241838','#b080ff'],['#4a2c4a','#2a1428','#ff80d0'],['#d8d0b8','#8a8470','#a0a0ff']],
+  [['#f0e0b0','#b08a30','#ffd060'],['#6a2a20','#2a1210','#ff7a3a'],['#e8e8f0','#a09878','#fff2c8'],['#4a2028','#2a1018','#ff5a4a'],['#24503a','#142018','#7fffa8']]
+];
+
+const NAMES = {
+ plate:[['Breastplate','Chain Hauberk','Banded Mail','Spiked Cuirass','Tabard Plate'],['Verdant Breastplate','Teal Hauberk','Moss Banded Mail','Briar Cuirass','Jade Tabard'],['Nightglass Breastplate','Frostbite Hauberk','Stormcaller Banded Mail','Tidebreaker Cuirass','Indigo Tabard'],['Voidwhisper Breastplate','Plague Hauberk','Crypt Banded Mail','Wraith Cuirass','Bone Choir Tabard'],['Dawnbreaker Aegis','Emberwake Mail','Moonreaver Bands','Gravemother Cuirass','Soulsaw Regalia']],
+ cloth:[['Plain Robe','Vestment','Mage Robe','Open Robe','Layered Robe'],['Verdant Robe','Teal Vestment','Briar Mage Robe','Moss Open Robe','Jade Layered Robe'],['Nightglass Robe','Frostbite Vestment','Stormcaller Robe','Tidebreaker Open Robe','Indigo Layered Robe'],['Voidwhisper Robe','Plague Vestment','Crypt Robe','Wraith Open Robe','Bone Choir Layered Robe'],['Dawnbreaker Robe','Emberwake Vestment','Moonreaver Robe','Gravemother Shroud','Soulsaw Regalia']],
+ leather:[['Jerkin','Vest','Studded Leather','Harness','Hide Mantle'],['Verdant Jerkin','Teal Vest','Briar Studded','Moss Harness','Jade Hide Mantle'],['Nightglass Jerkin','Frostbite Vest','Stormcaller Studded','Tidebreaker Harness','Indigo Hide Mantle'],['Voidwhisper Jerkin','Plague Vest','Crypt Studded','Wraith Harness','Bone Choir Hide Mantle'],['Dawnbreaker Jerkin','Emberwake Vest','Moonreaver Studded','Gravemother Harness','Soulsaw Mantle']]
+};
+const SKIN='#e0b090';
+const P = (d, f, w = 1.5) => `<path d="${d}" fill="${f}" stroke="${OLC}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const E = (cx, cy, rx, ry, f, w = 1.5) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${OLC}" stroke-width="${w}"/>`;
+const R_ = (x, y, w, h, f, rx = 1.5, sw = 1.5) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${OLC}" stroke-width="${sw}"/>`;
+const sk = (x, y, r, ac) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .9}" fill="#e6dfcc" stroke="${OLC}" stroke-width="1"/><circle cx="${x - r * .4}" cy="${y}" r="${r * .26}" fill="${ac || '#222'}"/><circle cx="${x + r * .4}" cy="${y}" r="${r * .26}" fill="${ac || '#222'}"/>`;
+const mir = s => `<g transform="scale(-1 1)">${s}</g>`;
+const sides = s => s + mir(s);
+const arms = (c, y = 8) => NA ? '' : sides(P(`M-14-16L-21-10-21 ${y}-15 ${y}-13-8Z`, c, 1.4)) + sides(`<circle cx="-18" cy="${y + 3}" r="3" fill="${SKIN}" stroke="${OLC}" stroke-width="1.200"/>`);
+const tor = (m, len = 20, w = 11) => P(`M-14-16Q0-21 14-16L${w} ${len}H${-w}Z`, m);
+const neck = `<rect x="-3.500" y="-24" width="7" height="8" fill="${SKIN}" stroke="${OLC}" stroke-width="1.200"/>`;
+const belt = (c, y = 14, b = '#d9b24c') => R_(-11.500, y, 23, 4, c, 1) + R_(-2.500, y - .5, 5, 5, b, 1, 1.200);
+const paul = (m, a, big) => sides(E(-16.500, -14.500, big ? 7.500 : 6, big ? 5.500 : 4.500, m) + (a ? `<path d="M-22-13Q-16.500-9-11-13" fill="none" stroke="${a}" stroke-width="1.100"/>` : ''));
+// ---------- plate
+const PL = [
+ (m,t,a)=>arms(t)+tor(m)+`<path d="M0-17V12" stroke="${t}" stroke-width="1.300"/><path d="M-9-12Q0-8 9-12" fill="none" stroke="${t}" stroke-width="1.200"/>`+belt(t)+paul(m,a),
+ (m,t,a)=>arms(m,3)+P('M-14-16Q0-21 14-16L12 25H-12Z',m)+`<path d="M-12-8h24M-12-2h24M-12 4h24M-12 10h24M-12 16h24M-12 22h24" stroke="${t}" stroke-width=".9" opacity=".8"/>`+`<path d="M-6-17V25M0-17V25M6-17V25" stroke="${t}" stroke-width=".6" opacity=".5"/>`+belt('#6a4a30',10)+P('M-12 25L-9 29-5 25-1 29 3 25 7 29 12 25Z',t,1),
+ (m,t,a)=>arms(t)+tor(m)+[-9,-3,3,9].map(y=>`<path d="M-13 ${y}H13" stroke="${OLC}" stroke-width="1.600"/><rect x="-12.500" y="${y+.6}" width="25" height="4.400" fill="${t}" opacity=".55"/>`).join('')+belt(t,15)+paul(m,a,true)+sides(E(-16.500,-11,6.500,3.600,t)),
+ (m,t,a)=>arms(t)+tor(m)+`<path d="M0-17V12" stroke="${t}" stroke-width="1.300"/>`+belt(t)+paul(m,a,true)+sides([[-20,-18,-16],[-16.500,-20,-12.500],[-13,-19.500,-9.500]].map(s=>`<path d="M${s[0]} -14L${s[1]} -23 ${s[2]+3.500} -15Z" fill="#c8c8cc" stroke="${OLC}" stroke-width="1.100" stroke-linejoin="round"/>`).join(''))+`<path d="M-3 0L0-9 3 0 0 6Z" fill="#c8c8cc" stroke="${OLC}" stroke-width="1.100"/>`,
+ (m,t,a)=>arms(t)+tor(m)+P('M-5-17H5L7 26H-7Z',t,1.400)+`<path d="M-5-17H5" stroke="${a||'#d9b24c'}" stroke-width="1.600"/><circle cx="0" cy="-3" r="3" fill="${a||'#d9b24c'}" stroke="${OLC}" stroke-width="1"/><path d="M-7 26h14" stroke="${a||'#d9b24c'}" stroke-width="1.600"/>`+belt('#4a3220',13)+paul(m,a)
+];
+// ---------- cloth
+const CL = [
+ (m,t,a)=>arms(m,10)+P('M-14-16Q0-21 14-16L16 29H-16Z',m)+`<path d="M-9-17Q0-12 9-17" fill="none" stroke="${t}" stroke-width="1.800"/>`+R_(-12.500,8,25,3.200,t,1)+`<path d="M2 11l1 8" stroke="${t}" stroke-width="1.600" stroke-linecap="round"/>`,
+ (m,t,a)=>arms(m,10)+P('M-14-16Q0-21 14-16L16 29H-16Z',m)+P('M-4-18H4L6 29H-6Z',t,1.300)+`<path d="M0-16V27M-3-9h6" stroke="${a||'#d9b24c'}" stroke-width="1.600" stroke-linecap="round"/>`+`<path d="M-14 27H14" stroke="${t}" stroke-width="1.500"/>`,
+ (m,t,a)=>arms(m,10)+P('M-14-16Q0-21 14-16L16 29H-16Z',m)+P('M-17-14Q0-26 17-14L14-8Q0-14-14-8Z',t,1.500)+R_(-12.500,8,25,3.400,'#6a4a30',1)+`<rect x="5" y="11" width="6" height="7" rx="1.500" fill="${t}" stroke="${OLC}" stroke-width="1.100"/>`,
+ (m,t,a)=>arms(m,10)+P('M-14-16Q0-21 14-16L16 29H-16Z',m)+P('M-6-18L0 14 6-18Z','#2a2030',1.200)+P('M-9-17L-13-27-5-19Z',t,1.300)+P('M9-17L13-27 5-19Z',t,1.300)+`<path d="M-5-14L0 8 5-14" fill="none" stroke="${t}" stroke-width="1.200"/>`,
+ (m,t,a)=>arms(m,10)+P('M-14-16Q0-21 14-16L16 29H-16Z',m)+P('M-14-14L6 14 12 12-8-16Z',t,1.200)+R_(-12.500,9,25,3,t,1)+`<path d="M-8 12v10M0 12v14M8 12v10" stroke="${a||'#d9b24c'}" stroke-width="1.300"/>`+sides(`<path d="M-21 5h7" stroke="${t}" stroke-width="3" />`)
+];
+// ---------- leather
+const LT = [
+ (m,t,a)=>arms(t,8)+tor(m)+`<path d="M-3-14L3-10-3-6 3-2-3 2 3 6" fill="none" stroke="${t}" stroke-width="1.100"/><path d="M0-16V8" stroke="${OLC}" stroke-width=".8" opacity=".5"/>`+belt('#4a3220',12),
+ (m,t,a)=>arms('#d8c8a8',8)+P('M-14-16Q0-21 14-16L11 20H-11Z','#d8c8a8')+P('M-14-16Q0-21 14-16L12 20 5 20 4-6 0-12-4-6-5 20-12 20Z',m)+belt('#4a3220',13),
+ (m,t,a)=>arms(t,8)+tor(m)+[[-8,-9],[0,-9],[8,-9],[-8,-2],[0,-2],[8,-2],[-8,5],[0,5],[8,5]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.500" fill="#c8c8cc" stroke="${OLC}" stroke-width=".8"/>`).join('')+belt('#4a3220',12)+paul(t,a),
+ (m,t,a)=>arms(t,8)+tor(m)+P('M-13-14L9 14 12 12-9-16Z',t,1.200)+P('M13-14L-9 14-12 12 9-16Z',t,1.200)+sides(R_(-10,-2,6,7,'#6a4a30',1.500,1.200))+belt('#4a3220',12)+`<circle cx="0" cy="-1" r="2.200" fill="#c8c8cc" stroke="${OLC}" stroke-width="1"/>`,
+ (m,t,a)=>arms(t,8)+tor(m)+`<path d="M-17-15Q-15-9-9-13-6-7 0-12 6-7 9-13 15-9 17-15Q0-24-17-15Z" fill="#d8cdb0" stroke="${OLC}" stroke-width="1.400" stroke-linejoin="round"/>`+belt('#4a3220',12)
+];
+const FAM = {plate: PL, cloth: CL, leather: LT};
+const EMB = [ (c)=>[0,1,2,3,4,5,6,7].map(k=>`<path d="M0 0l${Math.cos(k*.785)*7.5} ${Math.sin(k*.785)*7.5}" stroke="${c}" stroke-width="1.100"/>`).join(''), (c)=>`<path d="M0-6l1.800 4 4.300.5-3.200 3 .9 4.200L0 3.500-3.800 5.700l.9-4.200-3.200-3 4.300-.5z" fill="${c}"/>`, (c)=>`<path d="M3-6A6 6 0 1 0 3 6 4.500 4.500 0 1 1 3-6Z" fill="${c}"/>`, (c)=>'' , (c)=>`<path d="M-7 2L-3-3 0 0 3-3 7 2 3 0 0 4-3 0Z" fill="${c}"/>` ];
+function chestSvg(fam, r, i) {
+  const [m, t, a] = PAL[r][i], G = RR[r].G, ac = a || '#fff', len = fam === 'cloth' ? 29 : fam === 'plate' && i === 1 ? 25 : 20;
+  let s = '';
+  if (G && !NA) s += `<ellipse cx="0" cy="2" rx="${G >= 3 ? 30 : 26}" ry="${G >= 3 ? 30 : 26}" fill="${ac}" opacity="${G >= 3 ? .3 : .22}" filter="url(#bl)"/>`;
+  s += (NA ? '' : neck) + FAM[fam][i](m, t, a);
+  const cy = fam === 'plate' && i === 4 ? -3 : -4;
+  if (G >= 1 && a) s += `<path d="M-14-16Q0-21 14-16" fill="none" stroke="${a}" stroke-width="1.500"/><path d="M${-(len < 25 ? 11 : 15)} ${len - 1}H${len < 25 ? 11 : 15}" stroke="${a}" stroke-width="1.600"/>`;
+  if (G === 1 && a) s += `<path d="M0 ${cy - 3}l3 3.500-3 3.500-3-3.500z" fill="${a}" stroke="${OLC}" stroke-width="1"/>`;
+  if (G === 2 && a) s += sk(0, cy + 1, 4.500, a) + sides(`<path d="M-21 -2l3 3M-21 3l3 3" stroke="${a}" stroke-width="1.200" stroke-linecap="round"/>`);
+  if (G >= 3) {
+    s += P('M-10-18Q0-23 10-18L8-12Q0-16-8-12Z', a, 1.300);
+    s += `<g transform="translate(0 ${cy + 1})">${EMB[i](a === '#ffd060' ? '#fff0b0' : '#fff0c0')}<circle r="5.500" fill="#1a1210" stroke="${a}" stroke-width="1.600"/><g transform="scale(.55)">${EMB[i]('#fff6d0')}${i === 3 ? sk(0, 0, 6, a) : ''}</g></g>`;
+    s += sides(`<path d="M-23-13Q-16.500-8-10-13" fill="none" stroke="${a}" stroke-width="2"/><path d="M-21-17L-17-22-13-17" fill="${a}" stroke="${OLC}" stroke-width="1" stroke-linejoin="round"/>`);
+    s += `<path d="M${-(len < 25 ? 11 : 15)} ${len - 1}H${len < 25 ? 11 : 15}" stroke="${a}" stroke-width="2.600"/>`;
+  }
+  return s;
+}
+
+  const wrap = (vb, w, h, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}"><defs><filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>${inner}</svg>`;
+  const cache = {}, clamp = (x, n) => Math.max(0, Math.min(n, (+x | 0) || 0)), FAMS = ["plate", "cloth", "leather"];
+  function img(key, mk) { let e = cache[key]; if (!e) { e = cache[key] = new Image(); e.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(mk()); } return e.complete && e.naturalWidth ? e : null; }
+  const body = (fam, r, v) => { if (!FAMS.includes(fam)) return null; r = clamp(r, 4); v = clamp(v, 4); return img(`b${fam}${r}${v}`, () => { NA = true; try { return wrap("-26 -26 52 58", 208, 232, chestSvg(fam, r, v)); } finally { NA = false; } }); };
+  const icon = (fam, r, v) => { if (!FAMS.includes(fam)) return null; r = clamp(r, 4); v = clamp(v, 4); return img(`i${fam}${r}${v}`, () => wrap("-32 -30 64 64", 256, 256, chestSvg(fam, r, v))); };
+  const look = it => it.vis && it.vis.v != null ? clamp(it.vis.v, 4) : (([...String(it.id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 17) >>> 0) % 5);
+  const fam = it => it.mat && FAMS.includes(it.mat) ? it.mat : "cloth";
+  const pal = (r, v) => PAL[clamp(r, 4)][clamp(v, 4)];
+  for (let r = 0; r < 5; r++) for (let v = 0; v < 5; v++) for (const f of FAMS) { body(f, r, v); icon(f, r, v); }
+  return { body, icon, look, fam, pal, name: (f, r, v) => NAMES[f][r][v] };
+})();
 const EQSLOTS = [["head", "Head"], ["cloak", "Cloak"], ["chest", "Chest"], ["legs", "Legs"], ["boots", "Boots"], ["weapon", "Weapon"], ["offhand", "Off hand"], ["ring1", "Ring"], ["ring2", "Ring"]];
 const SLOTHP = { head: .9, cloak: .6, chest: 1.5, legs: 1.1, boots: .8 };
 const NOUN = {
@@ -1553,6 +1642,7 @@ function makeItem(slot, rar, ilvl, cls, o = {}) {
   if (o.type) type = o.type;
   const it = { id: Math.random().toString(36).slice(2, 9), slot, rar, ilvl, req: Math.max(1, ilvl - 2), st: {}, vis: { type }, mat: isArm ? mat : null, cls: slot === "weapon" || slot === "offhand" ? cls : null };
   if (slot === "weapon" && (type === "scythe" || type === "sword" || type === "axe" || type === "bow" || type === "staff")) it.vis.v = Math.floor(rnd() * 5);
+  if (slot === "chest") it.vis.v = Math.floor(rnd() * 5);
   if (slot === "head" || slot === "cloak" || (slot === "offhand" && type === "shield")) it.vis.v = Math.floor(rnd() * 5);
   if (slot === "weapon") it.st.attack = Math.max(1, Math.round(b * .45));
   else if (slot === "offhand") { it.st.hp = Math.max(2, Math.round(b * .8)); it.st.dr = Math.round((.01 + ilvl * .002) * R.m * 1000) / 1000; }
@@ -1576,6 +1666,7 @@ function makeItem(slot, rar, ilvl, cls, o = {}) {
   else if (slot === "weapon" && type === "axe") { const vn = AXES.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn}` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (slot === "weapon" && type === "sword") { const vn = SWORDS.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn}` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (slot === "weapon" && type === "scythe") { const vn = SCYTHES.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn} Scythe` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
+  else if (slot === "chest" && it.vis.v != null) { const vn = CHEST.name(mat, rar, it.vis.v); it.name = rar === 4 ? vn : vn + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (slot === "head" && it.vis.v != null) { const vn = ARM.names.head(mat, rar, it.vis.v); it.name = rar === 4 ? vn : vn + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (slot === "cloak" && it.vis.v != null) { const vn = ARM.names.cloak(rar, it.vis.v); it.name = rar === 4 ? vn : vn + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (slot === "offhand" && type === "shield" && it.vis.v != null) { const vn = ARM.names.offhand(rar, it.vis.v); it.name = rar === 4 ? vn : vn + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
@@ -1853,7 +1944,7 @@ function drawSetFx(ctx, L, front, st, sw, layer) {
 function gearLook(p) {
   const L = buildLook(p.cls, p.app), E = p.equip || {};
   if (E.head) { const v = E.head.vis; L.helm = v.type; if (v.type === "hood") L.hood = v.col; if (v.type === "bandana") L.bandana = v.col; L.helmCol = v.col2 || v.col; }
-  if (E.chest) { const v = E.chest.vis; L.tunic = v.col; if (E.chest.rar > 0) L.trim = RAR[E.chest.rar].c; if (v.type === "plate") L.armor = v.col2; }
+  if (E.chest) { const v = E.chest.vis; L.tunic = v.col; if (E.chest.rar > 0) L.trim = RAR[E.chest.rar].c; if (v.type === "plate") L.armor = v.col2; if (!E.chest.set) { const it = E.chest, f = CHEST.fam(it), cv = CHEST.look(it), pl = CHEST.pal(it.rar, cv); L.chf = f; L.chr = String(it.rar); L.chv = String(cv); L.tunic = pl[0]; if (f === "plate") L.armor = pl[0]; else delete L.armor; } }
   if (E.legs) L.pants = E.legs.vis.col;
   if (E.boots) L.boots = E.boots.vis.col;
   if (E.cloak) L.cape = E.cloak.vis.col;
@@ -3019,6 +3110,7 @@ function drawHumanoid(ctx, x, y, look, st) {
     if (L.armor) { cel2(ctx, tcol, C, c => { c.moveTo(k * 4, -43); c.quadraticCurveTo(k * 13, -47, k * 16, -38); c.quadraticCurveTo(k * 14, -33, k * 7, -35); c.closePath(); }, { cx: k * 10, w: 12, lw: 1.9 });
       if (spiky) { ctx.fillStyle = C(tcol, .2); ctx.strokeStyle = OL2; ctx.lineWidth = 1.3; for (const [bx, by, tx, ty] of [[k * 9, -45, k * 11, -53], [k * 13, -43, k * 18, -49], [k * 15.5, -39, k * 21.5, -41]]) { ctx.beginPath(); ctx.moveTo(bx - 1.8, by + 1); ctx.lineTo(tx, ty); ctx.lineTo(bx + 1.6, by + 2.4); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
     } else { cel2(ctx, L.trim ? L.trim : L.tunic, C, c => { c.ellipse(k * 10.5, -39.5, 4.6, 3.6, 0, 0, 7); }, { cx: k * 10.5, w: 9, lw: 1.3 }); } }
+  if (front && L.chr != null) { const CB = CHEST.body(L.chf, +L.chr, +L.chv); if (CB) { const sy = L.chf === "cloth" ? .8 : .47; ctx.drawImage(CB, -20.8, -41 - 10 * sy, 41.6, 58 * sy); } }
   // head
   cel2(ctx, L.skin, C, c => c.rect(-2.6, -45, 5.4, 6), { cx: 0, w: 5, flat: true, lw: 1.2 });
   drawHairBack(ctx, L, front, C, sw);
@@ -5638,7 +5730,7 @@ function drawItemIcon(g, it) {
   const v = it.vis, rc = it.set && SETS[it.set] ? SETS[it.set].trim : RCOL[it.rar], dk = "rgba(15,10,8,.9)", sh = (c, d) => hshade(c, d);
   g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = dk; g.lineWidth = 2.2;
   const fillStroke = c => { g.fillStyle = c; g.fill(); g.stroke(); };
-  if (!it.set) { let im = null, bx = null; if (it.slot === "head") { im = ARM.helm(ARM.fam(it), it.rar, ARM.look(it)); bx = [-29, -34, 58, 60]; } else if (it.slot === "cloak") { im = ARM.cloak(it.rar, ARM.look(it)); bx = [-20, -32, 40, 60]; } else if (it.slot === "offhand" && v.type === "shield") { im = ARM.shield(it.rar, ARM.look(it)); bx = [-28, -30, 56, 61]; }
+  if (!it.set) { let im = null, bx = null; if (it.slot === "head") { im = ARM.helm(ARM.fam(it), it.rar, ARM.look(it)); bx = [-29, -34, 58, 60]; } else if (it.slot === "cloak") { im = ARM.cloak(it.rar, ARM.look(it)); bx = [-20, -32, 40, 60]; } else if (it.slot === "chest") { im = CHEST.icon(CHEST.fam(it), it.rar, CHEST.look(it)); bx = [-26, -31, 52, 60]; } else if (it.slot === "offhand" && v.type === "shield") { im = ARM.shield(it.rar, ARM.look(it)); bx = [-28, -30, 56, 61]; }
     if (im) { g.drawImage(im, bx[0], bx[1], bx[2], bx[3]); g.restore(); return; } }
   if (it.slot === "weapon") {
     g.rotate(-Math.PI / 4);
@@ -6247,7 +6339,7 @@ function mpApply(r, P) {
   }
 }
 // Worn gear that other players see: the colours and shapes of helm, chest, legs, boots, cloak, weapon and shield.
-const GEAR_KEYS = ["helm", "hood", "bandana", "helmCol", "tunic", "trim", "armor", "pants", "boots", "cape", "weapon", "wood", "wcol", "wcol2", "wglow", "scr", "scv", "shield", "shieldCol", "shieldTrim", "hf", "hr", "hv", "shr", "shv", "cr", "cv"];
+const GEAR_KEYS = ["helm", "hood", "bandana", "helmCol", "tunic", "trim", "armor", "pants", "boots", "cape", "weapon", "wood", "wcol", "wcol2", "wglow", "scr", "scv", "shield", "shieldCol", "shieldTrim", "hf", "hr", "hv", "shr", "shv", "cr", "cv", "chf", "chr", "chv"];
 function gearSync(p) { const L = p.look || {}, o = {}; for (const k of GEAR_KEYS) if (L[k] !== undefined && L[k] !== null && L[k] !== false) o[k] = L[k]; if (L.off && typeof L.off === "object") o.off = { type: L.off.type, col: L.off.col, col2: L.off.col2, glow: L.off.glow || null }; return o; }
 const okGearVal = v => typeof v === "boolean" || (typeof v === "string" && v.length <= 32 && /^[#\w(),.% -]*$/.test(v));
 function applyGear(L, gl) {
