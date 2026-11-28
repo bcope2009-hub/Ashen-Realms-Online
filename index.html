@@ -2446,7 +2446,7 @@ function makePlayer(cls, save, app) {
     if (save.talentsV !== 2) { p.talents = {}; setTimeout(() => log("Talents have been reworked: your points were refunded. Press N to respec.", "quest"), 900); }
     { const tot = TALENTS[cls].map(tr => tr.nodes.reduce((a, n) => a + (p.talents[n.id] || 0), 0)); if (tot[0] && tot[1]) { p.talents = {}; setTimeout(() => log("You can now only specialise in one tree: your talent points were refunded.", "quest"), 900); } } }
   recalcTalents(p); p.hp = p.maxHp;
-  const s = toScreen(SPAWN_TILE[0], SPAWN_TILE[1]); p.x = s.x; p.y = s.y;
+  const sp = save && Array.isArray(save.pos) && isFinite(save.pos[0]) && isFinite(save.pos[1]) ? save.pos : SPAWN_TILE; const s = toScreen(sp[0], sp[1]); p.x = s.x; p.y = s.y;
   return p;
 }
 
@@ -4760,9 +4760,9 @@ function slotsRead() {
   } catch (e) { return { slots: [null, null, null, null, null] }; }
 }
 function slotsWrite(o) { try { localStorage.setItem(SLOTS_KEY, JSON.stringify(o)); } catch (e) { } }
-function save() { if (!player) return; try { const o = slotsRead(); o.slots[curSlot] = { cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, quest, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, guild: player.guild || null, ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
+function save() { if (!player) return; try { const o = slotsRead(); o.slots[curSlot] = { cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, quest, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, guild: player.guild || null, pos: area === "world" ? (() => { const t = toTile(player.x, player.y); return [+t.i.toFixed(2), +t.j.toFixed(2)]; })() : ((o.slots[curSlot] || {}).pos || null), ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
 let roSel = 0;
-const roLook = c => buildLook(c.cls, Object.assign(defaultApp(c.cls), c.app || {}));
+const roLook = c => { const app = Object.assign(defaultApp(c.cls), c.app || {}); try { return gearLook({ cls: c.cls, app, equip: c.equip || {}, talents: c.talents || {}, level: c.level }); } catch (e) { return buildLook(c.cls, app); } };
 const roHero = () => slotsRead().slots[roSel] || null;
 function showCreator(back) {
   const o = slotsRead(); const e = o.slots.findIndex(x => !x); pendingSlot = e < 0 ? 0 : e;
@@ -4854,6 +4854,7 @@ function start(cls, saved, app) {
   running = true; lastZone = ""; save();
   canvas.focus();
 }
+setInterval(() => { if (running) save(); }, 8000); addEventListener("pagehide", () => { if (running) save(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && running) save(); });
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
