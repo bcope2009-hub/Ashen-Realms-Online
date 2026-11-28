@@ -1,0 +1,106 @@
+// Ashen Realms relay server. No dependencies: only Node's built-in modules (Node 18 or newer).
+// It does not run the game. It only passes players' positions and chat messages between browsers.
+const http = require("http");
+const crypto = require("crypto");
+
+const PORT = process.env.PORT || 8787;
+const MAX_PER_ROOM = 100;
+const MAX_MSG = 8192;
+const GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
+const rooms = new Map(); // room name -> Map(id -> client)
+let nextId = 1;
+
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { "content-type": "text/plain", "access-control-allow-origin": "*" });
+  let n = 0; for (const r of rooms.values()) n += r.size;
+  res.end("Ashen Realms server is running. Players online: " + n + "\n");
+});
+
+// ---------- minimal WebSocket (RFC 6455) ----------
+function frame(opcode, payload) {
+  const len = payload.length; let head;
+  if (len < 126) head = Buffer.from([0x80 | opcode, len]);
+  else if (len < 65536) { head = Buffer.alloc(4); head[0] = 0x80 | opcode; head[1] = 126; head.writeUInt16BE(len, 2); }
+  else { head = Buffer.alloc(10); head[0] = 0x80 | opcode; head[1] = 127; head.writeBigUInt64BE(BigInt(len), 2); }
+  return Buffer.concat([head, payload]);
+}
+function send(c, obj) { if (c.open) { try { c.sock.write(frame(1, Buffer.from(JSON.stringify(obj)))); } catch (e) {} } }
+function closeClient(c, code) {
+  if (!c.open) return; c.open = false;
+  try { const b = Buffer.alloc(2); b.writeUInt16BE(code || 1000); c.sock.write(frame(8, b)); c.sock.end(); } catch (e) {}
+  const room = rooms.get(c.room); if (room) { room.delete(c.id); for (const o of room.values()) send(o, { t: "left", id: c.id }); if (!room.size) rooms.delete(c.room); }
+}
+
+server.on("upgrade", (req, sock) => {
+  const key = req.headers["sec-websocket-key"];
+  if (!key || (req.headers.upgrade || "").toLowerCase() !== "websocket") { sock.destroy(); return; }
+  const url = new URL(req.url, "http://x"); const name = (url.searchParams.get("room") || "main").replace(/[^a-z0-9_-]/gi, "").slice(0, 32) || "main";
+  let room = rooms.get(name); if (!room) { room = new Map(); rooms.set(name, room); }
+  if (room.size >= MAX_PER_ROOM) { sock.write("HTTP/1.1 503 Full\r\n\r\n"); sock.destroy(); return; }
+  const accept = crypto.createHash("sha1").update(key + GUID).digest("base64");
+  sock.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n");
+  sock.setNoDelay(true);
+  const c = { id: "p" + (nextId++), sock, room: name, open: true, pres: {}, buf: Buffer.alloc(0), frag: [], tokens: 40, alive: true };
+  room.set(c.id, c);
+  send(c, { t: "hello", id: c.id, peers: [...room.values()].filter(o => o !== c && o.pres.a).map(o => ({ id: o.id, p: o.pres })) });
+  sock.on("data", d => { c.buf = Buffer.concat([c.buf, d]); if (c.buf.length > MAX_MSG * 4) return closeClient(c, 1009); parse(c); });
+  sock.on("close", () => closeClient(c)); sock.on("error", () => closeClient(c));
+});
+
+function parse(c) {
+  for (;;) {
+    const b = c.buf; if (b.length < 2) return;
+    const fin = !!(b[0] & 0x80), op = b[0] & 15, masked = !!(b[1] & 0x80); let len = b[1] & 127, off = 2;
+    if (len === 126) { if (b.length < 4) return; len = b.readUInt16BE(2); off = 4; }
+    else if (len === 127) { if (b.length < 10) return; const l = b.readBigUInt64BE(2); if (l > BigInt(MAX_MSG)) return closeClient(c, 1009); len = Number(l); off = 10; }
+    if (len > MAX_MSG) return closeClient(c, 1009);
+    if (!masked) return closeClient(c, 1002);
+    if (b.length < off + 4 + len) return;
+    const mask = b.subarray(off, off + 4), data = Buffer.from(b.subarray(off + 4, off + 4 + len));
+    for (let i = 0; i < len; i++) data[i] ^= mask[i & 3];
+    c.buf = b.subarray(off + 4 + len);
+    if (op === 8) return closeClient(c);
+    if (op === 9) { try { c.sock.write(frame(10, data)); } catch (e) {} continue; }
+    if (op === 10) { c.alive = true; continue; }
+    if (op === 0 || op === 1) { c.frag.push(data); if (!fin) continue; const msg = Buffer.concat(c.frag).toString("utf8"); c.frag = []; if (msg.length <= MAX_MSG) handle(c, msg); }
+  }
+}
+
+// ---------- game messages ----------
+const num = (v, lo, hi) => { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; };
+const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, "").slice(0, n);
+const APP_KEYS = ["skin", "hair", "hairColor", "beard", "mark", "eyes", "outfit", "helm"];
+function cleanPresence(p) {
+  const o = {};
+  if (p.a === null) o.a = null;
+  else if (p.a === "world" || p.a === "inn" || p.a === "dg") o.a = p.a;
+  if ("n" in p) o.n = str(p.n, 16);
+  if ("c" in p) o.c = str(p.c, 12);
+  if ("l" in p) o.l = num(p.l, 1, 60) | 0;
+  if ("i" in p) o.i = num(p.i, 0, 400);
+  if ("j" in p) o.j = num(p.j, 0, 200);
+  if ("f" in p) o.f = p.f === -1 ? -1 : 1;
+  if ("d" in p) o.d = p.d ? 1 : 0;
+  if (p.app && typeof p.app === "object") { o.app = {}; for (const k of APP_KEYS) o.app[k] = num(p.app[k], 0, 9) | 0; }
+  return o;
+}
+function handle(c, text) {
+  c.tokens -= 1; if (c.tokens < 0) return; // too fast: drop
+  let m; try { m = JSON.parse(text); } catch (e) { return; }
+  if (!m || typeof m !== "object") return;
+  const room = rooms.get(c.room); if (!room) return;
+  if (m.t === "pres" && m.p && typeof m.p === "object") {
+    const clean = cleanPresence(m.p);
+    for (const k in clean) { if (clean[k] === null) delete c.pres[k]; else c.pres[k] = clean[k]; }
+    for (const o of room.values()) if (o !== c) send(o, { t: "pres", id: c.id, p: c.pres });
+  } else if (m.t === "ev" && m.topic === "chat" && m.d && typeof m.d === "object") {
+    const t = str(m.d.t, 120).trim(); if (!t) return;
+    const d = { n: str(m.d.n, 16), t };
+    for (const o of room.values()) send(o, { t: "ev", id: c.id, topic: "chat", d });
+  }
+}
+
+setInterval(() => { for (const room of rooms.values()) for (const c of room.values()) c.tokens = Math.min(40, c.tokens + 20); }, 1000);
+setInterval(() => { for (const room of rooms.values()) for (const c of [...room.values()]) { if (!c.alive) { try { c.sock.destroy(); } catch (e) {} closeClient(c); continue; } c.alive = false; try { c.sock.write(frame(9, Buffer.alloc(0))); } catch (e) {} } }, 30000);
+
+server.listen(PORT, () => console.log("Ashen Realms server listening on port " + PORT));
