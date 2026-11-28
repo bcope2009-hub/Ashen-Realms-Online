@@ -2918,7 +2918,7 @@ const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&
 const CLS_COL = { Warrior: "#f0b070", Ranger: "#9fe08f", Mage: "#9fc4ff" };
 // Put your relay server's address here once it is hosted, for example "wss://ashen-realms.onrender.com".
 // A player can also test with a link ending in ?server=wss://your-address
-const MP_SERVER = "https://ashen-realms-online.onrender.com/";
+const MP_SERVER = "wss://ashen-realms-online.onrender.com";
 function wsRoom(url) {
   const peers = new Map(), pl = [], ev = {}; let ws = null, mine = {}, tries = 0, myId = null;
   const emitPeers = () => { const arr = [...peers].map(([id, p]) => ({ peer: id, isMe: false, sameTab: false, kind: "viewer", guest: false, presence: p })); for (const f of pl) f({ peers: arr, joined: [], left: [], updated: [] }); };
