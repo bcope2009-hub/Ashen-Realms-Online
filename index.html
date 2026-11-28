@@ -443,6 +443,35 @@ body.touch #log { display: flex !important; left: max(8px, env(safe-area-inset-l
 body.touch #tracker .t { font-size: 12px; } body.touch #tracker .o { font-size: 10px; } body.touch #tracker .k { font-size: 9px; }
 body.touch #prompt { left: 40%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); font-size: 12px; padding: 4px 8px; }
 @media (max-height: 520px) and (orientation: landscape) { body.touch #creator { grid-template-columns: 215px minmax(0, 1fr) 250px; gap: 8px; } body.touch #select h1 { font-size: 30px; } body.touch #select .wrap { gap: 8px; } body.touch .cc-panel { padding: 8px 10px; gap: 6px; } body.touch #select { padding-block: 8px; } }
+
+/* Character creation on a phone held sideways: one fixed screen, buttons always visible, no page scrolling */
+@media (max-height: 520px) {
+  body.touch:not(.portrait) #select:has(#creator:not([hidden])) { display: block; overflow: hidden; padding: 6px max(14px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+  body.touch:not(.portrait) #select:has(#creator:not([hidden])) .wrap { height: 100%; display: flex; flex-direction: column; gap: 0; max-width: none; justify-items: stretch; }
+  body.touch:not(.portrait) #select:has(#creator:not([hidden])) :is(h1, .tag, p.intro, .fine, #acct, #touchnote, .cc-sub) { display: none !important; }
+  body.touch:not(.portrait) #select #creator { display: flex; flex-direction: column; align-items: stretch; flex: 1; min-height: 0; width: 100%; }
+  body.touch .cc-top { margin: 0 0 4px; min-height: 28px; } body.touch .cc-stepper { font-size: 12px; gap: 8px; } body.touch .cc-stepper .st i { width: 20px; height: 20px; font-size: 11px; } body.touch .cc-top #ccBack { font-size: 12px; padding: 3px 8px; }
+  body.touch .cc-s1, body.touch .cc-s23 { flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  body.touch .cc-title { font-size: 20px; margin-bottom: 4px; }
+  body.touch #select #ccClasses { gap: 8px; align-items: stretch; }
+  body.touch #select .cls canvas { height: 118px; object-fit: contain; }
+  body.touch #select .cls .cn { padding: 2px 8px 8px; gap: 2px; } body.touch #select .cls .cn b { font-size: 18px; } body.touch #select .cls .cn span { font-size: 10px; } body.touch #select .cls .cn em { display: none; }
+  body.touch #select .cls.on { transform: none; }
+  body.touch #select #ccInfo { margin-top: 8px; padding: 8px 12px; gap: 12px; font-size: 12px; }
+  body.touch .ci-l { font-size: 10px; margin-bottom: 4px; } body.touch .chips span { padding: 2px 8px; font-size: 11px; } body.touch .ci-specs { gap: 6px; } body.touch .ci-specs .spec { padding: 5px 8px; }
+  body.touch .cc-s23 { display: grid; grid-template-columns: 235px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 10px; align-items: stretch; overflow: hidden; }
+  body.touch #creator[data-step="1"] .cc-s23 { display: none; }
+  body.touch #creator[data-step="2"] #ccSum { display: none; }
+  body.touch #creator[data-step="3"] .cc-s23 { grid-template-columns: minmax(0, 1fr) 235px; }
+  body.touch #ccOptPanel, body.touch #ccSum { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 10px; gap: 6px; }
+  body.touch #ccSum ul { font-size: 12px; line-height: 1.35; margin-bottom: 4px; }
+  body.touch .cc-h { font-size: 16px; } body.touch .pk button, body.touch .cc-btn { padding: 6px 12px; min-height: 34px; } body.touch .sw button { width: 30px; height: 30px; }
+  body.touch .cc-mid { min-height: 0; height: 100%; grid-template-rows: minmax(0, 1fr) auto auto; gap: 6px; }
+  body.touch #ccCanvas { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; object-fit: contain; min-height: 0; }
+  body.touch .cc-turn button { padding: 6px 14px; min-height: 34px; }
+  body.touch .cc-name label { white-space: nowrap; font-size: 10px; } body.touch .cc-name { grid-template-columns: auto 1fr; align-items: center; width: min(360px, 100%); gap: 8px; } body.touch #ccName { font-size: 16px; padding: 4px 8px; }
+  body.touch .cc-nav { margin-top: 6px; gap: 10px; } body.touch #enter, body.touch #ccNext { padding: 8px 22px; font-size: 16px; } body.touch #ccPrev { padding: 8px 14px; min-height: 38px; }
+}
 body.touch #zone { top: 62px; } body.touch #zone .title { font-size: 20px; }
 body.touch #chill { top: 62px; left: auto; right: 8px; width: 126px; font-size: 11px; }
 body.touch #touchnote { display: none; }
