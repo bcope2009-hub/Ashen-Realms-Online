@@ -158,6 +158,10 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 #tradeWin button.pb { cursor: pointer; font: 13px var(--body); color: var(--bone); background: linear-gradient(#2a211b, #17120f); border: 1px solid #5a4630; border-radius: 4px; padding: 4px 12px; } #tradeWin button.pb:hover { border-color: #c9a24c; } #tradeWin button.pb:disabled { opacity: .5; cursor: not-allowed; }
 #log .guild { color: #6fe08a; }
 #guildWin { top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(580px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; pointer-events: auto; padding: 14px 16px; display: grid; gap: 8px; z-index: 5; background: #1b1511; border-color: #5a4630; }
+#duelWin { top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; pointer-events: auto; padding: 14px 16px; display: grid; gap: 8px; z-index: 5; background: #1b1511; border-color: #5a4630; }
+#duelWin h4 { margin: 4px 0 2px; font-family: var(--display); font-weight: 400; font-size: 17px; color: #f3d9b0; }
+#duelWin .grow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 4px 8px; background: #231b16; border: 1px solid #3a302a; border-radius: 5px; font-size: 14px; }
+#duelWin .grow em { font-style: normal; font-size: 12px; color: var(--ash); } #duelWin .none { color: var(--ash); font-size: 13px; }
 #guildWin h4 { margin: 4px 0 2px; font-family: var(--display); font-weight: 400; font-size: 17px; color: #f3d9b0; }
 #guildWin .grow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 4px 8px; background: #231b16; border: 1px solid #3a302a; border-radius: 5px; font-size: 14px; }
 #guildWin .grow em { font-style: normal; font-size: 12px; color: var(--ash); } #guildWin .none { color: var(--ash); font-size: 13px; }
@@ -733,7 +737,7 @@ body:not(.touch) #log { left: 20px; bottom: 20px; background: none; border: 0; b
   <div class="panel" id="bar"><div id="slots"></div></div>
 </div>
 <div class="hud" id="micro" hidden>
-  <div class="panel" id="help" hidden><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse aim · <kbd>Click</kbd> or <kbd>1</kbd> attack<br><kbd>2</kbd>–<kbd>6</kbd> abilities and potion · <kbd>7</kbd>–<kbd>8</kbd> spec abilities · <kbd>Tab</kbd> target<br><kbd>F</kbd> talk / enter · <kbd>N</kbd> talents · <kbd>O</kbd> armory · <kbd>?</kbd> hide this · <kbd>H</kbd> hearthstone · <kbd>K</kbd> weather effects · <kbd>J</kbd> sound · <kbd>Enter</kbd> chat · <kbd>Esc</kbd> menu</div>
+  <div class="panel" id="help" hidden><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse aim · <kbd>Click</kbd> or <kbd>1</kbd> attack<br><kbd>2</kbd>–<kbd>6</kbd> abilities and potion · <kbd>7</kbd>–<kbd>8</kbd> spec abilities · <kbd>Tab</kbd> target<br><kbd>F</kbd> talk / enter · <kbd>N</kbd> talents · <kbd>O</kbd> armory · <kbd>?</kbd> hide this · <kbd>H</kbd> hearthstone · <kbd>K</kbd> weather effects · <kbd>J</kbd> sound · <kbd>U</kbd> duel board · <kbd>Enter</kbd> chat · <kbd>Esc</kbd> menu</div>
   <div class="mrow"><button class="mbtn" id="invBtn" title="Bags and equipment (I)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h10l1.5 11h-13L7 9Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="M8.5 14h7"/><rect x="10.5" y="13" width="3" height="3" rx=".6" class="ac"/></svg>Bags <kbd>I</kbd><i class="badge" id="bagBadge"></i></button><button class="mbtn" id="slotTal" title="Talents (N)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.4 5.4 5.8.6-4.4 3.9 1.3 5.8L12 15.7 6.9 18.7l1.3-5.8L3.8 9l5.8-.6L12 3Z"/><circle cx="12" cy="11" r="1.6" class="ac"/></svg>Talents <kbd>N</kbd><i class="badge" id="talCount"></i></button><button class="mbtn" id="armBtn" title="Armory: class sets and how to get them (O)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.4 3 7.4 7 9 4-1.6 7-4.6 7-9V6l-7-3Z"/><path d="M12 7v10M8 11h8"/></svg>Armory <kbd>O</kbd></button><button class="mbtn" id="partyBtn" title="Party (P)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M6.5 19c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><circle cx="5.5" cy="10" r="2"/><circle cx="18.5" cy="10" r="2"/></svg>Party <kbd>P</kbd></button><button class="mbtn" id="guildBtn" title="Guild (G)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18"/><path d="M6 4.5h12l-3 4 3 4H6" class="fl"/><circle cx="11" cy="8.5" r="1.3" class="ac"/></svg>Guild <kbd>G</kbd></button><button class="mbtn" id="hsBtn" title="Hearthstone (H): return to your inn. 15 minute cooldown."><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.8 3.4 4.6 4.6 4.6 8.6a4.6 4.6 0 0 1-9.2 0c0-1.8.9-3 1.9-3.8.2 1.3 1 1.9 1.7 1.9 0-2.6-.8-4.4 1-6.7Z" class="fl"/><path d="M5 21h14M7 18h10"/></svg>Hearth <kbd>H</kbd><i class="hscd" id="hsCd"></i></button><button class="mbtn" id="helpBtn" title="Controls (?)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7"/><circle cx="12" cy="17" r=".7" class="ac"/></svg>Help <kbd>?</kbd></button></div>
   <div class="panel" id="bags"><span class="coin"></span><b id="sGold">0</b><span>Attack <b id="sAtk">0</b></span><span>Item lvl <b id="sGear">0</b></span></div>
 </div>
@@ -756,6 +760,7 @@ body:not(.touch) #log { left: 20px; bottom: 20px; background: none; border: 0; b
 <div class="hud" id="duelBanner" hidden></div>
 <div class="hud panel" id="tradeWin" hidden></div>
 <div class="hud panel" id="guildWin" hidden></div>
+<div class="hud panel" id="duelWin" hidden></div>
 <input id="chatIn" maxlength="120" placeholder="Say something… (Enter to send, Esc to cancel)" autocomplete="off" hidden>
 <div class="hud panel" id="tip" hidden></div>
 <div class="hud panel" id="talents" hidden>
@@ -2620,7 +2625,7 @@ function rockImg(v) {
 function isoPt(di, dj, z = 0) { return [(di - dj) * HW, (di + dj) * HH - z]; }
 function poly(g, pts, fill, stroke) { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < pts.length; k++) g.lineTo(pts[k][0], pts[k][1]); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); } }
 function houseImg(v, a = 1.1, b = .8, h = 58) {
-  return painted("house" + v + a + b, 340, 330, 170, 200, (g, R) => {
+  const im = painted("house" + v + a + b, 340, 330, 170, 200, (g, R) => {
     const N = isoPt(-a, -b), E = isoPt(a, -b), S = isoPt(a, b), W = isoPt(-a, b);
     const up = (p, z) => [p[0], p[1] - z];
     g.fillStyle = "rgba(10,6,3,.35)"; g.beginPath(); g.ellipse(10, 6, (a + b) * HW * .95, (a + b) * HH * 1.0, 0, 0, 7); g.fill();
@@ -2651,6 +2656,7 @@ function houseImg(v, a = 1.1, b = .8, h = 58) {
     // chimney
     const ch = isoPt(.4, -.3, h + 40); poly(g, [ch, [ch[0] + 10, ch[1] + 5], [ch[0] + 10, ch[1] - 22], [ch[0], ch[1] - 27]], "#6a6058"); poly(g, [ch, [ch[0] - 9, ch[1] + 5], [ch[0] - 9, ch[1] - 22], [ch[0], ch[1] - 27]], "#4e4640");
   });
+  im.c.win = [.25, .7].map(t => isoPt(a, b * (1 - 2 * t), 30)); return im;
 }
 function tentImg(v) {
   return painted("tent" + v, 200, 170, 100, 110, (g, R) => {
@@ -4689,7 +4695,7 @@ const AUD = (() => {
   return Object.assign({ update, cycle, get mode() { return mode; } }, S);
 })();
 function darkness() { const t = (Date.now() / DAY_MS) % 1, d = (1 + Math.cos(t * 6.2832)) / 2; return Math.max(0, Math.min(1, (d - .42) / .4)); }
-let nightC = null, nightG = null;
+let nightC = null, nightG = null, winSrc = null, winList = [];
 const fogSprite = (k, c) => { if (fogSprite[k]) return fogSprite[k]; const cv = mkCanvas(520, 240), g = cv.getContext("2d"), gr = g.createRadialGradient(260, 120, 10, 260, 120, 250); gr.addColorStop(0, `rgba(${c},.34)`); gr.addColorStop(.6, `rgba(${c},.14)`); gr.addColorStop(1, `rgba(${c},0)`); g.save(); g.translate(0, 120); g.scale(1, .46); g.translate(0, -120); g.fillStyle = gr; g.fillRect(0, 0, 520, 240); g.restore(); return fogSprite[k] = cv; };
 function drawAtmosphere() {
   if (area !== "world" || !player) return;
@@ -4711,8 +4717,11 @@ function drawAtmosphere() {
   g.globalCompositeOperation = "destination-out";
   const hole = (wx, wy, r, a) => { const sx = ((wx - cam.x) * zoom + W / 2) * DPR * Q, sy = ((wy - cam.y) * zoom + H / 2) * DPR * Q, rr2 = r * tz * Q; if (sx < -rr2 || sx > nw + rr2 || sy < -rr2 || sy > nh + rr2) return; const gr = g.createRadialGradient(sx, sy, rr2 * .08, sx, sy, rr2); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(.55, `rgba(0,0,0,${a * .55})`); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, rr2, 0, 7); g.fill(); };
   for (const f of fireList) hole(f.x, f.y - (f.fire && f.fire.h || 0) * .5, 270 * ((f.fire && f.fire.size) || 1) * (.93 + .05 * Math.sin(gameT * 9 + f.x * .013) + .03 * Math.sin(gameT * 23 + f.y * .02)), .92);
+  if (winSrc !== props) { winSrc = props; winList = props.filter(q => q.img && q.img.win); }
+  for (const q of winList) { if (Math.abs(q.x - cam.x) > W / zoom * .8 + 200 || Math.abs(q.y - cam.y) > H / zoom * .8 + 200) continue; for (const w of q.img.win) hole(q.x + w[0], q.y + w[1], 95, .55); }
   hole(player.x, player.y - 30, 190, .8);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(nightC, 0, 0, nw / Q, nh / Q); ctx.restore();
+  if (dg > .25) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (const q of winList) { if (Math.abs(q.x - cam.x) > W / zoom * .8 + 200 || Math.abs(q.y - cam.y) > H / zoom * .8 + 200) continue; for (const w of q.img.win) { const sx = (q.x + w[0] - cam.x) * zoom + W / 2, sy = (q.y + w[1] - cam.y) * zoom + H / 2, fl = .85 + .15 * Math.sin(gameT * 3 + q.x * .01 + w[0]); const gr = ctx.createRadialGradient(sx, sy, 1, sx, sy, 30 * zoom); gr.addColorStop(0, `rgba(255,190,90,${.5 * Math.min(1, dg * 1.4) * fl})`); gr.addColorStop(1, "rgba(255,170,70,0)"); ctx.fillStyle = gr; ctx.fillRect(sx - 32 * zoom, sy - 32 * zoom, 64 * zoom, 64 * zoom); } } ctx.restore(); }
   // warm glow at dusk and dawn
   const warm = 4 * dk * (1 - dk); if (warm > .02) { ctx.fillStyle = `rgba(255,130,50,${.09 * warm})`; ctx.fillRect(0, 0, W, H); }
 }
@@ -5620,7 +5629,7 @@ function fixOrient() { const p = innerHeight > innerWidth * 1.02; document.body.
 for (const ev of ["resize", "orientationchange"]) addEventListener(ev, () => { fixOrient(); setTimeout(fixOrient, 150); setTimeout(fixOrient, 500); setTimeout(fixOrient, 1200); });
 if (window.visualViewport) visualViewport.addEventListener("resize", fixOrient);
 setInterval(fixOrient, 1500); fixOrient();
-addEventListener("keydown", e => { if (document.activeElement && /^(trGold|gName|gMotd)$/.test(document.activeElement.id)) { if (e.code === "Enter" || e.code === "Escape") document.activeElement.blur(); return; } if (e.code === "Escape" && !$("guildWin").hidden && !e.repeat) { closeGuild(); e.preventDefault(); return; } if (e.code === "Escape" && MP.trade && !e.repeat) { mpTrade("cancel"); tradeEnd("Trade cancelled."); e.preventDefault(); return; } if (document.activeElement === $("chatIn")) { if (e.code === "Enter") { sendChat(); e.preventDefault(); } else if (e.code === "Escape") { closeChat(); e.preventDefault(); } return; } keys[e.code] = true; if (running && paused) { if (e.code === "Escape" && !e.repeat) closePause(); e.preventDefault(); return; } if (running && !e.repeat) { if (e.code === "KeyF") interact(); else if (e.code === "Enter") { openChat(); e.preventDefault(); } else if (e.code === "KeyP") toggleParty(); else if (e.code === "KeyG") toggleGuild(); else if (e.code === "KeyN" && document.activeElement !== $("ccName")) toggleTalents(); else if (e.code === "KeyH") startHearth(); else if (e.code === "Slash" || e.code === "F1") toggleHelp(); else if (e.code === "KeyI" || e.code === "KeyB") toggleInv(); else if (e.code === "KeyO") toggleArmory(); else if (e.code === "Tab") cycleTarget();
+addEventListener("keydown", e => { if (document.activeElement && /^(trGold|gName|gMotd)$/.test(document.activeElement.id)) { if (e.code === "Enter" || e.code === "Escape") document.activeElement.blur(); return; } if (e.code === "Escape" && !$("guildWin").hidden && !e.repeat) { closeGuild(); e.preventDefault(); return; } if (e.code === "Escape" && MP.trade && !e.repeat) { mpTrade("cancel"); tradeEnd("Trade cancelled."); e.preventDefault(); return; } if (document.activeElement === $("chatIn")) { if (e.code === "Enter") { sendChat(); e.preventDefault(); } else if (e.code === "Escape") { closeChat(); e.preventDefault(); } return; } keys[e.code] = true; if (running && paused) { if (e.code === "Escape" && !e.repeat) closePause(); e.preventDefault(); return; } if (running && !e.repeat) { if (e.code === "KeyF") interact(); else if (e.code === "Enter") { openChat(); e.preventDefault(); } else if (e.code === "KeyP") toggleParty(); else if (e.code === "KeyG") toggleGuild(); else if (e.code === "KeyN" && document.activeElement !== $("ccName")) toggleTalents(); else if (e.code === "KeyH") startHearth(); else if (e.code === "Slash" || e.code === "F1") toggleHelp(); else if (e.code === "KeyI" || e.code === "KeyB") toggleInv(); else if (e.code === "KeyO") toggleArmory(); else if (e.code === "KeyU") toggleDuelBoard(); else if (e.code === "Tab") cycleTarget();
     else if (/^Digit[0-9]$/.test(e.code)) castSlot((+e.code.slice(5) + 9) % 10);
     else if (e.code === "Escape") { if (talkOpen || !$("talents").hidden || !$("inv").hidden || !$("shrine").hidden || !$("vendor").hidden || !$("clear").hidden || !$("partyWin").hidden) { closeTalk(); closeTalents(); closeInv(); closeShrine(); closeVendor(); closeClear(); closeParty(); } else if (!$("lootWin").hidden) closeLoot(); else if (!$("armory").hidden) closeArmory(); else { target = null; openPause(); } } } if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && running) e.preventDefault(); });
 
@@ -6301,7 +6310,7 @@ let hudCache = {};
 function updateHud() {
   const p = player; if (!p) return;
   const set = (id, v) => { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } };
-  { const sp = mainSpec(p); set("uName", p.name); set("uLevel", (sp ? `${sp.name} ${p.cls}` : p.cls) + (clrTitle(p) ? " · " + CLRTITLE[clrTitle(p)].t : "")); set("uLvlBadge", String(p.level)); }
+  { const sp = mainSpec(p); set("uName", p.name); set("uLevel", (sp ? `${sp.name} ${p.cls}` : p.cls) + (clrTitle(p) ? " · " + CLRTITLE[clrTitle(p)].t : "") + (p.dw && p.dw.r ? " · " + DRANK[p.dw.r].t : "")); set("uLvlBadge", String(p.level)); }
   $("hpFill").style.transform = `scaleX(${Math.max(0, p.hp / p.maxHp)})`; set("hpText", `${Math.ceil(p.hp)} / ${Math.round(p.maxHp)}`);
   $("xpFill").style.transform = `scaleX(${p.level >= MAX_LEVEL ? 1 : p.xp / xpForLevel(p.level)})`;
   set("xpText", p.level >= MAX_LEVEL ? `Level ${p.level} · maximum level` : `Level ${p.level} · ${p.xp} / ${xpForLevel(p.level)} XP`);
@@ -6881,7 +6890,7 @@ function pushSlots(now) {
   if (now) go(); else pushT = setTimeout(go, 1500);
 }
 addEventListener("pagehide", () => pushSlots(true));
-function save() { if (!player) return; try { wScan(player); const o = slotsRead(); o.slots[curSlot] = { tm: player.tm || {}, hide: player.hide || {}, outfits: player.outfits || {}, cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, quest, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, clr: player.clr || {}, guild: player.guild || null, pos: area === "world" ? (() => { const t = toTile(player.x, player.y); return [+t.i.toFixed(2), +t.j.toFixed(2)]; })() : ((o.slots[curSlot] || {}).pos || null), ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
+function save() { if (!player) return; try { wScan(player); const o = slotsRead(); o.slots[curSlot] = { tm: player.tm || {}, hide: player.hide || {}, outfits: player.outfits || {}, cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, quest, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, clr: player.clr || {}, dw: player.dw || null, guild: player.guild || null, pos: area === "world" ? (() => { const t = toTile(player.x, player.y); return [+t.i.toFixed(2), +t.j.toFixed(2)]; })() : ((o.slots[curSlot] || {}).pos || null), ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
 let roSel = 0;
 const roLook = c => { const app = Object.assign(defaultApp(c.cls), c.app || {}); try { return gearLook({ cls: c.cls, app, equip: c.equip || {}, talents: c.talents || {}, level: c.level, tm: cleanTm(c.tm), hide: c.hide || {} }); } catch (e) { return buildLook(c.cls, app); } };
 const roHero = () => slotsRead().slots[roSel] || null;
@@ -7007,7 +7016,7 @@ function buildSelect() {
 // ---------------------------------------------------------------- start & loop
 function start(cls, saved, app) {
   $("select").hidden = true; for (const id of ["pf", "rcol", "dock", "micro", "log"]) $(id).hidden = false;
-  { const a = Object.assign(defaultApp(cls), app || (saved && saved.app) || {}); a.name = cleanName(a.name); player = makePlayer(cls, saved, a); } player.gainXp = gainXp; player.tm = cleanTm(saved && saved.tm); player.hide = { head: !!(saved && saved.hide && saved.hide.head), cloak: !!(saved && saved.hide && saved.hide.cloak) }; player.outfits = cleanOutfits(saved && saved.outfits); wScan(player); try { for (const h of slotsRead().slots) wScan(h); } catch (e) { } player.pk = (saved && saved.pk) || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); player.clr = (saved && saved.clr && typeof saved.clr === "object") ? { 1: saved.clr[1] == null ? -1 : Math.max(-1, Math.min(2, saved.clr[1] | 0)), 2: saved.clr[2] == null ? -1 : Math.max(-1, Math.min(2, saved.clr[2] | 0)) } : {}; player.guild = (saved && saved.guild && saved.guild.name) ? { name: String(saved.guild.name).slice(0, 20), rank: saved.guild.rank | 0 } : null; MP.guild = null; MP.gHello = false;
+  { const a = Object.assign(defaultApp(cls), app || (saved && saved.app) || {}); a.name = cleanName(a.name); player = makePlayer(cls, saved, a); } player.gainXp = gainXp; player.tm = cleanTm(saved && saved.tm); player.hide = { head: !!(saved && saved.hide && saved.hide.head), cloak: !!(saved && saved.hide && saved.hide.cloak) }; player.outfits = cleanOutfits(saved && saved.outfits); wScan(player); try { for (const h of slotsRead().slots) wScan(h); } catch (e) { } player.pk = (saved && saved.pk) || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); player.clr = (saved && saved.clr && typeof saved.clr === "object") ? { 1: saved.clr[1] == null ? -1 : Math.max(-1, Math.min(2, saved.clr[1] | 0)), 2: saved.clr[2] == null ? -1 : Math.max(-1, Math.min(2, saved.clr[2] | 0)) } : {}; player.dw = (saved && saved.dw && typeof saved.dw === "object") ? { w: saved.dw.w | 0, l: saved.dw.l | 0, s: saved.dw.s | 0, r: Math.max(0, Math.min(3, saved.dw.r | 0)) } : null; player.guild = (saved && saved.guild && saved.guild.name) ? { name: String(saved.guild.name).slice(0, 20), rank: saved.guild.rank | 0 } : null; MP.guild = null; MP.gHello = false;
   { const sq = saved && saved.quest; quest = sq && sq.i >= 0 && sq.i <= QUESTS.length && ["offer", "active", "ready", "done"].includes(sq.state) ? { i: sq.i, state: sq.state, n: sq.n | 0 } : { i: 0, state: "offer", n: 0 }; }
   cam.x = player.x; cam.y = player.y - 40;
   if (area !== "world") { area = "world"; useArea("world"); }
@@ -7056,7 +7065,7 @@ function wsRoom(url) {
       else if (m.t === "pres") { peers.set(m.id, m.p); emitPeers(); }
       else if (m.t === "left") { peers.delete(m.id); emitPeers(); }
       else if (m.t === "host") { for (const f of hl) f(m.id, myId); }
-      else if (/^(party|pinv|pdg|note|treq|tstart|tstate|tdone|tend|gfs|gfound|guild|ginv|gcreated|insp|dreq|dstart|dhit|dend)$/.test(m.t)) { for (const f of rl) f(m); }
+      else if (/^(party|pinv|pdg|note|treq|tstart|tstate|tdone|tend|gfs|gfound|guild|ginv|gcreated|insp|dreq|dstart|dhit|dend|dres|dboard)$/.test(m.t)) { for (const f of rl) f(m); }
       else if (m.t === "ev") { for (const f of ev[m.topic] || []) f({ topic: m.topic, data: m.d, peer: m.id, isMe: m.id === myId, sameTab: m.id === myId }); } };
     ws.onclose = () => { peers.clear(); emitPeers(); setTimeout(connect, Math.min(15000, 1000 * Math.pow(2, tries++))); };
     ws.onerror = () => {};
@@ -7089,7 +7098,7 @@ function mpApply(r, P) {
   if (isFinite(i) && isFinite(j)) { const q = toScreen(Math.max(0, Math.min(400, i)), Math.max(0, Math.min(200, j))); r.tx = q.x; r.ty = q.y; if (r.fresh) { r.x = q.x; r.y = q.y; r.fresh = false; } }
   if (Array.isArray(P.m)) { const old = r.mn || []; r.mn = P.m.slice(0, 10).map((q, k) => { if (!Array.isArray(q)) return null; const i = +q[0] / 10, j = +q[1] / 10; if (!isFinite(i) || !isFinite(j)) return null; const c = toScreen(Math.max(0, Math.min(400, i)), Math.max(0, Math.min(200, j)));
     const o = old[k] || { x: c.x, y: c.y, fx: 1, fy: 1, walk: 0, moving: false, t: Math.random() * 9 }; o.tx = c.x; o.ty = c.y; o.big = q[2] ? 1 : 0; o.hp = Math.max(0, Math.min(100, +q[3] | 0)); return o; }).filter(Boolean); } else r.mn = [];
-  r.tt = Math.max(0, Math.min(3, P.tt | 0)); r.guild = typeof P.gd === "string" ? P.gd.replace(/[^A-Za-z0-9 '\-]/g, "").slice(0, 20) : ""; r.fx = P.f === -1 ? -1 : 1; r.dead = P.d ? 1 : 0; r.h = P.h == null ? 100 : Math.max(0, Math.min(100, P.h | 0));
+  r.tt = Math.max(0, Math.min(3, P.tt | 0)); r.dr = Math.max(0, Math.min(3, P.dr | 0)); r.guild = typeof P.gd === "string" ? P.gd.replace(/[^A-Za-z0-9 '\-]/g, "").slice(0, 20) : ""; r.fx = P.f === -1 ? -1 : 1; r.dead = P.d ? 1 : 0; r.h = P.h == null ? 100 : Math.max(0, Math.min(100, P.h | 0));
   if (P.app && typeof P.app === "object" && r.cls) {
     const key = r.cls + JSON.stringify(P.app) + "|" + (P.s | 0) + JSON.stringify(P.gl || 0); r.s = P.s | 0;
     if (r.lookKey !== key) { try { const A = { name: r.name }; for (const k of ["skin", "hair", "hairColor", "beard", "mark", "eyes", "outfit", "helm"]) A[k] = Math.max(0, Math.min(7, +P.app[k] | 0)); { const L0 = buildLook(r.cls, A); applyGear(L0, P.gl); r.look = setLookFromCode(L0, r.s); } r.lookKey = key; } catch (e) { r.look = null; } }
@@ -7134,7 +7143,7 @@ function mpTick(dt) {
   if (!running || !player) { if (MP.live) { MP.live = false; MP.last = ""; MP.sentApp = ""; R.presence({ a: null }).catch(() => {}); } return; }
   MP.live = true; MP.acc += dt; if (MP.acc < .12) return; MP.acc = 0;
   const t = toTile(player.x, player.y), a = area === "world" || area === "inn" ? area : "dg";
-  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0, s: setCode(player), tt: clrTitle(player), m: minions.length ? minions.filter(q => q.area === area).slice(0, 10).map(q => { const u = toTile(q.x, q.y); return [Math.round(u.i * 10), Math.round(u.j * 10), q.big ? 1 : 0, Math.max(0, Math.min(100, Math.round(q.hp / q.maxHp * 100)))]; }) : 0 };
+  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0, s: setCode(player), tt: clrTitle(player), dr: player.dw ? player.dw.r | 0 : 0, m: minions.length ? minions.filter(q => q.area === area).slice(0, 10).map(q => { const u = toTile(q.x, q.y); return [Math.round(u.i * 10), Math.round(u.j * 10), q.big ? 1 : 0, Math.max(0, Math.min(100, Math.round(q.hp / q.maxHp * 100)))]; }) : 0 };
   const gl = gearSync(player), key = JSON.stringify(patch), ak = player.cls + JSON.stringify(player.app || {}) + JSON.stringify(gl);
   if (key === MP.last && ak === MP.sentApp) return; MP.last = key;
   if (ak !== MP.sentApp) { patch.app = player.app || {}; patch.gl = gl; MP.sentApp = ak; }
@@ -7293,6 +7302,27 @@ function duelTake(m) {
 function duelLose(yielded) {
   const D = MP.duel; if (!D || D.state === "over") return; D.state = "over"; if (player) player.hp = Math.max(1, player.hp);
   mpDuel("lose"); if (yielded) log("You yielded the duel.", "party");
+}
+const DRANK = [null, { t: "Duelist", c: "#e8c56a" }, { t: "Gladiator", c: "#ff9a5a" }, { t: "Arena Champion", c: "#ff5a5a" }];
+function duelRes(m) {
+  if (!player) return; const old = player.dw ? player.dw.r | 0 : 0; player.dw = { w: m.w | 0, l: m.l | 0, s: m.s | 0, r: Math.max(0, Math.min(3, m.r | 0)) };
+  const g = Math.max(0, Math.min(2000, m.gold | 0));
+  if (g) { player.gold += g; AUD.coin(); floatText(player.x, player.y - 100, `+${g} gold`, "#ffd65a", true); log(`Duel reward: <b>+${g} gold</b>${player.dw.s > 1 ? ` · ${player.dw.s} wins in a row` : ""}`, "lvl"); }
+  else if (m.s > 0) log("Duel win recorded. No reward this time (hourly limit, or the same opponent too often).", "party");
+  if (player.dw.r > old) { log(`New duel rank: <b>${DRANK[player.dw.r].t}</b>`, "lvl"); AUD.levelUp(); }
+  save();
+}
+function toggleDuelBoard() {
+  if (!player) return; const w = $("duelWin"); if (!w.hidden) { w.hidden = true; return; } closeTalents(); closeInv(); closeShrine(); closeVendor(); closeParty(); w.hidden = false;
+  if (!MP.room || MP.mode !== "ws" || !MP.room.send) { w.innerHTML = '<h4>Duel board</h4><div class="none">The duel board needs the online server.</div><button class="mini" id="dbClose">Close</button>'; $("dbClose").onclick = () => { w.hidden = true; }; return; }
+  w.innerHTML = '<h4>Duel board</h4><div class="none">Loading…</div>'; mpDuel("board");
+}
+function renderDuelBoard(m) {
+  const w = $("duelWin"); if (w.hidden) return; const rows = Array.isArray(m.rows) ? m.rows.slice(0, 15) : [], me = m.me;
+  w.innerHTML = `<h4>Duel board</h4><div class="none">Challenge a player from their menu. Win for gold. Ranks: Duelist 5 wins · Gladiator 25 · Arena Champion 100.</div>` +
+    (rows.length ? rows.map((r, i) => `<div class="grow"><span><b>${i + 1}.</b> ${escHtml(String(r.n).slice(0, 16))} <em>${escHtml(String(r.c || ""))}${DRANK[(r.w | 0) >= 100 ? 3 : (r.w | 0) >= 25 ? 2 : (r.w | 0) >= 5 ? 1 : 0] ? " · " + DRANK[(r.w | 0) >= 100 ? 3 : (r.w | 0) >= 25 ? 2 : (r.w | 0) >= 5 ? 1 : 0].t : ""}</em></span><span>${r.w | 0} W · ${r.l | 0} L</span></div>`).join("") : '<div class="none">No duels yet. Be the first.</div>') +
+    `<h4>Your record</h4><div class="grow"><span>${me ? `${me.w | 0} wins · ${me.l | 0} losses` : "No duels yet"}</span><span>${me ? `Best streak ${me.b | 0}` : ""}</span></div><button class="mini" id="dbClose">Close</button>`;
+  $("dbClose").onclick = () => { w.hidden = true; };
 }
 function duelEnd(m) {
   const D = MP.duel; MP.duel = null; duelProxyOff(); if (!D) return;
@@ -7462,6 +7492,8 @@ function mpRaw(m) {
   else if (m.t === "dstart") duelStart(m);
   else if (m.t === "dhit") duelTake(m);
   else if (m.t === "dend") duelEnd(m);
+  else if (m.t === "dres") duelRes(m);
+  else if (m.t === "dboard") renderDuelBoard(m);
   else if (m.t === "treq") {
     MP.treqs = MP.treqs.filter(i => i.from !== m.from); MP.treqs.push({ from: String(m.from), n: String(m.n || "Someone").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || "Someone", exp: Date.now() + 60000 });
     renderInvite(); log(`<b>${escHtml(MP.treqs[MP.treqs.length - 1].n)}</b> wants to trade with you.`, "party");
@@ -7603,6 +7635,7 @@ function drawRemote(o) {
   nameplate(o.x, o.y - 82, `${inMyParty(o.peer) ? "★ " : ""}${o.name} · ${o.level}`, inMyParty(o.peer) ? "#ffe08a" : (CLS_COL[o.cls] || "#9fe08f"), null);
   if (o.guild) nameplate(o.x, o.y - 96, "<" + o.guild + ">", "#6fe08a", null);
   if (o.tt) nameplate(o.x, o.y - (o.guild ? 110 : 96), CLRTITLE[o.tt].t, CLRTITLE[o.tt].c, null);
+  if (o.dr) nameplate(o.x, o.y - (o.guild ? 110 : 96) - (o.tt ? 14 : 0), DRANK[o.dr].t, DRANK[o.dr].c, null);
   if (o.sayT > 0 && o.say) { ctx.save(); ctx.font = '600 15px "Alegreya Sans", sans-serif'; ctx.textAlign = "center"; const w = Math.min(260, ctx.measureText(o.say).width + 16); ctx.globalAlpha = Math.min(1, o.sayT); ctx.fillStyle = "rgba(14,10,8,.85)"; ctx.strokeStyle = "#c9a24c"; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(o.x - w / 2, o.y - 128, w, 24, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#f3e4c8"; ctx.fillText(o.say, o.x, o.y - 111, 244); ctx.restore(); }
 }
 

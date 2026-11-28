@@ -40,7 +40,7 @@ function makeToken(u) { const p = u + "." + (Date.now() + TOKEN_DAYS * 864e5); r
 function readToken(t) { const parts = String(t || "").split("."); if (parts.length !== 3) return null; const p = parts[0] + "." + parts[1], s = sign(p); const a = Buffer.from(s), b = Buffer.from(parts[2]); if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null; return +parts[1] > Date.now() ? parts[0] : null; }
 
 // ---------- checks ----------
-const okUser = u => /^[a-z0-9_]{3,16}$/.test(u);
+const okUser = u => /^[a-z0-9_]{3,16}$/.test(u) && !u.startsWith("__");
 const okPass = p => typeof p === "string" && p.length >= 6 && p.length <= 100;
 function cleanSlots(s) {
   if (!Array.isArray(s)) return null; const out = [];
@@ -87,4 +87,4 @@ function handleApi(req, res) {
   })();
   return true;
 }
-module.exports = { handleApi };
+module.exports = { handleApi, store };

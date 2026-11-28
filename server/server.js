@@ -14,7 +14,7 @@ const parties = new Map(); let nextParty = 1;
 // Each "domain" (the open world, or one party's dungeon run) has a host: the player whose browser runs its monsters.
 let nextId = 1;
 
-const { handleApi } = require("./accounts");
+const { handleApi, store: acctStore } = require("./accounts");
 // The server runs the open-world monsters itself (set WORLD_SIM=0 to go back to a player acting as host).
 const WORLD_SIM = process.env.WORLD_SIM !== "0";
 const worldsim = require("./worldsim");
@@ -154,10 +154,27 @@ function inspOp(c, room, m) {
   if (m.op === "q") send(o, { t: "insp", op: "q", from: c.id });
   else if (m.op === "r" && m.d && typeof m.d === "object") { let j = ""; try { j = JSON.stringify(m.d); } catch (e) { return; } if (j.length > 7000) return; send(o, { t: "insp", op: "r", from: c.id, d: m.d }); }
 }
+// ---- duel board: wins and losses kept on the server (saved to the accounts database under a reserved name)
+const BOARD_KEY = "__duelboard"; let board = {}, boardDirty = false;
+(async () => { try { const r = await acctStore.get(BOARD_KEY); if (r && r.slots && typeof r.slots === "object" && !Array.isArray(r.slots)) board = r.slots; else if (!r) await acctStore.create(BOARD_KEY, "-", {}); } catch (e) { console.log("duel board load:", e.message); } })();
+setInterval(async () => { if (!boardDirty) return; boardDirty = false; try { await acctStore.setSlots(BOARD_KEY, board); } catch (e) { boardDirty = true; console.log("duel board save:", e.message); } }, 8000).unref();
+const dRank = w => w >= 100 ? 3 : w >= 25 ? 2 : w >= 5 ? 1 : 0;
+function bEnt(n, cl) { const k = (String(n).toLowerCase().slice(0, 16)) + "|" + String(cl || "").slice(0, 12); let e = board[k]; if (!e) { if (Object.keys(board).length > 3000) return null; e = board[k] = { n: String(n).slice(0, 16), c: String(cl || "").slice(0, 12), w: 0, l: 0, s: 0, b: 0 }; } return e; }
 function endDuel(c, room, win, why) {
   const d = c.duel; if (!d) return; const a = room.get(d.a), b = room.get(d.b); if (a) a.duel = null; if (b) b.duel = null;
+  const W = win && (a && a.id === win ? a : b && b.id === win ? b : null), L = W && (W === a ? b : a); let gold = 0;
+  if (W && L && W.pres.n && L.pres.n && Date.now() >= d.go - 500) {
+    const we = bEnt(W.pres.n, W.pres.c), le = bEnt(L.pres.n, L.pres.c);
+    if (we && le) {
+      we.w++; we.s++; we.b = Math.max(we.b, we.s); le.l++; le.s = 0; boardDirty = true;
+      const now = Date.now(); W.dwin = (W.dwin || []).filter(x => now - x.t < 3600000); const same = W.dwin.filter(x => x.o === L.pres.n).length;
+      if (W.dwin.length < 6 && same < 2 && W.pres.n !== L.pres.n) { gold = Math.round(30 + 4 * (W.pres.l | 0) + 10 * Math.min(we.s, 5)); W.dwin.push({ t: now, o: L.pres.n }); }
+      send(W, { t: "dres", w: we.w, l: we.l, s: we.s, r: dRank(we.w), gold }); send(L, { t: "dres", w: le.w, l: le.l, s: 0, r: dRank(le.w), gold: 0 });
+    }
+  }
   for (const o of [a, b]) if (o) send(o, { t: "dend", win: win || null, why: why || "" });
 }
+function boardRows() { return Object.values(board).sort((x, y) => y.w - x.w || x.l - y.l || y.b - x.b).slice(0, 15).map(e => ({ n: e.n, c: e.c, w: e.w, l: e.l, b: e.b })); }
 function duelOp(c, room, m) {
   const op = m.op, me = c.pres.n || "Someone";
   if (op === "req") {
@@ -178,6 +195,7 @@ function duelOp(c, room, m) {
     send(o, { t: "dhit", a });
   } else if (op === "lose") {
     const d = c.duel; if (d && Date.now() >= d.go - 500) endDuel(c, room, d.a === c.id ? d.b : d.a);
+  } else if (op === "board") { const mine = c.pres.n ? board[(String(c.pres.n).toLowerCase().slice(0, 16)) + "|" + String(c.pres.c || "").slice(0, 12)] : null; send(c, { t: "dboard", rows: boardRows(), me: mine ? { w: mine.w, l: mine.l, s: mine.s, b: mine.b } : null });
   } else if (op === "cancel") endDuel(c, room, null, me + " left the duel.");
 }
 
@@ -331,6 +349,7 @@ function cleanPresence(p) {
   if ("h" in p) o.h = num(p.h, 0, 100) | 0;
   if ("s" in p) o.s = num(p.s, 0, 4095) | 0;
   if ("tt" in p) o.tt = num(p.tt, 0, 3) | 0;
+  if ("dr" in p) o.dr = num(p.dr, 0, 3) | 0;
   if (p.app && typeof p.app === "object") { o.app = {}; for (const k of APP_KEYS) o.app[k] = num(p.app[k], 0, 9) | 0; }
   if (p.gl && typeof p.gl === "object") {
     // worn gear (colours and shapes): short text values only
