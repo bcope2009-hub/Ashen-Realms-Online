@@ -175,6 +175,10 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 #tip .m.bad { color: #ff8a7a; }
 #tip p { margin: 5px 0 0; font-size: 13px; line-height: 1.4; color: #e2d8c6; }
 
+#lootWin { left: 50%; bottom: 190px; transform: translateX(-50%); width: min(340px, calc(100vw - 24px)); pointer-events: auto; padding: 10px 12px; display: grid; gap: 8px; z-index: 5; background: #1b1511; border-color: #5a4630; }
+#lootWin .tl-title { font-size: 22px; } #lwList { display: grid; gap: 4px; max-height: 40vh; overflow: auto; }
+.lrow { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 4px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; } .lrow:hover { background: #2a1f18; border-color: #5a4630; }
+.lrow canvas { width: 44px; height: 44px; border-radius: 5px; display: block; } .lrow .ln { font-size: 15px; } .lrow i { display: block; font-style: normal; font-size: 12px; color: var(--ash); }
 #inv { top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(780px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; pointer-events: auto; padding: 14px 16px; display: grid; gap: 12px; z-index: 5; background: #1b1511; border-color: #5a4630; }
 .inv-body { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
 .paper { display: grid; grid-template-columns: 62px 1fr 62px; gap: 8px; align-items: start; }
@@ -479,6 +483,7 @@ body.touch #touchnote { display: none; }
   <div class="tl-trees" id="tlTrees"></div>
   <div class="tl-tip" id="tlTip">Hover a talent for details. Click to spend a point.</div>
 </div>
+<div class="hud panel" id="lootWin" hidden><div class="tl-head"><div><div class="tl-title" id="lwTitle"></div><div class="tl-free" id="lwSub"></div></div><div class="tl-btns"><button id="lwAll">Loot all</button><button id="lwClose" aria-label="Close">×</button></div></div><div id="lwList"></div></div>
 <div class="hud panel" id="inv" hidden>
   <div class="tl-head"><div><div class="tl-title" id="invTitle"></div><div class="tl-free" id="invSub"></div></div><div class="tl-btns"><button id="invClose">Close [I]</button></div></div>
   <div class="inv-body">
@@ -886,13 +891,38 @@ const SETS = {
     lore: "Worn by those who kept the Beacon lit after everyone else had gone home.",
     bon: [[2, { healPow: .1, hpPct: .05 }, "Healing is 10% stronger and +5% maximum health."], [4, { cdr: .1, scd: .1, leech: .03, dmg: .06 }, "Abilities recharge 10% faster. Heal for 3% of damage dealt and deal 6% more."], [5, { mendBlast: 2.5, mendShield: .2, haste: .06 }, "Holy Light also bursts outward for 2.5x your attack and shields you for 20% less damage. Cast 6% faster."]] },
 };
-const SETIDS = Object.keys(SETS), SETFOR = {}; for (const id of SETIDS) SETFOR[SETS[id].cls] = id;
-function makeSetPiece(slot, ilvl, cls, rarBoost) {
-  const id = SETFOR[cls]; if (!id) return null; const S = SETS[id];
-  const it = makeItem(slot, 4, ilvl, cls, { type: S.types[slot], name: S.names[slot] });
-  it.set = id; it.req = Math.max(it.req, 28); it.lore = S.lore; it.vis.set = id; it.vis.type = S.types[slot];
+// ---- dungeon sets: dropped by Garrick Thorne in the Old Watchtower Cellars (levels 8-10)
+const T5 = (a, b, c, d, e) => ({ head: a, chest: b, legs: c, boots: d, cloak: e });
+Object.assign(SETS, {
+  tbw: { dg: 1, rar: 3, req: 8, cls: "Warrior", name: "Thornebrand Warplate", col: "#3a2a26", hc: "#2b2220", cape: "#7d1c17", trim: "#e8702a", glow: "#e8702a", types: { head: "horned", chest: "plate", legs: "plate", boots: "plate", cloak: "cloak" },
+    names: T5("Thornebrand Greathelm", "Thornebrand Cuirass", "Thornebrand Greaves", "Thornebrand Sabatons", "Thornebrand Warcloak"),
+    lore: "Blackened iron, quenched in the same flame that branded Garrick Thorne. The horns were never part of the design. They grew.",
+    bon: [[2, { hpPct: .08 }, "+8% maximum health."], [4, { ign: .3 }, "Your hits set enemies alight, burning for 30% of the damage dealt over 4 sec."]] },
+  tbm: { dg: 1, rar: 3, req: 8, cls: "Mage", name: "Kindlecaller Vestments", col: "#4a1a10", hc: "#35120c", cape: "#6a2414", trim: "#ffb04a", glow: "#ff8a2a", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
+    names: T5("Kindlecaller Cowl", "Kindlecaller Robes", "Kindlecaller Leggings", "Kindlecaller Slippers", "Kindlecaller Mantle"),
+    lore: "Robes taken from the Kindled, stitched with thread that never quite stops glowing.",
+    bon: [[2, { dmg: .06, crit: .04 }, "+6% damage and +4% critical strike chance."], [4, { burn: .3, cdr: .08 }, "Bolts burn for 30% of their damage. Abilities recharge 8% faster."]] },
+  tbp: { dg: 1, rar: 3, req: 8, cls: "Priest", name: "Ashpenitent Raiment", col: "#d8d0c0", hc: "#8a8478", cape: "#a89a84", trim: "#e8a04a", glow: "#ffcf80", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
+    names: T5("Ashpenitent Hood", "Ashpenitent Habit", "Ashpenitent Leggings", "Ashpenitent Sandals", "Ashpenitent Shroud"),
+    lore: "Pale linen, grey with soot. Worn by those who walk through the fire to reach the wounded.",
+    bon: [[2, { healPow: .08, hpPct: .05 }, "Healing is 8% stronger and +5% maximum health."], [4, { mendShield: .1, cdr: .08 }, "Holy Light also reduces damage taken for 4 sec. Abilities recharge 8% faster."]] },
+  tbr: { dg: 1, rar: 3, req: 8, cls: "Ranger", name: "Reaver Stalker Leathers", col: "#4a2c1a", hc: "#a32a1c", cape: "#5a2a1a", trim: "#ff7a2a", glow: "#ff7a2a", types: { head: "bandana", chest: "leather", legs: "leather", boots: "leather", cloak: "cloak" },
+    names: T5("Reaver Scarf", "Reaver Jerkin", "Reaver Leggings", "Reaver Treads", "Reaver Pelt"),
+    lore: "Scorched hide and a red war-scarf. Reavers never bury their scouts, so someone had to take the gear.",
+    bon: [[2, { crit: .05, speed: .04 }, "+5% critical strike chance and 4% movement speed."], [4, { ign: .25 }, "Your hits set enemies alight, burning for 25% of the damage dealt over 4 sec."]] },
+  tbn: { dg: 1, rar: 3, req: 8, cls: "Necromancer", name: "Cinderbone Shroud", col: "#26201f", hc: "#1c1615", cape: "#2a1f1d", trim: "#e6dcc4", glow: "#ff7a2a", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
+    names: T5("Cinderbone Cowl", "Cinderbone Shroud", "Cinderbone Leggings", "Cinderbone Wraps", "Cinderbone Pall"),
+    lore: "Charcoal cloth, trimmed with bone that still glows from the inside. Something in the Cellars was already dead and already burning.",
+    bon: [[2, { minionHp: .1, dmg: .05 }, "Skeletons have 10% more health. +5% damage."], [4, { minionDmg: .2, ign: .2 }, "Skeletons hit 20% harder, and your hits set enemies alight for 20% of the damage over 4 sec."]] },
+});
+const SETIDS = Object.keys(SETS), SETFOR = {}, GSETFOR = {}; for (const id of SETIDS) (SETS[id].dg ? GSETFOR : SETFOR)[SETS[id].cls] = id;
+function makeSetPiece(slot, ilvl, cls, rarBoost, dg) {
+  const id = (dg ? GSETFOR : SETFOR)[cls]; if (!id) return null; const S = SETS[id];
+  const it = makeItem(slot, S.rar || 4, ilvl, cls, { type: S.types[slot], name: S.names[slot] });
+  it.set = id; it.req = S.req || Math.max(it.req, 28); it.lore = S.lore; it.vis.set = id; it.vis.type = S.types[slot];
   if (slot === "chest" && S.types.chest === "plate") { it.vis.col = hshade(S.col, .12); it.vis.col2 = S.col; } else { it.vis.col = S.col; it.vis.col2 = S.trim; }
-  if (slot === "head") { it.vis.col = S.col; it.vis.col2 = S.col; if (S.types.head === "hood") it.vis.col = S.col; }
+  if (slot === "head") { it.vis.col = S.hc || S.col; it.vis.col2 = S.hc || S.col; }
+  if (slot === "cloak" && S.cape) it.vis.col = S.cape;
   it.mat = CLASSMAT[cls]; it.cls = null; it.sell = Math.max(it.sell, 60 + ilvl * 6);
   return it;
 }
@@ -902,9 +932,9 @@ const setCode = p => { const c = setCounts(p), id = SETIDS.find(i => c[i]); if (
 function setLookFromCode(L, code) {
   code = code | 0; const id = SETIDS[(code >> 5) - 1]; if (!id) return L; const S = SETS[id], m = code & 31, has = k => !!(m & (1 << k));
   L.sv = { id, head: has(0), chest: has(1), legs: has(2), boots: has(3), cloak: has(4), n: [0, 1, 2, 3, 4].filter(has).length };
-  if (has(0)) { L.helm = S.types.head; if (L.helm === "hood") L.hood = S.col; L.helmCol = S.col; }
+  if (has(0)) { L.helm = S.types.head; const hc = S.hc || S.col; if (L.helm === "hood") L.hood = hc; if (L.helm === "bandana") L.bandana = hc; L.helmCol = hc; }
   if (has(1)) { L.tunic = S.types.chest === "plate" ? hshade(S.col, .12) : S.col; if (S.types.chest === "plate") L.armor = S.col; L.trim = S.trim; }
-  if (has(2)) L.pants = S.col; if (has(3)) L.boots = hshade(S.col, -.1); if (has(4)) L.cape = S.col;
+  if (has(2)) L.pants = S.col; if (has(3)) L.boots = hshade(S.col, -.1); if (has(4)) L.cape = S.cape || S.col;
   return L;
 }
 function drawSetFx(ctx, L, front, st, sw, layer) {
@@ -925,6 +955,7 @@ function drawSetFx(ctx, L, front, st, sw, layer) {
     else if (id === "win") { const f = sw * 2;
       ctx.fillStyle = hshade(S.col, -.1); ctx.strokeStyle = "rgba(15,10,8,.85)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-10, -40); ctx.lineTo(10, -40); ctx.lineTo(14 + f, -4); ctx.quadraticCurveTo(5 + f, -9, 0 + f, -2); ctx.quadraticCurveTo(-5 + f, -9, -14 + f, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
       add(() => { ctx.strokeStyle = ra(.7); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-14 + f, -4); ctx.quadraticCurveTo(-5 + f, -9, 0 + f, -2); ctx.quadraticCurveTo(5 + f, -9, 14 + f, -4); ctx.stroke(); for (let k = 0; k < 4; k++) { const q = (t * .8 + k * .27) % 1; ctx.fillStyle = ra(.7 * (1 - q)); ctx.fillRect(-10 + k * 7, -34 + q * 28, 1.6, 1.6); } }); }
+    if (S.dg) add(() => { for (let k = 0; k < 4; k++) { const q = (t * .7 + k * .25) % 1; ctx.fillStyle = ra(.8 * (1 - q)); ctx.beginPath(); ctx.arc(-8 + k * 5.5 + Math.sin(t * 3 + k) * 2, -36 + q * 30, 1.5, 0, 7); ctx.fill(); } });
     return;
   }
   if (layer === "body") {
@@ -938,6 +969,7 @@ function drawSetFx(ctx, L, front, st, sw, layer) {
       else if (id === "vig") { for (const k of [-1, 1]) { ctx.fillStyle = "#ffd96a"; ctx.strokeStyle = "rgba(120,80,10,.9)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(k * 11, -39, 5, 0, 7); ctx.fill(); ctx.stroke(); }
         add(() => { ctx.strokeStyle = ra(.8); ctx.lineWidth = 1.2; for (const k of [-1, 1]) for (let r = 0; r < 6; r++) { const a = r / 6 * 6.283 + t; ctx.beginPath(); ctx.moveTo(k * 11 + Math.cos(a) * 5, -39 + Math.sin(a) * 5); ctx.lineTo(k * 11 + Math.cos(a) * 9, -39 + Math.sin(a) * 9); ctx.stroke(); } ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(0, -33, 2.4, 0, 7); ctx.fill(); ctx.strokeStyle = ra(.5); ctx.beginPath(); ctx.moveTo(-8, -38); ctx.quadraticCurveTo(0, -30, 8, -38); ctx.stroke(); }); }
     }
+    if (S.dg && V.chest) add(() => { ctx.strokeStyle = ra(.85); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-3, -37); ctx.lineTo(0, -31); ctx.lineTo(3, -37); ctx.moveTo(0, -31); ctx.lineTo(0, -22); ctx.stroke(); for (const k of [-1, 1]) { const g = ctx.createRadialGradient(k * 11, -40, 0, k * 11, -40, 7); g.addColorStop(0, ra(.7)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(k * 11, -40, 7, 0, 7); ctx.fill(); } });
     return;
   }
   if (layer === "head") {
@@ -950,6 +982,7 @@ function drawSetFx(ctx, L, front, st, sw, layer) {
       else if (id === "vig") { ctx.fillStyle = "#f3ead0"; ctx.strokeStyle = "#c9972a"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-7, -56); ctx.lineTo(0, -75); ctx.lineTo(7, -56); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#ffd24a"; ctx.fillRect(-1, -70, 2, 8); ctx.fillRect(-3.5, -67, 7, 2);
         add(() => { ctx.strokeStyle = ra(.9); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -79, 9, 3, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = ra(.35); ctx.lineWidth = 4; ctx.stroke(); }); }
     }
+    if (S.dg && V.head) add(() => { for (let i = -1; i <= 1; i++) { const h = 8 - Math.abs(i) * 2 + Math.sin(t * 8 + i * 2) * 2, g = ctx.createLinearGradient(0, -57, 0, -57 - h); g.addColorStop(0, ra(.8)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(i * 3 - 2, -57); ctx.quadraticCurveTo(i * 3, -57 - h, i * 3 + 2, -57); ctx.fill(); } });
     if (V.n >= 5) add(() => { for (let k = 0; k < 5; k++) { const a = t * 1.6 + k * 1.2566, r = 15 + Math.sin(t * 2 + k) * 2; ctx.fillStyle = ra(.85); ctx.beginPath(); ctx.arc(Math.cos(a) * r, -30 + Math.sin(a) * r * .45 - Math.sin(t * 2 + k * 2) * 8, 1.7, 0, 7); ctx.fill(); } });
   }
 }
@@ -2811,7 +2844,8 @@ function completeDungeon() {
   const I = instance, p = player; if (!I || I.stats.done) return; I.stats.done = true; MP.lastRun = null;
   const ck = dgKey(I.dg, I.diff); I.first = !p.cleared[ck]; p.cleared[ck] = true; save();
   log(`Dungeon cleared on ${DIFF[I.diff].n} difficulty!`, "lvl");
-  timers.push({ t: 1.8, fn: () => { if (instance === I) showClear(); } });
+  const tryShow = n => { if (instance !== I) return; if (n < 40 && loots.some(l => l.kind === "corpse" && l.boss && l.items.length)) timers.push({ t: 1, fn: () => tryShow(n + 1) }); else showClear(); };
+  timers.push({ t: 1.8, fn: () => tryShow(0) });
 }
 function showClear() {
   const I = instance; if (!I) return; const S = I.stats, D = DIFF[I.diff], idx = DIFFS.indexOf(I.diff), nxt = DIFFS[idx + 1];
@@ -3590,7 +3624,7 @@ function nearby() {
 }
 function interact() {
   if (talkOpen) { talkAction(); return; }
-  const n = nearby(); if (!n) return;
+  const n = nearby(); if (!n) { const c = nearestCorpse(130); if (c) openLoot(c); return; }
   if (n.kind === "maren") openTalk(); else if (n.kind === "shrine") openShrine(n.dg); else if (n.kind === "vendor") openVendor(); else if (n.kind === "innkeeper") openInnTalk(); else if (n.kind === "npc") openSideTalk(n.id); else goTo(n.st);
 }
 
@@ -3621,7 +3655,7 @@ function hurtEnemy(e, dmg, crit) {
   dmg *= .9; if (e.mark > 0) dmg *= 1.25; if (e.hp < e.maxHp * .3) dmg *= 1 + mod("execute");
   if (e.puppet) { mpPuppetHit(e, dmg, crit); return; }
   if (e.shieldHp > 0) { e.shieldHp -= dmg; e.flash = .06; floatText(e.x, e.y - 60 * (e.d.scale || 1), "Shielded", "#9fd8ff"); if (e.shieldHp <= 0) { e.shieldHp = 0; e.stun = 3; log(`${e.name}'s shield shatters!`, "quest"); burst(e.x, e.y, 40, 30, [180, 230, 255], 160, .7, 3); shake = 8; } return; }
-  e.hp -= dmg; e.flash = .12; e.state = "chase"; if (player && mod("leech")) heal(player, dmg * mod("leech")); if (player && (!target || target.dead)) target = e;
+  e.hp -= dmg; e.flash = .12; e.state = "chase"; if (player && e.hp > 0 && mod("ign")) { const dp = dmg * mod("ign") / 4; if (!e.burn) e.burn = { t: 4, dps: dp, tick: 0 }; else if (!e.burn.dk) { e.burn.t = Math.max(e.burn.t, 4); if (e.burn.dps < dp) e.burn.dps = dp; } } if (player && mod("leech")) heal(player, dmg * mod("leech")); if (player && (!target || target.dead)) target = e;
   floatText(e.x, e.y - 60 * (e.d.scale || 1), Math.round(dmg) + (crit ? "!" : ""), crit ? "#ffd65a" : "#fff", crit);
   burst(e.x, e.y, 30, crit ? 10 : 5, ({ wolf: [180, 170, 160], boar: [180, 150, 130], bear: [170, 140, 110], spider: [120, 200, 90], bat: [140, 110, 170], golem: [170, 165, 155] }[e.d.kind] || [200, 40, 30]), 110, .4, 2, false);
   if (e.hp <= 0) killEnemy(e);
@@ -3642,7 +3676,7 @@ function killRewards(e) {
   if (instance && instance.stats) { instance.stats.kills++; if (e.boss && inDg() && (area !== "oath" || e.type === "kaer")) completeDungeon(); }
 }
 function dropLoot(e) {
-  const toss = (kind, value) => loots.push({ kind, value, x: e.x + rr(-24, 24), y: e.y + rr(-12, 12), z: 0, vz: rr(180, 260), t: 0 });
+  const items = [], toss = (kind, value) => items.push({ kind, value });
   toss("gold", ri(1, 4) * e.level);
   if (rnd() < .25 || e.boss) toss("potion", 1);
   { const q = curQuest(); if (q && quest.state === "active" && q.kind === "item" && e.type === q.type && rnd() < .6) toss("brand", 1); }
@@ -3650,6 +3684,9 @@ function dropLoot(e) {
   if (e.raid && e.boss && RAIDSLOT[e.type]) { const pc = makeSetPiece(RAIDSLOT[e.type], e.level + 1 + (e.ilvlBonus || 0), player.cls); if (pc) toss("gear", pc); }
   if (rnd() < Math.min(1, e.d.gear * 1.7)) toss("gear", rollDrop(e));
   if (e.boss) for (let k = 1; k < (instance ? BOSS_DROPS[instance.diff] : 2); k++) toss("gear", rollDrop(e));
+  if (e.type === "garrick") { const have = new Set([...Object.values(player.equip || {}), ...(player.bag || [])].filter(i => i && i.set === GSETFOR[player.cls]).map(i => i.slot)), free = SETSLOTS.filter(sl => !have.has(sl)), pool = free.length ? free : SETSLOTS;
+    const n = rnd() < .25 ? 2 : 1; for (let k = 0; k < n; k++) { const pc = makeSetPiece(pick(pool), 11 + (e.ilvlBonus || 0), player.cls, 0, true); if (pc) toss("gear", pc); } }
+  if (items.length) loots.push({ kind: "corpse", items, x: e.x, y: e.y, z: 0, vz: 0, t: 0, name: e.name, boss: !!e.boss });
 }
 
 // ---------------------------------------------------------------- The Archivist: boss mechanics
@@ -4044,7 +4081,7 @@ function resize() { DPR = Math.min(dprCap, window.devicePixelRatio || 1); W = in
 addEventListener("resize", resize);
 addEventListener("keydown", e => { if (document.activeElement && /^(trGold|gName|gMotd)$/.test(document.activeElement.id)) { if (e.code === "Enter" || e.code === "Escape") document.activeElement.blur(); return; } if (e.code === "Escape" && !$("guildWin").hidden && !e.repeat) { closeGuild(); e.preventDefault(); return; } if (e.code === "Escape" && MP.trade && !e.repeat) { mpTrade("cancel"); tradeEnd("Trade cancelled."); e.preventDefault(); return; } if (document.activeElement === $("chatIn")) { if (e.code === "Enter") { sendChat(); e.preventDefault(); } else if (e.code === "Escape") { closeChat(); e.preventDefault(); } return; } keys[e.code] = true; if (running && paused) { if (e.code === "Escape" && !e.repeat) closePause(); e.preventDefault(); return; } if (running && !e.repeat) { if (e.code === "KeyF") interact(); else if (e.code === "Enter") { openChat(); e.preventDefault(); } else if (e.code === "KeyP") toggleParty(); else if (e.code === "KeyG") toggleGuild(); else if (e.code === "KeyN" && document.activeElement !== $("ccName")) toggleTalents(); else if (e.code === "KeyH") startHearth(); else if (e.code === "Slash" || e.code === "F1") toggleHelp(); else if (e.code === "KeyI" || e.code === "KeyB") toggleInv(); else if (e.code === "Tab") cycleTarget();
     else if (/^Digit[0-9]$/.test(e.code)) castSlot((+e.code.slice(5) + 9) % 10);
-    else if (e.code === "Escape") { if (talkOpen || !$("talents").hidden || !$("inv").hidden || !$("shrine").hidden || !$("vendor").hidden || !$("clear").hidden || !$("partyWin").hidden) { closeTalk(); closeTalents(); closeInv(); closeShrine(); closeVendor(); closeClear(); closeParty(); } else { target = null; openPause(); } } } if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && running) e.preventDefault(); });
+    else if (e.code === "Escape") { if (talkOpen || !$("talents").hidden || !$("inv").hidden || !$("shrine").hidden || !$("vendor").hidden || !$("clear").hidden || !$("partyWin").hidden) { closeTalk(); closeTalents(); closeInv(); closeShrine(); closeVendor(); closeClear(); closeParty(); } else if (!$("lootWin").hidden) closeLoot(); else { target = null; openPause(); } } } if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && running) e.preventDefault(); });
 
 // ---------------------------------------------------------------- world map (M)
 function drawWorldMap() {
@@ -4136,8 +4173,8 @@ addEventListener("keydown", e => { if (e.code === "Escape" && !$("wmap").hidden)
 addEventListener("resize", () => { if (!$("wmap").hidden) drawWorldMap(); });
 addEventListener("keyup", e => { keys[e.code] = false; });
 addEventListener("blur", () => { for (const k in keys) keys[k] = false; mouse.down = false; });
-canvas.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-canvas.addEventListener("mousedown", e => { if (e.button === 0) { mouse.down = true; if (allyPick((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y)) return; pickTarget((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y); } });
+canvas.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; if (running) canvas.style.cursor = corpseAt((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y) ? "pointer" : ""; });
+canvas.addEventListener("mousedown", e => { if (e.button === 0) { { const cp = corpseAt((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y); if (cp) { clickCorpse(cp); return; } } mouse.down = true; if (allyPick((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y)) return; pickTarget((e.clientX - W / 2) / zoom + cam.x, (e.clientY - H / 2) / zoom + cam.y); } });
 addEventListener("mouseup", () => { mouse.down = false; });
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 
@@ -4168,11 +4205,13 @@ function update(dt) {
   }
   projectiles = projectiles.filter(p => p.left > 0);
   for (const l of loots) {
+    if (l.kind === "corpse") { l.t += dt; if (l.t > 300 || !l.items.length) l.gone = true; continue; }
     l.t += dt; if (l.z > 0 || l.vz > 0) { l.vz -= 900 * dt; l.z = Math.max(0, l.z + l.vz * dt); if (l.z === 0) l.vz = 0; }
     if (player && !player.dead && l.t > .45) { const d = dist(l.x, l.y, player.x, player.y); if (d < 120 && !(l.kind === "gear" && !canTake(l.value))) { const st = step(player.x - l.x, player.y - l.y, Math.min(d, 380 * dt)); l.x += st.x; l.y += st.y; } if (d < 22) { if (l.kind === "gear" && !canTake(l.value)) { if (!l.warned || l.t - l.warned > 3) { l.warned = l.t; log("Your bags are full.", "bad"); } } else { collect(l); l.gone = true; } } }
     if (l.t > 60) l.gone = true;
   }
   loots = loots.filter(l => !l.gone);
+  if (lootCorpse && (!loots.includes(lootCorpse) || !player || player.dead || dist(player.x, player.y, lootCorpse.x, lootCorpse.y) > 300)) closeLoot();
   for (const f of floaters) f.t += dt; floaters = floaters.filter(f => f.t < .95);
   for (const p of particles) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vz -= 60 * dt; p.vx *= .97; p.vy *= .97; }
   particles = particles.filter(p => p.life > 0);
@@ -4444,10 +4483,16 @@ function speech(x, y, text) {
 }
 function drawLoot(l) {
   const y = l.y - l.z - (l.z === 0 ? Math.sin(l.t * 4) * 2 + 4 : 0);
-  if (l.t > 50 && Math.floor(l.t * 6) % 2) return;
+  if (l.t > (l.kind === "corpse" ? 285 : 50) && Math.floor(l.t * 6) % 2) return;
   ctx.fillStyle = "rgba(10,6,3,.3)"; ctx.beginPath(); ctx.ellipse(l.x, l.y, 9, 4, 0, 0, 7); ctx.fill();
   ctx.save(); ctx.translate(l.x, y);
-  if (l.kind === "gold") { for (const [dx, dy] of [[-4, 0], [3, -1], [0, -4]]) { ctx.fillStyle = "#8a6510"; ctx.beginPath(); ctx.ellipse(dx, dy + 1, 5, 3, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#f2c94c"; ctx.beginPath(); ctx.ellipse(dx, dy, 5, 3, 0, 0, 7); ctx.fill(); } }
+  if (l.kind === "corpse") { let br = 0; for (const en of l.items) if (en.kind === "gear") br = Math.max(br, en.value.rar); const col = l.items.some(en => en.kind === "gear") ? RCOL[br] : "#f2c94c", k = .6 + .4 * Math.sin(l.t * 4);
+    ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = rgbaOf(col, .34 * k); ctx.beginPath(); ctx.ellipse(0, -6, 20, 13, 0, 0, 7); ctx.fill();
+    if (br >= 2) { const bg = ctx.createLinearGradient(0, -70, 0, 0); bg.addColorStop(0, rgbaOf(col, 0)); bg.addColorStop(1, rgbaOf(col, .5)); ctx.fillStyle = bg; ctx.fillRect(-4, -70, 8, 70); } ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#5a3a22"; ctx.strokeStyle = "rgba(15,10,6,.9)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-9, -2); ctx.quadraticCurveTo(-12, -14, -4, -17); ctx.lineTo(4, -17); ctx.quadraticCurveTo(12, -14, 9, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#c9a24c"; ctx.fillRect(-5, -18, 10, 3); ctx.strokeRect(-5, -18, 10, 3);
+    ctx.fillStyle = "#fff0c0"; ctx.font = `500 11px "Alegreya Sans", sans-serif`; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.8)"; const lb = l.boss ? l.name : "Loot"; ctx.strokeText(lb, 0, -24); ctx.fillText(lb, 0, -24); }
+  else if (l.kind === "gold") { for (const [dx, dy] of [[-4, 0], [3, -1], [0, -4]]) { ctx.fillStyle = "#8a6510"; ctx.beginPath(); ctx.ellipse(dx, dy + 1, 5, 3, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#f2c94c"; ctx.beginPath(); ctx.ellipse(dx, dy, 5, 3, 0, 0, 7); ctx.fill(); } }
   else if (l.kind === "potion") { ctx.fillStyle = "#c9b8a0"; ctx.fillRect(-2, -16, 4, 4); ctx.fillStyle = "#c01c22"; ctx.beginPath(); ctx.arc(0, -7, 6.5, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(255,190,190,.8)"; ctx.beginPath(); ctx.arc(-2, -9, 2, 0, 7); ctx.fill(); }
   else if (l.kind === "qitem") { ctx.globalCompositeOperation = "lighter"; const k = .6 + .4 * Math.sin(l.t * 5); ctx.fillStyle = `rgba(120,200,255,${.4 * k})`; ctx.beginPath(); ctx.ellipse(0, -6, 17, 11, 0, 0, 7); ctx.fill(); ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = "#6a4a2a"; ctx.fillRect(-7, -14, 14, 11); ctx.fillStyle = "#c9a24c"; ctx.fillRect(-7, -14, 14, 3);
@@ -4635,7 +4680,7 @@ function paintCell(cv, it) {
 }
 function itemTipHTML(it, cmp, hint) {
   const R = RAR[it.rar], slotName = it.slot === "ring" ? "Ring" : EQSLOTS.find(x => x[0] === it.slot)[1], p = player;
-  let h = `<b style="color:${it.set ? SETS[it.set].glow : R.c}">${it.name}</b><div class="m" style="color:${R.c}">${it.set ? "Tier " : ""}${R.n} ${kindText(it)}</div><div class="m">Item level ${it.ilvl}</div>`;
+  let h = `<b style="color:${it.set ? SETS[it.set].glow : R.c}">${it.name}</b><div class="m" style="color:${R.c}">${it.set && !(SETS[it.set] && SETS[it.set].dg) ? "Tier " : ""}${R.n} ${kindText(it)}</div><div class="m">Item level ${it.ilvl}</div>`;
   for (const k of STATORDER) if (it.st[k]) h += `<div class="st ${k === "attack" || k === "hp" ? "pri" : "sec"}">${statStr(k, it.st[k])}</div>`;
   if (it.lore) h += `<div class="lore">${it.lore}</div>`;
   if (it.set && SETS[it.set]) { const S = SETS[it.set], cnt = setCounts(p)[it.set] || 0; h += `<div class="m" style="color:${S.glow};margin-top:6px"><b>${S.name} (${cnt}/5)</b></div>` + SETSLOTS.map(sl => `<div class="m" style="color:${p.equip[sl] && p.equip[sl].set === it.set ? S.glow : "#7a7066"}">· ${S.names[sl]}</div>`).join("") + S.bon.map(([n, f, t]) => `<div class="m" style="color:${cnt >= n ? "#9fe08f" : "#7a7066"}">(${n}) ${t}</div>`).join(""); }
@@ -4672,6 +4717,43 @@ function closeInv() { $("inv").hidden = true; $("itip").hidden = true; }
 let destroyMode = false, destroyIdx = -1;
 function setDestroy(on) { destroyMode = on; destroyIdx = -1; $("destroyBtn").classList.toggle("on", on); $("destroyBtn").textContent = on ? "Cancel destroy" : "Destroy items"; $("inv").classList.toggle("destroying", on); $("destroyBar").hidden = true; if (on) { $("destroyBar").hidden = false; $("destroyBar").innerHTML = "Click an item in your bags to destroy it."; } }
 function askDestroy(idx) { const it = player.bag[idx]; if (!it) return; destroyIdx = idx; $("destroyBar").hidden = false; $("destroyBar").innerHTML = `Destroy ${itemLink(it)}? This cannot be undone. <button class="go" id="dYes">Destroy</button> <button id="dNo">Keep</button>`; $("dYes").onclick = () => { const i = destroyIdx, t = player.bag[i]; if (t) { player.bag.splice(i, 1); log(`Destroyed ${itemLink(t)}.`, "loot"); save(); } destroyIdx = -1; renderInv(); setDestroy(destroyMode); }; $("dNo").onclick = () => { destroyIdx = -1; setDestroy(destroyMode); }; }
+// ---------------------------------------------------------------- loot window: kills leave a sack you click to open
+let lootCorpse = null;
+function corpseAt(wx, wy) { let b = null, bd = 36; for (const l of loots) if (l.kind === "corpse") { const d = dist(wx, wy, l.x, l.y - 8); if (d < bd) { bd = d; b = l; } } return b; }
+function nearestCorpse(r) { let b = null, bd = r; if (player) for (const l of loots) if (l.kind === "corpse") { const d = dist(player.x, player.y, l.x, l.y); if (d < bd) { bd = d; b = l; } } return b; }
+function clickCorpse(c) { if (!player || player.dead) return; if (dist(player.x, player.y, c.x, c.y) > 170) { log("You are too far away to loot that.", "bad"); return; } openLoot(c); }
+function lootInfo(en) {
+  if (en.kind === "gold") return { n: en.value + " gold", sub: "Coins", c: "#ffd65a" };
+  if (en.kind === "potion") return { n: "Health Potion", sub: "Restores health", c: "#ff8a8a" };
+  if (en.kind === "brand") return { n: "Kindled Brand", sub: "Quest item", c: "#ffcf7a" };
+  if (en.kind === "qitem") { const q = sideOf(en.value); return { n: q ? q.item : "Item", sub: "Quest item", c: "#bfe6ff" }; }
+  const it = en.value; return { n: it.name, sub: `${RAR[it.rar].n} ${kindText(it)} · item level ${it.ilvl}`, c: it.set && SETS[it.set] ? SETS[it.set].glow : RAR[it.rar].c };
+}
+function paintLootIcon(cv, en) {
+  if (en.kind === "gear") { paintCell(cv, en.value); return; }
+  const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 64, 64); g.fillStyle = "#0f0b09"; g.fillRect(0, 0, 64, 64); g.translate(32, 36);
+  if (en.kind === "gold") { for (const [dx, dy] of [[-9, 4], [8, 2], [0, -8]]) { g.fillStyle = "#8a6510"; g.beginPath(); g.ellipse(dx, dy + 3, 12, 7, 0, 0, 7); g.fill(); g.fillStyle = "#f2c94c"; g.beginPath(); g.ellipse(dx, dy, 12, 7, 0, 0, 7); g.fill(); } }
+  else if (en.kind === "potion") { g.fillStyle = "#c9b8a0"; g.fillRect(-4, -22, 8, 9); g.fillStyle = "#c01c22"; g.beginPath(); g.arc(0, -2, 15, 0, 7); g.fill(); g.fillStyle = "rgba(255,190,190,.8)"; g.beginPath(); g.arc(-5, -7, 4, 0, 7); g.fill(); }
+  else { g.fillStyle = en.kind === "brand" ? "#8a5a1e" : "#6a4a2a"; g.beginPath(); g.arc(0, -2, 16, 0, 7); g.fill(); g.fillStyle = en.kind === "brand" ? "#e8a23c" : "#c9a24c"; g.beginPath(); g.arc(0, -2, 12, 0, 7); g.fill(); g.fillStyle = "#7a2a0e"; g.beginPath(); g.moveTo(0, -13); g.quadraticCurveTo(8, -3, 0, 7); g.quadraticCurveTo(-8, -3, 0, -13); g.fill(); }
+}
+function openLoot(c) { lootCorpse = c; renderLoot(); $("lootWin").hidden = false; }
+function closeLoot() { lootCorpse = null; $("lootWin").hidden = true; $("itip").hidden = true; }
+function renderLoot() {
+  const c = lootCorpse; if (!c) return; if (!c.items.length) { c.gone = true; closeLoot(); return; }
+  $("lwTitle").textContent = c.name; $("lwSub").textContent = `${c.items.length} item${c.items.length > 1 ? "s" : ""}`;
+  $("lwList").innerHTML = c.items.map((en, i) => { const f = lootInfo(en); return `<div class="lrow" data-i="${i}"><canvas width="64" height="64"></canvas><span class="ln" style="color:${f.c}">${f.n}<i>${f.sub}</i></span></div>`; }).join("");
+  $("lwList").querySelectorAll(".lrow").forEach((r, i) => paintLootIcon(r.querySelector("canvas"), c.items[i]));
+}
+function takeLoot(i) { const c = lootCorpse; if (!c || !player) return; const en = c.items[i]; if (!en) return; if (en.kind === "gear" && !canTake(en.value)) { log("Your bags are full.", "bad"); return; } collect(en); c.items.splice(i, 1); renderLoot(); }
+function lootAll() { const c = lootCorpse; if (!c || !player) return; let full = false, i = 0; while (i < c.items.length) { const en = c.items[i]; if (en.kind === "gear" && !canTake(en.value)) { full = true; i++; continue; } collect(en); c.items.splice(i, 1); } if (full) log("Your bags are full.", "bad"); renderLoot(); }
+function wireLoot() {
+  const tip = $("itip");
+  $("lwList").addEventListener("click", e => { const r = e.target.closest(".lrow"); if (r) { tip.hidden = true; takeLoot(+r.dataset.i); } });
+  $("lwList").addEventListener("mousemove", e => { const r = e.target.closest(".lrow"), en = r && lootCorpse ? lootCorpse.items[+r.dataset.i] : null; if (!en || en.kind !== "gear") { tip.hidden = true; return; }
+    const it = en.value; tip.innerHTML = itemTipHTML(it, it.slot === "ring" ? (player.equip.ring1 || null) : player.equip[it.slot] || null, "Click to loot"); tip.hidden = false; const w = 270, h = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, e.clientX - w - 16)) + "px"; tip.style.top = Math.max(8, Math.min(innerHeight - h - 8, e.clientY - h / 2)) + "px"; });
+  $("lwList").addEventListener("mouseleave", () => { tip.hidden = true; });
+  $("lwAll").addEventListener("click", lootAll); $("lwClose").addEventListener("click", closeLoot);
+}
 function wireInv() {
   const inv = $("inv"), tip = $("itip");
   $("destroyBtn").addEventListener("click", () => setDestroy(!destroyMode));
@@ -5350,7 +5432,7 @@ newAreaArrays(); MAP_W = INN_W; MAP_H = INN_H; buildInn(); fireList = props.filt
 AREAS.inn = snapshotArea({ doors: [{ ...toScreen(8.5, 9.9), label: "Leave the inn", to: "world", ti: 9.4, tj: 24.8 }] });
 useArea("world");
 $("tBtn").addEventListener("click", talkAction); $("tClose").addEventListener("click", closeTalk);
-wireParty(); wireGuild(); wireInv(); wireShrine(); wireVendor(); wireClear(); wirePause(); wireHearth(); $("helpBtn").addEventListener("click", toggleHelp); $("tlClose").addEventListener("click", closeTalents); $("tlReset").addEventListener("click", resetTalents); $("slotTal").addEventListener("click", toggleTalents);
+wireParty(); wireGuild(); wireInv(); wireLoot(); wireShrine(); wireVendor(); wireClear(); wirePause(); wireHearth(); $("helpBtn").addEventListener("click", toggleHelp); $("tlClose").addEventListener("click", closeTalents); $("tlReset").addEventListener("click", resetTalents); $("slotTal").addEventListener("click", toggleTalents);
 $("tlTrees").addEventListener("click", e => { const b = e.target.closest(".node"); if (!b) return; const tr = TALENTS[player.cls][+b.dataset.t]; rankUp(tr, tr.nodes.find(n => n.id === b.dataset.id)); });
 $("tlTrees").addEventListener("mouseover", e => { const b = e.target.closest(".node"); if (!b) return; const tr = TALENTS[player.cls][+b.dataset.t]; showTip(tr, tr.nodes.find(n => n.id === b.dataset.id)); });
 $("tlTrees").addEventListener("focusin", e => { const b = e.target.closest(".node"); if (!b) return; const tr = TALENTS[player.cls][+b.dataset.t]; showTip(tr, tr.nodes.find(n => n.id === b.dataset.id)); });
