@@ -1962,22 +1962,36 @@ SETS.nec = { cls: "Necromancer", name: "Pactbound Cerements", col: "#1e1832", tr
   bon: [[2, { minionHp: .15, dmg: .08 }, "Skeletons have 15% more health. +8% damage."], [4, { minionCap: 1, minionDmg: .25, dr: .05 }, "Command one extra skeleton. Skeletons hit 25% harder. Take 5% less damage."], [5, { minionBlast: .6, minionHaste: .2, cdr: .12 }, "Fallen skeletons burst for 60% of their damage and skeletons attack 20% faster. Abilities recharge 12% faster."]] };
 const SETIDS = Object.keys(SETS), SETFOR = {}, GSETFOR = {}, LSETFOR = {}; for (const id of SETIDS) (SETS[id].dg === 2 ? LSETFOR : SETS[id].dg ? GSETFOR : SETFOR)[SETS[id].cls] = id;
 const setMapOf = d => d === 2 ? LSETFOR : d ? GSETFOR : SETFOR;
-function makeSetPiece(slot, ilvl, cls, rarBoost, dg) {
+// ---- dungeon armour comes in Normal, Heroic and Mythic variants (the difficulty it dropped on)
+const DTIER = [{ n: "Normal", m: 1, c: "#9fd08a" }, { n: "Heroic", m: 1.15, c: "#6aa8ff" }, { n: "Mythic", m: 1.3, c: "#ff7a3a" }];
+const hexTo = (a, b, t) => { const m = mix(hex(a), hex(b), t); return "#" + m.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join(""); };
+const TIERSET = {};
+function tierSet(V) {
+  const t = V.tier | 0, S = SETS[V.id]; if (!t) return S; const k = V.id + "|" + t; if (TIERSET[k]) return TIERSET[k];
+  const o = Object.assign({}, S);
+  if (t === 1) { o.col = hexTo(S.col, "#5a7aa8", .3); o.trim = hexTo(S.trim, "#d6e8ff", .55); o.glow = hexTo(S.glow, "#7ab8ff", .5); if (S.hc) o.hc = hexTo(S.hc, "#5a7aa8", .3); if (S.cape) o.cape = hexTo(S.cape, "#5a7aa8", .3); }
+  else { o.col = hexTo(S.col, "#2a1208", .35); o.trim = hexTo(S.trim, "#ffd36b", .78); o.glow = hexTo(S.glow, "#ff9a2a", .7); if (S.hc) o.hc = hexTo(S.hc, "#2a1208", .35); if (S.cape) o.cape = hexTo(S.cape, "#5a1a10", .45); }
+  return TIERSET[k] = o;
+}
+const setTier = (p, id) => { let t = 9; for (const sl of SETSLOTS) { const it = p.equip && p.equip[sl]; if (it && it.set === id) t = Math.min(t, it.tier | 0); } return t === 9 ? 0 : t; };
+function makeSetPiece(slot, ilvl, cls, rarBoost, dg, tier) {
   const id = setMapOf(dg)[cls]; if (!id) return null; const S = SETS[id];
   const it = makeItem(slot, S.rar || 4, ilvl, cls, { type: S.types[slot], name: S.names[slot] });
   it.set = id; it.req = S.req || Math.max(it.req, 28); it.lore = S.lore; it.vis.set = id; it.vis.type = S.types[slot];
-  if (slot === "chest" && S.types.chest === "plate") { it.vis.col = hshade(S.col, .12); it.vis.col2 = S.col; } else { it.vis.col = S.col; it.vis.col2 = S.trim; }
-  if (slot === "head") { it.vis.col = S.hc || S.col; it.vis.col2 = S.hc || S.col; }
-  if (slot === "cloak" && S.cape) it.vis.col = S.cape;
+  tier = tier | 0; if (tier > 0) { it.tier = tier; it.name = DTIER[tier].n + " " + it.name; }
+  const Sx = tierSet({ id, tier });
+  if (slot === "chest" && S.types.chest === "plate") { it.vis.col = hshade(Sx.col, .12); it.vis.col2 = Sx.col; } else { it.vis.col = Sx.col; it.vis.col2 = Sx.trim; }
+  if (slot === "head") { it.vis.col = Sx.hc || Sx.col; it.vis.col2 = Sx.hc || Sx.col; }
+  if (slot === "cloak" && Sx.cape) it.vis.col = Sx.cape;
   it.mat = CLASSMAT[cls]; it.cls = null; it.sell = Math.max(it.sell, 60 + ilvl * 6);
   return it;
 }
 function setCounts(p) { const c = {}; for (const sl of SETSLOTS) { const it = p.equip && p.equip[sl]; if (it && it.set) c[it.set] = (c[it.set] || 0) + 1; } return c; }
-function setBonus(p) { const fx = {}, c = setCounts(p); for (const id in c) for (const [n, f] of SETS[id].bon) if (c[id] >= n) for (const k in f) fx[k] = (fx[k] || 0) + f[k]; return fx; }
-const setCode = p => { const c = setCounts(p), id = SETIDS.find(i => c[i]); if (!id) return 0; let m = 0; SETSLOTS.forEach((sl, k) => { if (p.equip[sl] && p.equip[sl].set === id) m |= 1 << k; }); return (SETIDS.indexOf(id) + 1) * 32 + m; };
+function setBonus(p) { const fx = {}, c = setCounts(p); for (const id in c) { const m = DTIER[setTier(p, id)].m; for (const [n, f] of SETS[id].bon) if (c[id] >= n) for (const k in f) fx[k] = (fx[k] || 0) + (Number.isInteger(f[k]) && f[k] >= 1 ? f[k] : f[k] * m); } return fx; }
+const setCode = p => { const c = setCounts(p), id = SETIDS.find(i => c[i]); if (!id) return 0; let m = 0; SETSLOTS.forEach((sl, k) => { if (p.equip[sl] && p.equip[sl].set === id) m |= 1 << k; }); return (SETIDS.indexOf(id) + 1) * 32 + m + setTier(p, id) * 1024; };
 function setLookFromCode(L, code) {
-  code = code | 0; const id = SETIDS[(code >> 5) - 1]; if (!id) return L; const S = SETS[id], m = code & 31, has = k => !!(m & (1 << k));
-  L.sv = { id, head: has(0), chest: has(1), legs: has(2), boots: has(3), cloak: has(4), n: [0, 1, 2, 3, 4].filter(has).length };
+  code = code | 0; const tr = Math.min(2, code >> 10); code &= 1023; const id = SETIDS[(code >> 5) - 1]; if (!id) return L; const S = tierSet({ id, tier: tr }), m = code & 31, has = k => !!(m & (1 << k));
+  L.sv = { id, tier: tr, head: has(0), chest: has(1), legs: has(2), boots: has(3), cloak: has(4), n: [0, 1, 2, 3, 4].filter(has).length };
   if (has(0)) { L.helm = S.types.head; const hc = S.hc || S.col; if (L.helm === "hood") L.hood = hc; if (L.helm === "bandana") L.bandana = hc; L.helmCol = hc; }
   if (has(1)) { L.tunic = S.types.chest === "plate" ? hshade(S.col, .12) : S.col; if (S.types.chest === "plate") L.armor = S.col; L.trim = S.trim; }
   if (has(2)) L.pants = S.col; if (has(3)) L.boots = hshade(S.col, -.1); if (has(4)) L.cape = S.cape || S.col;
@@ -1985,7 +1999,7 @@ function setLookFromCode(L, code) {
 }
 const TIERFX = { vow: 1, cin: 1, win: 1, vig: 1, nec: 1 };
 function drawTierFx(ctx, L, front, st, sw, layer) {
-  const V = L.sv, id = V.id, S = SETS[id], t = st.t || 0, gl = S.glow, tr = S.trim, ra = a => rgbaOf(gl, a), OL = "rgba(14,10,8,.92)", f = sw * 2;
+  const V = L.sv, id = V.id, S = tierSet(V), t = st.t || 0, gl = S.glow, tr = S.trim, ra = a => rgbaOf(gl, a), OL = "rgba(14,10,8,.92)", f = sw * 2;
   const add = fn => { ctx.save(); ctx.globalCompositeOperation = "lighter"; fn(); ctx.restore(); };
   const poly = (pts, fill, stroke, lw) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
   const orb = (x, y, r, a) => add(() => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, ra(a)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); });
@@ -2067,8 +2081,17 @@ function drawTierFx(ctx, L, front, st, sw, layer) {
   if (full) add(() => { for (let k = 0; k < 6; k++) { const a = t * 1.5 + k * 1.047, r = 17 + Math.sin(t * 2 + k) * 2, x = Math.cos(a) * r, y = -30 + Math.sin(a) * r * .45 - Math.sin(t * 2 + k * 2) * 8;
     if (id === "vow") { poly([[x, y - 3], [x + 1.6, y], [x, y + 3], [x - 1.6, y]], ra(.95)); } else { ctx.fillStyle = ra(.85); ctx.beginPath(); ctx.arc(x, y, 1.7, 0, 7); ctx.fill(); } } });
 }
+function drawTierBoost(ctx, V, S, st, sw) {
+  const t = st.t || 0, ra = a => rgbaOf(S.glow, a), my = V.tier === 2; ctx.save(); ctx.globalCompositeOperation = "lighter";
+  const pu = .5 + .5 * Math.sin(t * (my ? 4 : 2.5));
+  ctx.strokeStyle = ra((my ? .5 : .3) + .2 * pu); ctx.lineWidth = my ? 2.4 : 1.8; ctx.beginPath(); ctx.ellipse(0, -1, my ? 22 : 20, my ? 7.5 : 7, 0, 0, 7); ctx.stroke();
+  if (my) { ctx.strokeStyle = ra(.28); ctx.beginPath(); ctx.ellipse(0, -1, 29, 10, 0, 0, 7); ctx.stroke();
+    for (let k = 0; k < 6; k++) { const ph = (t * .55 + k / 6) % 1, a = k * 1.05 + t * .8, x = Math.cos(a) * (14 + 4 * Math.sin(k)), y = -4 - ph * 52; ctx.fillStyle = ra((1 - ph) * .9); ctx.beginPath(); ctx.arc(x, y, 1.6 * (1 - ph * .5), 0, 7); ctx.fill(); } }
+  else for (let k = 0; k < 3; k++) { const ph = (t * .4 + k / 3) % 1, a = k * 2.1 + t * .6; ctx.fillStyle = ra((1 - ph) * .7); ctx.beginPath(); ctx.arc(Math.cos(a) * 12, -4 - ph * 34, 1.3, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
 function drawSetFx(ctx, L, front, st, sw, layer) {
-  const V = L.sv; if (!V) return; const S = SETS[V.id]; if (!S) return; if (TIERFX[V.id]) { drawTierFx(ctx, L, front, st, sw, layer); return; } const t = st.t || 0, gl = S.glow, ra = a => rgbaOf(gl, a), id = V.id;
+  const V = L.sv; if (!V) return; const S = tierSet(V); if (!S) return; if (V.tier > 0 && layer === "back") drawTierBoost(ctx, V, S, st, sw); if (TIERFX[V.id]) { drawTierFx(ctx, L, front, st, sw, layer); return; } const t = st.t || 0, gl = S.glow, ra = a => rgbaOf(gl, a), id = V.id;
   const add = fn => { ctx.save(); ctx.globalCompositeOperation = "lighter"; fn(); ctx.restore(); };
   if (layer === "back") {
     if (V.n >= 5) add(() => { const pu = .5 + .3 * Math.sin(t * 3); ctx.strokeStyle = ra(.35 + .25 * pu); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -1, 19, 6.5, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = ra(.18); ctx.beginPath(); ctx.ellipse(0, -1, 25, 9, 0, 0, 7); ctx.stroke(); });
@@ -2130,7 +2153,7 @@ function gearLook(p) {
   if (E.cloak && !E.cloak.set) { const it = E.cloak, ap = A("cloak", it, ARM.look(it)), v = ap[1]; L.cape = ARM.pal(ap[0], v)[0]; L.cr = String(ap[0]); L.cv = String(v); }
   if (E.weapon) { const w = E.weapon, v = w.vis; L.weapon = v.type; if (v.type === "staff" || v.type === "bow") L.wood = v.col; else if (v.type === "scythe") { L.wood = v.col; L.wcol = RMETAL[w.rar]; L.scr = String(w.rar); L.scv = String(SCYTHES.look(w)); } else L.wcol = v.col; L.wcol2 = v.col2; L.wglow = w.rar >= 2 ? RCOL[w.rar] : null; if (v.type === "sword") { L.scr = String(w.rar); L.scv = String(SWORDS.look(w)); } else if (v.type === "axe") { L.scr = String(w.rar); L.scv = String(AXES.look(w)); } else if (v.type === "bow") { L.scr = String(w.rar); L.scv = String(BOWS.look(w)); } else if (v.type === "staff") { L.scr = String(w.rar); L.scv = String(STAFFS.look(w)); } }
   if (E.weapon && p.tm && p.tm.weapon && WPN[E.weapon.vis.type]) { const w = E.weapon, t = p.tm.weapon, ty = w.vis.type; L.scr = String(t[0]); L.scv = String(t[1] + (ty === "staff" && STAFFS.look(w) >= 5 ? 5 : 0)); if (ty === "scythe") L.wcol = RMETAL[t[0]]; L.wglow = t[0] >= 2 ? RCOL[t[0]] : null; }
-  if (p.equip) { const c = setCounts(p), sid = SETIDS.find(i => c[i]); if (sid) { const S = SETS[sid]; L.sv = { id: sid, head: !!(E.head && E.head.set), chest: !!(E.chest && E.chest.set), legs: !!(E.legs && E.legs.set), boots: !!(E.boots && E.boots.set), cloak: !!(E.cloak && E.cloak.set), n: c[sid] }; if (L.sv.chest) L.trim = S.trim; } }
+  if (p.equip) { const c = setCounts(p), sid = SETIDS.find(i => c[i]); if (sid) { const S = tierSet({ id: sid, tier: setTier(p, sid) }); L.sv = { id: sid, tier: setTier(p, sid), head: !!(E.head && E.head.set), chest: !!(E.chest && E.chest.set), legs: !!(E.legs && E.legs.set), boots: !!(E.boots && E.boots.set), cloak: !!(E.cloak && E.cloak.set), n: c[sid] }; if (L.sv.chest) L.trim = S.trim; } }
   if (E.offhand) { const o = E.offhand, v = o.vis; if (v.type === "shield") { L.shield = true; L.shieldCol = v.col; L.shieldTrim = RCOL[o.rar]; if (!o.set) { const ap = A("offhand", o, ARM.look(o)), sv = ap[1]; L.shr = String(ap[0]); L.shv = String(sv); L.shieldCol = ARM.pal(ap[0], sv)[0]; } } else if (isBerserker(p)) L.off = { type: v.type, col: v.col, col2: v.col2, glow: o.rar >= 2 ? RCOL[o.rar] : null }; }
   if (H.head) { L.helm = "none"; for (const k of ["hf", "hr", "hv", "hood", "bandana", "helmCol"]) delete L[k]; if (L.sv) L.sv.head = false; }
   if (H.cloak) { for (const k of ["cape", "cr", "cv"]) delete L[k]; if (L.sv) L.sv.cloak = false; }
@@ -5060,7 +5083,7 @@ function dropLoot(e) {
   if (rnd() < Math.min(1, e.d.gear * 1.7)) toss("gear", rollDrop(e));
   if (e.boss) for (let k = 1; k < (instance ? BOSS_DROPS[instance.diff] : 2); k++) toss("gear", rollDrop(e));
   { const dgs = e.type === "garrick" ? 1 : e.type === "archivist" ? 2 : 0; if (dgs) { const sid = setMapOf(dgs)[player.cls], have = new Set([...Object.values(player.equip || {}), ...(player.bag || [])].filter(i => i && i.set === sid).map(i => i.slot)), free = SETSLOTS.filter(sl => !have.has(sl)), pool = free.length ? free : SETSLOTS;
-    const n = rnd() < .25 ? 2 : 1; for (let k = 0; k < n; k++) { const pc = makeSetPiece(pick(pool), (dgs === 1 ? 11 : 21) + (e.ilvlBonus || 0), player.cls, 0, dgs); if (pc) toss("gear", pc); } } }
+    const n = rnd() < .25 ? 2 : 1; for (let k = 0; k < n; k++) { const pc = makeSetPiece(pick(pool), (dgs === 1 ? 11 : 21) + (e.ilvlBonus || 0), player.cls, 0, dgs, instance ? Math.max(0, DIFFS.indexOf(instance.diff)) : 0); if (pc) toss("gear", pc); } } }
   // quest items go straight into your quest counter, no need to open the corpse
   for (let k = items.length - 1; k >= 0; k--) if (items[k].kind === "brand" || items[k].kind === "qitem") { const it = items.splice(k, 1)[0]; try { collect(it); } catch (err) {} }
   if (items.length) loots.push({ kind: "corpse", items, x: e.x, y: e.y, z: 0, vz: 0, t: 0, name: e.name, boss: !!e.boss });
@@ -6274,7 +6297,7 @@ function paintCell(cv, it) {
 }
 function itemTipHTML(it, cmp, hint) {
   const R = RAR[it.rar], slotName = it.slot === "ring" ? "Ring" : EQSLOTS.find(x => x[0] === it.slot)[1], p = player;
-  let h = `<b style="color:${it.set ? SETS[it.set].glow : R.c}">${it.name}</b><div class="m" style="color:${R.c}">${it.set && !(SETS[it.set] && SETS[it.set].dg) ? "Tier " : ""}${R.n} ${kindText(it)}</div><div class="m">Item level ${it.ilvl}</div>`;
+  let h = `<b style="color:${it.set ? SETS[it.set].glow : R.c}">${it.name}</b><div class="m" style="color:${R.c}">${it.set && !(SETS[it.set] && SETS[it.set].dg) ? "Tier " : ""}${R.n} ${kindText(it)}</div><div class="m">Item level ${it.ilvl}</div>${it.set && it.tier ? `<div class="m" style="color:${DTIER[it.tier].c}"><b>${DTIER[it.tier].n} variant</b>: set bonuses ${Math.round((DTIER[it.tier].m - 1) * 100)}% stronger</div>` : ""}`;
   for (const k of STATORDER) if (it.st[k]) h += `<div class="st ${k === "attack" || k === "hp" ? "pri" : "sec"}">${statStr(k, it.st[k])}</div>`;
   if (it.lore) h += `<div class="lore">${it.lore}</div>`;
   if (it.set && SETS[it.set]) { const S = SETS[it.set], cnt = setCounts(p)[it.set] || 0; h += `<div class="m" style="color:${S.glow};margin-top:6px"><b>${S.name} (${cnt}/5)</b></div>` + SETSLOTS.map(sl => `<div class="m" style="color:${p.equip[sl] && p.equip[sl].set === it.set ? S.glow : "#7a7066"}">· ${S.names[sl]}</div>`).join("") + S.bon.map(([n, f, t]) => `<div class="m" style="color:${cnt >= n ? "#9fe08f" : "#7a7066"}">(${n}) ${t}</div>`).join(""); }
