@@ -517,6 +517,9 @@ const CLASSES = {
   Ranger: { hp: 105, attack: 12, speed: 245, cooldown: 0.42, ability: "Volley", role: "Ranged damage",
     lines: ["Scout of the borderlands", "Fast arrows, quick feet", "<b>E · Volley</b> fires five arrows at once"],
     look: { skin: "#c99572", tunic: "#3f5a2c", trim: "#8a6a3c", pants: "#4b3b2a", boots: "#3a2a1c", helm: "hood", hood: "#34482a", weapon: "bow", quiver: true } },
+  Necromancer: { hp: 100, attack: 16, speed: 224, cooldown: 0.6, ability: "Raise Skeleton", role: "Summoner · Caster",
+    lines: ["Heretic of the Ashen Crypts", "Scythe, cloth and a grave-bound army", "<b>E · Raise Skeleton</b> calls a skeleton to fight for you"],
+    look: { skin: "#cfc8bc", tunic: "#3a2a52", trim: "#7fe08a", pants: "#1c1626", boots: "#1a1420", helm: "hood", hood: "#2a1d3c", weapon: "scythe", wood: "#3a2a1c", wcol: "#b8c4cc", wcol2: "#7fe08a", robe: true } },
 };
 
 // hp, damage and xp are level-1 values; they grow with the enemy's level.
@@ -722,8 +725,8 @@ const NOUN = {
   boots: [["Boots", "leather"], ["Sabatons", "plate"], ["Sandals", "cloth"]],
   ring: [["Ring", "ring"], ["Band", "ring"], ["Signet", "ring"]],
   offhand: [["Shield", "shield"]],
-  weapon: { Warrior: [["Sword", "sword"], ["Axe", "axe"]], Mage: [["Staff", "staff"]], Priest: [["Scepter", "staff"], ["Rod", "staff"]], Ranger: [["Bow", "bow"]] } };
-const CLASSMAT = { Warrior: "plate", Mage: "cloth", Priest: "cloth", Ranger: "leather" }, MATHP = { cloth: .85, leather: 1, plate: 1.2 };
+  weapon: { Warrior: [["Sword", "sword"], ["Axe", "axe"]], Mage: [["Staff", "staff"]], Priest: [["Scepter", "staff"], ["Rod", "staff"]], Ranger: [["Bow", "bow"]], Necromancer: [["Scythe", "scythe"]] } };
+const CLASSMAT = { Warrior: "plate", Mage: "cloth", Priest: "cloth", Ranger: "leather", Necromancer: "cloth" }, MATHP = { cloth: .85, leather: 1, plate: 1.2 };
 const ARMOR = {
   cloth: { head: [["Cap", "hood"], ["Hood", "hood"]], chest: [["Robe", "cloth"], ["Vestment", "cloth"]], legs: [["Leggings", "cloth"], ["Trousers", "cloth"]], boots: [["Sandals", "cloth"], ["Slippers", "cloth"]] },
   leather: { head: [["Hood", "hood"], ["Bandana", "bandana"], ["Cap", "hood"]], chest: [["Jerkin", "leather"], ["Vest", "leather"]], legs: [["Trousers", "leather"], ["Breeches", "leather"]], boots: [["Boots", "leather"], ["Treads", "leather"]] },
@@ -750,7 +753,7 @@ function makeItem(slot, rar, ilvl, cls, o = {}) {
   if (rar === 4 && !keys.includes("dmg")) keys.push("dmg");
   for (const k of keys) it.st[k] = Math.round(AFF[k].b * (1 + ilvl * .12) * R.m * rr(.8, 1.2) * 1000) / 1000;
   const rc = RCOL[rar];
-  if (slot === "weapon") { const wood = hshade("#6a4424", rar * .08 - .1); it.vis.col = type === "staff" || type === "bow" ? wood : RMETAL[rar]; it.vis.col2 = rc; }
+  if (slot === "weapon") { const wood = hshade("#6a4424", rar * .08 - .1); it.vis.col = type === "staff" || type === "bow" || type === "scythe" ? wood : RMETAL[rar]; it.vis.col2 = rc; }
   else if (slot === "head") { it.vis.col = hshade(rc, rr(-.3, .1)); it.vis.col2 = RMETAL[rar]; }
   else if (slot === "chest") { it.vis.col = hshade(rc, rr(-.3, .1)); it.vis.col2 = RMETAL[rar]; }
   else if (slot === "offhand") { it.vis.col = RMETAL[rar]; it.vis.col2 = rc; }
@@ -897,7 +900,7 @@ function gearLook(p) {
   if (E.legs) L.pants = E.legs.vis.col;
   if (E.boots) L.boots = E.boots.vis.col;
   if (E.cloak) L.cape = E.cloak.vis.col;
-  if (E.weapon) { const w = E.weapon, v = w.vis; L.weapon = v.type; if (v.type === "staff" || v.type === "bow") L.wood = v.col; else L.wcol = v.col; L.wcol2 = v.col2; L.wglow = w.rar >= 2 ? RCOL[w.rar] : null; }
+  if (E.weapon) { const w = E.weapon, v = w.vis; L.weapon = v.type; if (v.type === "staff" || v.type === "bow") L.wood = v.col; else if (v.type === "scythe") { L.wood = v.col; L.wcol = RMETAL[w.rar]; } else L.wcol = v.col; L.wcol2 = v.col2; L.wglow = w.rar >= 2 ? RCOL[w.rar] : null; }
   if (p.equip) { const c = setCounts(p), sid = SETIDS.find(i => c[i]); if (sid) { const S = SETS[sid]; L.sv = { id: sid, head: !!(E.head && E.head.set), chest: !!(E.chest && E.chest.set), legs: !!(E.legs && E.legs.set), boots: !!(E.boots && E.boots.set), cloak: !!(E.cloak && E.cloak.set), n: c[sid] }; if (L.sv.chest) L.trim = S.trim; } }
   if (E.offhand) { const o = E.offhand, v = o.vis; if (v.type === "shield") { L.shield = true; L.shieldCol = v.col; L.shieldTrim = RCOL[o.rar]; } else if (isBerserker(p)) L.off = { type: v.type, col: v.col, col2: v.col2, glow: o.rar >= 2 ? RCOL[o.rar] : null }; }
   return L;
@@ -2066,7 +2069,7 @@ function drawHumanoid(ctx, x, y, look, st) {
   // front arm + weapon
   let wa;
   if (L.weapon === "bow") wa = 0; else if (L.weapon === "staff" || L.weapon === "flame") wa = -1.2; else wa = -1.0;
-  if (atk >= 0) { if (L.weapon === "sword" || L.weapon === "axe" || L.weapon === "dagger") wa = swing2(atk, -1.0); else if (L.weapon === "staff" || L.weapon === "flame") wa = -1.2 + Math.sin(atk * Math.PI) * 1.0; }
+  if (atk >= 0) { if (L.weapon === "sword" || L.weapon === "axe" || L.weapon === "dagger" || L.weapon === "scythe") wa = swing2(atk, -1.0); else if (L.weapon === "staff" || L.weapon === "flame") wa = -1.2 + Math.sin(atk * Math.PI) * 1.0; }
   const hx = 9 + Math.cos(wa + 1.3) * 4, hy = -32 + Math.sin(wa + 1.3) * 6 + (st.moving ? sw * 2 : 0), mx = (9 + hx) / 2 + 2.5, my = (-37 + hy) / 2 + 1.5;
   cel2(ctx, L.tunic, C, c => limb2(c, 9, -38.5, mx, my, 7, 6), { cx: mx, w: 6, flat: true });
   cel2(ctx, L.armor ? L.armor : L.tunic, C, c => limb2(c, mx, my, hx, hy, 6, 5.4), { cx: mx, w: 6, flat: true });
@@ -2096,6 +2099,11 @@ function weapon2(ctx, type, o, C, st, atk, off, wa) {
     ctx.fillStyle = C(o.wcol2 || "#c9a24c"); ctx.strokeStyle = OL2; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(31, 0); ctx.lineTo(37, -6); ctx.lineTo(41, -2); ctx.lineTo(41, 2); ctx.lineTo(37, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.save(); ctx.globalCompositeOperation = "lighter"; const pr = 5 + Math.sin(st.t * 6) * .8 + (atk >= 0 ? 3 : 0), col = o.wglow || "#ff7a2a"; const og = ctx.createRadialGradient(40, 0, 0, 40, 0, pr * 2.6); og.addColorStop(0, "rgba(255,255,230,.95)"); og.addColorStop(.35, col); og.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = og; ctx.beginPath(); ctx.arc(40, 0, pr * 2.6, 0, 7); ctx.fill(); ctx.restore();
     ctx.fillStyle = "#fff6d8"; ctx.beginPath(); ctx.arc(40, 0, pr * .42, 0, 7); ctx.fill();
+  } else if (type === "scythe") {
+    cel2(ctx, wood, C, c => c.roundRect(-20, -1.8, 56, 3.6, 1.7), { cx: 8, w: 56, flat: true, lw: 1.4 });
+    cel2(ctx, wc || "#b8c4cc", C, c => { c.moveTo(33, -2); c.quadraticCurveTo(47, -3, 45, -23); c.quadraticCurveTo(35, -14, 21, -12); c.quadraticCurveTo(33, -8, 31, -1); c.closePath(); }, { cx: 36, w: 20, lw: 1.6 });
+    ctx.fillStyle = C(wc2 || "#7fe08a"); ctx.strokeStyle = OL2; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(32, 1, 2.6, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = "rgba(150,255,170,.35)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(44, -21); ctx.quadraticCurveTo(35, -14, 22, -12); ctx.stroke(); ctx.restore();
   } else if (type === "bow") {
     ctx.strokeStyle = OL2; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(-6, 0, 19, -1.15, 1.15); ctx.stroke(); ctx.strokeStyle = C(o.wood || "#7a4e28"); ctx.lineWidth = 2.8; ctx.beginPath(); ctx.arc(-6, 0, 19, -1.15, 1.15); ctx.stroke();
     ctx.strokeStyle = C(o.wood || "#7a4e28", .3); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(-6, 0, 20, -.9, .2); ctx.stroke();
@@ -2405,7 +2413,7 @@ const OUTFIT = ["#2f4f86", "#8a1f2a", "#3a6a34", "#5a3a8a", "#a8641e", "#45505c"
 const HAIRS = ["Bald", "Short", "Long", "Mohawk", "Ponytail", "Topknot"], BEARDS = ["None", "Stubble", "Short", "Full"], MARKS = ["None", "Scar", "War paint", "Rune brand"];
 const NAMES = ["Aldren", "Kaela", "Thorin", "Maelis", "Ravik", "Isolde", "Brannoch", "Sera", "Durnan", "Vesper", "Corwin", "Lyra", "Edric", "Nyx"];
 function hshade(c, k) { const a = hex(c), r = k >= 0 ? mix(a, [255, 255, 255], k) : mix(a, [0, 0, 0], -k); return "#" + r.map(v => Math.round(v).toString(16).padStart(2, "0")).join(""); }
-function defaultApp(cls) { return { name: "", skin: 1, hair: 1, hairColor: 1, beard: 0, mark: 0, eyes: 0, outfit: { Warrior: 0, Mage: 1, Ranger: 2, Priest: 7 }[cls] || 0, helm: 0 }; }
+function defaultApp(cls) { return { name: "", skin: 1, hair: 1, hairColor: 1, beard: 0, mark: 0, eyes: 0, outfit: { Warrior: 0, Mage: 1, Ranger: 2, Priest: 7, Necromancer: 3 }[cls] || 0, helm: 0 }; }
 function cleanName(n) { n = (n || "").replace(/[^A-Za-z' \-]/g, "").trim().slice(0, 14); return n || "Wanderer"; }
 function buildLook(cls, a) {
   const o = OUTFIT[a.outfit] || OUTFIT[0], L = Object.assign({}, CLASSES[cls].look);
@@ -2440,6 +2448,10 @@ const SA = {
   swpain: { id: "swpain", name: "Shadow Word: Pain", cd: 9, desc: "A shadow bolt for 150% damage that leaves the target decaying for 250% damage over 8 sec." },
   voidnova: { id: "voidnova", name: "Void Eruption", cd: 30, desc: "A pool of void opens around you for 6 sec, draining enemies inside it and healing you for a share of the damage." },
   tailwind: { id: "tailwind", name: "Tailwind", cd: 35, desc: "For 6 sec: move 50% faster and attack 25% faster." },
+  colossus: { id: "colossus", name: "Bone Colossus", cd: 60, desc: "Raise a towering Bone Colossus for 20 sec. It is huge, hits hard, and enemies prefer to attack it." },
+  command: { id: "command", name: "Dark Command", cd: 25, desc: "For 8 sec your skeletons rush your target and fight 50% faster and move faster." },
+  corrupt: { id: "corrupt", name: "Corruption", cd: 8, desc: "Hurl a bolt of rot for 120% damage that leaves the target decaying for 350% damage over 10 sec." },
+  plague: { id: "plague", name: "Plague Cloud", cd: 30, desc: "A cloud of pestilence spreads around you for 8 sec, rotting every enemy inside it and healing you for a share of the damage." },
 };
 const T = (id, name, tier, max, desc, fx) => ({ id, name, tier, max, desc, fx });
 const AB = (id, tier, a) => ({ id, name: a.name, tier, max: 1, desc: "Learn " + a.name + ": " + a.desc, fx: {}, ability: a });
@@ -2498,6 +2510,24 @@ const TALENTS = {
       T("s_weave", "Weaving", 5, 2, "+3% damage.", { dmg: .03 }), T("s_quick", "Quickening", 5, 2, "Spec abilities recharge 10% faster.", { scd: .1 }),
       T("s_tri", "Triple Spike", 6, 1, "Each cast fires two extra bolts at 60% damage.", { multibolt: 1 })] },
   ],
+  Necromancer: [
+    { id: "summoner", name: "Summoner", role: "Summoner", color: "#8fe0a8", blurb: "Command an army of bone. Your skeletons are stronger, tougher and more numerous. Learns Bone Colossus and Dark Command.", nodes: [
+      T("su_bone", "Strong Bones", 0, 3, "Skeletons deal 8% more damage.", { minionDmg: .08 }), T("su_flesh", "Sinew and Marrow", 0, 3, "Skeletons have 10% more health.", { minionHp: .1 }),
+      T("su_last", "Lasting Curse", 1, 2, "Skeletons last 20% longer.", { minionDur: .2 }), T("su_pact", "Dark Pact", 1, 2, "Your skeletons' attacks heal you for 4% of the damage they deal.", { minionLeech: .04 }), AB("su_ab1", 1, SA.colossus),
+      T("su_horde", "Gathering Horde", 2, 2, "You can command 1 more skeleton at a time.", { minionCap: 1 }), T("su_hard", "Calcified", 2, 2, "+3% maximum health.", { hpPct: .03 }),
+      T("su_fury", "Rattling Fury", 3, 2, "Skeletons attack 8% faster.", { minionHaste: .08 }), T("su_master", "Master of Bones", 3, 2, "+4% damage.", { dmg: .04 }),
+      AB("su_ab2", 4, SA.command), T("su_blast", "Bone Burst", 4, 3, "Skeletons explode when they fall, hitting nearby enemies for 40% of their damage.", { minionBlast: .4 }),
+      T("su_res", "Resolve of the Dead", 5, 2, "Take 3% less damage.", { dr: .03 }), T("su_quick", "Grim Efficiency", 5, 2, "Spec abilities recharge 10% faster.", { scd: .1 }),
+      T("su_lord", "Lord of the Dead", 6, 1, "You can command 2 more skeletons, and all skeletons deal 15% more damage.", { minionCap: 2, minionDmg: .15 })] },
+    { id: "decay", name: "Decay", role: "Damage", color: "#a8e04a", blurb: "Rot, plague and slow death. Your Reap leaves enemies decaying and your curses spread from corpse to corpse. Learns Corruption and Plague Cloud.", nodes: [
+      T("de_rot", "Rot", 0, 3, "Decay deals 10% more damage.", { decayPow: .1 }), T("de_gaze", "Withering Gaze", 0, 3, "+3% critical strike chance.", { crit: .03 }),
+      T("de_long", "Lingering Rot", 1, 2, "Decay lasts 20% longer.", { decayDur: .2 }), T("de_haste", "Swift Reaping", 1, 2, "Attack 5% faster.", { haste: .05 }), AB("de_ab1", 1, SA.corrupt),
+      T("de_tap", "Life Tap", 2, 3, "Heal for 8% of the damage your decay deals.", { decayLeech: .08 }), T("de_vig", "Unholy Vigor", 2, 2, "+3% maximum health.", { hpPct: .03 }),
+      T("de_plague", "Plague Bearer", 3, 2, "When a decaying enemy dies, its decay spreads to 1 nearby enemy per rank.", { spread: 1 }), T("de_soul", "Soul Reaper", 3, 2, "+4% damage.", { dmg: .04 }),
+      AB("de_ab2", 4, SA.plague), T("de_dread", "Dread Harvest", 4, 3, "Critical hits deal 15% more damage.", { critDmg: .15 }),
+      T("de_cull", "Cull the Weak", 5, 2, "+10% damage against enemies below 30% health.", { execute: .1 }), T("de_quick", "Grim Patience", 5, 2, "Spec abilities recharge 10% faster.", { scd: .1 }),
+      T("de_epi", "Epidemic", 6, 1, "Decay deals 30% more damage, and Reap's wave cuts through one more enemy.", { decayPow: .3, pierce: 1 })] },
+  ],
   Ranger: [
     { id: "deadeye", name: "Deadeye", role: "Marksman", color: "#9ad06a", blurb: "One arrow, one problem solved: range, precision and critical strikes. Learns Aimed Shot and Hunter's Mark.", nodes: [
       T("d_aim", "Steady Aim", 0, 3, "+3% damage.", { dmg: .03 }), T("d_eye", "Eagle Eye", 0, 3, "+3% critical strike chance.", { crit: .03 }),
@@ -2525,6 +2555,8 @@ const XTRA = {
   bloodmage: [["m_x1", "Vampirism", 1, 4, "Heal for 1% of the damage you deal.", { leech: .01 }], ["m_x2", "Lifespring", 2, 4, "Healing abilities are 5% stronger.", { healPow: .05 }], ["m_x3", "Dark Vitality", 3, 4, "+2% maximum health.", { hpPct: .02 }], ["m_x4", "Blood Focus", 4, 4, "Blood Mend recharges 4% faster.", { cdr: .04 }], ["m_x5", "Crimson Armor", 5, 4, "Take 1.5% less damage.", { dr: .015 }]],
   pyromancer: [["p_x1", "Kindling", 1, 4, "+2% damage.", { dmg: .02 }], ["p_x2", "Hot Streak", 2, 4, "+2% critical strike chance.", { crit: .02 }], ["p_x3", "Wildfire", 3, 4, "Critical hits deal 10% more damage.", { critDmg: .1 }], ["p_x4", "Flashfire", 4, 4, "Cast 3% faster.", { haste: .03 }], ["p_x5", "Smolder", 5, 4, "Burning deals 10% more damage.", { burn: .1 }]],
   deadeye: [["d_x1", "Fletching", 1, 4, "+2% damage.", { dmg: .02 }], ["d_x2", "Keen Sight", 2, 4, "+2% critical strike chance.", { crit: .02 }], ["d_x3", "Bullseye", 3, 4, "Critical hits deal 10% more damage.", { critDmg: .1 }], ["d_x4", "Steady Hands", 4, 4, "Fire 2% faster.", { haste: .02 }], ["d_x5", "Predator", 5, 4, "+5% damage against enemies below 30% health.", { execute: .05 }]],
+  summoner: [["su_x1", "Grave Dust", 1, 4, "Skeletons deal 2% more damage.", { minionDmg: .02 }], ["su_x2", "Thick Marrow", 2, 4, "Skeletons have 3% more health.", { minionHp: .03 }], ["su_x3", "Ossuary", 3, 4, "+2% maximum health.", { hpPct: .02 }], ["su_x4", "Bonecraft", 4, 4, "Skeletons attack 2% faster.", { minionHaste: .02 }], ["su_x5", "Deathless", 5, 4, "Take 1.5% less damage.", { dr: .015 }]],
+  decay: [["de_x1", "Blight", 1, 4, "Decay deals 4% more damage.", { decayPow: .04 }], ["de_x2", "Grim Focus", 2, 4, "+2% critical strike chance.", { crit: .02 }], ["de_x3", "Wasting", 3, 4, "Critical hits deal 10% more damage.", { critDmg: .1 }], ["de_x4", "Quick Reaping", 4, 4, "Attack 2% faster.", { haste: .02 }], ["de_x5", "Festering", 5, 4, "Decay lasts 5% longer.", { decayDur: .05 }]],
   windrunner: [["r_x1", "Footwork", 1, 4, "Move 1.5% faster.", { speed: .015 }], ["r_x2", "Feather Quiver", 2, 4, "Fire 2% faster.", { haste: .02 }], ["r_x3", "Dodge", 3, 4, "1.5% chance to dodge an attack completely.", { block: .015 }], ["r_x4", "Sharp Arrows", 4, 4, "+2% damage.", { dmg: .02 }], ["r_x5", "Windwalker", 5, 4, "Spec abilities recharge 4% faster.", { scd: .04 }]],
 };
 for (const cls in TALENTS) for (const tr of TALENTS[cls]) for (const x of XTRA[tr.id]) tr.nodes.push(T(...x));
@@ -2661,7 +2693,7 @@ const vendor = { x: 0, y: 0, t: 0, look: { skin: "#c89c78", tunic: "#6a4a2a", tr
 let VSTOCK = null;
 function vendorStock() {
   if (!VSTOCK) { const F = (slot, cls, type, name, st, price) => ({ it: makeItem(slot, 0, 1, cls, { type, name, fixed: st, sell: Math.max(1, Math.floor(price / 4)) }), price });
-    VSTOCK = [F("offhand", "Warrior", "shield", "Basic Shield", { hp: 14, dr: .01 }, 25), F("weapon", "Warrior", "sword", "Basic Sword", { attack: 3 }, 20), F("weapon", "Ranger", "bow", "Basic Bow", { attack: 3 }, 20), F("weapon", "Mage", "staff", "Basic Staff", { attack: 3 }, 20), F("weapon", "Priest", "staff", "Basic Scepter", { attack: 3 }, 20)]; }
+    VSTOCK = [F("offhand", "Warrior", "shield", "Basic Shield", { hp: 14, dr: .01 }, 25), F("weapon", "Warrior", "sword", "Basic Sword", { attack: 3 }, 20), F("weapon", "Ranger", "bow", "Basic Bow", { attack: 3 }, 20), F("weapon", "Mage", "staff", "Basic Staff", { attack: 3 }, 20), F("weapon", "Priest", "staff", "Basic Scepter", { attack: 3 }, 20), F("weapon", "Necromancer", "scythe", "Basic Scythe", { attack: 3 }, 20)]; }
   return VSTOCK;
 }
 function openVendor() { if (!player) return; closeTalents(); closeInv(); closeShrine(); renderVendor(); $("vendor").hidden = false; }
@@ -2738,13 +2770,14 @@ function hurtBot(b, amt) {
   if (b.dead) return; amt *= b.role === "tank" ? .7 : 1; b.hp -= amt; b.flash = .15; floatText(b.x, b.y - 70, Math.round(amt), "#ff9a8a");
   if (b.hp <= 0) { b.hp = 0; b.dead = .001; log(`${b.name} has fallen.`, "bad"); }
 }
-const hurtVic = (v, amt) => { if (v.isRemote) mpSendHit(v, amt); else if (v.isBot) hurtBot(v, amt); else hurtPlayer(v, amt); };
+const hurtVic = (v, amt) => { if (v.isRemote) mpSendHit(v, amt); else if (v.isMinion) hurtMinion(v, amt); else if (v.isBot) hurtBot(v, amt); else hurtPlayer(v, amt); };
 function pickVictim(e) {
   const c = []; if (player && !player.dead && !isSafe(player.x, player.y)) c.push(player); if (instance) for (const b of instance.bots) if (!b.dead) c.push(b);
   for (const r of remoteVictims()) c.push(r);
+  for (const m of minions) if (m.area === area && !isSafe(m.x, m.y)) c.push(m);
   if (!c.length) return null;
   if (e.tauntBy && e.tauntT > 0 && c.includes(e.tauntBy)) return e.tauntBy;
-  let best = null, bd = 1e9; for (const v of c) { let d = dist(e.x, e.y, v.x, v.y); if (v.role === "tank") d *= .6; if (v === e.vic) d *= .75; if (d < bd) { bd = d; best = v; } }
+  let best = null, bd = 1e9; for (const v of c) { let d = dist(e.x, e.y, v.x, v.y); if (v.role === "tank") d *= .6; if (v.isMinion) d *= v.big ? .5 : .85; if (v === e.vic) d *= .75; if (d < bd) { bd = d; best = v; } }
   e.vic = best; return best;
 }
 function botUpdate(b, dt) {
@@ -3513,7 +3546,7 @@ function hurtEnemy(e, dmg, crit) {
   if (e.hp <= 0) killEnemy(e);
 }
 function killEnemy(e, by) {
-  e.dead = .001; e.hp = 0;
+  e.dead = .001; e.hp = 0; if (e.burn && e.burn.dk) spreadDecay(e);
   if (e.raid && e.boss) for (const o of enemies) if (o.addOf === e && !o.dead) { o.dead = .001; o.hp = 0; burst(o.x, o.y, 26, 18, [180, 220, 255], 90, .6, 2.4); }
   if (MP.isHost && MP.room && shareArea()) MP.room.emit("kill", { dm: myDomain(), id: e.id }).catch(() => {});
   if (by !== "remote" || (e.boss && inDg()) || (player && dist(player.x, player.y, e.x, e.y) < 1400)) killRewards(e);
@@ -3631,9 +3664,70 @@ function basicAttack(p, aim) {
     if (mod("multibolt")) for (const da of [-.22, .22]) { const a1 = Math.atan2(dir.y, dir.x) + da; fire(p, { x: Math.cos(a1), y: Math.sin(a1) }, "bolt", 520, 470, dm * .6, c); } }
   else if (p.cls === "Priest") { const kind = priestKind(p), [dm, c] = roll(p.attack); fire(p, dir, kind, 540, 480, dm, c);
     if (mod("multibolt")) for (const da of [-.22, .22]) { const a1 = Math.atan2(dir.y, dir.x) + da; fire(p, { x: Math.cos(a1), y: Math.sin(a1) }, kind, 540, 480, dm * .6, c); } }
+  else if (p.cls === "Necromancer") { const [dm, c] = roll(p.attack); fire(p, dir, "reap", 620, 270, dm, c); const pr = projectiles[projectiles.length - 1]; pr.pierce = 2 + mod("pierce");
+    const sp = mainSpec(p); if (sp && sp.id === "decay") pr.decay = { total: dm * .7, t: 4 };
+    effects.push({ type: "slash", x: p.x, y: p.y, a: Math.atan2(dir.y / 2, dir.x), t: 0, max: .2 }); }
   else { const [dm, c] = roll(p.attack); fire(p, dir, "arrow", 720, 560 * (1 + mod("range")), dm, c); }
 }
-const BOLTC = { bolt: [255, 130, 40], holy: [255, 226, 130], shadow: [170, 90, 255] };
+// ---------------------------------------------------------------- Necromancer: decay damage-over-time and skeleton minions
+function applyDecay(e, total, secs) {
+  if (e.dead || e.puppet) return; secs *= 1 + mod("decayDur"); const dps = total * (1 + mod("decayPow")) / secs;
+  if (e.burn && e.burn.dk && e.burn.dps > dps) { e.burn.t = Math.max(e.burn.t, secs); return; }
+  e.burn = { t: secs, dps, tick: 0, dk: 1 };
+}
+function spreadDecay(e) {
+  let n = Math.round(mod("spread")); if (n <= 0 || !e.burn) return;
+  const near = enemies.filter(o => o !== e && !o.dead && dist(e.x, e.y, o.x, o.y) < 280).sort((a, b) => dist(e.x, e.y, a.x, a.y) - dist(e.x, e.y, b.x, b.y));
+  for (const o of near) { if (n <= 0) break; if (o.burn && o.burn.dk) continue; o.burn = { t: Math.max(3, e.burn.t), dps: e.burn.dps, tick: 0, dk: 1 }; burst(o.x, o.y, 30, 10, [140, 230, 90], 80, .5, 2.5); n--; }
+}
+const minions = [];
+const SKEL_LOOK = { skin: "#d8d0b8", skull: 1, tunic: "#4a4338", trim: "#8a8068", pants: "#3a352c", boots: "#2a2620", helm: "none", hair: null, beard: null, mark: 0, eyes: "#7fffa0", weapon: "sword", wcol: "#aab0b4" };
+const COLO_LOOK = { skin: "#cfc7ae", skull: 1, tunic: "#3a352c", trim: "#7fe08a", pants: "#2a2620", boots: "#1a1814", helm: "plate", armor: "#6a6a60", hair: null, beard: null, mark: 0, eyes: "#7fffa0", weapon: "axe", wcol: "#8a9096", cape: "#2a1d3c" };
+function summonMinion(p, x, y, o) {
+  const big = !!o.big, temp = !!o.temp;
+  if (!big && !temp) { const cap = 2 + Math.round(mod("minionCap")), mine = minions.filter(m => !m.big && !m.temp); while (mine.length >= cap) { const old = mine.shift(); old.life = 0; old.quiet = true; } }
+  const hp = p.maxHp * (big ? 2.4 : .45) * (1 + mod("minionHp")), dur = (o.dur || 45) * (1 + mod("minionDur"));
+  const m = { isMinion: true, big, temp, name: big ? "Bone Colossus" : "Skeleton", look: big ? COLO_LOOK : SKEL_LOOK, scale: big ? 1.7 : 1.02, x, y, hp, maxHp: hp, atkMul: big ? 2.6 : .9, speed: big ? 175 : 205, radius: big ? 30 : 16, role: "minion",
+    fx: 1, fy: 1, walk: 0, moving: false, atkT: -1, atkTimer: rr(0, .5), flash: 0, t: rr(0, 9), life: dur, area };
+  resolve(m); minions.push(m); burst(m.x, m.y, 10, 30, [140, 255, 170], 100, .7, 3); burst(m.x, m.y, 4, 14, [90, 80, 60], 60, .5, 3);
+  if (!o.quiet) log("A skeleton rises to serve you.", "quest"); return m;
+}
+function hurtMinion(m, amt) {
+  if (m.dead) return; m.hp -= amt * (m.big ? .7 : 1); m.flash = .12; floatText(m.x, m.y - 60 * m.scale, Math.round(amt), "#ff9a8a"); if (m.hp <= 0) { m.life = 0; m.slain = true; }
+}
+function updateMinions(dt) {
+  const p = player; if (!minions.length && !(p && p.frenzy > 0)) return;
+  if (p && p.frenzy > 0) p.frenzy -= dt;
+  const fr = p && p.frenzy > 0;
+  for (let i = minions.length - 1; i >= 0; i--) {
+    const m = minions[i]; m.t += dt; m.flash -= dt; m.life -= dt; m.atkTimer -= dt; if (m.atkT >= 0) { m.atkT += dt / .3; if (m.atkT >= 1) m.atkT = -1; }
+    if (!p || p.dead || m.area !== area || m.life <= 0) {
+      if (m.slain && mod("minionBlast")) { const dm = p.attack * m.atkMul * mod("minionBlast") * (1 + mod("minionDmg")) * 3; for (const e of enemies) if (!e.dead && dist(m.x, m.y, e.x, e.y) < 150 + e.radius) hurtEnemy(e, dm, false); effects.push({ type: "nova", x: m.x, y: m.y, t: 0, max: .4 }); }
+      if (!m.quiet && m.area === area) { burst(m.x, m.y, 14, 24, [140, 255, 170], 100, .7, 3); burst(m.x, m.y, 6, 16, [210, 205, 180], 90, .6, 3); }
+      minions.splice(i, 1); continue; }
+    m.moving = false;
+    const go = (tx, ty, spd) => { const dd = dist(m.x, m.y, tx, ty); if (dd < 3) return; const st = step(tx - m.x, ty - m.y, Math.min(dd, spd * dt)); m.x += st.x; m.y += st.y; m.fx = st.x >= 0 ? 1 : -1; m.fy = st.y; m.moving = true; m.walk += dt * 11; resolve(m); };
+    let tg = null;
+    if (fr && target && !target.dead && target.state !== "return" && dist(p.x, p.y, target.x, target.y) < 1000) tg = target;
+    else { let bs = 1e9; for (const e of enemies) { if (e.dead || e.state === "return" || e.puppet && false) continue; const dm = dist(m.x, m.y, e.x, e.y), dp = dist(p.x, p.y, e.x, e.y); if (dp > (fr ? 900 : 560) && dm > 300) continue;
+        if (inDg() && !lineClear(m.x, m.y, e.x, e.y)) continue; const sc = dm - (e === target ? 220 : 0) - (e.state === "chase" ? 50 : 0); if (sc < bs) { bs = sc; tg = e; } } }
+    if (tg) {
+      const d = dist(m.x, m.y, tg.x, tg.y), reach = tg.radius + m.radius + 18;
+      if (d > reach) go(tg.x, tg.y, m.speed * (fr ? 1.3 : 1)); else { m.fx = tg.x >= m.x ? 1 : -1; m.fy = tg.y - m.y;
+        if (m.atkTimer <= 0) { m.atkTimer = 1 / ((1 + mod("minionHaste")) * (fr ? 1.5 : 1)); m.atkT = 0; const dm = p.attack * m.atkMul * (1 + mod("minionDmg") + mod("dmg")) * rr(.85, 1.15);
+          hurtEnemy(tg, dm, false); if (mod("minionLeech")) heal(p, dm * mod("minionLeech")); burst(tg.x, tg.y, 30, 6, [220, 215, 190], 90, .35, 2.5); } }
+    } else {
+      const k = minions.indexOf(m), a = k * 1.9 + .7, ox = Math.cos(a) * 95, oy = Math.sin(a) * 48, dd = dist(m.x, m.y, p.x, p.y);
+      if (dd > 1100) { m.x = p.x + ox; m.y = p.y + oy; resolve(m); } else if (dd > 150) go(p.x + ox, p.y + oy, m.speed * (dd > 420 ? 1.4 : 1));
+    }
+  }
+}
+function drawMinion(m) {
+  ctx.save(); ctx.strokeStyle = "rgba(120,255,160,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(m.x, m.y, 20 * m.scale, 10 * m.scale, 0, 0, 7); ctx.stroke(); ctx.restore();
+  drawBody(ctx, m.x, m.y, m.look, { fx: m.fx, fy: m.fy, walk: m.walk, moving: m.moving, atk: m.atkT, flash: m.flash, dead: 0, scale: m.scale, t: m.t });
+  const w = 34 * (m.big ? 1.5 : 1), y = m.y - 74 * m.scale; ctx.fillStyle = "rgba(10,6,3,.7)"; ctx.fillRect(m.x - w / 2 - 1, y - 1, w + 2, 5); ctx.fillStyle = "#6fe08a"; ctx.fillRect(m.x - w / 2, y, w * Math.max(0, m.hp / m.maxHp), 3);
+}
+const BOLTC = { bolt: [255, 130, 40], holy: [255, 226, 130], shadow: [170, 90, 255], rot: [120, 230, 110] };
 function priestKind(p) { const sp = mainSpec(p); return sp && sp.id === "shadoweave" ? "shadow" : "holy"; }
 function healAllies(p, amt) { if (instance) for (const b of instance.bots) if (!b.dead && dist(p.x, p.y, b.x, b.y) < 420) b.hp = Math.min(b.maxHp, b.hp + amt); }
 // ---------------------------------------------------------------- action bar: six slots, keys 1-6
@@ -3663,6 +3757,14 @@ const BARS = {
     { id: "judgement", name: "Judgement", lvl: 7, cd: 20, desc: "Call a pillar of judgement at the cursor. After 1 sec it deals 280% damage in an area and heals you for 10% of your maximum health." },
     { id: "potion", name: "Health Potion", lvl: 1, cd: 1, desc: "Restore 40% of your maximum health." },
   ],
+  Necromancer: [
+    { id: "reap", name: "Reap", lvl: 1, cd: 0, desc: "Sweep your scythe: a crescent of death-energy cuts through enemies in front of you. In the Decay spec it also leaves them rotting. Hold the key or mouse button to keep attacking." },
+    { id: "raise", name: "Raise Skeleton", lvl: 1, cd: 8, sig: true, desc: "Raise a skeleton warrior at the cursor. You can command 2 at a time; each lasts 45 sec." },
+    { id: "bonespike", name: "Bone Spike", lvl: 3, cd: 10, desc: "Launch a spear of bone that pierces everything in its path for 220% damage." },
+    { id: "bonearmor", name: "Bone Armor", lvl: 5, cd: 16, desc: "Plates of bone wrap around you: absorb damage equal to 30% of your maximum health for 8 sec." },
+    { id: "army", name: "Army of the Dead", lvl: 7, cd: 45, desc: "Raise four skeletons around you for 20 sec. They do not count against your skeleton limit." },
+    { id: "potion", name: "Health Potion", lvl: 1, cd: 1, desc: "Restore 40% of your maximum health." },
+  ],
   Ranger: [
     { id: "shot", name: "Quick Shot", lvl: 1, cd: 0, desc: "Loose an arrow at the cursor. Hold the key or mouse button to keep firing." },
     { id: "volley", name: "Volley", lvl: 1, cd: 8, sig: true, desc: "Fire a fan of five arrows at once, each for 90% damage." },
@@ -3680,7 +3782,7 @@ function allAbil(p) {
 }
 const abLocked = (p, A) => p.level < A.lvl || !!A.placeholder || !!(A.node && !p.talents[A.node]);
 function zoneTick(g, dt) {
-  if (g.kind === "zone") { g.acc += dt; if (g.acc >= .5) { g.acc -= .5; for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < g.r + e.radius) { hurtEnemy(e, g.dmg, false); if (g.drain && player && !player.dead) heal(player, g.dmg * g.drain); if (!e.dead) e.burn = { t: 2, dps: g.dmg * .3, tick: 0 }; } } }
+  if (g.kind === "zone") { g.acc += dt; if (g.acc >= .5) { g.acc -= .5; for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < g.r + e.radius) { hurtEnemy(e, g.dmg, false); if (g.drain && player && !player.dead) heal(player, g.dmg * g.drain); if (!e.dead) { if (g.decay) applyDecay(e, g.dmg * 3, 3); else e.burn = { t: 2, dps: g.dmg * .3, tick: 0 }; } } } }
   else if (g.kind === "trap" && g.t > .6 && !g.hit) {
     for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < 70 + e.radius) { g.hit = true; break; }
     if (g.hit) { for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < 150 + e.radius) { hurtEnemy(e, g.dmg, false); if (!e.dead) stun(e, 1.5); }
@@ -3713,6 +3815,15 @@ const ABIL = {
   ward(p) { const T = healTargetPeer(); if (T === false) return false; if (T) { sendHeal(T, "w", .45 * (1 + mod("healPow")), 10); log("Power Word: Ward shields " + T.name + "."); return; } p.buffs.barrier = 10; p.absorb = p.maxHp * .45 * (1 + mod("healPow")); log("Power Word: Ward absorbs the next " + Math.round(p.absorb) + " damage.", "quest"); burst(p.x, p.y, 30, 30, [255, 235, 170], 100, .8, 3); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.2 }); },
   swpain(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "shadow", 560, 560, dm * 1.5, c); const pr = projectiles[projectiles.length - 1]; pr.dot = { t: 8, dps: dm * 2.5 / 8, tick: 0 }; burst(p.x + dir.x * 20, p.y + dir.y * 10, 40, 12, [170, 90, 255], 120, .4, 3); },
   voidnova(p) { groundFx.push({ kind: "zone", x: p.x, y: p.y, t: 0, max: 6, r: 170, dmg: p.attack * .6, acc: 0, col: [150, 70, 255], drain: .3 }); log("Void Eruption opens around you.", "quest"); },
+  raise(p, aim) { let gx = mouse.wx, gy = mouse.wy; const dd = dist(p.x, p.y, gx, gy); if (dd > 380) { const k = 380 / dd; gx = p.x + (gx - p.x) * k; gy = p.y + (gy - p.y) * k; } if (inDg() && !lineClear(p.x, p.y, gx, gy)) { gx = p.x + 40; gy = p.y + 20; }
+    summonMinion(p, gx, gy, {}); },
+  bonespike(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "bone", 760, 600, dm * 2.2, c); projectiles[projectiles.length - 1].pierce = 4 + mod("pierce"); burst(p.x + dir.x * 20, p.y + dir.y * 10, 30, 12, [235, 230, 205], 100, .4, 3); },
+  bonearmor(p) { p.buffs.barrier = 8; p.absorb = p.maxHp * .3 * (1 + mod("healPow")); log("Bone Armor absorbs the next " + Math.round(p.absorb) + " damage.", "quest"); burst(p.x, p.y, 30, 30, [235, 230, 205], 100, .8, 3); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.2 }); },
+  army(p) { for (let k = 0; k < 4; k++) { const a = k * 1.571 + .6; summonMinion(p, p.x + Math.cos(a) * 90, p.y + Math.sin(a) * 45, { temp: true, dur: 20, quiet: true }); } log("The dead rise at your command!", "quest"); effects.push({ type: "nova", x: p.x, y: p.y, t: 0, max: .5 }); },
+  colossus(p) { for (const m of minions) if (m.big) m.life = 0; summonMinion(p, p.x + 70, p.y + 35, { big: true, dur: 20, quiet: true }); log("A Bone Colossus tears itself from the earth.", "quest"); shake = 6; },
+  command(p) { p.frenzy = 8; log("Dark Command! Your skeletons fight in a frenzy.", "quest"); for (const m of minions) burst(m.x, m.y, 30, 16, [140, 255, 170], 90, .6, 3); burst(p.x, p.y, 30, 24, [140, 255, 170], 100, .7, 3); },
+  corrupt(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "rot", 520, 560, dm * 1.2, c); projectiles[projectiles.length - 1].decay = { total: dm * 3.5, t: 10 }; burst(p.x + dir.x * 20, p.y + dir.y * 10, 40, 12, [120, 230, 110], 120, .4, 3); },
+  plague(p) { groundFx.push({ kind: "zone", x: p.x, y: p.y, t: 0, max: 8, r: 190, dmg: p.attack * .4, acc: 0, col: [120, 220, 90], drain: .15, decay: true }); log("A Plague Cloud rolls out around you.", "quest"); },
   volley(p, aim) { const dir = aimDir(aim), a0 = Math.atan2(dir.y, dir.x), n = 5 + mod("arrows"); for (let k = 0; k < n; k++) { const a = a0 - (n - 1) * .1 + k * .2; const [dm, c] = roll(p.attack); fire(p, { x: Math.cos(a), y: Math.sin(a) }, "arrow", 720, 560, dm * .9, c); } },
   charge(p, aim) { const d = aimDir(aim); p.dash = { dx: d.x, dy: d.y, left: 430, hit: true }; },
   slam(p, aim) { const dir = aimDir(aim);
@@ -3814,7 +3925,7 @@ function enemyUpdate(e, dt) {
   if (e.puppet) { mpPuppetUpdate(e, dt); return; } if (mpFrozen()) return;
   e.t += dt;
   if (e.dead) { e.dead += dt * .8; return; }
-  if (e.burn) { e.burn.t -= dt; e.burn.tick -= dt; if (e.burn.tick <= 0) { e.burn.tick = .5; const bd = e.burn.dps * .5; e.hp -= bd; floatText(e.x, e.y - 50, Math.round(bd), "#ff9a3c"); burst(e.x, e.y, 30, 3, [255, 140, 40], 40, .4, 2); if (e.hp <= 0) { killEnemy(e); return; } } if (e.burn.t <= 0) e.burn = null; }
+  if (e.burn) { e.burn.t -= dt; e.burn.tick -= dt; if (e.burn.tick <= 0) { e.burn.tick = .5; const bd = e.burn.dps * .5; e.hp -= bd; floatText(e.x, e.y - 50, Math.round(bd), e.burn.dk ? "#9be05a" : "#ff9a3c"); burst(e.x, e.y, 30, 3, e.burn.dk ? [130, 220, 80] : [255, 140, 40], 40, .4, 2); if (e.burn.dk && player && mod("decayLeech")) heal(player, bd * mod("decayLeech")); if (e.hp <= 0) { killEnemy(e); return; } } if (e.burn.t <= 0) e.burn = null; }
   e.flash -= dt; e.atkTimer -= dt; if (e.atkT >= 0) { e.atkT += dt / .3; if (e.atkT >= 1) e.atkT = -1; }
   const p = pickVictim(e), ok = !!p, d = ok ? dist(e.x, e.y, p.x, p.y) : 1e9;
   e.moving = false;
@@ -3955,16 +4066,17 @@ function update(dt) {
   if (player) { if (!fade) playerUpdate(player, dt); if (player.dead) player.dead += dt; }
   for (const e of enemies) enemyUpdate(e, dt);
   hsTick(dt); poisonTick(dt); coldTick(dt); mpTick(dt);
+  updateMinions(dt);
   if (instance) { for (const b of instance.bots) botUpdate(b, dt); if (instance.stats && !instance.stats.done && inDg()) instance.stats.t += dt; }
   enemies = enemies.filter(e => !e.dead || e.dead < 1.6);
   for (const pr of projectiles) {
     pr.t += dt; const sx = pr.vx * dt, sy = pr.vy * dt; pr.x += sx; pr.y += sy; pr.left -= Math.hypot(sx, sy * 2);
-    if (BOLTC[pr.kind] && rnd() < .7) particles.push({ x: pr.x, y: pr.y, z: pr.z, vx: rr(-10, 10), vy: rr(-5, 5), vz: rr(-10, 20), life: .35, max: .35, col: pr.kind === "bolt" ? [255, rr(90, 160), 30] : pr.kind === "holy" ? [255, 230, rr(120, 190)] : [rr(140, 190), 80, 255], size: rr(2, 4), add: true });
+    if ((BOLTC[pr.kind] || pr.kind === "reap" || pr.kind === "bone") && rnd() < .7) particles.push({ x: pr.x, y: pr.y, z: pr.z, vx: rr(-10, 10), vy: rr(-5, 5), vz: rr(-10, 20), life: .35, max: .35, col: pr.kind === "bolt" ? [255, rr(90, 160), 30] : pr.kind === "holy" ? [255, 230, rr(120, 190)] : pr.kind === "rot" || pr.kind === "reap" ? [rr(90, 150), 235, rr(110, 160)] : pr.kind === "bone" ? [235, 230, 205] : [rr(140, 190), 80, 255], size: rr(2, 4), add: true });
     if (pr.vis) continue;
     for (const e of enemies) { if (e.dead || (pr.hit && pr.hit.includes(e))) continue;
       if (dist(pr.x, pr.y, e.x, e.y) < e.radius + 14) {
         hurtEnemy(e, pr.dmg, pr.crit); if (pr.slow && !e.dead) { e.slow = 4; floatText(e.x, e.y - 70, "Slowed", "#9fd8ff"); } if (pr.ignite && !e.dead) e.burn = { t: 4, dps: pr.dmg * .2, tick: 0 };
-        if (pr.dot && !e.dead) e.burn = { t: pr.dot.t, dps: pr.dot.dps, tick: 0 }; if (BOLTC[pr.kind]) { burst(pr.x, pr.y, pr.z, 14, BOLTC[pr.kind], 140, .45, 3);
+        if (pr.dot && !e.dead) e.burn = { t: pr.dot.t, dps: pr.dot.dps, tick: 0 }; if (pr.decay && !e.dead) applyDecay(e, pr.decay.total, pr.decay.t); if (pr.kind === "reap" || pr.kind === "bone") burst(pr.x, pr.y, pr.z, 8, pr.kind === "bone" ? [235, 230, 205] : [120, 235, 140], 110, .35, 2.5); if (BOLTC[pr.kind]) { burst(pr.x, pr.y, pr.z, 14, BOLTC[pr.kind], 140, .45, 3);
           if (mod("burn") && !e.dead) e.burn = { t: 3, dps: pr.dmg * mod("burn") / 3, tick: 0 };
           if (mod("splash")) for (const o of enemies) if (o !== e && !o.dead && dist(pr.x, pr.y, o.x, o.y) < 100) hurtEnemy(o, pr.dmg * mod("splash"), false); }
         if (pr.pierce > 0) { pr.pierce--; pr.hit.push(e); continue; }
@@ -4053,6 +4165,7 @@ function draw() {
   for (const d of decals) if (d.type === "label") list.push({ y: 1e9, k: 10, o: d });
   if (area === "world") { list.push({ y: maren.y, k: 4, o: maren }); list.push({ y: vendor.y, k: 7, o: vendor }); for (const id in NPCS) { if (NPCS[id].actOnly && quest.i < QUESTS.length) continue; list.push({ y: NPCS[id].y, k: 8, o: NPCS[id], id }); } }
   if (instance) for (const b of instance.bots) list.push({ y: b.y, k: 6, o: b });
+  for (const m of minions) if (vis(m)) list.push({ y: m.y, k: 12, o: m });
   if (player) list.push({ y: player.y, k: 5, o: player });
   for (const r of MP.peers.values()) if (r.look && peerHere(r)) list.push({ y: r.y, k: 11, o: r });
   list.sort((a, b) => a.y - b.y);
@@ -4071,6 +4184,7 @@ function draw() {
       for (const [dx, c] of [[28, "#c0392b"], [38, "#3b6aa8"], [48, "#d8b04a"], [58, "#6a9a48"]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(o.x + dx, o.y - 30, 4, 0, 7); ctx.fill(); }
       drawBody(ctx, o.x, o.y, o.look, { fx: 1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1.02, t: gameT }); nameplate(o.x, o.y - 80, "Quartermaster Brannoch", "#ffd36b", null); }
     else if (it.k === 11) drawRemote(it.o);
+    else if (it.k === 12) drawMinion(o);
     else if (it.k === 6) { if (!o.dead || o.dead < 1e9) drawBody(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: o.atkT, flash: o.flash, dead: o.dead ? .49 : 0, scale: 1.05, t: o.t }); if (!o.dead) { nameplate(o.x, o.y - 82, o.name, "#8fd0ff", o.hp / o.maxHp); ctx.fillStyle = ROLES[o.role][1]; ctx.beginPath(); ctx.arc(o.x - 34, o.y - 86, 4, 0, 7); ctx.fill(); } }
     else if (it.k === 5) { if (!o.dead || o.dead < 1.2) drawBody(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: o.atkT, flash: o.flash, dead: o.dead ? Math.min(.49, o.dead) : 0, scale: 1.05, t: o.t }); if (!o.dead) nameplate(o.x, o.y - 82, o.name, "#bfe3a5", null); }
     if (lf) ctx.restore();
@@ -4241,7 +4355,9 @@ function drawLoot(l) {
 function drawProjectile(p) {
   ctx.fillStyle = "rgba(10,6,3,.25)"; ctx.beginPath(); ctx.ellipse(p.x, p.y, 7, 3, 0, 0, 7); ctx.fill();
   const y = p.y - p.z, a = Math.atan2(p.vy, p.vx);
-  if (BOLTC[p.kind]) { const bc = BOLTC[p.kind]; ctx.save(); ctx.globalCompositeOperation = "lighter"; const g = ctx.createRadialGradient(p.x, y, 0, p.x, y, 20); g.addColorStop(0, p.kind === "shadow" ? "rgba(235,215,255,1)" : "rgba(255,240,180,1)"); g.addColorStop(.3, `rgba(${bc[0]},${bc[1]},${bc[2]},.8)`); g.addColorStop(1, `rgba(${bc[0]},${bc[1]},${bc[2]},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, y, 20, 0, 7); ctx.fill(); ctx.restore(); }
+  if (p.kind === "reap") { ctx.save(); ctx.translate(p.x, y); ctx.rotate(a); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round"; ctx.strokeStyle = "rgba(90,230,130,.55)"; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(-8, 0, 19, -1.1, 1.1); ctx.stroke(); ctx.strokeStyle = "rgba(220,255,225,.95)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-8, 0, 19, -1.0, 1.0); ctx.stroke(); ctx.restore(); }
+  else if (p.kind === "bone") { ctx.save(); ctx.translate(p.x, y); ctx.rotate(a); ctx.strokeStyle = "#d8d2bc"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(10, 0); ctx.stroke(); ctx.fillStyle = "#f2eedc"; ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(8, -5); ctx.lineTo(8, 5); ctx.fill(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = "rgba(140,255,170,.4)"; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(18, 0); ctx.stroke(); ctx.restore(); }
+  else if (BOLTC[p.kind]) { const bc = BOLTC[p.kind]; ctx.save(); ctx.globalCompositeOperation = "lighter"; const g = ctx.createRadialGradient(p.x, y, 0, p.x, y, 20); g.addColorStop(0, p.kind === "shadow" ? "rgba(235,215,255,1)" : "rgba(255,240,180,1)"); g.addColorStop(.3, `rgba(${bc[0]},${bc[1]},${bc[2]},.8)`); g.addColorStop(1, `rgba(${bc[0]},${bc[1]},${bc[2]},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, y, 20, 0, 7); ctx.fill(); ctx.restore(); }
   else { ctx.save(); ctx.translate(p.x, y); ctx.rotate(a); ctx.strokeStyle = "#7a5a34"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(6, 0); ctx.stroke(); ctx.fillStyle = "#d6dbe0"; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(4, -3); ctx.lineTo(4, 3); ctx.fill(); ctx.fillStyle = "#e8e2d0"; ctx.fillRect(-17, -2.5, 5, 1.6); ctx.fillRect(-17, 1, 5, 1.6); ctx.restore(); }
 }
 function drawEffect(f) {
@@ -4370,6 +4486,7 @@ function drawItemIcon(g, it) {
     if (v.type === "sword") { g.fillStyle = "#4a3320"; g.fillRect(-26, -2.5, 16, 5); g.beginPath(); g.moveTo(-8, -3.5); g.lineTo(26, -3.5); g.lineTo(36, 0); g.lineTo(26, 3.5); g.lineTo(-8, 3.5); g.closePath(); fillStroke(v.col); g.fillStyle = rc; g.fillRect(-10, -11, 5, 22); g.strokeRect(-10, -11, 5, 22); }
     else if (v.type === "axe") { g.beginPath(); g.moveTo(-28, 0); g.lineTo(28, 0); g.lineWidth = 5; g.strokeStyle = "#4a3320"; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; g.beginPath(); g.moveTo(10, -2); g.quadraticCurveTo(14, -24, 32, -20); g.quadraticCurveTo(26, 0, 32, 20); g.quadraticCurveTo(14, 24, 10, 2); g.closePath(); fillStroke(v.col); }
     else if (v.type === "staff") { g.beginPath(); g.moveTo(-32, 0); g.lineTo(22, 0); g.lineWidth = 5; g.strokeStyle = v.col; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; const og = g.createRadialGradient(28, 0, 1, 28, 0, 12); og.addColorStop(0, "#fff"); og.addColorStop(.45, rc); og.addColorStop(1, sh(rc, -.5)); g.beginPath(); g.arc(28, 0, 9, 0, 7); fillStroke(og); }
+    else if (v.type === "scythe") { g.beginPath(); g.moveTo(-32, 0); g.lineTo(22, 0); g.lineWidth = 5; g.strokeStyle = v.col; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; g.beginPath(); g.moveTo(20, -2); g.quadraticCurveTo(40, -4, 36, -28); g.quadraticCurveTo(24, -18, 8, -14); g.quadraticCurveTo(20, -9, 18, -1); g.closePath(); fillStroke(RMETAL[it.rar]); g.fillStyle = rc; g.beginPath(); g.arc(18, 2, 3, 0, 7); g.fill(); }
     else { g.beginPath(); g.arc(-12, 0, 30, -1.15, 1.15); g.lineWidth = 5; g.strokeStyle = v.col; g.stroke(); g.lineWidth = 1.4; g.strokeStyle = "rgba(235,230,215,.9)"; g.beginPath(); g.moveTo(-12 + Math.cos(-1.15) * 30, Math.sin(-1.15) * 30); g.lineTo(-18, 0); g.lineTo(-12 + Math.cos(1.15) * 30, Math.sin(1.15) * 30); g.stroke(); g.beginPath(); g.arc(-4, 0, 0, 0, 0); g.strokeStyle = rc; g.lineWidth = 3; g.beginPath(); g.moveTo(-14, -3); g.lineTo(-14, 3); g.stroke(); }
   } else if (it.slot === "head") {
     if (v.type === "plate" || v.type === "horned") { if (v.type === "horned") { g.fillStyle = "#e8e0cc"; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(k * 16, -10); g.quadraticCurveTo(k * 34, -14, k * 30, -34); g.quadraticCurveTo(k * 24, -18, k * 10, -16); g.closePath(); fillStroke("#e8e0cc"); } } g.beginPath(); g.arc(0, -2, 22, Math.PI, 0); g.lineTo(22, 20); g.lineTo(-22, 20); g.closePath(); fillStroke(v.col2); g.fillStyle = "#151010"; g.fillRect(-2, 0, 20, 5); g.fillStyle = rc; g.fillRect(-22, 14, 44, 5); }
@@ -4459,7 +4576,7 @@ function wireInv() {
 }
 function toggleHelp() { $("help").hidden = !$("help").hidden; }
 function paintAbility(cv, id, cls) {
-  const base = { slash: "atk", bolt: "atk", smite: "atk", shot: "atk", whirl: "abi", mend: "abi", holylight: "abi", volley: "abi", potion: "pot" }[id];
+  const base = { slash: "atk", bolt: "atk", smite: "atk", shot: "atk", reap: "atk", whirl: "abi", mend: "abi", holylight: "abi", volley: "abi", raise: "abi", potion: "pot" }[id];
   if (base) { paintIcon(cv, base, cls); return; }
   const g = cv.getContext("2d"); g.clearRect(0, 0, 80, 80); g.save(); g.translate(40, 40);
   const bg = g.createRadialGradient(0, 0, 4, 0, 0, 44); bg.addColorStop(0, "#3a2c22"); bg.addColorStop(1, "#140f0c"); g.fillStyle = bg; g.fillRect(-40, -40, 80, 80);
@@ -4484,6 +4601,13 @@ function paintAbility(cv, id, cls) {
   else if (id === "radiance") { g.strokeStyle = "#ffe27a"; g.lineWidth = 4; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; g.beginPath(); g.moveTo(Math.cos(a) * 12, Math.sin(a) * 12); g.lineTo(Math.cos(a) * 28, Math.sin(a) * 28); g.stroke(); } g.fillStyle = "#fff6c8"; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); }
   else if (id === "pshield") { g.fillStyle = "#e8d9a0"; g.strokeStyle = "#a8863a"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -26); g.lineTo(22, -16); g.lineTo(18, 10); g.quadraticCurveTo(0, 28, -18, 10); g.lineTo(-22, -16); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#fff"; g.fillRect(-3, -14, 6, 24); g.fillRect(-10, -6, 20, 6); }
   else if (id === "judgement") { const r = g.createLinearGradient(0, -34, 0, 20); r.addColorStop(0, "rgba(255,250,200,0)"); r.addColorStop(.5, "rgba(255,240,150,.9)"); r.addColorStop(1, "#fffbe0"); g.fillStyle = r; g.fillRect(-9, -34, 18, 54); g.strokeStyle = "#ffd24a"; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 20, 26, 10, 0, 0, 7); g.stroke(); }
+  else if (id === "bonespike") { g.save(); g.rotate(-.7); g.strokeStyle = "#d8d2bc"; g.lineWidth = 6; g.beginPath(); g.moveTo(-26, 0); g.lineTo(12, 0); g.stroke(); g.fillStyle = "#f2eedc"; g.beginPath(); g.moveTo(32, 0); g.lineTo(10, -8); g.lineTo(10, 8); g.fill(); g.restore(); }
+  else if (id === "bonearmor") { g.fillStyle = "#e6e0c8"; g.strokeStyle = "#1a1512"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -26); g.lineTo(22, -14); g.lineTo(18, 14); g.lineTo(0, 26); g.lineTo(-18, 14); g.lineTo(-22, -14); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = "#7fe08a"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -18); g.lineTo(0, 18); g.moveTo(-12, -4); g.lineTo(12, -4); g.stroke(); }
+  else if (id === "army") { for (const [x, y, s] of [[-16, 8, .8], [16, 8, .8], [0, -4, 1]]) { g.fillStyle = "#e6e0c8"; g.strokeStyle = "#1a1512"; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, 11 * s, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#1a1512"; g.beginPath(); g.arc(x - 4 * s, y, 2.6 * s, 0, 7); g.arc(x + 4 * s, y, 2.6 * s, 0, 7); g.fill(); } g.strokeStyle = "rgba(120,255,160,.7)"; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 22, 28, 9, 0, 0, 7); g.stroke(); }
+  else if (id === "colossus") { g.fillStyle = "#cfc7ae"; g.strokeStyle = "#1a1512"; g.lineWidth = 2.2; g.beginPath(); g.arc(0, -10, 16, 0, 7); g.fill(); g.stroke(); g.fillRect(-20, 6, 40, 18); g.strokeRect(-20, 6, 40, 18); g.fillStyle = "#1a1512"; g.beginPath(); g.arc(-6, -10, 4.6, 0, 7); g.arc(6, -10, 4.6, 0, 7); g.fill(); g.fillStyle = "#7fe08a"; g.beginPath(); g.arc(-6, -10, 2, 0, 7); g.arc(6, -10, 2, 0, 7); g.fill(); }
+  else if (id === "command") { g.strokeStyle = "#7fe08a"; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 22, 0, 7); g.stroke(); g.fillStyle = "#e6e0c8"; g.beginPath(); g.moveTo(-12, 14); g.lineTo(0, -18); g.lineTo(12, 14); g.lineTo(0, 6); g.closePath(); g.fill(); g.strokeStyle = "#1a1512"; g.lineWidth = 2; g.stroke(); }
+  else if (id === "corrupt") { const r = g.createRadialGradient(-4, 0, 0, -4, 0, 24); r.addColorStop(0, "#eaffd8"); r.addColorStop(.4, "#7fdc5a"); r.addColorStop(1, "rgba(40,120,30,0)"); g.fillStyle = r; g.beginPath(); g.arc(-4, 0, 26, 0, 7); g.fill(); g.strokeStyle = "#a8e04a"; g.lineWidth = 3; for (const y of [-14, 0, 14]) { g.beginPath(); g.moveTo(14, y); g.quadraticCurveTo(22, y + 6, 18, y + 14); g.stroke(); } }
+  else if (id === "plague") { g.fillStyle = "rgba(120,220,90,.55)"; for (const [x, y, r] of [[-12, 4, 14], [8, -6, 16], [14, 10, 12], [-2, 14, 11]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } g.fillStyle = "#d6ffb0"; for (const [x, y] of [[-10, 2], [6, -8], [12, 12]]) { g.beginPath(); g.arc(x, y, 2.4, 0, 7); g.fill(); } }
   else if (id === "renew") { g.strokeStyle = "#8fe08f"; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 20, -.4, 4.4); g.stroke(); g.fillStyle = "#8fe08f"; g.beginPath(); g.moveTo(14, -22); g.lineTo(24, -6); g.lineTo(6, -8); g.fill(); g.fillStyle = "#fff6c8"; g.fillRect(-2.5, -9, 5, 18); g.fillRect(-9, -2.5, 18, 5); }
   else if (id === "ward") { g.strokeStyle = "#ffe9a0"; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 24, 0, 7); g.stroke(); g.strokeStyle = "rgba(255,240,180,.6)"; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 16, 0, 7); g.stroke(); g.fillStyle = "#fff6c8"; g.beginPath(); g.moveTo(0, -10); g.lineTo(8, 0); g.lineTo(0, 10); g.lineTo(-8, 0); g.fill(); }
   else if (id === "swpain") { const r = g.createRadialGradient(-6, 0, 0, -6, 0, 24); r.addColorStop(0, "#efe0ff"); r.addColorStop(.4, "#9a5cff"); r.addColorStop(1, "rgba(100,40,200,0)"); g.fillStyle = r; g.beginPath(); g.arc(-6, 0, 24, 0, 7); g.fill(); g.strokeStyle = "#7a3cd8"; g.lineWidth = 3; for (const y of [-12, 12]) { g.beginPath(); g.moveTo(8, y); g.quadraticCurveTo(20, y + (y < 0 ? 8 : -8), 30, 0); g.stroke(); } }
@@ -4501,10 +4625,12 @@ function paintIcon(cv, kind, cls) {
   g.lineCap = "round";
   if (kind === "atk") { if (cls === "Warrior") { g.rotate(-.8); g.strokeStyle = "#d7dde3"; g.lineWidth = 6; g.beginPath(); g.moveTo(-6, 0); g.lineTo(26, 0); g.stroke(); g.strokeStyle = "#c9a24c"; g.lineWidth = 5; g.beginPath(); g.moveTo(-8, -10); g.lineTo(-8, 10); g.stroke(); g.strokeStyle = "#5a3a22"; g.beginPath(); g.moveTo(-10, 0); g.lineTo(-22, 0); g.stroke(); }
     else if (cls === "Priest") { const sh = mainSpec(player) && mainSpec(player).id === "shadoweave", r = g.createRadialGradient(0, 0, 0, 0, 0, 22); r.addColorStop(0, sh ? "#efe0ff" : "#fffbe0"); r.addColorStop(.4, sh ? "#a56bff" : "#ffd24a"); r.addColorStop(1, sh ? "rgba(120,50,255,0)" : "rgba(255,200,40,0)"); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 24, 0, 7); g.fill(); }
+    else if (cls === "Necromancer") { g.strokeStyle = "rgba(90,230,130,.5)"; g.lineWidth = 11; g.beginPath(); g.arc(-8, 0, 24, -1.2, 1.2); g.stroke(); g.strokeStyle = "#e4ffe8"; g.lineWidth = 4; g.beginPath(); g.arc(-8, 0, 24, -1.1, 1.1); g.stroke(); }
     else if (cls === "Mage") { const r = g.createRadialGradient(0, 0, 0, 0, 0, 22); r.addColorStop(0, "#fff3c4"); r.addColorStop(.4, "#ff8a2a"); r.addColorStop(1, "rgba(255,60,10,0)"); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 24, 0, 7); g.fill(); }
     else { g.rotate(-.8); g.strokeStyle = "#7a5a34"; g.lineWidth = 3; g.beginPath(); g.moveTo(-24, 0); g.lineTo(18, 0); g.stroke(); g.fillStyle = "#d6dbe0"; g.beginPath(); g.moveTo(26, 0); g.lineTo(14, -6); g.lineTo(14, 6); g.fill(); } }
   else if (kind === "abi") { if (cls === "Warrior") { g.strokeStyle = "#ffd9a0"; g.lineWidth = 4; for (let r = 0; r < 3; r++) { g.beginPath(); g.arc(0, 0, 22 - r * 6, r, r + 4.2); g.stroke(); } }
     else if (cls === "Priest") { g.fillStyle = "#ffe27a"; g.fillRect(-5, -24, 10, 48); g.fillRect(-18, -8, 36, 10); g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(-2, -20, 4, 40); }
+    else if (cls === "Necromancer") { g.fillStyle = "#e6e0c8"; g.strokeStyle = "#1a1512"; g.lineWidth = 2; g.beginPath(); g.arc(0, -4, 17, 0, 7); g.fill(); g.stroke(); g.fillRect(-9, 8, 18, 12); g.strokeRect(-9, 8, 18, 12); g.fillStyle = "#1a1512"; g.beginPath(); g.arc(-6, -4, 4.5, 0, 7); g.arc(6, -4, 4.5, 0, 7); g.fill(); g.fillStyle = "#7fe08a"; g.beginPath(); g.arc(-6, -4, 1.8, 0, 7); g.arc(6, -4, 1.8, 0, 7); g.fill(); }
     else if (cls === "Mage") { g.fillStyle = "#c01c22"; g.beginPath(); g.moveTo(0, -24); g.quadraticCurveTo(18, 0, 0, 22); g.quadraticCurveTo(-18, 0, 0, -24); g.fill(); g.fillStyle = "rgba(255,190,190,.7)"; g.beginPath(); g.arc(-5, 2, 4, 0, 7); g.fill(); }
     else { for (let k = -2; k <= 2; k++) { g.save(); g.rotate(-.8 + k * .22); g.strokeStyle = "#a07a4a"; g.lineWidth = 2; g.beginPath(); g.moveTo(-20, 0); g.lineTo(18, 0); g.stroke(); g.fillStyle = "#d6dbe0"; g.beginPath(); g.moveTo(24, 0); g.lineTo(15, -4); g.lineTo(15, 4); g.fill(); g.restore(); } } }
   else { g.fillStyle = "#c9b8a0"; g.fillRect(-5, -26, 10, 8); g.fillStyle = "#c01c22"; g.beginPath(); g.arc(0, 2, 17, 0, 7); g.fill(); g.fillStyle = "rgba(255,190,190,.8)"; g.beginPath(); g.arc(-6, -3, 5, 0, 7); g.fill(); }
@@ -4609,7 +4735,7 @@ function drawAttract(dt) { cam.x = Math.sin(gameT * .05) * 300 + 400; cam.y = 90
 // your own copy; only players, movement and chat are shared. Dungeons stay private.
 const MP = { party: null, invites: [], dgInv: null, mode: "", hostId: null, myId: null, isHost: false, needFull: false, hacc: 0, dacc: 0, fullT: 0, defSeen: null, dmgQ: new Map(), room: null, peers: new Map(), online: 1, acc: 0, live: false, sentApp: "", last: "" };
 const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const CLS_COL = { Warrior: "#f0b070", Ranger: "#9fe08f", Mage: "#9fc4ff", Priest: "#fff0b0" };
+const CLS_COL = { Warrior: "#f0b070", Ranger: "#9fe08f", Mage: "#9fc4ff", Priest: "#fff0b0", Necromancer: "#b6f0a0" };
 // Put your relay server's address here once it is hosted, for example "wss://ashen-realms.onrender.com".
 // A player can also test with a link ending in ?server=wss://your-address
 const MP_SERVER = "";
@@ -4867,7 +4993,7 @@ function cleanItem(o) {
   const st = {}; for (const k of ["attack", "hp", "dmg", "crit", "haste", "speed", "dr", "leech"]) if (o.st && +o.st[k]) st[k] = nm(o.st[k], 0, 9999);
   const rar = nm(o.rar, 0, 4) | 0, ilvl = nm(o.ilvl, 1, 60) | 0, v = o.vis || {};
   const it = { id: Math.random().toString(36).slice(2, 9), slot, rar, ilvl, req: nm(o.req, 1, 60) | 0, st, vis: { type: tx(v.type, 14), col: HEXC.test(v.col) ? v.col : "#888888", col2: HEXC.test(v.col2) ? v.col2 : "#cccccc" },
-    mat: ["cloth", "leather", "plate"].includes(o.mat) ? o.mat : null, cls: ["Warrior", "Mage", "Ranger", "Priest"].includes(o.cls) ? o.cls : null, name: tx(o.name, 40) || "Item", sell: nm(o.sell, 1, 99999) | 0 };
+    mat: ["cloth", "leather", "plate"].includes(o.mat) ? o.mat : null, cls: ["Warrior", "Mage", "Ranger", "Priest", "Necromancer"].includes(o.cls) ? o.cls : null, name: tx(o.name, 40) || "Item", sell: nm(o.sell, 1, 99999) | 0 };
   if (SETS[o.set]) { it.set = o.set; it.vis.set = o.set; }
   if (o.lore) it.lore = tx(o.lore, 90); return it;
 }
