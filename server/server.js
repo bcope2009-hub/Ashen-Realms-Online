@@ -8,6 +8,7 @@ const MAX_PER_ROOM = 100;
 const MAX_MSG = 8192;
 const GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const rooms = new Map(); // room name -> Map(id -> client)
+const hosts = new Map(); // room name -> id of the player whose browser runs the world's monsters
 let nextId = 1;
 
 const server = http.createServer((req, res) => {
@@ -28,7 +29,7 @@ function send(c, obj) { if (c.open) { try { c.sock.write(frame(1, Buffer.from(JS
 function closeClient(c, code) {
   if (!c.open) return; c.open = false;
   try { const b = Buffer.alloc(2); b.writeUInt16BE(code || 1000); c.sock.write(frame(8, b)); c.sock.end(); } catch (e) {}
-  const room = rooms.get(c.room); if (room) { room.delete(c.id); for (const o of room.values()) send(o, { t: "left", id: c.id }); if (!room.size) rooms.delete(c.room); }
+  const room = rooms.get(c.room); if (room) { room.delete(c.id); for (const o of room.values()) send(o, { t: "left", id: c.id }); if (!room.size) { rooms.delete(c.room); hosts.delete(c.room); } else elect(c.room); }
 }
 
 server.on("upgrade", (req, sock) => {
@@ -40,13 +41,20 @@ server.on("upgrade", (req, sock) => {
   const accept = crypto.createHash("sha1").update(key + GUID).digest("base64");
   sock.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n");
   sock.setNoDelay(true);
-  const c = { id: "p" + (nextId++), sock, room: name, open: true, pres: {}, buf: Buffer.alloc(0), frag: [], tokens: 40, alive: true };
+  const n = nextId++; const c = { n, id: "p" + n, sock, room: name, open: true, pres: {}, buf: Buffer.alloc(0), frag: [], tokens: 150, alive: true, chatT: 0 };
   room.set(c.id, c);
-  send(c, { t: "hello", id: c.id, peers: [...room.values()].filter(o => o !== c && o.pres.a).map(o => ({ id: o.id, p: o.pres })) });
+  send(c, { t: "hello", id: c.id, host: hosts.get(name) || null, peers: [...room.values()].filter(o => o !== c && o.pres.a).map(o => ({ id: o.id, p: o.pres })) });
   sock.on("data", d => { c.buf = Buffer.concat([c.buf, d]); if (c.buf.length > MAX_MSG * 4) return closeClient(c, 1009); parse(c); });
   sock.on("close", () => closeClient(c)); sock.on("error", () => closeClient(c));
 });
 
+// The host is the lowest-numbered player who is out in the world (not in a dungeon). If they leave, the next takes over.
+function elect(name) {
+  const room = rooms.get(name); if (!room) return;
+  let best = null; for (const c of room.values()) if (c.open && c.pres.a === "world" && (!best || c.n < best.n)) best = c;
+  const id = best ? best.id : null;
+  if ((hosts.get(name) || null) !== id) { if (id) hosts.set(name, id); else hosts.delete(name); for (const o of room.values()) send(o, { t: "host", id }); }
+}
 function parse(c) {
   for (;;) {
     const b = c.buf; if (b.length < 2) return;
@@ -93,14 +101,21 @@ function handle(c, text) {
     const clean = cleanPresence(m.p);
     for (const k in clean) { if (clean[k] === null) delete c.pres[k]; else c.pres[k] = clean[k]; }
     for (const o of room.values()) if (o !== c) send(o, { t: "pres", id: c.id, p: c.pres });
+    elect(c.room);
   } else if (m.t === "ev" && m.topic === "chat" && m.d && typeof m.d === "object") {
+    const now = Date.now(); if (now - c.chatT < 400) return; c.chatT = now;
     const t = str(m.d.t, 120).trim(); if (!t) return;
     const d = { n: str(m.d.n, 16), t };
     for (const o of room.values()) send(o, { t: "ev", id: c.id, topic: "chat", d });
+  } else if (m.t === "ev" && m.d && typeof m.d === "object") {
+    const hostId = hosts.get(c.room) || null, isHost = c.id === hostId;
+    if ((m.topic === "es" || m.topic === "ed" || m.topic === "kill") && isHost) { for (const o of room.values()) if (o !== c) send(o, { t: "ev", id: c.id, topic: m.topic, d: m.d }); }
+    else if (m.topic === "dmg" && hostId && !isHost) { const h = room.get(hostId); if (h) send(h, { t: "ev", id: c.id, topic: "dmg", d: m.d }); }
+    else if (m.topic === "hit" && isHost) { const o = room.get(String(m.d.to)); if (o) send(o, { t: "ev", id: c.id, topic: "hit", d: m.d }); }
   }
 }
 
-setInterval(() => { for (const room of rooms.values()) for (const c of room.values()) c.tokens = Math.min(40, c.tokens + 20); }, 1000);
+setInterval(() => { for (const room of rooms.values()) for (const c of room.values()) c.tokens = Math.min(150, c.tokens + 100); }, 1000);
 setInterval(() => { for (const room of rooms.values()) for (const c of [...room.values()]) { if (!c.alive) { try { c.sock.destroy(); } catch (e) {} closeClient(c); continue; } c.alive = false; try { c.sock.write(frame(9, Buffer.alloc(0))); } catch (e) {} } }, 30000);
 
 server.listen(PORT, () => console.log("Ashen Realms server listening on port " + PORT));
