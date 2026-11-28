@@ -130,6 +130,14 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 #log .bad { color: #ff8a7a; }
 #log .quest { color: #9fd0ff; }
 #log .chat { color: #d6ecff; }
+#log .party { color: #9fe8a8; }
+#partyWin { top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; pointer-events: auto; padding: 14px 16px; display: grid; gap: 10px; z-index: 5; background: #1b1511; border-color: #5a4630; }
+#partyWin h4 { margin: 4px 0 2px; font-family: var(--display); font-weight: 400; font-size: 17px; color: #f3d9b0; }
+#partyWin .prow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 5px 8px; background: #231b16; border: 1px solid #3a302a; border-radius: 5px; font-size: 14px; }
+#partyWin .prow em { font-style: normal; font-size: 12px; color: var(--ash); } #partyWin .prow .none { color: var(--ash); font-size: 13px; }
+#partyWin button.pb { cursor: pointer; font: 13px var(--body); color: var(--bone); background: linear-gradient(#2a211b, #17120f); border: 1px solid #5a4630; border-radius: 4px; padding: 3px 10px; } #partyWin button.pb:hover { border-color: #c9a24c; }
+#pinvite { top: calc(120px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); padding: 10px 14px; display: flex; gap: 10px; align-items: center; pointer-events: auto; z-index: 6; background: #1b1511; border-color: #c9a24c; font-size: 15px; }
+#pinvite[hidden], #partyWin[hidden] { display: none; }
 #chatIn { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(172px + env(safe-area-inset-bottom, 0px)); width: clamp(160px, calc(50vw - 375px), 400px); box-sizing: border-box; padding: 6px 10px; background: rgba(14,10,8,.88); border: 1px solid #c9a24c; border-radius: 6px; color: #f3e4c8; font: 15px var(--body); outline: none; z-index: 20; pointer-events: auto; user-select: text; -webkit-user-select: text; }
 #chatIn[hidden] { display: none; }
 #tip { width: 250px; padding: 8px 10px; z-index: 6; }
@@ -325,10 +333,12 @@ button.mini { all: unset; cursor: pointer; font-family: var(--body); font-size: 
 </div>
 <div class="hud" id="micro" hidden>
   <div class="panel" id="help" hidden><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse aim · <kbd>Click</kbd> or <kbd>1</kbd> attack<br><kbd>2</kbd>–<kbd>6</kbd> abilities and potion · <kbd>7</kbd>–<kbd>8</kbd> spec abilities · <kbd>Tab</kbd> target<br><kbd>F</kbd> talk / enter · <kbd>N</kbd> talents · <kbd>?</kbd> hide this · <kbd>H</kbd> hearthstone · <kbd>Enter</kbd> chat · <kbd>Esc</kbd> menu</div>
-  <div class="mrow"><button class="mbtn" id="invBtn" title="Bags and equipment (I)"><span class="glyph">▣</span>Bags <kbd>I</kbd><i class="badge" id="bagBadge"></i></button><button class="mbtn" id="slotTal" title="Talents (N)"><span class="glyph">✦</span>Talents <kbd>N</kbd><i class="badge" id="talCount"></i></button><button class="mbtn" id="hsBtn" title="Hearthstone (H): return to your inn. 15 minute cooldown."><span class="glyph">◈</span>Hearth <kbd>H</kbd><i class="hscd" id="hsCd"></i></button><button class="mbtn" id="helpBtn" title="Controls (?)">Help <kbd>?</kbd></button></div>
+  <div class="mrow"><button class="mbtn" id="invBtn" title="Bags and equipment (I)"><span class="glyph">▣</span>Bags <kbd>I</kbd><i class="badge" id="bagBadge"></i></button><button class="mbtn" id="slotTal" title="Talents (N)"><span class="glyph">✦</span>Talents <kbd>N</kbd><i class="badge" id="talCount"></i></button><button class="mbtn" id="partyBtn" title="Party (P)"><span class="glyph">☗</span>Party <kbd>P</kbd></button><button class="mbtn" id="hsBtn" title="Hearthstone (H): return to your inn. 15 minute cooldown."><span class="glyph">◈</span>Hearth <kbd>H</kbd><i class="hscd" id="hsCd"></i></button><button class="mbtn" id="helpBtn" title="Controls (?)">Help <kbd>?</kbd></button></div>
   <div class="panel" id="bags"><span class="coin"></span><b id="sGold">0</b><span>Attack <b id="sAtk">0</b></span><span>Item lvl <b id="sGear">0</b></span></div>
 </div>
 <div class="hud panel" id="log" aria-live="polite" hidden></div>
+<div class="hud panel" id="partyWin" hidden></div>
+<div class="hud panel" id="pinvite" hidden></div>
 <input id="chatIn" maxlength="120" placeholder="Say something… (Enter to send, Esc to cancel)" autocomplete="off" hidden>
 <div class="hud panel" id="tip" hidden></div>
 <div class="hud panel" id="talents" hidden>
@@ -1664,7 +1674,7 @@ function botUpdate(b, dt) {
   }
 }
 function updateParty() {
-  const box = $("party"), bots = instance ? instance.bots : []; box.hidden = !bots.length; if (!bots.length) { box.dataset.sig = ""; return; }
+  const box = $("party"), bots = instance ? instance.bots : []; if (!bots.length) return updatePartyReal(box); box.hidden = false;
   const sig = bots.map(b => b.name).join(","); if (box.dataset.sig !== sig) { box.dataset.sig = sig; box.innerHTML = bots.map((b, i) => `<div class="pm" data-i="${i}"><span class="rl" style="background:${ROLES[b.role][1]}" title="${ROLES[b.role][0]}">${ROLES[b.role][2]}</span><span class="n">${b.name} <em>${b.cls}</em></span><div class="bar hp"><i></i></div></div>`).join(""); }
   bots.forEach((b, i) => { const r = box.children[i]; if (!r) return; r.classList.toggle("dead", !!b.dead); r.querySelector("i").style.transform = `scaleX(${Math.max(0, b.hp / b.maxHp)})`; });
 }
@@ -2331,9 +2341,9 @@ let W = 0, H = 0, DPR = 1, zoom = 1, shake = 0, gameT = 0, running = false, last
 const cam = { x: 0, y: 0 };
 function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; canvas.width = W * DPR; canvas.height = H * DPR; zoom = Math.max(.62, Math.min(1.25, Math.min(W / 1280, H / 760) * 1.05)); }
 addEventListener("resize", resize);
-addEventListener("keydown", e => { if (document.activeElement === $("chatIn")) { if (e.code === "Enter") { sendChat(); e.preventDefault(); } else if (e.code === "Escape") { closeChat(); e.preventDefault(); } return; } keys[e.code] = true; if (running && paused) { if (e.code === "Escape" && !e.repeat) closePause(); e.preventDefault(); return; } if (running && !e.repeat) { if (e.code === "KeyF") interact(); else if (e.code === "Enter") { openChat(); e.preventDefault(); } else if (e.code === "KeyN" && document.activeElement !== $("ccName")) toggleTalents(); else if (e.code === "KeyH") startHearth(); else if (e.code === "Slash" || e.code === "F1") toggleHelp(); else if (e.code === "KeyI" || e.code === "KeyB") toggleInv(); else if (e.code === "Tab") cycleTarget();
+addEventListener("keydown", e => { if (document.activeElement === $("chatIn")) { if (e.code === "Enter") { sendChat(); e.preventDefault(); } else if (e.code === "Escape") { closeChat(); e.preventDefault(); } return; } keys[e.code] = true; if (running && paused) { if (e.code === "Escape" && !e.repeat) closePause(); e.preventDefault(); return; } if (running && !e.repeat) { if (e.code === "KeyF") interact(); else if (e.code === "Enter") { openChat(); e.preventDefault(); } else if (e.code === "KeyP") toggleParty(); else if (e.code === "KeyN" && document.activeElement !== $("ccName")) toggleTalents(); else if (e.code === "KeyH") startHearth(); else if (e.code === "Slash" || e.code === "F1") toggleHelp(); else if (e.code === "KeyI" || e.code === "KeyB") toggleInv(); else if (e.code === "Tab") cycleTarget();
     else if (/^Digit[0-9]$/.test(e.code)) castSlot((+e.code.slice(5) + 9) % 10);
-    else if (e.code === "Escape") { if (talkOpen || !$("talents").hidden || !$("inv").hidden || !$("shrine").hidden || !$("vendor").hidden || !$("clear").hidden) { closeTalk(); closeTalents(); closeInv(); closeShrine(); closeVendor(); closeClear(); } else { target = null; openPause(); } } } if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && running) e.preventDefault(); });
+    else if (e.code === "Escape") { if (talkOpen || !$("talents").hidden || !$("inv").hidden || !$("shrine").hidden || !$("vendor").hidden || !$("clear").hidden || !$("partyWin").hidden) { closeTalk(); closeTalents(); closeInv(); closeShrine(); closeVendor(); closeClear(); closeParty(); } else { target = null; openPause(); } } } if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && running) e.preventDefault(); });
 addEventListener("keyup", e => { keys[e.code] = false; });
 addEventListener("blur", () => { for (const k in keys) keys[k] = false; mouse.down = false; });
 canvas.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
@@ -2921,14 +2931,14 @@ function drawAttract(dt) { cam.x = Math.sin(gameT * .05) * 300 + 400; cam.y = 90
 // ---------------------------------------------------------------- multiplayer, stage 1: shared presence + chat
 // Other players who have this page open are drawn in the open world and the inn. Monsters, loot and quests are still
 // your own copy; only players, movement and chat are shared. Dungeons stay private.
-const MP = { mode: "", hostId: null, myId: null, isHost: false, needFull: false, hacc: 0, dacc: 0, fullT: 0, defSeen: null, dmgQ: new Map(), room: null, peers: new Map(), online: 1, acc: 0, live: false, sentApp: "", last: "" };
+const MP = { party: null, invites: [], mode: "", hostId: null, myId: null, isHost: false, needFull: false, hacc: 0, dacc: 0, fullT: 0, defSeen: null, dmgQ: new Map(), room: null, peers: new Map(), online: 1, acc: 0, live: false, sentApp: "", last: "" };
 const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CLS_COL = { Warrior: "#f0b070", Ranger: "#9fe08f", Mage: "#9fc4ff" };
 // Put your relay server's address here once it is hosted, for example "wss://ashen-realms.onrender.com".
 // A player can also test with a link ending in ?server=wss://your-address
 const MP_SERVER = "wss://ashen-realms-online.onrender.com";
 function wsRoom(url) {
-  const peers = new Map(), pl = [], hl = [], ev = {}; let ws = null, mine = {}, tries = 0, myId = null;
+  const peers = new Map(), pl = [], hl = [], rl = [], ev = {}; let ws = null, mine = {}, tries = 0, myId = null;
   const emitPeers = () => { const arr = [...peers].map(([id, p]) => ({ peer: id, isMe: false, sameTab: false, kind: "viewer", guest: false, presence: p })); for (const f of pl) f({ peers: arr, joined: [], left: [], updated: [] }); };
   const raw = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
   const connect = () => {
@@ -2939,6 +2949,7 @@ function wsRoom(url) {
       else if (m.t === "pres") { peers.set(m.id, m.p); emitPeers(); }
       else if (m.t === "left") { peers.delete(m.id); emitPeers(); }
       else if (m.t === "host") { for (const f of hl) f(m.id, myId); }
+      else if (m.t === "party" || m.t === "pinv" || m.t === "note") { for (const f of rl) f(m); }
       else if (m.t === "ev") { for (const f of ev[m.topic] || []) f({ topic: m.topic, data: m.d, peer: m.id, isMe: m.id === myId, sameTab: m.id === myId }); } };
     ws.onclose = () => { peers.clear(); emitPeers(); setTimeout(connect, Math.min(15000, 1000 * Math.pow(2, tries++))); };
     ws.onerror = () => {};
@@ -2949,14 +2960,14 @@ function wsRoom(url) {
     onPeers: f => { pl.push(f); return () => { const i = pl.indexOf(f); if (i >= 0) pl.splice(i, 1); }; },
     on: (t, f) => { (ev[t] = ev[t] || []).push(f); return () => {}; },
     emit: async (t, d) => { raw({ t: "ev", topic: t, d }); },
-    onHost: f => { hl.push(f); }, shared: true,
+    onHost: f => { hl.push(f); }, onRaw: f => { rl.push(f); }, send: o => raw(o), shared: true,
     peers: () => [], connected: () => !!(ws && ws.readyState === 1)
   };
 }
 function mpInit() {
   const url = (new URLSearchParams(location.search).get("server") || MP_SERVER || "").trim();
   const use = (room) => { MP.room = room; room.onPeers(mpPeers); room.on("chat", mpChat);
-    if (room.shared) { MP.mode = "ws"; room.onHost(mpSetHost); room.on("ed", mpOnDefs); room.on("es", mpOnState); room.on("kill", mpOnKill); room.on("dmg", mpOnDmg); room.on("hit", mpOnHit); } };
+    if (room.shared) { MP.mode = "ws"; room.onHost(mpSetHost); room.onRaw(mpRaw); room.on("pchat", mpPChat); room.on("ed", mpOnDefs); room.on("es", mpOnState); room.on("kill", mpOnKill); room.on("dmg", mpOnDmg); room.on("hit", mpOnHit); } };
   if (/^wss?:\/\//.test(url)) { use(wsRoom(url + (url.includes("?") ? "&" : "?") + "room=main")); return; }
   try {
     if (!window.claude || !window.claude.use) return;
@@ -2969,7 +2980,7 @@ function mpApply(r, P) {
   r.cls = typeof P.c === "string" && Object.prototype.hasOwnProperty.call(CLASSES, P.c) ? P.c : null; r.level = Math.max(1, Math.min(60, P.l | 0));
   const i = +P.i, j = +P.j;
   if (isFinite(i) && isFinite(j)) { const q = toScreen(Math.max(0, Math.min(200, i)), Math.max(0, Math.min(100, j))); r.tx = q.x; r.ty = q.y; if (r.fresh) { r.x = q.x; r.y = q.y; r.fresh = false; } }
-  r.fx = P.f === -1 ? -1 : 1; r.dead = P.d ? 1 : 0;
+  r.fx = P.f === -1 ? -1 : 1; r.dead = P.d ? 1 : 0; r.h = P.h == null ? 100 : Math.max(0, Math.min(100, P.h | 0));
   if (P.app && typeof P.app === "object" && r.cls) {
     const key = r.cls + JSON.stringify(P.app);
     if (r.lookKey !== key) { try { const A = { name: r.name }; for (const k of ["skin", "hair", "hairColor", "beard", "mark", "eyes", "outfit", "helm"]) A[k] = Math.max(0, Math.min(7, +P.app[k] | 0)); r.look = buildLook(r.cls, A); r.lookKey = key; } catch (e) { r.look = null; } }
@@ -3004,7 +3015,7 @@ function mpTick(dt) {
   if (!running || !player) { if (MP.live) { MP.live = false; MP.last = ""; MP.sentApp = ""; R.presence({ a: null }).catch(() => {}); } return; }
   MP.live = true; MP.acc += dt; if (MP.acc < .12) return; MP.acc = 0;
   const t = toTile(player.x, player.y), a = area === "world" || area === "inn" ? area : "dg";
-  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0 };
+  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))) };
   const key = JSON.stringify(patch), ak = player.cls + JSON.stringify(player.app || {});
   if (key === MP.last && ak === MP.sentApp) return; MP.last = key;
   if (ak !== MP.sentApp) { patch.app = player.app || {}; MP.sentApp = ak; }
@@ -3104,21 +3115,73 @@ function mpShareTick(dt) {
   for (const e of enemies) { if (e.puppet) continue; let ok = false; for (const q of pts) if (dist(e.x, e.y, q.x, q.y) < 1800) { ok = true; break; } if (ok) near.push([e.id, Math.round(e.x), Math.round(e.y), Math.round(e.hp), (e.dead ? 1 : 0) | (e.state === "chase" ? 2 : 0) | (e.atkT >= 0 && e.atkT < .3 ? 4 : 0) | (e.state === "return" ? 8 : 0), e.fx >= 0 ? 1 : -1]); }
   for (let i = 0; i < near.length && i < 270; i += 90) R.emit("es", { s: near.slice(i, i + 90) }).catch(() => {});
 }
+
+// ---------------------------------------------------------------- multiplayer, stage 3: parties
+const inMyParty = id => !!(MP.party && MP.party.members.some(m => m.id === id));
+function updatePartyReal(box) {
+  const mem = MP.party ? MP.party.members.filter(m => m.id !== MP.myId) : [];
+  box.hidden = !mem.length; if (!mem.length) { box.dataset.sig = ""; return; }
+  const sig = "mp:" + mem.map(m => m.id + (m.id === MP.party.leader ? "*" : "")).join(","); 
+  if (box.dataset.sig !== sig) { box.dataset.sig = sig; box.innerHTML = mem.map(m => `<div class="pm"><span class="rl" style="background:${CLS_COL[m.c] || "#9fe08f"}">${m.id === MP.party.leader ? "★" : ""}</span><span class="n">${escHtml(m.n)} <em>${escHtml(m.c)} ${m.l | 0}</em></span><div class="bar hp"><i></i></div></div>`).join(""); }
+  mem.forEach((m, i) => { const r = box.children[i]; if (!r) return; const pr = MP.peers.get(m.id); r.classList.toggle("dead", !pr || !!pr.dead); r.querySelector("i").style.transform = `scaleX(${pr ? pr.h / 100 : 0})`; });
+}
+function mpParty(op, to) { if (!MP.room || MP.mode !== "ws" || !MP.room.send) { log("Parties need the online server. Open the game from your own website link.", "quest"); return; } MP.room.send({ t: "party", op, to }); }
+function mpRaw(m) {
+  if (m.t === "party") {
+    const was = !!MP.party; MP.party = m.members ? { leader: m.leader, members: m.members.slice(0, 5).map(x => ({ id: String(x.id), n: String(x.n || "Player").slice(0, 16), c: String(x.c || "").slice(0, 12), l: x.l | 0 })) } : null;
+    if (MP.party && !was) log("You joined a party. Press P to manage it. Type /p and a message to talk to your party.", "party"); else if (!MP.party && was) log("You left the party.", "party");
+    if (!$("partyWin").hidden) renderParty();
+  } else if (m.t === "pinv") {
+    MP.invites = MP.invites.filter(i => i.from !== m.from); MP.invites.push({ from: String(m.from), n: String(m.n || "Someone").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 16) || "Someone", exp: Date.now() + 60000 });
+    renderInvite(); log(`<b>${escHtml(MP.invites[MP.invites.length - 1].n)}</b> invites you to a party.`, "party");
+  } else if (m.t === "note") log(escHtml(String(m.m || "").slice(0, 120)), "party");
+}
+function mpPChat(m) {
+  const d = m && m.data && typeof m.data === "object" ? m.data : {}; const t = String(d.t || "").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 120); if (!t) return;
+  const mem = MP.party && MP.party.members.find(x => x.id === m.peer); const n = m.isMe ? (player ? player.name : "You") : (mem ? mem.n : String(d.n || "Party").slice(0, 16));
+  log(`[Party] <b>${escHtml(n)}</b>: ${escHtml(t)}`, "party");
+}
+function renderInvite() {
+  const now = Date.now(); MP.invites = MP.invites.filter(i => i.exp > now); const b = $("pinvite"), i = MP.invites[0];
+  if (!i) { b.hidden = true; return; } b.hidden = false;
+  b.innerHTML = `<span><b>${escHtml(i.n)}</b> invites you to a party</span><button class="pb" data-pa="accept" data-id="${escHtml(i.from)}">Accept</button><button class="pb" data-pa="decline" data-id="${escHtml(i.from)}">Decline</button>`;
+}
+const AREA_LBL = { world: "Overworld", inn: "In the inn", null: "In a dungeon" };
+function renderParty() {
+  const w = $("partyWin"), P = MP.party, lead = P && P.leader === MP.myId, room = MP.mode === "ws";
+  let h = `<div class="tl-head"><div><div class="tl-title">Party</div><div class="tl-free">${room ? `${MP.online} player${MP.online === 1 ? "" : "s"} online · up to 5 in a party` : "Parties need your own website link with the online server"}</div></div><div class="tl-btns"><button id="pwClose">Close</button></div></div>`;
+  h += "<h4>Your party</h4>";
+  if (P) { h += P.members.map(m => `<div class="prow"><span>${m.id === P.leader ? "★ " : ""}<b>${escHtml(m.n)}${m.id === MP.myId ? " (you)" : ""}</b> <em>${escHtml(m.c)} ${m.l | 0}</em></span>${lead && m.id !== MP.myId ? `<button class="pb" data-pa="kick" data-id="${escHtml(m.id)}">Remove</button>` : "<span></span>"}</div>`).join(""); h += `<div class="prow"><span class="none">Type /p and a message to chat with the party.</span><button class="pb" data-pa="leave">Leave party</button></div>`; }
+  else h += `<div class="prow"><span class="none">You are not in a party.</span><span></span></div>`;
+  h += "<h4>Players online</h4>";
+  const others = [...MP.peers.values()].filter(r => r.cls);
+  h += others.length ? others.map(r => `<div class="prow"><span><b>${escHtml(r.name)}</b> <em>${escHtml(r.cls)} ${r.level} · ${AREA_LBL[r.area] || "In a dungeon"}</em></span>${inMyParty(r.peer) ? "<span><em>In your party</em></span>" : (!P || lead) ? `<button class="pb" data-pa="invite" data-id="${escHtml(r.peer)}">Invite</button>` : "<span></span>"}</div>`).join("") : `<div class="prow"><span class="none">Nobody else is online right now.</span><span></span></div>`;
+  w.innerHTML = h;
+}
+function toggleParty() { if (!player) return; if ($("partyWin").hidden) { closeTalents(); closeInv(); closeShrine(); closeVendor(); renderParty(); $("partyWin").hidden = false; } else closeParty(); }
+function closeParty() { $("partyWin").hidden = true; }
+function wireParty() {
+  $("partyBtn").addEventListener("click", toggleParty);
+  $("partyWin").addEventListener("click", e => { if (e.target.id === "pwClose") { closeParty(); return; } const b = e.target.closest("[data-pa]"); if (!b) return; mpParty(b.dataset.pa, b.dataset.id); });
+  $("pinvite").addEventListener("click", e => { const b = e.target.closest("[data-pa]"); if (!b) return; mpParty(b.dataset.pa, b.dataset.id); MP.invites = MP.invites.filter(i => i.from !== b.dataset.id); renderInvite(); });
+  setInterval(() => { if (MP.invites.length) renderInvite(); if (!$("partyWin").hidden) renderParty(); }, 1500);
+}
 function openChat() { const c = $("chatIn"); if (!c || !running || paused) return; c.hidden = false; c.value = ""; for (const k in keys) keys[k] = false; c.focus(); }
 function closeChat() { const c = $("chatIn"); c.hidden = true; c.blur(); }
 function sendChat() {
   const c = $("chatIn"), t = c.value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 120); closeChat(); if (!t) return;
   if (!MP.room) { log(`<b>${escHtml(player.name)}</b>: ${escHtml(t)}`, "chat"); floatText(player.x, player.y - 100, t.slice(0, 40), "#d6ecff"); log("Nobody else is here to hear you. Open the shared link while signed in to meet other players.", "quest"); return; }
+  if (/^\/p\s/i.test(t)) { if (!MP.party) { log("You are not in a party. Press P to invite someone.", "quest"); return; } MP.room.emit("pchat", { n: String(player.name || "Wanderer").slice(0, 16), t: t.slice(3).trim() }).catch(() => {}); return; }
   MP.room.emit("chat", { n: String(player.name || "Wanderer").slice(0, 16), t }).catch(e => { log("Your message could not be sent.", "bad"); });
 }
 function drawRemote(o) {
   if (!o.look || !o.cls || o.dead) return;
   drawHumanoid(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: -1, flash: 0, dead: 0, scale: 1.05, t: o.t });
-  nameplate(o.x, o.y - 82, `${o.name} · ${o.level}`, CLS_COL[o.cls] || "#9fe08f", null);
+  nameplate(o.x, o.y - 82, `${inMyParty(o.peer) ? "★ " : ""}${o.name} · ${o.level}`, inMyParty(o.peer) ? "#ffe08a" : (CLS_COL[o.cls] || "#9fe08f"), null);
   if (o.sayT > 0 && o.say) { ctx.save(); ctx.font = '600 15px "Alegreya Sans", sans-serif'; ctx.textAlign = "center"; const w = Math.min(260, ctx.measureText(o.say).width + 16); ctx.globalAlpha = Math.min(1, o.sayT); ctx.fillStyle = "rgba(14,10,8,.85)"; ctx.strokeStyle = "#c9a24c"; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(o.x - w / 2, o.y - 128, w, 24, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#f3e4c8"; ctx.fillText(o.say, o.x, o.y - 111, 244); ctx.restore(); }
 }
 
-window.__ashen = { MP, mpApply, mpPeers, mpChat, get player() { return player; }, get enemies() { return enemies; }, get quest() { return quest; }, set quest(v) { quest = v; }, get area() { return area; }, AREAS, maren, start, toScreen, keys, mouse, cam, interact, nearby, hurtEnemy, switchArea, curQuest, castSlot, BARS, allAbil, get instance() { return instance; }, DIFF, completeDungeon, showClear, teleportOut, vendorStock, buyItem, openVendor, isBerserker, openShrine, enterInstance, defaultRole, botsNeeded, partyList, cycleTarget, makeItem, giveItem, equipItem, unequip, sellItem, RAR, rollDrop, recalc: recalcTalents, toggleInv, renderInv, itemTipHTML, get target() { return target; }, set target(v) { target = v; }, get groundFx() { return groundFx; }, TALENTS, rankUp, pointsFree, spentIn, mainSpec, mod, toggleTalents, resetTalents, cc: () => cc, buildLook };
+window.__ashen = { MP, mpParty, toggleParty, mpApply, mpPeers, mpChat, get player() { return player; }, get enemies() { return enemies; }, get quest() { return quest; }, set quest(v) { quest = v; }, get area() { return area; }, AREAS, maren, start, toScreen, keys, mouse, cam, interact, nearby, hurtEnemy, switchArea, curQuest, castSlot, BARS, allAbil, get instance() { return instance; }, DIFF, completeDungeon, showClear, teleportOut, vendorStock, buyItem, openVendor, isBerserker, openShrine, enterInstance, defaultRole, botsNeeded, partyList, cycleTarget, makeItem, giveItem, equipItem, unequip, sellItem, RAR, rollDrop, recalc: recalcTalents, toggleInv, renderInv, itemTipHTML, get target() { return target; }, set target(v) { target = v; }, get groundFx() { return groundFx; }, TALENTS, rankUp, pointsFree, spentIn, mainSpec, mod, toggleTalents, resetTalents, cc: () => cc, buildLook };
 resize(); buildBiomes(); buildWorld();
 fireList = props.filter(p => p.fire);
 for (const id in NPCS) { const N = NPCS[id], q = toScreen(N.tile[0], N.tile[1]); N.x = q.x; N.y = q.y; N.t = 0; }
@@ -3133,7 +3196,7 @@ newAreaArrays(); MAP_W = INN_W; MAP_H = INN_H; buildInn(); fireList = props.filt
 AREAS.inn = snapshotArea({ doors: [{ ...toScreen(8.5, 9.9), label: "Leave the inn", to: "world", ti: 9.3, tj: 10.9 }] });
 useArea("world");
 $("tBtn").addEventListener("click", talkAction); $("tClose").addEventListener("click", closeTalk);
-wireInv(); wireShrine(); wireVendor(); wireClear(); wirePause(); wireHearth(); $("helpBtn").addEventListener("click", toggleHelp); $("tlClose").addEventListener("click", closeTalents); $("tlReset").addEventListener("click", resetTalents); $("slotTal").addEventListener("click", toggleTalents);
+wireParty(); wireInv(); wireShrine(); wireVendor(); wireClear(); wirePause(); wireHearth(); $("helpBtn").addEventListener("click", toggleHelp); $("tlClose").addEventListener("click", closeTalents); $("tlReset").addEventListener("click", resetTalents); $("slotTal").addEventListener("click", toggleTalents);
 $("tlTrees").addEventListener("click", e => { const b = e.target.closest(".node"); if (!b) return; const tr = TALENTS[player.cls][+b.dataset.t]; rankUp(tr, tr.nodes.find(n => n.id === b.dataset.id)); });
 $("tlTrees").addEventListener("mouseover", e => { const b = e.target.closest(".node"); if (!b) return; const tr = TALENTS[player.cls][+b.dataset.t]; showTip(tr, tr.nodes.find(n => n.id === b.dataset.id)); });
 $("tlTrees").addEventListener("focusin", e => { const b = e.target.closest(".node"); if (!b) return; const tr = TALENTS[player.cls][+b.dataset.t]; showTip(tr, tr.nodes.find(n => n.id === b.dataset.id)); });

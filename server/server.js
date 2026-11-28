@@ -8,6 +8,7 @@ const MAX_PER_ROOM = 100;
 const MAX_MSG = 8192;
 const GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const rooms = new Map(); // room name -> Map(id -> client)
+const parties = new Map(); let nextParty = 1;
 const hosts = new Map(); // room name -> id of the player whose browser runs the world's monsters
 let nextId = 1;
 
@@ -27,7 +28,7 @@ function frame(opcode, payload) {
 }
 function send(c, obj) { if (c.open) { try { c.sock.write(frame(1, Buffer.from(JSON.stringify(obj)))); } catch (e) {} } }
 function closeClient(c, code) {
-  if (!c.open) return; c.open = false;
+  if (!c.open) return; c.open = false; { const rm = rooms.get(c.room); if (rm) leaveParty(c, rm); }
   try { const b = Buffer.alloc(2); b.writeUInt16BE(code || 1000); c.sock.write(frame(8, b)); c.sock.end(); } catch (e) {}
   const room = rooms.get(c.room); if (room) { room.delete(c.id); for (const o of room.values()) send(o, { t: "left", id: c.id }); if (!room.size) { rooms.delete(c.room); hosts.delete(c.room); } else elect(c.room); }
 }
@@ -41,7 +42,7 @@ server.on("upgrade", (req, sock) => {
   const accept = crypto.createHash("sha1").update(key + GUID).digest("base64");
   sock.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n");
   sock.setNoDelay(true);
-  const n = nextId++; const c = { n, id: "p" + n, sock, room: name, open: true, pres: {}, buf: Buffer.alloc(0), frag: [], tokens: 150, alive: true, chatT: 0 };
+  const n = nextId++; const c = { n, id: "p" + n, sock, room: name, open: true, pres: {}, buf: Buffer.alloc(0), frag: [], tokens: 150, alive: true, chatT: 0, party: null, inv: new Map() };
   room.set(c.id, c);
   send(c, { t: "hello", id: c.id, host: hosts.get(name) || null, peers: [...room.values()].filter(o => o !== c && o.pres.a).map(o => ({ id: o.id, p: o.pres })) });
   sock.on("data", d => { c.buf = Buffer.concat([c.buf, d]); if (c.buf.length > MAX_MSG * 4) return closeClient(c, 1009); parse(c); });
@@ -49,6 +50,41 @@ server.on("upgrade", (req, sock) => {
 });
 
 // The host is the lowest-numbered player who is out in the world (not in a dungeon). If they leave, the next takes over.
+// ---------- parties (up to 5 players; the leader invites and removes) ----------
+const note = (c, m) => send(c, { t: "note", m });
+function partyState(room, p) { return { t: "party", leader: p.leader, members: [...p.members].map(id => { const o = room.get(id); return { id, n: o ? o.pres.n || "Player" : "Player", c: o ? o.pres.c || "" : "", l: o ? o.pres.l || 1 : 1 }; }) }; }
+function sendParty(room, p) { const st = partyState(room, p); for (const id of p.members) { const o = room.get(id); if (o) send(o, st); } }
+function leaveParty(c, room) {
+  const p = parties.get(c.party); if (!p) { c.party = null; return; }
+  p.members.delete(c.id); c.party = null; send(c, { t: "party", members: null });
+  if (p.members.size < 2) { for (const id of p.members) { const o = room.get(id); if (o) { o.party = null; send(o, { t: "party", members: null }); note(o, "Your party has disbanded."); } } parties.delete(p.id); }
+  else { if (p.leader === c.id) p.leader = [...p.members][0]; sendParty(room, p); }
+}
+function partyOp(c, room, m) {
+  const op = m.op, me = c.pres.n || "Someone";
+  if (op === "invite") {
+    const o = room.get(String(m.to)); if (!o || o === c || !o.open) return;
+    const p = parties.get(c.party);
+    if (o.party) return note(c, (o.pres.n || "That player") + " is already in a party.");
+    if (p && p.leader !== c.id) return note(c, "Only the party leader can invite players.");
+    if (p && p.members.size >= 5) return note(c, "Your party is full.");
+    o.inv.set(c.id, Date.now() + 60000); send(o, { t: "pinv", from: c.id, n: me }); note(c, "Invite sent to " + (o.pres.n || "player") + ".");
+  } else if (op === "accept") {
+    const key = String(m.to), exp = c.inv.get(key); c.inv.delete(key); const l = room.get(key);
+    if (!exp || exp < Date.now() || !l || !l.open) return note(c, "That invite has expired.");
+    if (c.party) return;
+    let p = parties.get(l.party);
+    if (!p) { p = { id: nextParty++, leader: l.id, members: new Set([l.id]) }; parties.set(p.id, p); l.party = p.id; }
+    if (p.members.size >= 5) return note(c, "That party is full.");
+    p.members.add(c.id); c.party = p.id; sendParty(room, p);
+  } else if (op === "decline") {
+    const key = String(m.to); c.inv.delete(key); const l = room.get(key); if (l) note(l, me + " declined your invite.");
+  } else if (op === "leave") { leaveParty(c, room); }
+  else if (op === "kick") {
+    const p = parties.get(c.party); if (!p || p.leader !== c.id) return; const o = room.get(String(m.to)); if (!o || o === c || o.party !== p.id) return;
+    leaveParty(o, room); note(o, "You were removed from the party.");
+  }
+}
 function elect(name) {
   const room = rooms.get(name); if (!room) return;
   let best = null; for (const c of room.values()) if (c.open && c.pres.a === "world" && (!best || c.n < best.n)) best = c;
@@ -89,6 +125,7 @@ function cleanPresence(p) {
   if ("j" in p) o.j = num(p.j, 0, 200);
   if ("f" in p) o.f = p.f === -1 ? -1 : 1;
   if ("d" in p) o.d = p.d ? 1 : 0;
+  if ("h" in p) o.h = num(p.h, 0, 100) | 0;
   if (p.app && typeof p.app === "object") { o.app = {}; for (const k of APP_KEYS) o.app[k] = num(p.app[k], 0, 9) | 0; }
   return o;
 }
@@ -97,6 +134,7 @@ function handle(c, text) {
   let m; try { m = JSON.parse(text); } catch (e) { return; }
   if (!m || typeof m !== "object") return;
   const room = rooms.get(c.room); if (!room) return;
+  if (m.t === "party") { partyOp(c, room, m); return; }
   if (m.t === "pres" && m.p && typeof m.p === "object") {
     const clean = cleanPresence(m.p);
     for (const k in clean) { if (clean[k] === null) delete c.pres[k]; else c.pres[k] = clean[k]; }
@@ -108,6 +146,12 @@ function handle(c, text) {
     const d = { n: str(m.d.n, 16), t };
     for (const o of room.values()) send(o, { t: "ev", id: c.id, topic: "chat", d });
   } else if (m.t === "ev" && m.d && typeof m.d === "object") {
+    if (m.topic === "pchat") {
+      const p = parties.get(c.party), now = Date.now(); if (!p || now - c.chatT < 400) return; c.chatT = now;
+      const t = str(m.d.t, 120).trim(); if (!t) return;
+      for (const id of p.members) { const o = room.get(id); if (o) send(o, { t: "ev", id: c.id, topic: "pchat", d: { n: str(m.d.n, 16), t } }); }
+      return;
+    }
     const hostId = hosts.get(c.room) || null, isHost = c.id === hostId;
     if ((m.topic === "es" || m.topic === "ed" || m.topic === "kill") && isHost) { for (const o of room.values()) if (o !== c) send(o, { t: "ev", id: c.id, topic: m.topic, d: m.d }); }
     else if (m.topic === "dmg" && hostId && !isHost) { const h = room.get(hostId); if (h) send(h, { t: "ev", id: c.id, topic: "dmg", d: m.d }); }
