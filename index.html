@@ -472,6 +472,17 @@ body.touch #prompt { left: 40%; bottom: calc(10px + env(safe-area-inset-bottom, 
   body.touch .cc-name label { white-space: nowrap; font-size: 10px; } body.touch .cc-name { grid-template-columns: auto 1fr; align-items: center; width: min(360px, 100%); gap: 8px; } body.touch #ccName { font-size: 16px; padding: 4px 8px; }
   body.touch .cc-nav { margin-top: 6px; gap: 10px; } body.touch #enter, body.touch #ccNext { padding: 8px 22px; font-size: 16px; } body.touch #ccPrev { padding: 8px 14px; min-height: 38px; }
 }
+
+/* Looting on a phone */
+#tLoot { display: none; }
+body.touch.nearloot #tLoot { display: grid; width: 56px; height: 56px; right: calc(var(--sr) + 232px); bottom: calc(68px + var(--sb)); font-size: 13px; color: #1a1208; background: linear-gradient(#ffd88a, #e8a23c); border: 2px solid #fff3d0; box-shadow: 0 0 18px rgba(255,200,90,.7); animation: lootpulse 1s ease-in-out infinite; z-index: 12; }
+@keyframes lootpulse { 50% { box-shadow: 0 0 28px rgba(255,200,90,1); } }
+body.touch #lootWin { top: max(6px, env(safe-area-inset-top, 0px)); bottom: auto; left: 50%; width: min(420px, 58vw); max-height: calc(100% - 12px); z-index: 30; padding: 8px 10px; gap: 6px; }
+body.touch #lootWin .tl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+body.touch #lootWin .tl-title { font-size: 18px; } body.touch #lwList { max-height: calc(100vh - 92px); gap: 5px; -webkit-overflow-scrolling: touch; }
+body.touch #lootWin .tl-btns { display: flex; gap: 6px; } body.touch #lootWin .tl-btns button { min-height: 40px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
+body.touch #lwAll { background: linear-gradient(#f08a3a, #c4561a); color: #1a0e06; border-color: #ffd0a0; font-weight: 700; }
+body.touch .lrow { min-height: 52px; padding: 4px 6px; background: #231a14; border-color: #3a2c22; } body.touch .lrow .ln { font-size: 14px; }
 body.touch #zone { top: 62px; } body.touch #zone .title { font-size: 20px; }
 body.touch #chill { top: 62px; left: auto; right: 8px; width: 126px; font-size: 11px; }
 body.touch #touchnote { display: none; }
@@ -651,6 +662,7 @@ body:not(.touch) #log { left: 20px; bottom: 20px; background: none; border: 0; b
   <div id="joyZone"><div id="joyHint">MOVE</div><div id="joyBase"><i id="joyKnob"></i></div></div>
   <button class="tb" id="tAtk" aria-label="Attack">&#9876;</button>
   <button class="tb" id="tTalk" data-k="KeyF">Talk</button>
+  <button class="tb" id="tLoot">Loot</button>
   <button class="tb" id="tTgt" data-k="Tab">Target</button>
   <button class="tb" id="tMore" aria-label="More menus"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
   <div id="tTop"><button class="tb" data-k="KeyM">Map</button><button class="tb" data-k="Enter">Chat</button><button class="tb" id="tFs">Full</button><button class="tb" data-k="Escape">Menu</button></div>
@@ -3998,6 +4010,8 @@ function dropLoot(e) {
   if (e.boss) for (let k = 1; k < (instance ? BOSS_DROPS[instance.diff] : 2); k++) toss("gear", rollDrop(e));
   { const dgs = e.type === "garrick" ? 1 : e.type === "archivist" ? 2 : 0; if (dgs) { const sid = setMapOf(dgs)[player.cls], have = new Set([...Object.values(player.equip || {}), ...(player.bag || [])].filter(i => i && i.set === sid).map(i => i.slot)), free = SETSLOTS.filter(sl => !have.has(sl)), pool = free.length ? free : SETSLOTS;
     const n = rnd() < .25 ? 2 : 1; for (let k = 0; k < n; k++) { const pc = makeSetPiece(pick(pool), (dgs === 1 ? 11 : 21) + (e.ilvlBonus || 0), player.cls, 0, dgs); if (pc) toss("gear", pc); } } }
+  // quest items go straight into your quest counter, no need to open the corpse
+  for (let k = items.length - 1; k >= 0; k--) if (items[k].kind === "brand" || items[k].kind === "qitem") { const it = items.splice(k, 1)[0]; try { collect(it); } catch (err) {} }
   if (items.length) loots.push({ kind: "corpse", items, x: e.x, y: e.y, z: 0, vz: 0, t: 0, name: e.name, boss: !!e.boss });
 }
 
@@ -4478,6 +4492,8 @@ if (TOUCH) {
   atk.addEventListener("touchstart", atkOn, { passive: false }); atk.addEventListener("touchend", atkOff, { passive: false }); atk.addEventListener("touchcancel", atkOff, { passive: false });
   // plain buttons that stand in for keys
   for (const b of document.querySelectorAll("#touchui [data-k]")) b.addEventListener("touchstart", e => { e.preventDefault(); tapKey(b.dataset.k); }, { passive: false });
+  $t("tLoot").addEventListener("touchstart", e => { e.preventDefault(); const c = nearestCorpse(150); if (c) openLoot(c); else document.body.classList.remove("nearloot"); }, { passive: false });
+  setInterval(() => { const c = running && !paused && player && !player.dead ? nearestCorpse(150) : null; document.body.classList.toggle("nearloot", !!c && !(lootCorpse && !$("lootWin").hidden)); }, 250);
   $t("tFs").addEventListener("touchstart", e => { e.preventDefault(); const d = document.documentElement; try { if (document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen || d.webkitRequestFullscreen).call(d).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {})).catch(() => {}); } catch (err) {} }, { passive: false });
   { const mo = () => document.body.classList.toggle("moreopen"), more = $t("tMore");
     more.addEventListener("touchstart", e => { e.preventDefault(); mo(); }, { passive: false });
@@ -5081,7 +5097,7 @@ function wireArmory() { $("arClose").addEventListener("click", closeArmory); $("
 
 // ---------------------------------------------------------------- loot window: kills leave a sack you click to open
 let lootCorpse = null;
-function corpseAt(wx, wy) { let b = null, bd = 36; for (const l of loots) if (l.kind === "corpse") { const d = dist(wx, wy, l.x, l.y - 8); if (d < bd) { bd = d; b = l; } } return b; }
+function corpseAt(wx, wy) { let b = null, bd = document.body.classList.contains("touch") ? 80 : 36; for (const l of loots) if (l.kind === "corpse") { const d = dist(wx, wy, l.x, l.y - 8); if (d < bd) { bd = d; b = l; } } return b; }
 function nearestCorpse(r) { let b = null, bd = r; if (player) for (const l of loots) if (l.kind === "corpse") { const d = dist(player.x, player.y, l.x, l.y); if (d < bd) { bd = d; b = l; } } return b; }
 function clickCorpse(c) { if (!player || player.dead) return; if (dist(player.x, player.y, c.x, c.y) > 170) { log("You are too far away to loot that.", "bad"); return; } openLoot(c); }
 function lootInfo(en) {
