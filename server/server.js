@@ -314,7 +314,7 @@ function parse(c) {
 const num = (v, lo, hi) => { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; };
 const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, "").slice(0, n);
 const APP_KEYS = ["skin", "hair", "hairColor", "beard", "mark", "eyes", "outfit", "helm"];
-const GEAR_KEYS = ["helm", "hood", "bandana", "helmCol", "tunic", "trim", "armor", "pants", "boots", "cape", "weapon", "wood", "wcol", "wcol2", "wglow", "scr", "scv", "shield", "shieldCol", "shieldTrim"];
+const GEAR_KEYS = ["helm", "hood", "bandana", "helmCol", "tunic", "trim", "armor", "pants", "boots", "cape", "weapon", "wood", "wcol", "wcol2", "wglow", "scr", "scv", "shield", "shieldCol", "shieldTrim", "hf", "hr", "hv", "shr", "shv", "cr", "cv"];
 function cleanPresence(p) {
   const o = {};
   if (p.a === null) o.a = null;

@@ -1393,6 +1393,135 @@ function drawStaff(r, v, orb) {
   for (let r = 0; r < 5; r++) for (let v = 0; v < 10; v++) sprite(r, v);
   return { sprite, names, look, orb };
 })();
+const ARM = (() => {
+  let NB = false;
+const OLC = '#0b0807';
+const RR = [
+  { n: 'Common', c: '#8b8378', G: 0 }, { n: 'Uncommon', c: '#4f9a4a', G: 0 }, { n: 'Rare', c: '#3f7fd0', G: 1 }, { n: 'Epic', c: '#9a4fd0', G: 2 }, { n: 'Legendary', c: '#e8892a', G: 3 }
+];
+// palettes [main, dark trim, accent] per rarity, 5 each
+const PAL = [
+  [['#9a9a9e','#6a6a70',null],['#7a5a30','#4a3322',null],['#8a7a60','#5a4a3a',null],['#8c7a6a','#5a4a3a',null],['#6a6a74','#3a3a44',null]],
+  [['#a9b8a2','#6a7a60','#c8e8c0'],['#6f9f94','#4a6a62','#a8e8d8'],['#8d9a62','#6a7040','#d0e090'],['#9aa88a','#5a6a50','#e0f0c0'],['#7fa070','#5a7a50','#b8f0a0']],
+  [['#5a6a8a','#2a3248','#9fb8dc'],['#7a9ab8','#34506a','#bfe4ff'],['#4a5a80','#222a44','#8fd0ff'],['#3a6a78','#1c3a44','#80e0f0'],['#4a4a7a','#24244a','#a8a8ff']],
+  [['#4a3a62','#2a1c3c','#c3aee0'],['#4c3a5a','#2c1c3a','#e0a8ff'],['#3c2c4c','#241838','#b080ff'],['#4a2c4a','#2a1428','#ff80d0'],['#d8d0b8','#8a8470','#a0a0ff']],
+  [['#f0e0b0','#b08a30','#ffd060'],['#6a2a20','#2a1210','#ff7a3a'],['#e8e8f0','#a09878','#fff2c8'],['#4a2028','#2a1018','#ff5a4a'],['#24503a','#142018','#7fffa8']]
+];
+const NAMES = {
+  plate: [['Nasal Helm','Kettle Hat','Great Helm','Horned Helm','Winged Helm'],['Verdant Nasal','Teal Kettle','Moss Great Helm','Briar Horned','Jade Winged'],['Nightglass Helm','Frostbite Kettle','Stormcaller Great Helm','Tidebreaker Horns','Indigo Wings'],['Voidwhisper Helm','Plague Kettle','Crypt Great Helm','Wraith Horns','Bone Choir Wings'],['Dawnbreaker','Emberwake','Moonreaver','Gravemother','Soulsaw']],
+  cloth: [['Hood','Wizard Hat','Circlet','Cowl','Mitre'],['Verdant Hood','Teal Wizard Hat','Briar Circlet','Moss Cowl','Jade Mitre'],['Nightglass Hood','Frostbite Hat','Stormcaller Circlet','Tidebreaker Cowl','Indigo Mitre'],['Voidwhisper Hood','Plague Hat','Crypt Circlet','Wraith Cowl','Bone Choir Mitre'],['Dawnbreaker Hood','Emberwake Hat','Moonreaver Circlet','Gravemother Cowl','Soulsaw Mitre']],
+  leather: [['Bandana','Ranger Hood','Hunter Cap','Masked Hood','Antlered Hood'],['Verdant Bandana','Teal Ranger Hood','Briar Cap','Moss Mask','Jade Antlers'],['Nightglass Bandana','Frostbite Hood','Stormcaller Cap','Tidebreaker Mask','Indigo Antlers'],['Voidwhisper Bandana','Plague Hood','Crypt Cap','Wraith Mask','Bone Choir Antlers'],['Dawnbreaker Bandana','Emberwake Hood','Moonreaver Cap','Gravemother Mask','Soulsaw Antlers']],
+  shield: [['Round Shield','Kite Shield','Heater Shield','Tower Shield','Spiked Buckler'],['Verdant Round','Teal Kite','Moss Heater','Briar Tower','Jade Buckler'],['Nightglass Round','Frostbite Kite','Stormcaller Heater','Tidebreaker Tower','Indigo Buckler'],['Voidwhisper Round','Plague Kite','Crypt Heater','Wraith Tower','Bone Choir Buckler'],['Dawnbreaker','Emberwake','Moonreaver','Gravemother','Soulsaw']],
+  cloak: [['Short Cape','Long Cloak','Tattered Cloak','High-Collar Cloak','Hooded Mantle'],['Verdant Cape','Teal Cloak','Briar Rags','Moss Collar','Jade Mantle'],['Nightglass Cape','Frostbite Cloak','Stormcaller Rags','Tidebreaker Collar','Indigo Mantle'],['Voidwhisper Cape','Plague Cloak','Crypt Rags','Wraith Collar','Bone Choir Mantle'],['Dawnbreaker Cape','Emberwake Cloak','Moonreaver Rags','Gravemother Collar','Soulsaw Mantle']]
+};
+const sk = (x, y, r, ac) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .9}" fill="#e6dfcc" stroke="${OLC}" stroke-width="1"/><circle cx="${x - r * .4}" cy="${y}" r="${r * .26}" fill="${ac || '#222'}"/><circle cx="${x + r * .4}" cy="${y}" r="${r * .26}" fill="${ac || '#222'}"/>`;
+const fl = (x, y, dir, ac, k = 1) => `<path d="M${x} ${y}q${-3 * k} ${-4 * dir * k} 0 ${-9 * dir * k} q${1 * k} ${4 * dir * k} ${3 * k} ${4 * dir * k} q${1.5 * k} ${-2.5 * dir * k} 0 ${-5 * dir * k} q${4.5 * k} ${4.5 * dir * k} 0 ${10.5 * dir * k}z" fill="${ac}" opacity=".92" stroke="${OLC}" stroke-width=".5"/>`;
+const P = (d, f, w = 1.5) => `<path d="${d}" fill="${f}" stroke="${OLC}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const E = (cx, cy, rx, ry, f, w = 1.5) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${OLC}" stroke-width="${w}"/>`;
+const R_ = (x, y, w, h, f, rx = 1.5, sw = 1.5) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${OLC}" stroke-width="${sw}"/>`;
+// ---- helmets: each returns {s, top, glowRx, glowCy, rim:[path]}; head centre (0,0) r 11
+const HELM = {
+  plate: [
+    (m, t, a) => ({ s: P('M-11.500 2C-12-16 12-16 11.500 2L11.500 7 8 7 8 -2 -8 -2 -8 7 -11.500 7Z', m) + R_(-1.600, -5, 3.200, 12, t, 1), top: -14, rim: 'M-11.500 2C-12-16 12-16 11.500 2' }),
+    (m, t, a) => ({ s: P('M-9 -3C-9-17 9-17 9-3Z', m) + E(0, -3, 16, 4, t) + P('M-9 -3C-9-17 9-17 9-3', 'none', 1), top: -15, rim: 'M-16 -3Q0 3 16 -3' }),
+    (m, t, a) => ({ s: R_(-12, -13, 24, 27, m, 6, 1.700) + R_(-9, -4, 18, 3.500, '#0b0807', 1, 0) + `<path d="M0-13V14M-9 4h18" stroke="${t}" stroke-width="1.300"/>`, top: -13, rim: 'M-12 -7a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6' }),
+    (m, t, a) => ({ s: `<path d="M-11 -4C-22 -8-22-20-14-22-16-14-12-10-10-8ZM11 -4C22 -8 22 -20 14 -22 16 -14 12 -10 10 -8Z" fill="#e6dcc4" stroke="${OLC}" stroke-width="1.400" stroke-linejoin="round"/>` + P('M-11.500 2C-12-16 12-16 11.500 2L11.500 6 8 6 8 -1 -8 -1 -8 6 -11.500 6Z', m) + R_(-1.500, -4, 3, 10, t, 1), top: -22, rim: 'M-11.500 2C-12-16 12-16 11.500 2' }),
+    (m, t, a) => ({ s: `<path d="M-11 -2C-26-4-27-16-21-22-20-12-14-8-10-6ZM11 -2C26-4 27-16 21-22 20-12 14-8 10-6Z" fill="#f0eadc" stroke="${OLC}" stroke-width="1.300" stroke-linejoin="round"/><path d="M-19-16Q-15-9-11-7M19-16Q15-9 11-7" stroke="#b9ad92" stroke-width="1" fill="none"/>` + P('M-11.500 2C-12-16 12-16 11.500 2L11.500 6 8 6 8 -1 -8 -1 -8 6 -11.500 6Z', m) + R_(-1.500, -4, 3, 10, t, 1), top: -22, rim: 'M-11.500 2C-12-16 12-16 11.500 2' })
+  ],
+  cloth: [
+    (m, t, a) => ({ s: P('M-14 12C-17-8-8-17 0-17 8-17 17-8 14 12L9 12C10 0 6-8 0-8-6-8-10 0-9 12Z', m) + `<path d="M-9 12C-10 0-6-8 0-8" fill="none" stroke="${t}" stroke-width="1.200"/>`, top: -17, rim: 'M-14 12C-17-8-8-17 0-17 8-17 17-8 14 12' }),
+    (m, t, a) => ({ s: E(0, -5, 17, 4.500, m) + P('M-11 -5L3 -34 11 -5Z', m) + `<path d="M-11-6Q0-2 11-6" fill="none" stroke="${t}" stroke-width="2"/>` + P('M3-34Q7-30 9-27', 'none', 1), top: -34, rim: 'M-11 -5L3 -34 11 -5' }),
+    (m, t, a) => ({ s: `<path d="M-11.500-4Q0-9 11.500-4" fill="none" stroke="${OLC}" stroke-width="4.500" stroke-linecap="round"/><path d="M-11.500-4Q0-9 11.500-4" fill="none" stroke="${m}" stroke-width="2.600" stroke-linecap="round"/>` + `<path d="M0-8l3 4-3 4-3-4z" fill="${a || '#d9b24c'}" stroke="${OLC}" stroke-width="1.200"/>`, top: -10, rim: 'M-11.500-4Q0-9 11.500-4' }),
+    (m, t, a) => ({ s: P('M-15 14C-19-10-9-19 0-19 9-19 19-10 15 14L10 14 10 4C10-3 6-6 0-6-6-6-10-3-10 4L-10 14Z', m) + P('M-10 4C-10-3-6-6 0-6 6-6 10-3 10 4L10 2C8-1 4-3 0-3-4-3-8-1-10 2Z', '#0b0807', 0) + `<circle cx="-3.500" cy="1" r="1.200" fill="${a || '#fff'}"/><circle cx="3.500" cy="1" r="1.200" fill="${a || '#fff'}"/>`, top: -19, rim: 'M-15 14C-19-10-9-19 0-19 9-19 19-10 15 14' }),
+    (m, t, a) => ({ s: P('M-11 -5L-6 -30 0 -24 6 -30 11 -5Z', m) + E(0, -5, 12.500, 3.500, t) + `<path d="M0-26v14M-4-20h8" stroke="${a || '#e8c96a'}" stroke-width="2" stroke-linecap="round"/>`, top: -30, rim: 'M-11 -5L-6 -30 0 -24 6 -30 11 -5' })
+  ],
+  leather: [
+    (m, t, a) => ({ s: `<path d="M-11.500-4Q0-12 11.500-4L11.500 0Q0-8-11.500 0Z" fill="${m}" stroke="${OLC}" stroke-width="1.500" stroke-linejoin="round"/><path d="M11 -2L19 2 17 6 10 1ZM11 -2L17 -6 19-2Z" fill="${m}" stroke="${OLC}" stroke-width="1.200" stroke-linejoin="round"/>`, top: -9, rim: 'M-11.500-4Q0-12 11.500-4' }),
+    (m, t, a) => ({ s: P('M-14 12C-17-8-8-17 0-17 8-17 17-8 14 12L9 12C10 0 6-8 0-8-6-8-10 0-9 12Z', m) + `<path d="M9-14Q20-26 24-12Q16-16 11-12Z" fill="${a || '#c8b070'}" stroke="${OLC}" stroke-width="1.200" stroke-linejoin="round"/>`, top: -17, rim: 'M-14 12C-17-8-8-17 0-17 8-17 17-8 14 12' }),
+    (m, t, a) => ({ s: P('M-11 -2C-11-14 11-14 11-2Q0-5-11-2Z', m) + E(0, -3, 14, 3, t) + `<path d="M6-12Q18-24 22-10Q15-14 8-9Z" fill="${a || '#c8b070'}" stroke="${OLC}" stroke-width="1.200" stroke-linejoin="round"/>`, top: -14, rim: 'M-11 -2C-11-14 11-14 11-2' }),
+    (m, t, a) => ({ s: P('M-14 14C-18-8-9-17 0-17 9-17 18-8 14 14L8 14Q0 10-8 14Z', m) + P('M-10 3Q0 8 10 3L9 12Q0 15-9 12Z', t) + `<circle cx="-3.500" cy="-2" r="1.200" fill="${a || '#fff'}"/><circle cx="3.500" cy="-2" r="1.200" fill="${a || '#fff'}"/>`, top: -17, rim: 'M-14 14C-18-8-9-17 0-17 9-17 18-8 14 14' }),
+    (m, t, a) => ({ s: `<path d="M-8-12Q-14-20-12-28M-12-24l-6-2M-11-18l-7 1M8-12Q14-20 12-28M12-24l6-2M11-18l7 1" fill="none" stroke="${OLC}" stroke-width="4" stroke-linecap="round"/><path d="M-8-12Q-14-20-12-28M-12-24l-6-2M-11-18l-7 1M8-12Q14-20 12-28M12-24l6-2M11-18l7 1" fill="none" stroke="#d8cdb0" stroke-width="2" stroke-linecap="round"/>` + P('M-14 12C-17-8-8-17 0-17 8-17 17-8 14 12L9 12C10 0 6-8 0-8-6-8-10 0-9 12Z', m), top: -28, rim: 'M-14 12C-17-8-8-17 0-17 8-17 17-8 14 12' })
+  ]
+};
+const LEG = {
+ plate: [
+  (m,t,a)=>({s: P('M-3.500 -12Q0 -36 3.500 -12Z',a,1.300)+P('M-12 3L-17 11-9 11Z',m,1.300)+P('M12 3L17 11 9 11Z',m,1.300)+P('M-12 3C-13-16 13-16 12 3L12 9 8 9 8 -1-8 -1-8 9-12 9Z',m)+`<path d="M-12.500 -5Q0 -10 12.500 -5" fill="none" stroke="${a}" stroke-width="2.400"/>`+R_(-1.500,-4,3,12,t,1)+`<circle cx="0" cy="-8" r="2.800" fill="#fff6d0" stroke="${OLC}" stroke-width="1"/>`+[0,1,2,3,4,5,6,7].map(k=>`<path d="M0 -8l${Math.cos(k*.785)*5.500} ${Math.sin(k*.785)*5.500}" stroke="${a}" stroke-width=".9"/>`).join(''), top:-36, rim:'M-12 3C-13-16 13-16 12 3'}),
+  (m,t,a)=>({s: P('M-12-2L-24-10-14-9Z',t,1.200)+P('M12-2L24-10 14-9Z',t,1.200)+P('M-12 3C-12-10-4-20 0-27 4-20 12-10 12 3L12 7 8 7 8 -1-8 -1-8 7-12 7Z',m)+`<path d="M0-27V-6M-12-4Q0-9 12-4M-6-16Q0-12 6-16" fill="none" stroke="${a}" stroke-width="1.500"/>`+R_(-1.500,-4,3,11,t,1),top:-27,rim:'M-12 3C-12-10-4-20 0-27 4-20 12-10 12 3'}),
+  (m,t,a)=>({s: P('M-10-12C-10-32 10-32 10-12C7-25-7-25-10-12Z',a,1.400)+R_(-12,-12,24,26,m,6,1.700)+R_(-9,-4,18,3.500,'#0b0807',1,0)+`<rect x="-9" y="-3.400" width="18" height="1.400" fill="${a}"/><path d="M0-12V14M-12 5h24" stroke="${t}" stroke-width="1.400"/><path d="M-12 5h24" stroke="${a}" stroke-width="1.600"/>`+[[-8,-9],[8,-9],[-8,10],[8,10]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.200" fill="${a}"/>`).join(''),top:-30,rim:'M-12 -7a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6'}),
+  (m,t,a)=>({s: `<path d="M-10-3C-26-1-30-16-23-30-21-20-15-14-10-10Z" fill="#2c1a1c" stroke="${OLC}" stroke-width="1.400" stroke-linejoin="round"/><path d="M10-3C26-1 30-16 23-30 21-20 15-14 10-10Z" fill="#2c1a1c" stroke="${OLC}" stroke-width="1.400" stroke-linejoin="round"/><path d="M-22-24Q-17-16-12-12M22-24Q17-16 12-12M-19-17l5 -1M19-17l-5-1" stroke="${a}" stroke-width="1.100" fill="none"/>`+P('M-11.500 2C-12-16 12-16 11.500 2L11.500 7 8 7 8 -2-8 -2-8 7-11.500 7Z',m)+P('M-8 3.500L8 3.500 6 11 0 14-6 11Z',t,1.300)+`<path d="M-11-6Q0-11 11-6" fill="none" stroke="${a}" stroke-width="1.800"/><path d="M-4-12L0-20 4-12Z" fill="${a}" stroke="${OLC}" stroke-width="1"/>`+`<circle cx="-4" cy="1" r="1.800" fill="${a}"/><circle cx="4" cy="1" r="1.800" fill="${a}"/>`,top:-30,rim:'M-11.500 2C-12-16 12-16 11.500 2'}),
+  (m,t,a)=>({s: [[-1,0],[1,0]].map(([d])=>[[12,-4,26,-30,22,-12],[11,-1,29,-22,23,-6],[10,2,28,-12,22,2]].map(f=>`<path d="M${d*f[0]} ${f[1]}Q${d*f[2]} ${f[3]} ${d*f[4]} ${f[4]===2?4:f[1]-10+f[4]*0}L${d*11} ${f[1]+4}Z" fill="#f2fff4" stroke="${OLC}" stroke-width="1.200" stroke-linejoin="round"/>`).join('')).join('')+P('M-11.500 2C-12-16 12-16 11.500 2L11.500 6 8 6 8 -1-8 -1-8 6-11.500 6Z',m)+R_(-1.500,-4,3,10,t,1)+`<path d="M-11.500-5Q0-10 11.500-5" fill="none" stroke="${a}" stroke-width="1.800"/><path d="M0-14l3 4-3 4-3-4z" fill="${a}" stroke="${OLC}" stroke-width="1"/>`,top:-30,rim:'M-11.500 2C-12-16 12-16 11.500 2'})
+ ],
+ cloth: [
+  (m,t,a)=>({s: P('M-15 14C-19-8-6-18 1-31 5-17 17-8 15 14L10 12C10 0 6-8 0-8-6-8-10 0-10 12Z',m)+`<path d="M-15 14C-19-8-6-18 1-31 5-17 17-8 15 14" fill="none" stroke="${a}" stroke-width="2"/><path d="M-10 12C-10 0-6-8 0-8 6-8 10 0 10 12" fill="none" stroke="${a}" stroke-width="1.300"/>`+`<path d="M0-8l3 4-3 4-3-4z" fill="#fff6d0" stroke="${OLC}" stroke-width="1"/>`+P('M-15 14l-2 8 4-2 1 5 2-9Z',a,1)+P('M15 14l2 8-4-2-1 5-2-9Z',a,1),top:-31,rim:''}),
+  (m,t,a)=>({s: E(0,-5,20,5.500,m)+`<ellipse cx="0" cy="-5" rx="20" ry="5.500" fill="none" stroke="${a}" stroke-width="1.300"/>`+P('M-11-5C-9-22 0-35 13-42 4-31 7-17 11-5Z',m)+`<path d="M-11-6Q0-1 11-6" fill="none" stroke="${a}" stroke-width="2.600"/><rect x="-2.500" y="-9.500" width="5" height="5" fill="none" stroke="${a}" stroke-width="1.200"/><path d="M-1-24l1.500 3.500 3.500.5-2.600 2.400.7 3.600-3.100-1.900-3.100 1.900.7-3.600-2.600-2.400 3.500-.5z" fill="${a}" stroke="${OLC}" stroke-width=".8"/>`,top:-40,rim:'M-11-5C-9-22 0-35 13-42'}),
+  (m,t,a)=>({s: P('M-12.500-2L-13.500-14-8-7-4.500-18 0-9 4.500-18 8-7 13.500-14 12.500-2Q0 2-12.500-2Z',a,1.400)+`<path d="M-12.500-2Q0 2 12.500-2" fill="none" stroke="${t}" stroke-width="2"/>`+`<circle cx="0" cy="-6" r="2.600" fill="${m}" stroke="${OLC}" stroke-width="1"/><path d="M-4.500-17l.1 0M4.500-17l.1 0" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/>`+`<path d="M-12 -2Q-17 4-14 12M12 -2Q17 4 14 12" fill="none" stroke="${a}" stroke-width="1.500"/>`,top:-18,rim:''}),
+  (m,t,a)=>({s: `<path d="M-9-14Q-13-24-9-32M-3-17Q-4-27 0-34M3-17Q4-27 0-34M9-14Q13-24 9-32M-11-20l-6-2M11-20l6-2" fill="none" stroke="${OLC}" stroke-width="4" stroke-linecap="round"/><path d="M-9-14Q-13-24-9-32M9-14Q13-24 9-32M-11-20l-6-2M11-20l6-2" fill="none" stroke="${a}" stroke-width="2" stroke-linecap="round"/>`+P('M-15 14L-17 18-12 15-9 21-5 15 0 22 5 15 9 21 12 15 17 18 15 14C19-10 9-19 0-19-9-19-19-10-15 14Z',m)+P('M-10 4C-10-3-6-6 0-6 6-6 10-3 10 4L10 2C8-1 4-3 0-3-4-3-8-1-10 2Z','#0b0807',0)+`<ellipse cx="-3.500" cy="1" rx="2" ry="1.300" fill="${a}"/><ellipse cx="3.500" cy="1" rx="2" ry="1.300" fill="${a}"/>`+`<path d="M-15 14C-19-10-9-19 0-19 9-19 19-10 15 14" fill="none" stroke="${a}" stroke-width="1.500"/>`,top:-34,rim:''}),
+  (m,t,a)=>({s: P('M8-8L19 12 13 14 5-4Z',t,1.200)+P('M-8-8L-19 12-13 14-5-4Z',t,1.200)+P('M-12-4L-8-32 0-25 8-32 12-4Z',m)+`<path d="M0-25V-4" stroke="${a}" stroke-width="1.600"/>`+E(0,-4,13,3.500,a)+`<path d="M-11-14Q0-10 11-14" fill="none" stroke="${a}" stroke-width="1.500"/>`+`<path d="M-6-22h12M-3-28v14" stroke="#fff6d0" stroke-width="0"/><path d="M-4.500-21H-1.500V-24H1.500V-21H4.500V-18H1.500V-12H-1.500V-18H-4.500Z" fill="${a}" stroke="${OLC}" stroke-width=".9"/>`,top:-32,rim:'M-12-4L-8-32 0-25 8-32 12-4'})
+ ]
+};
+const SHIELD = [
+  (m, t, a) => P('M0-15C9-15 14-9 14 0 14 9 9 15 0 15-9 15-14 9-14 0-14-9-9-15 0-15Z', m, 2),
+  (m, t, a) => P('M-12-15H12V2C12 9 6 14 0 18-6 14-12 9-12 2Z', m, 2),
+  (m, t, a) => P('M-13-14Q0-18 13-14V2C13 10 6 15 0 18-6 15-13 10-13 2Z', m, 2),
+  (m, t, a) => P('M-11-17H11V12Q11 17 0 17-11 17-11 12Z', m, 2) + `<path d="M-11-5H11M-11 6H11" stroke="${t}" stroke-width="1.300"/>`,
+  (m, t, a) => P('M0-12L5-9 11-8 10-2 12 4 7 8 4 13 0 10-4 13-7 8-12 4-10-2-11-8-5-9Z', m, 2)
+];
+function shieldSvg(r, i) {
+  const [m, t, a] = PAL[r][i], G = RR[r].G, ac = a || '#fff', ind = G ? a : '#d9b24c';
+  let s = '';
+  if (G) s += `<ellipse cx="0" cy="0" rx="20" ry="24" fill="${ac}" opacity="${G >= 3 ? .5 : .3}" filter="url(#bl)"/>`;
+  s += SHIELD[i](m, t, a);
+  if (i !== 3) s += `<path d="${['M0-11C7-11 10-6 10 0 10 7 7 11 0 11-7 11-10 7-10 0-10-6-7-11 0-11Z', 'M-8-12H8V2C8 7 4 10 0 13-4 10-8 7-8 2Z', 'M-9-11Q0-14 9-11V2C9 8 4 11 0 14-4 11-9 8-9 2Z', '', 'M0-8L3-6 7-5 6 0 8 3 5 6 3 9 0 7-3 9-5 6-8 3-6 0-7-5-3-6Z'][i]}" fill="none" stroke="${t}" stroke-width="1.500"/>`;
+  s += E(0, i === 1 || i === 2 ? 0 : 0, i === 3 ? 4 : 4.500, i === 3 ? 4 : 4.500, i === 0 ? '#b8b0a0' : t, 1.400) + `<circle cx="0" cy="0" r="1.800" fill="${ind || '#d9b24c'}"/>`;
+  if (i === 4) for (const [x, y] of [[0, -16], [13, -3], [8, 11], [-8, 11], [-13, -3]]) s += `<path d="M${x - 2.500} ${y}L${x * 1.250} ${y * 1.250 - 0}L${x + 2.500} ${y}Z" fill="#c8c8cc" stroke="${OLC}" stroke-width="1.100" stroke-linejoin="round"/>`;
+  if (G >= 1 && a) s += `<path d="M-7 -8l3 3-3 3M7 -8l-3 3 3 3M-5 9h10" fill="none" stroke="${a}" stroke-width="1.200" stroke-linecap="round" opacity=".95"/>`;
+  if (G >= 2) s += sk(0, -9, 3.600, a);
+  if (G >= 3) for (const x of [-8, 0, 8]) s += fl(x, -15 - (i === 3 ? 2 : 0), 1, ac, 1.100);
+  return s;
+}
+// ---- cloaks (front view with body behind)
+function cloakSvg(r, i) {
+  const [m, t, a] = PAL[r][i], G = RR[r].G, ac = a || '#fff';
+  const body = P('M-9 -16Q0-19 9-16L10 8 8 26H-8L-10 8Z', '#5a4a6a', 1.500) + `<circle cx="0" cy="-25" r="9.500" fill="#e0b090" stroke="${OLC}" stroke-width="1.500"/><circle cx="-3.500" cy="-25" r="1.300" fill="#2a1a10"/><circle cx="3.500" cy="-25" r="1.300" fill="#2a1a10"/>`;
+  const C = [
+    P('M-14-16L-18 10Q0 16 18 10L14-16Q0-20-14-16Z', m, 1.700),
+    P('M-14-16L-20 30Q0 36 20 30L14-16Q0-20-14-16Z', m, 1.700),
+    P('M-14-16L-20 26 -16 31 -13 25 -9 33 -5 26 0 34 4 26 9 32 13 25 17 31 20 26 14-16Q0-20-14-16Z', m, 1.700),
+    P('M-14-16L-20 30Q0 36 20 30L14-16Q0-20-14-16Z', m, 1.700) + P('M-14-16L-17-28 -9-20 0-24 9-20 17-28 14-16Q0-20-14-16Z', t, 1.500),
+    P('M-14-16L-20 28Q0 34 20 28L14-16Q0-20-14-16Z', m, 1.700) + P('M-15-14Q-12-28 0-30 12-28 15-14Q8-18 0-17-8-18-15-14Z', t, 1.600)
+  ][i];
+  let s = '';
+  if (G) s += `<ellipse cx="0" cy="8" rx="26" ry="34" fill="${ac}" opacity="${G >= 3 ? .45 : .25}" filter="url(#bl)"/>`;
+  // cloak back part then body then front clasp
+  s += C.replace(/<path/g, '<path') + (NB ? "" : body).replace(P('M-9 -16Q0-19 9-16L10 8 8 26H-8L-10 8Z', '#5a4a6a', 1.500), P('M-8 -14Q0-17 8-14L9 8 7 24H-7L-9 8Z', '#5a4a6a', 1.500)) + (i === 4 ? '' : '');
+  s += `<path d="M-14-16Q0-12 14-16" fill="none" stroke="${t}" stroke-width="2.200"/><circle cx="0" cy="-14" r="2.800" fill="${a || '#d9b24c'}" stroke="${OLC}" stroke-width="1.200"/>`;
+  if (G >= 1 && a) s += `<path d="M-14 ${i === 0 ? 9 : 29}Q0 ${i === 0 ? 15 : 35} 14 ${i === 0 ? 9 : 29}" fill="none" stroke="${a}" stroke-width="1.500" opacity=".95"/>`;
+  if (G >= 2) s += sk(0, -14, 3.200, a);
+  if (G >= 3) for (const x of [-12, -4, 4, 12]) s += fl(x, i === 0 ? 14 : 34, -1, ac, 1);
+  return s;
+}
+
+
+  const helmOnly = (fam, r, i) => { const [m, t, a] = PAL[r][i], G = RR[r].G, ac = a || '#fff', LG = G >= 3 && fam !== 'leather', h = LG ? LEG[fam][i](m, t, a) : HELM[fam][i](m, t, a); let s = h.s;
+    if (G && a && h.rim) s += `<path d="${h.rim}" fill="none" stroke="${a}" stroke-width="${G >= 3 ? 1.700 : 1.100}" opacity=".95" stroke-linecap="round"/>`;
+    const brow = fam === 'cloth' && i === 1 ? -6 : fam === 'plate' && i === 1 ? -8 : -9;
+    if (G === 1 && a && !(fam === 'cloth' && i === 2)) s += `<path d="M0 ${brow - 2}l2.500 3-2.500 3-2.500-3z" fill="${a}" stroke="${OLC}" stroke-width="1"/>`;
+    if (G >= 2 && !LG) s += sk(0, h.top - 2, 3.600, a);
+    if (G >= 3 && fam === 'leather') for (const x of [-7, 0, 7]) s += fl(x, h.top + 1, 1, ac, 1.100);
+    return s; };
+  const wrap = (vb, w, h, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}"><defs><filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>${inner}</svg>`;
+  const cache = {}, clamp = (x, n) => Math.max(0, Math.min(n, (+x | 0) || 0));
+  const FAMS = ["plate", "cloth", "leather"];
+  function img(key, mk) { let e = cache[key]; if (!e) { e = cache[key] = new Image(); e.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(mk()); } return e.complete && e.naturalWidth ? e : null; }
+  const helm = (fam, r, v) => { if (!FAMS.includes(fam)) return null; r = clamp(r, 4); v = clamp(v, 4); return img(`h${fam}${r}${v}`, () => wrap("-34 -46 68 70", 272, 280, helmOnly(fam, r, v))); };
+  const shield = (r, v) => { r = clamp(r, 4); v = clamp(v, 4); return img(`s${r}${v}`, () => wrap("-24 -28 48 52", 192, 208, shieldSvg(r, v))); };
+  const cloak = (r, v) => { r = clamp(r, 4); v = clamp(v, 4); return img(`c${r}${v}`, () => { NB = true; try { return wrap("-26 -34 52 78", 208, 312, cloakSvg(r, v)); } finally { NB = false; } }); };
+  const look = it => it.vis && it.vis.v != null ? clamp(it.vis.v, 4) : (([...String(it.id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 13) >>> 0) % 5);
+  const fam = it => it.mat || (it.vis && (it.vis.type === "plate" || it.vis.type === "horned") ? "plate" : it.vis && it.vis.type === "bandana" ? "leather" : "cloth");
+  const pal = (r, v) => PAL[clamp(r, 4)][clamp(v, 4)];
+  for (let r = 0; r < 5; r++) for (let v = 0; v < 5; v++) { for (const f of FAMS) helm(f, r, v); shield(r, v); cloak(r, v); }
+  return { helm, shield, cloak, look, fam, pal, names: { head: (f, r, v) => NAMES[f][r][v], offhand: (r, v) => NAMES.shield[r][v], cloak: (r, v) => NAMES.cloak[r][v] } };
+})();
 const EQSLOTS = [["head", "Head"], ["cloak", "Cloak"], ["chest", "Chest"], ["legs", "Legs"], ["boots", "Boots"], ["weapon", "Weapon"], ["offhand", "Off hand"], ["ring1", "Ring"], ["ring2", "Ring"]];
 const SLOTHP = { head: .9, cloak: .6, chest: 1.5, legs: 1.1, boots: .8 };
 const NOUN = {
@@ -1424,6 +1553,7 @@ function makeItem(slot, rar, ilvl, cls, o = {}) {
   if (o.type) type = o.type;
   const it = { id: Math.random().toString(36).slice(2, 9), slot, rar, ilvl, req: Math.max(1, ilvl - 2), st: {}, vis: { type }, mat: isArm ? mat : null, cls: slot === "weapon" || slot === "offhand" ? cls : null };
   if (slot === "weapon" && (type === "scythe" || type === "sword" || type === "axe" || type === "bow" || type === "staff")) it.vis.v = Math.floor(rnd() * 5);
+  if (slot === "head" || slot === "cloak" || (slot === "offhand" && type === "shield")) it.vis.v = Math.floor(rnd() * 5);
   if (slot === "weapon") it.st.attack = Math.max(1, Math.round(b * .45));
   else if (slot === "offhand") { it.st.hp = Math.max(2, Math.round(b * .8)); it.st.dr = Math.round((.01 + ilvl * .002) * R.m * 1000) / 1000; }
   else if (slot === "ring") { it.st.attack = Math.max(1, Math.round(b * .12)); it.st.hp = Math.max(1, Math.round(b * .35)); }
@@ -1446,6 +1576,9 @@ function makeItem(slot, rar, ilvl, cls, o = {}) {
   else if (slot === "weapon" && type === "axe") { const vn = AXES.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn}` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (slot === "weapon" && type === "sword") { const vn = SWORDS.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn}` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (slot === "weapon" && type === "scythe") { const vn = SCYTHES.names[rar][it.vis.v]; it.name = rar === 4 ? vn : `${vn} Scythe` + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
+  else if (slot === "head" && it.vis.v != null) { const vn = ARM.names.head(mat, rar, it.vis.v); it.name = rar === 4 ? vn : vn + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
+  else if (slot === "cloak" && it.vis.v != null) { const vn = ARM.names.cloak(rar, it.vis.v); it.name = rar === 4 ? vn : vn + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
+  else if (slot === "offhand" && type === "shield" && it.vis.v != null) { const vn = ARM.names.offhand(rar, it.vis.v); it.name = rar === 4 ? vn : vn + (rar >= 1 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LEGEND_LORE); }
   else if (rar === 4) { const L = LEGEND[slot]; it.name = slot === "weapon" ? L[cls] : L; it.lore = pick(LEGEND_LORE); }
   else it.name = `${pick(ADJ[rar])} ${noun}` + (rar >= 1 ? ` ${SUFFIX[best]}` : "");
   it.sell = o.sell || Math.max(1, Math.round(b * R.v * .6));
@@ -1724,9 +1857,11 @@ function gearLook(p) {
   if (E.legs) L.pants = E.legs.vis.col;
   if (E.boots) L.boots = E.boots.vis.col;
   if (E.cloak) L.cape = E.cloak.vis.col;
+  if (E.head && !E.head.set) { const it = E.head, f = ARM.fam(it), v = ARM.look(it), pl = ARM.pal(it.rar, v); L.hf = f; L.hr = String(it.rar); L.hv = String(v); L.helm = f === "plate" ? (v >= 3 ? "horned" : "plate") : f === "cloth" ? "hood" : (v === 0 ? "bandana" : "hood"); L.helmCol = pl[0]; if (L.helm === "hood") L.hood = pl[0]; if (L.helm === "bandana") L.bandana = pl[0]; }
+  if (E.cloak && !E.cloak.set) { const it = E.cloak, v = ARM.look(it); L.cape = ARM.pal(it.rar, v)[0]; L.cr = String(it.rar); L.cv = String(v); }
   if (E.weapon) { const w = E.weapon, v = w.vis; L.weapon = v.type; if (v.type === "staff" || v.type === "bow") L.wood = v.col; else if (v.type === "scythe") { L.wood = v.col; L.wcol = RMETAL[w.rar]; L.scr = String(w.rar); L.scv = String(SCYTHES.look(w)); } else L.wcol = v.col; L.wcol2 = v.col2; L.wglow = w.rar >= 2 ? RCOL[w.rar] : null; if (v.type === "sword") { L.scr = String(w.rar); L.scv = String(SWORDS.look(w)); } else if (v.type === "axe") { L.scr = String(w.rar); L.scv = String(AXES.look(w)); } else if (v.type === "bow") { L.scr = String(w.rar); L.scv = String(BOWS.look(w)); } else if (v.type === "staff") { L.scr = String(w.rar); L.scv = String(STAFFS.look(w)); } }
   if (p.equip) { const c = setCounts(p), sid = SETIDS.find(i => c[i]); if (sid) { const S = SETS[sid]; L.sv = { id: sid, head: !!(E.head && E.head.set), chest: !!(E.chest && E.chest.set), legs: !!(E.legs && E.legs.set), boots: !!(E.boots && E.boots.set), cloak: !!(E.cloak && E.cloak.set), n: c[sid] }; if (L.sv.chest) L.trim = S.trim; } }
-  if (E.offhand) { const o = E.offhand, v = o.vis; if (v.type === "shield") { L.shield = true; L.shieldCol = v.col; L.shieldTrim = RCOL[o.rar]; } else if (isBerserker(p)) L.off = { type: v.type, col: v.col, col2: v.col2, glow: o.rar >= 2 ? RCOL[o.rar] : null }; }
+  if (E.offhand) { const o = E.offhand, v = o.vis; if (v.type === "shield") { L.shield = true; L.shieldCol = v.col; L.shieldTrim = RCOL[o.rar]; if (!o.set) { const sv = ARM.look(o); L.shr = String(o.rar); L.shv = String(sv); L.shieldCol = ARM.pal(o.rar, sv)[0]; } } else if (isBerserker(p)) L.off = { type: v.type, col: v.col, col2: v.col2, glow: o.rar >= 2 ? RCOL[o.rar] : null }; }
   return L;
 }
 const KILL_XP = 0.5;
@@ -2840,13 +2975,27 @@ function drawHumanoid(ctx, x, y, look, st) {
   { const ln = lean2(atk) + (st.moving ? .06 : 0) - (st.flash > 0 ? .1 : 0), br = Math.sin(st.t * 2.2) * (st.moving ? .004 : .014); ctx.translate(ln * 14, -22); ctx.rotate(ln); ctx.scale(1 - br * .5, 1 + br); ctx.translate(0, 22); }
   ctx.translate(0, -bob - (L.ghost ? 5 + Math.sin(st.t * 2.4) * 2.5 : 0));
   // cape
-  if (L.cape) { const wv = Math.sin(st.t * 3 + (st.walk || 0)) * 1.5 + sw * 3; cel2(ctx, L.cape, C, c => { c.moveTo(-9, -41); c.lineTo(9, -41); c.quadraticCurveTo(15 + wv, -22, 14 + wv * 1.4, -4); c.lineTo(9 + wv, -7); c.lineTo(4 + wv, -3); c.lineTo(-1 + wv, -7); c.lineTo(-6 + wv, -3); c.lineTo(-13 + wv, -6); c.quadraticCurveTo(-12, -22, -9, -41); c.closePath(); }, { cx: 0, w: 22, slant: 4 }); }
+  if (L.cape) { const wv = Math.sin(st.t * 3 + (st.walk || 0)) * 1.5 + sw * 3, cv = L.cv != null ? +L.cv : 2, cr = L.cr != null ? +L.cr : 0, cp = L.cv != null ? ARM.pal(cr, cv) : null;
+    if (cp && cr >= 3) { ctx.save(); ctx.shadowColor = cp[2] || "#fff"; ctx.shadowBlur = 10; }
+    cel2(ctx, L.cape, C, c => { c.moveTo(-9, -41); c.lineTo(9, -41);
+      if (cv === 0) { c.quadraticCurveTo(13 + wv, -30, 12 + wv, -17); c.lineTo(-11 + wv, -17); c.quadraticCurveTo(-11, -30, -9, -41); }
+      else if (cv === 2) { c.quadraticCurveTo(15 + wv, -22, 14 + wv * 1.4, -4); c.lineTo(9 + wv, -7); c.lineTo(4 + wv, -3); c.lineTo(-1 + wv, -7); c.lineTo(-6 + wv, -3); c.lineTo(-13 + wv, -6); c.quadraticCurveTo(-12, -22, -9, -41); }
+      else if (cv === 1 || cv === 3 || cv === 4) { c.quadraticCurveTo(15 + wv, -22, 14 + wv * 1.4, -4); c.quadraticCurveTo(wv, 2, -13 + wv, -6); c.quadraticCurveTo(-12, -22, -9, -41); }
+      else { c.quadraticCurveTo(15 + wv, -22, 14 + wv * 1.4, -4); c.lineTo(9 + wv, -7); c.lineTo(4 + wv, -3); c.lineTo(-1 + wv, -7); c.lineTo(-6 + wv, -3); c.lineTo(-13 + wv, -6); c.quadraticCurveTo(-12, -22, -9, -41); }
+      c.closePath(); }, { cx: 0, w: 22, slant: 4 });
+    if (cp && cr >= 3) ctx.restore();
+    if (cp) { ctx.save(); ctx.lineCap = "round";
+      if (cv === 3) { ctx.fillStyle = C(cp[1]); ctx.strokeStyle = OL2; ctx.lineWidth = 1.2; for (const k2 of [-1, 1]) { ctx.beginPath(); ctx.moveTo(k2 * 9, -41); ctx.lineTo(k2 * 12.5, -51); ctx.lineTo(k2 * 3.5, -43.5); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
+      if (cv === 4) { ctx.fillStyle = C(cp[1]); ctx.strokeStyle = OL2; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(0, -43, 9.5, 5.5, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      ctx.strokeStyle = C(cp[1]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-9, -41); ctx.lineTo(9, -41); ctx.stroke();
+      if (cr >= 2 && cp[2]) { ctx.strokeStyle = cp[2]; ctx.lineWidth = cr >= 4 ? 1.8 : 1.3; ctx.beginPath(); if (cv === 0) { ctx.moveTo(-11 + wv, -17); ctx.lineTo(12 + wv, -17); } else { ctx.moveTo(-13 + wv, -6); ctx.quadraticCurveTo(wv, cv === 2 ? -1 : 2, 14 + wv * 1.4, -4); } ctx.stroke(); }
+      ctx.restore(); } }
   if (L.quiver) { ctx.save(); ctx.translate(-2, -30); ctx.rotate(.35); cel2(ctx, "#6a4426", C, c => c.roundRect(-3.5, -16, 7, 24, 2), { cx: 0, w: 7 }); ctx.fillStyle = "#e8dfc6"; ctx.strokeStyle = OL2; ctx.lineWidth = .8; for (const q of [-2, 0, 2]) { ctx.beginPath(); ctx.moveTo(q, -16); ctx.lineTo(q + 1.5, -23 + Math.abs(q)); ctx.lineTo(q - 1.5, -22); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }
   // far arm
   const aA = -0.2 + (st.moving ? -sw * .5 : 0), ex = -9 - Math.sin(aA) * 7, ey = -34 + Math.cos(aA) * 7, hx0 = -9 - Math.sin(aA) * 13, hy0 = -34 + Math.cos(aA) * 13 - 3;
   cel2(ctx, L.tunic, C, c => limb2(c, -9, -39, ex, ey, 6.4, 5.4), { cx: -9, w: 6, flat: true }); ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.arc(ex, ey, 3, 0, 7); ctx.fill();
   cel2(ctx, L.armor ? L.armor : L.tunic, C, c => limb2(c, ex, ey, hx0, hy0, 5.4, 5), { cx: ex, w: 5, flat: true });
-  if (L.shield) { ctx.save(); ctx.translate(front ? -12 : 10, -27); cel2(ctx, L.shieldCol || L.armor || "#8b919a", C, c => { c.moveTo(-9, -11); c.quadraticCurveTo(0, -14, 9, -11); c.lineTo(9, 1); c.quadraticCurveTo(7, 9, 0, 13); c.quadraticCurveTo(-7, 9, -9, 1); c.closePath(); }, { cx: 0, w: 18, lw: 2 }); ctx.strokeStyle = C(L.trim || "#c9a24c"); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, 11); ctx.moveTo(-7, -2); ctx.lineTo(7, -2); ctx.stroke(); ctx.fillStyle = C(L.trim || "#c9a24c", .1); ctx.beginPath(); ctx.arc(0, -2, 2.4, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  if (L.shield) { ctx.save(); ctx.translate(front ? -12 : 10, -27); const SS = L.shr != null ? ARM.shield(+L.shr, +L.shv) : null; if (SS) { ctx.drawImage(SS, -15.6, -18.2, 31.2, 33.8); } else { cel2(ctx, L.shieldCol || L.armor || "#8b919a", C, c => { c.moveTo(-9, -11); c.quadraticCurveTo(0, -14, 9, -11); c.lineTo(9, 1); c.quadraticCurveTo(7, 9, 0, 13); c.quadraticCurveTo(-7, 9, -9, 1); c.closePath(); }, { cx: 0, w: 18, lw: 2 }); ctx.strokeStyle = C(L.trim || "#c9a24c"); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, 11); ctx.moveTo(-7, -2); ctx.lineTo(7, -2); ctx.stroke(); ctx.fillStyle = C(L.trim || "#c9a24c", .1); ctx.beginPath(); ctx.arc(0, -2, 2.4, 0, 7); ctx.fill(); ctx.stroke();  } ctx.restore(); }
   if (L.off) { const o = L.off; ctx.save(); ctx.translate(hx0, hy0); { const wa2 = atk >= 0 ? swing2(atk, -2.3) + .2 : -2.3; ctx.rotate(wa2); weapon2(ctx, o.type, o, C, st, atk, true, wa2); } ctx.restore(); }
   // torso
   const tcol = L.armor ? L.armor : L.tunic;
@@ -2876,7 +3025,9 @@ function drawHumanoid(ctx, x, y, look, st) {
   cel2(ctx, L.skin, C, c => { c.moveTo(-7.6, -52); c.quadraticCurveTo(-8, -58, 0, -58.6); c.quadraticCurveTo(8.2, -58, 8.8, -51); c.quadraticCurveTo(9.4, -44, 4, -41.4); c.quadraticCurveTo(-3, -40, -7, -45); c.closePath(); }, { cx: 0, w: 16, lw: 1.8, sh: .14 });
   ctx.fillStyle = C(L.skin, -.12); ctx.beginPath(); ctx.ellipse(-6, -49, 1.5, 2.3, 0, 0, 7); ctx.fill(); ctx.strokeStyle = OL2; ctx.lineWidth = .9; ctx.stroke();
   drawFace2(ctx, L, front, C);
-  if (L.helm === "plate" || L.helm === "horned") {
+  const HS = front && L.hr != null ? ARM.helm(L.hf, +L.hr, +L.hv) : null;
+  if (HS) { ctx.drawImage(HS, -23.8, -81.2, 47.6, 49); }
+  else if (L.helm === "plate" || L.helm === "horned") {
     const hc = L.helmCol || L.armor || "#a7adb5";
     cel2(ctx, hc, C, c => { c.moveTo(-9.4, -47); c.quadraticCurveTo(-10, -62, 0, -62.5); c.quadraticCurveTo(10, -62, 9.6, -47); c.lineTo(9, -42); c.lineTo(5, -41); c.lineTo(5, -47); c.lineTo(-5, -47); c.lineTo(-5, -41); c.lineTo(-9, -42); c.closePath(); }, { cx: 0, w: 19, lw: 2 });
     if (front) { ctx.fillStyle = "#0e0a0a"; ctx.fillRect(-4.6, -52, 12.6, 2.4); ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = "rgba(255,170,80,.75)"; ctx.fillRect(1, -51.4, 2, 1.2); ctx.fillRect(5, -51.4, 2, 1.2); ctx.restore(); }
@@ -5487,6 +5638,8 @@ function drawItemIcon(g, it) {
   const v = it.vis, rc = it.set && SETS[it.set] ? SETS[it.set].trim : RCOL[it.rar], dk = "rgba(15,10,8,.9)", sh = (c, d) => hshade(c, d);
   g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = dk; g.lineWidth = 2.2;
   const fillStroke = c => { g.fillStyle = c; g.fill(); g.stroke(); };
+  if (!it.set) { let im = null, bx = null; if (it.slot === "head") { im = ARM.helm(ARM.fam(it), it.rar, ARM.look(it)); bx = [-29, -34, 58, 60]; } else if (it.slot === "cloak") { im = ARM.cloak(it.rar, ARM.look(it)); bx = [-20, -32, 40, 60]; } else if (it.slot === "offhand" && v.type === "shield") { im = ARM.shield(it.rar, ARM.look(it)); bx = [-28, -30, 56, 61]; }
+    if (im) { g.drawImage(im, bx[0], bx[1], bx[2], bx[3]); g.restore(); return; } }
   if (it.slot === "weapon") {
     g.rotate(-Math.PI / 4);
     if (v.type === "sword" && SWORDS.sprite(it.rar, SWORDS.look(it))) { g.drawImage(SWORDS.sprite(it.rar, SWORDS.look(it)), -35.2, -15.4, 72.6, 30.8); }
@@ -6094,7 +6247,7 @@ function mpApply(r, P) {
   }
 }
 // Worn gear that other players see: the colours and shapes of helm, chest, legs, boots, cloak, weapon and shield.
-const GEAR_KEYS = ["helm", "hood", "bandana", "helmCol", "tunic", "trim", "armor", "pants", "boots", "cape", "weapon", "wood", "wcol", "wcol2", "wglow", "scr", "scv", "shield", "shieldCol", "shieldTrim"];
+const GEAR_KEYS = ["helm", "hood", "bandana", "helmCol", "tunic", "trim", "armor", "pants", "boots", "cape", "weapon", "wood", "wcol", "wcol2", "wglow", "scr", "scv", "shield", "shieldCol", "shieldTrim", "hf", "hr", "hv", "shr", "shv", "cr", "cv"];
 function gearSync(p) { const L = p.look || {}, o = {}; for (const k of GEAR_KEYS) if (L[k] !== undefined && L[k] !== null && L[k] !== false) o[k] = L[k]; if (L.off && typeof L.off === "object") o.off = { type: L.off.type, col: L.off.col, col2: L.off.col2, glow: L.off.glow || null }; return o; }
 const okGearVal = v => typeof v === "boolean" || (typeof v === "string" && v.length <= 32 && /^[#\w(),.% -]*$/.test(v));
 function applyGear(L, gl) {
