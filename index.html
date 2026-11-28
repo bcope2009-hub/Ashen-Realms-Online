@@ -78,10 +78,10 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 #zone.flash .title { animation: zoneIn 2.4s ease-out; }
 @keyframes zoneIn { 0% { opacity: 0; letter-spacing: .3em; } 25% { opacity: 1; letter-spacing: .02em; } 100% { opacity: 1; } }
 
-#rcol { top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: 224px; display: grid; gap: 8px; }
+#rcol { top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: 280px; display: grid; gap: 8px; }
 #mapbox { padding: 0 6px 6px; }
 .mm-head { margin: 0 -6px 6px; padding: 4px 8px; text-align: center; font-family: var(--display); font-size: 15px; color: #ffd88a; background: rgba(0,0,0,.28); border-bottom: 1px solid #3a302a; border-radius: 5px 5px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#minimap { display: block; width: 100%; height: auto; aspect-ratio: 400 / 208; }
+#minimap { cursor: zoom-in; pointer-events: auto; display: block; width: 100%; height: auto; aspect-ratio: 400 / 208; }
 .mm-foot { margin-top: 3px; text-align: center; font-size: 12px; color: var(--ash); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
 #buffs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; pointer-events: auto; }
 #buffs:empty { display: none; }
@@ -4404,16 +4404,18 @@ function drawEffect(f) {
 // ---------------------------------------------------------------- minimap
 let miniBase = null;
 function buildMinimap() {
-  const big = MAP_W + MAP_H > 210, sc = big ? 3 / (2 * HW) : 400 / ((MAP_W + MAP_H) * HW), off = MAP_H * HW;
+  const big = MAP_W + MAP_H > 210, sc = big ? 12 / (2 * HW) : 400 / ((MAP_W + MAP_H) * HW), off = MAP_H * HW;
   const c = big ? mkCanvas((MAP_W + MAP_H) * HW * sc + 4, (MAP_W + MAP_H) * HH * sc + 8) : mkCanvas(400, 208), g = c.getContext("2d");
   for (let i = 0; i < MAP_W; i++) for (let j = 0; j < MAP_H; j++) { const s = toScreen(i, j), col = mix(BIOME_COL[biome[i][j]], ASH, ashLv[i][j] * .1); g.fillStyle = rgb(mix(col, [255, 255, 255], .12)); g.beginPath(); const x = (s.x + off) * sc, y = s.y * sc + 2; g.moveTo(x, y); g.lineTo(x + HW * sc, y + HH * sc); g.lineTo(x, y + TH * sc); g.lineTo(x - HW * sc, y + HH * sc); g.fill(); }
-  g.fillStyle = "rgba(20,15,12,.55)"; for (const p of props) if (p.ay > 120 && !p.cull) g.fillRect((p.x + off) * sc - 1, p.y * sc + 1, 2, 2);
+  g.fillStyle = "rgba(20,15,12,.55)"; for (const p of props) if (p.ay > 120 && !p.cull) g.fillRect((p.x + off) * sc - 1.5, p.y * sc + .5, 3, 3);
   miniBase = { c, sc, off, big };
 }
 const mini = document.getElementById("minimap"), mctx = mini.getContext("2d");
+const MM_LEVELS = [1, .6, .3]; let mmLvl = 0; try { mmLvl = Math.max(0, Math.min(2, +localStorage.getItem("ashenMM") | 0)); } catch (e) {}
+mini.addEventListener("click", () => { mmLvl = (mmLvl + 1) % MM_LEVELS.length; try { localStorage.setItem("ashenMM", mmLvl); } catch (e) {} });
 function drawMinimap() {
-  if (!miniBase) return; const { c, sc, off, big } = miniBase; mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, 400, 208); mctx.save(); if (big && player) { const ox = Math.max(0, Math.min(c.width - 400, (player.x + off) * sc - 200)), oy = Math.max(0, Math.min(c.height - 208, player.y * sc + 2 - 104)); mctx.translate(-ox, -oy); } mctx.drawImage(c, 0, 0);
-  for (const e of enemies) { if (e.dead) continue; mctx.fillStyle = e.boss ? "#ffcf5a" : "#d0463a"; mctx.fillRect((e.x + off) * sc - (e.boss ? 3 : 1.5), e.y * sc + 2 - (e.boss ? 3 : 1.5), e.boss ? 6 : 3, e.boss ? 6 : 3); }
+  if (!miniBase) return; const { c, sc: bsc, off, big } = miniBase, mz = big ? MM_LEVELS[mmLvl] : 1, sc = bsc * mz; mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, 400, 208); mctx.save(); if (big && player) { const ox = Math.max(0, Math.min(c.width * mz - 400, (player.x + off) * sc - 200)), oy = Math.max(0, Math.min(c.height * mz - 208, player.y * sc + 2 - 104)); mctx.translate(-ox, -oy); } mctx.imageSmoothingEnabled = true; mctx.drawImage(c, 0, 0, c.width * mz, c.height * mz);
+  for (const e of enemies) { if (e.dead) continue; mctx.fillStyle = e.boss ? "#ffcf5a" : "#d0463a"; const ez = e.boss ? 8 : big && mz > .5 ? 5 : 3.5; mctx.fillRect((e.x + off) * sc - ez / 2, e.y * sc + 2 - ez / 2, ez, ez); }
   const A = AREAS[area];
   if (A && A.stairs) { mctx.fillStyle = "#e8702a"; mctx.fillRect((A.stairs.x + off) * sc - 3, A.stairs.y * sc + 2 - 3, 6, 6); }
   if (area === "world") { mctx.fillStyle = "#9fd0ff"; mctx.beginPath(); mctx.arc((maren.x + off) * sc, maren.y * sc + 2, 3, 0, 7); mctx.fill(); for (const id in NPCS) { const N = NPCS[id]; if (N.actOnly && quest.i < QUESTS.length) continue; const mk = npcMarker(id); mctx.fillStyle = mk && mk[1] === "#ffd36b" ? "#ffd36b" : "#7fa6c8"; mctx.beginPath(); mctx.arc((N.x + off) * sc, N.y * sc + 2, 2.2, 0, 7); mctx.fill(); } }
