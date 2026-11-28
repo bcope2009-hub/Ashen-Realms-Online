@@ -5298,7 +5298,8 @@ let auth = null; try { auth = JSON.parse(localStorage.getItem(AUTH_KEY) || "null
 function apiBase() { const u = (new URLSearchParams(location.search).get("server") || MP_SERVER || "").trim(); return u ? u.replace(/^ws/, "http").replace(/\/+$/, "") : ""; }
 async function api(method, path, body) {
   const r = await fetch(apiBase() + path, { method, headers: Object.assign({ "content-type": "application/json" }, auth ? { authorization: "Bearer " + auth.token } : {}), body: body ? JSON.stringify(body) : undefined });
-  let j = {}; try { j = await r.json(); } catch (e) { }
+  let j = null; try { j = await r.json(); } catch (e) { }
+  if (!j) { const er = new Error("The server is still updating. Try again in a minute, or play as a guest."); er.status = 503; throw er; }
   if (!r.ok) { const er = new Error(j.error || "The server did not answer. Try again in a moment."); er.status = r.status; throw er; } return j;
 }
 let pushT = 0, lastPushed = "";
@@ -5473,7 +5474,7 @@ const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&
 const CLS_COL = { Warrior: "#f0b070", Ranger: "#9fe08f", Mage: "#9fc4ff", Priest: "#fff0b0", Necromancer: "#b6f0a0" };
 // Put your relay server's address here once it is hosted, for example "wss://ashen-realms.onrender.com".
 // A player can also test with a link ending in ?server=wss://your-address
-const MP_SERVER = "";
+const MP_SERVER = "wss://ashen-realms-online.onrender.com";
 function wsRoom(url) {
   const peers = new Map(), pl = [], hl = [], rl = [], ev = {}; let ws = null, mine = {}, tries = 0, myId = null;
   const emitPeers = () => { const arr = [...peers].map(([id, p]) => ({ peer: id, isMe: false, sameTab: false, kind: "viewer", guest: false, presence: p })); for (const f of pl) f({ peers: arr, joined: [], left: [], updated: [] }); };
