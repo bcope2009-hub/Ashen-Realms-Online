@@ -449,6 +449,13 @@ body.touch #touchnote { display: none; }
 @media (orientation: portrait) { body.touch #rotate { display: grid; position: fixed; inset: 0; z-index: 100; place-items: center; text-align: center; background: #120e0b; color: #ffd88a; font: 22px var(--display); padding: 30px; } }
 @media (prefers-reduced-motion: reduce) { #zone.flash .title, #log div { animation: none; } .card { transition: none; } }
 
+
+.mbtn .gl { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: #cbbfae; }
+.mbtn .gl .ac { fill: var(--ember); stroke: none; } .mbtn .gl .fl { fill: rgba(232,112,42,.35); }
+.mbtn:hover .gl { color: #f3d9b0; }
+#slotTal.ready .gl { color: #ffd36b; filter: drop-shadow(0 0 5px #e8702a); }
+body.touch .mbtn .gl { width: 20px; height: 20px; color: #e8d6b0; }
+body.touch #helpBtn { display: none; }
 /* ---------------- Minimal HUD (Edge Rail) ---------------- */
 @media (min-width: 721px) {
 body:not(.touch) .glassy { }
@@ -493,7 +500,6 @@ body:not(.touch) .mbtn { width: 38px; height: 38px; padding: 0; font-size: 0; ju
 body:not(.touch) .mbtn:hover, body:not(.touch) .mbtn:focus-visible { border-color: #e8702a; }
 body:not(.touch) .mbtn kbd { display: none; }
 body:not(.touch) .mbtn .glyph { font-size: 18px; color: #cbbfae; }
-body:not(.touch) #helpBtn::before { content: "?"; font-size: 17px; color: #cbbfae; }
 body:not(.touch) .mbtn .badge { position: absolute; top: -6px; right: -6px; font-size: 10px; background: #e8702a; }
 body:not(.touch) .mbtn .hscd { position: absolute; left: -2px; right: -2px; bottom: -14px; font-style: normal; font-size: 10px; text-align: center; color: #cbbfae; text-shadow: 0 1px 2px #000; }
 body:not(.touch) #bags { position: fixed; right: 20px; bottom: 20px; padding: 0; background: none; border: 0; box-shadow: none; text-shadow: 0 1px 3px #000; gap: 14px; }
@@ -526,7 +532,7 @@ body:not(.touch) #log { left: 20px; bottom: 20px; background: none; border: 0; b
 </div>
 <div class="hud" id="micro" hidden>
   <div class="panel" id="help" hidden><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse aim · <kbd>Click</kbd> or <kbd>1</kbd> attack<br><kbd>2</kbd>–<kbd>6</kbd> abilities and potion · <kbd>7</kbd>–<kbd>8</kbd> spec abilities · <kbd>Tab</kbd> target<br><kbd>F</kbd> talk / enter · <kbd>N</kbd> talents · <kbd>O</kbd> armory · <kbd>?</kbd> hide this · <kbd>H</kbd> hearthstone · <kbd>Enter</kbd> chat · <kbd>Esc</kbd> menu</div>
-  <div class="mrow"><button class="mbtn" id="invBtn" title="Bags and equipment (I)"><span class="glyph">▣</span>Bags <kbd>I</kbd><i class="badge" id="bagBadge"></i></button><button class="mbtn" id="slotTal" title="Talents (N)"><span class="glyph">✦</span>Talents <kbd>N</kbd><i class="badge" id="talCount"></i></button><button class="mbtn" id="armBtn" title="Armory: class sets and how to get them (O)"><span class="glyph">⛨</span>Armory <kbd>O</kbd></button><button class="mbtn" id="partyBtn" title="Party (P)"><span class="glyph">☗</span>Party <kbd>P</kbd></button><button class="mbtn" id="guildBtn" title="Guild (G)"><span class="glyph">⚜</span>Guild <kbd>G</kbd></button><button class="mbtn" id="hsBtn" title="Hearthstone (H): return to your inn. 15 minute cooldown."><span class="glyph">◈</span>Hearth <kbd>H</kbd><i class="hscd" id="hsCd"></i></button><button class="mbtn" id="helpBtn" title="Controls (?)">Help <kbd>?</kbd></button></div>
+  <div class="mrow"><button class="mbtn" id="invBtn" title="Bags and equipment (I)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h10l1.5 11h-13L7 9Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="M8.5 14h7"/><rect x="10.5" y="13" width="3" height="3" rx=".6" class="ac"/></svg>Bags <kbd>I</kbd><i class="badge" id="bagBadge"></i></button><button class="mbtn" id="slotTal" title="Talents (N)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.4 5.4 5.8.6-4.4 3.9 1.3 5.8L12 15.7 6.9 18.7l1.3-5.8L3.8 9l5.8-.6L12 3Z"/><circle cx="12" cy="11" r="1.6" class="ac"/></svg>Talents <kbd>N</kbd><i class="badge" id="talCount"></i></button><button class="mbtn" id="armBtn" title="Armory: class sets and how to get them (O)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.4 3 7.4 7 9 4-1.6 7-4.6 7-9V6l-7-3Z"/><path d="M12 7v10M8 11h8"/></svg>Armory <kbd>O</kbd></button><button class="mbtn" id="partyBtn" title="Party (P)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M6.5 19c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><circle cx="5.5" cy="10" r="2"/><circle cx="18.5" cy="10" r="2"/></svg>Party <kbd>P</kbd></button><button class="mbtn" id="guildBtn" title="Guild (G)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18"/><path d="M6 4.5h12l-3 4 3 4H6" class="fl"/><circle cx="11" cy="8.5" r="1.3" class="ac"/></svg>Guild <kbd>G</kbd></button><button class="mbtn" id="hsBtn" title="Hearthstone (H): return to your inn. 15 minute cooldown."><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.8 3.4 4.6 4.6 4.6 8.6a4.6 4.6 0 0 1-9.2 0c0-1.8.9-3 1.9-3.8.2 1.3 1 1.9 1.7 1.9 0-2.6-.8-4.4 1-6.7Z" class="fl"/><path d="M5 21h14M7 18h10"/></svg>Hearth <kbd>H</kbd><i class="hscd" id="hsCd"></i></button><button class="mbtn" id="helpBtn" title="Controls (?)"><svg class="glyph gl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7"/><circle cx="12" cy="17" r=".7" class="ac"/></svg>Help <kbd>?</kbd></button></div>
   <div class="panel" id="bags"><span class="coin"></span><b id="sGold">0</b><span>Attack <b id="sAtk">0</b></span><span>Item lvl <b id="sGear">0</b></span></div>
 </div>
 <div class="hud panel" id="log" aria-live="polite" hidden></div>
