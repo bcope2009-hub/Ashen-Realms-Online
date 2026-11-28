@@ -141,7 +141,7 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 #wmap { position: fixed; inset: 0; z-index: 60; background: rgba(8,6,5,.88); display: flex; flex-direction: column; align-items: center; pointer-events: auto; }
 #wmap[hidden] { display: none; }
 .wm-head { margin-top: 14px; font-family: var(--display); font-size: 24px; color: #ffd88a; } .wm-head em { font: 13px var(--body); color: var(--ash); margin-left: 12px; }
-#wmc { flex: 1; width: 100%; min-height: 0; }
+#wmc { flex: 1; width: 100%; min-height: 0; cursor: grab; } .wm-bar { display: flex; gap: 8px; margin: 8px 0 6px; } .wmb { cursor: pointer; font: 13px var(--body); color: var(--bone); background: linear-gradient(#2a211b, #17120f); border: 1px solid #5a4630; border-radius: 14px; padding: 4px 12px; } .wmb:hover { border-color: #c9a24c; } .wmb.on { background: #8a4a14; border-color: #e0a040; }
 #partyWin { top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; pointer-events: auto; padding: 14px 16px; display: grid; gap: 10px; z-index: 5; background: #1b1511; border-color: #5a4630; }
 #partyWin h4 { margin: 4px 0 2px; font-family: var(--display); font-weight: 400; font-size: 17px; color: #f3d9b0; }
 #partyWin .prow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 5px 8px; background: #231b16; border: 1px solid #3a302a; border-radius: 5px; font-size: 14px; }
@@ -749,7 +749,7 @@ body:not(.touch) #log { left: 20px; bottom: 20px; background: none; border: 0; b
   <div id="tTop"><button class="tb" data-k="KeyM">Map</button><button class="tb" data-k="Enter">Chat</button><button class="tb" id="tFs">Full</button><button class="tb" data-k="Escape">Menu</button></div>
 </div>
 <div id="rotate">Please turn your device sideways to play Ashen Realms.</div>
-<div id="wmap" hidden><div class="wm-head">World Map <em>M or Esc to close</em></div><canvas id="wmc"></canvas></div>
+<div id="wmap" hidden><div class="wm-head">World Map <em>Scroll to zoom &middot; drag to move &middot; M or Esc to close</em></div><div class="wm-bar"><button id="wmZoomIn" class="wmb">Zoom in</button><button id="wmZoomOut" class="wmb">Zoom out</button><button id="wmFind" class="wmb">Find me</button><button id="wmFog" class="wmb">Fog of war</button></div><canvas id="wmc"></canvas></div>
 <div class="hud panel" id="pinvite" hidden></div>
 <div class="hud panel" id="pmenu" hidden></div>
 <div class="hud panel" id="inspWin" hidden></div>
@@ -5470,23 +5470,82 @@ addEventListener("keydown", e => { if (document.activeElement && /^(trGold|gName
     else if (e.code === "Escape") { if (talkOpen || !$("talents").hidden || !$("inv").hidden || !$("shrine").hidden || !$("vendor").hidden || !$("clear").hidden || !$("partyWin").hidden) { closeTalk(); closeTalents(); closeInv(); closeShrine(); closeVendor(); closeClear(); closeParty(); } else if (!$("lootWin").hidden) closeLoot(); else if (!$("armory").hidden) closeArmory(); else { target = null; openPause(); } } } if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && running) e.preventDefault(); });
 
 // ---------------------------------------------------------------- world map (M)
-function drawWorldMap() {
-  const cv = $("wmc"), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
-  cv.width = w * DPR; cv.height = h * DPR; const g = cv.getContext("2d"); g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const wm = AREAS.world && AREAS.world.mini; if (!wm) { g.fillStyle = "#cdbfa6"; g.font = "18px sans-serif"; g.textAlign = "center"; g.fillText("No map here.", w / 2, h / 2); return; }
-  const { c, sc, off } = wm, k = Math.min((w - 40) / c.width, (h - 20) / c.height), ox = (w - c.width * k) / 2, oy = (h - c.height * k) / 2;
-  g.imageSmoothingEnabled = true; g.drawImage(c, ox, oy, c.width * k, c.height * k);
-  const P = (x, y) => [ox + (x + off) * sc * k, oy + (y * sc + 2) * k];
-  const tp = (i, j) => { const s = toScreen(i, j); return P(s.x, s.y); };
-  g.textAlign = "center"; g.font = "700 13px sans-serif"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.85)";
-  const places = [["Emberwatch", 6.5, 15.5], ["Thorne's Hold", 60, 24], ["Mirewatch Landing", 80, 16]].concat(FROST_HUBS.map(h => [h.name, h.i, h.j]));
-  for (const [n, i, j] of places) { const [x, y] = tp(i, j); g.fillStyle = "#ffd88a"; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.strokeText(n, x, y - 9); g.fillText(n, x, y - 9); }
-  if (area === "world") for (const s of questSpots()) { const [x, y] = P(s.x, s.y); g.save(); g.textAlign = "center"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.85)";
-    if (s.t === "hunt") { const r = 15 + Math.sin(gameT * 4) * 1.5; g.fillStyle = "rgba(255,211,107,.22)"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = "rgba(255,211,107,.95)"; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.setLineDash([]); g.strokeStyle = "rgba(0,0,0,.85)"; g.lineWidth = 3; }
-    else { g.fillStyle = s.col; g.beginPath(); g.moveTo(x, y - 11); g.lineTo(x + 8, y); g.lineTo(x, y + 11); g.lineTo(x - 8, y); g.closePath(); g.fill(); g.strokeStyle = "#000"; g.lineWidth = 1.5; g.stroke(); g.fillStyle = "#1a1208"; g.font = "700 13px sans-serif"; g.textBaseline = "middle"; g.fillText(s.ch || "▾", x, y + 1); g.textBaseline = "alphabetic"; g.strokeStyle = "rgba(0,0,0,.85)"; g.lineWidth = 3; }
-    g.font = "700 12px sans-serif"; g.fillStyle = "#ffe9b0"; if (s.main || s.t === "hunt") { g.strokeText(s.label, x, y + 25); g.fillText(s.label, x, y + 25); } g.restore(); }
-  if (area === "world" && player) { const [x, y] = P(player.x, player.y); g.fillStyle = "#fff"; g.strokeStyle = "#e8702a"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#fff"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.85)"; g.strokeText("You", x, y - 12); g.fillText("You", x, y - 12); }
+// ---------------------------------------------------------------- world map (M): flat parchment map drawn from the real tiles
+const WM = { z: 1, cx: 150, cy: 70, base: null, labels: null, fog: false, dragging: null, hover: null, raf: 0, cells: null };
+const WM_COL = { 0: "#86a35e", 1: "#b3a257", 2: "#c0a26c", 3: "#c2b596", 4: "#4f7a4a", 5: "#6a5646", 6: "#8f7552", 7: "#8f8b84", 9: "#3f7da4", 10: "#92704a", 11: "#51745a", 12: "#eaf1f6", 13: "#b9d7ea", 15: "#d9c9b2" };
+const FOGW = 60, FOGH = 28, FOGC = 5;
+function fogLoad() { WM.cells = new Uint8Array(FOGW * FOGH); try { const s = localStorage.getItem("ashen-fog-v1-" + (player ? player.name : "")); if (s) for (let k = 0; k < Math.min(s.length, WM.cells.length); k++) WM.cells[k] = s.charCodeAt(k) === 49 ? 1 : 0; } catch (e) {} }
+let fogOwner = null, fogDirty = 0, fogT = 0;
+function fogTick(dt) {
+  if (!player || area !== "world") return; if (fogOwner !== player.name) { fogOwner = player.name; fogLoad(); fogDirty = 1; }
+  fogT -= dt; if (fogT > 0) return; fogT = .6; const t = toTile(player.x, player.y), R = 3;
+  for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) { if (a * a + b * b > R * R + 1) continue; const ci = Math.floor(t.i / FOGC) + a, cj = Math.floor(t.j / FOGC) + b; if (ci < 0 || cj < 0 || ci >= FOGW || cj >= FOGH) continue; if (!WM.cells[cj * FOGW + ci]) { WM.cells[cj * FOGW + ci] = 1; fogDirty = 1; } }
+  if (fogDirty && ++fogDirty > 12) { fogDirty = 0; try { let s = ""; for (let k = 0; k < WM.cells.length; k++) s += WM.cells[k] ? "1" : "0"; localStorage.setItem("ashen-fog-v1-" + player.name, s); } catch (e) {} }
 }
+function wmBuild() {
+  const W = AREAS.world, bio = W.biome, w = W.W, h = W.H, S = 4, c = mkCanvas(w * S, h * S), g = c.getContext("2d");
+  for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const b = bio[i] && bio[i][j]; if (b === undefined || b === B.VOID || b === B.ROCK) continue; const ash = W.ashLv && W.ashLv[i] ? W.ashLv[i][j] : 0, col = hex(WM_COL[b] || "#777"), sh = (((i * 7 + j * 13) % 5) - 2) * 2 - ash * 4; g.fillStyle = `rgb(${Math.max(0, Math.min(255, col[0] + sh))},${Math.max(0, Math.min(255, col[1] + sh))},${Math.max(0, Math.min(255, col[2] + sh))})`; g.fillRect(i * S, j * S, S + .5, S + .5); }
+  WM.base = c;
+  const groups = {}; const keep = area;
+  for (let i = 1; i < w; i += 2) for (let j = 1; j < h; j += 2) { const b = bio[i] && bio[i][j]; if (b === undefined || b === B.VOID || b === B.ROCK) continue; const s = toScreen(i, j), z = zoneOf(s.x, s.y); if (!z) continue; const k = z[0]; (groups[k] = groups[k] || { n: k, lv: z[1], pts: [] }).pts.push([i, j]); }
+  WM.labels = Object.values(groups).filter(G => G.pts.length > 6).map(G => { let si = 0, sj = 0; for (const p of G.pts) { si += p[0]; sj += p[1]; } si /= G.pts.length; sj /= G.pts.length; let best = G.pts[0], bd = 1e9; for (const p of G.pts) { const d = (p[0] - si) ** 2 + (p[1] - sj) ** 2; if (d < bd) { bd = d; best = p; } } return { n: G.n, lv: G.lv, i: best[0], j: best[1], cnt: G.pts.length }; });
+}
+function wmView() { const cv = $("wmc"), w = cv.clientWidth, h = cv.clientHeight, k0 = Math.min((w - 30) / 300, (h - 20) / 140), k = k0 * WM.z; return { w, h, k, X: i => w / 2 + (i - WM.cx) * k, Y: j => h / 2 + (j - WM.cy) * k, I: x => (x - w / 2) / k + WM.cx, J: y => (y - h / 2) / k + WM.cy }; }
+function wmClamp() { const V = wmView(), hw = V.w / 2 / V.k, hh = V.h / 2 / V.k; WM.cx = hw * 2 >= 300 ? 150 : Math.max(hw, Math.min(300 - hw, WM.cx)); WM.cy = hh * 2 >= 140 ? 70 : Math.max(hh, Math.min(140 - hh, WM.cy)); }
+function wmPlaces() {
+  const out = [["Emberwatch", 6.5, 15.5, "town"], ["Thorne's Hold", 60, 24, "town"], ["Mirewatch Landing", 80, 16, "town"]].concat(FROST_HUBS.map(h => [h.name, h.i, h.j, "town"]));
+  const W = AREAS.world; for (const [st, nm] of [[W.stairs, "Old Watchtower Cellars"], [W.stairs2, "The Drowned Library"], [W.stairs3, "Hall of the First Oath"]]) if (st) { const t = toTile(st.x, st.y); out.push([nm, t.i, t.j, "dungeon"]); }
+  return out;
+}
+function drawWorldMap() {
+  const cv = $("wmc"), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  if (cv.width !== W * DPR || cv.height !== H * DPR) { cv.width = W * DPR; cv.height = H * DPR; }
+  const g = cv.getContext("2d"); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (!AREAS.world || !AREAS.world.biome || area !== "world") { g.clearRect(0, 0, W, H); g.fillStyle = "#cdbfa6"; g.font = "18px sans-serif"; g.textAlign = "center"; g.fillText("No map here.", W / 2, H / 2); return; }
+  if (!WM.base) wmBuild(); const V = wmView(), T = gameT;
+  g.fillStyle = "#cdb88a"; g.fillRect(0, 0, W, H);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(WM.base, V.X(0), V.Y(0), 300 * V.k, 140 * V.k);
+  // grid every 20 tiles
+  g.strokeStyle = "rgba(60,36,12,.14)"; g.lineWidth = 1; for (let i = 0; i <= 300; i += 20) { g.beginPath(); g.moveTo(V.X(i), V.Y(0)); g.lineTo(V.X(i), V.Y(140)); g.stroke(); } for (let j = 0; j <= 140; j += 20) { g.beginPath(); g.moveTo(V.X(0), V.Y(j)); g.lineTo(V.X(300), V.Y(j)); g.stroke(); }
+  // region labels
+  g.textAlign = "center"; const lz = Math.max(10, Math.min(18, 9 + V.k * 1.2));
+  const drawn = []; for (const L of WM.labels.slice().sort((a, b) => b.cnt - a.cnt)) { if (/Safe/.test(L.lv)) continue; if (L.cnt < 40 && WM.z < 1.8) continue; const x = V.X(L.i), y = V.Y(L.j); if (x < -80 || x > W + 80 || y < -20 || y > H + 20) continue; const safe = false; g.font = `700 ${lz}px Georgia, serif`; const wd = g.measureText(L.n.replace(/^(Hollow Marshes|Frostveil) · /, "")).width / 2 + 4, bx = [x - wd, y - lz, x + wd, y + lz + 4]; if (drawn.some(r => bx[0] < r[2] && bx[2] > r[0] && bx[1] < r[3] && bx[3] > r[1])) continue; drawn.push(bx); g.lineWidth = 4; g.strokeStyle = "rgba(255,246,222,.85)"; g.fillStyle = safe ? "#6a2a0c" : "#2c1a0a"; const nm = L.n.replace(/^(Hollow Marshes|Frostveil) · /, ""); g.strokeText(nm, x, y); g.fillText(nm, x, y); g.font = `${Math.max(9, lz - 3)}px sans-serif`; g.fillStyle = "#4a2c10"; g.lineWidth = 3; g.strokeText(L.lv, x, y + lz); g.fillText(L.lv, x, y + lz); }
+  // fog of war
+  if (WM.fog && WM.cells) { const fc = WM.fogC || (WM.fogC = mkCanvas(FOGW, FOGH)), fg = fc.getContext("2d"), id = fg.createImageData(FOGW, FOGH); for (let k = 0; k < WM.cells.length; k++) { id.data[k * 4] = 12; id.data[k * 4 + 1] = 8; id.data[k * 4 + 2] = 4; id.data[k * 4 + 3] = WM.cells[k] ? 0 : 205; } fg.putImageData(id, 0, 0); g.drawImage(fc, V.X(0), V.Y(0), FOGW * FOGC * V.k, FOGH * FOGC * V.k); }
+  // places
+  const lab = (t, x, y, col) => { g.lineWidth = 4; g.strokeStyle = "rgba(255,246,222,.9)"; g.fillStyle = col; g.strokeText(t, x, y); g.fillText(t, x, y); };
+  for (const [n, i, j, kind] of wmPlaces()) { const x = V.X(i), y = V.Y(j); if (x < -60 || x > W + 60 || y < -20 || y > H + 20) continue;
+    if (kind === "town") { g.fillStyle = "#fff3d0"; g.strokeStyle = "#7a2a10"; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#7a2a10"; g.fillRect(x - 3, y - 3, 6, 6); g.font = "700 13px Georgia, serif"; lab(n, x, y - 13, "#4a1a08"); }
+    else { g.fillStyle = "#2a1a14"; g.strokeStyle = "#e0a040"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 9, y + 7); g.lineTo(x - 9, y + 7); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#e0a040"; g.fillRect(x - 2, y, 4, 6); g.font = "700 12px Georgia, serif"; lab(n, x, y - 13, "#3a1a30"); } }
+  // quest givers and objectives
+  const qs = questSpots(); const mark = (o, main, ch, col, label) => { const t = toTile(o.x, o.y), x = V.X(t.i), y = V.Y(t.j), b = main ? Math.sin(T * 4) * 2 : 0; g.fillStyle = col; g.strokeStyle = "#1a1208"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y - 10 + b); g.lineTo(x + 7, y + b); g.lineTo(x, y + 10 + b); g.lineTo(x - 7, y + b); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#1a1208"; g.font = "700 11px sans-serif"; g.fillText(ch, x, y + 4 + b); if (label) { g.font = "700 12px sans-serif"; lab(label, x, y + 24, "#3a2000"); } };
+  for (const s of qs) { if (s.t === "hunt") { const t = toTile(s.x, s.y), x = V.X(t.i), y = V.Y(t.j), r = 15 + Math.sin(T * 4) * 1.5; g.fillStyle = "rgba(255,211,107,.28)"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = "rgba(190,110,0,.95)"; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.setLineDash([]); if (s.main) { g.font = "700 12px sans-serif"; lab(s.label, x, y + 28, "#3a2000"); } } else mark(s, s.main, s.ch || "!", s.col || "#ffd36b", s.main ? s.label : null); }
+  if (player) { const t = toTile(player.x, player.y), x = V.X(t.i), y = V.Y(t.j); g.strokeStyle = "rgba(232,112,42,.7)"; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 13 + Math.sin(T * 3) * 3, 0, 7); g.stroke(); g.fillStyle = "#fff"; g.strokeStyle = "#e8702a"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.stroke(); g.textAlign = "left"; g.font = "700 12px sans-serif"; lab("You", x + 12, y + 4, "#7a2a08"); g.textAlign = "center"; }
+  // compass and legend
+  g.save(); g.translate(W - 50, 60); g.strokeStyle = "#5a3a1a"; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 24, 0, 7); g.stroke(); g.fillStyle = "#7a2a10"; g.beginPath(); g.moveTo(0, -22); g.lineTo(6, 0); g.lineTo(-6, 0); g.fill(); g.fillStyle = "#5a3a1a"; g.beginPath(); g.moveTo(0, 22); g.lineTo(6, 0); g.lineTo(-6, 0); g.fill(); g.font = "700 12px Georgia"; g.textAlign = "center"; g.fillText("N", 0, -30); g.restore();
+  g.fillStyle = "rgba(30,20,12,.82)"; g.beginPath(); g.roundRect(14, H - 128, 214, 114, 10); g.fill(); g.textAlign = "left"; g.font = "12px sans-serif"; g.fillStyle = "#f4e6cf";
+  [["Town or safe haven", 0], ["Dungeon or raid", 1], ["Quest giver", 2], ["You", 3]].forEach(([t, k]) => { const y = H - 108 + k * 24; g.fillText(t, 50, y + 4); g.save(); g.translate(30, y); if (k === 0) { g.fillStyle = "#fff3d0"; g.strokeStyle = "#7a2a10"; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 6, 0, 7); g.fill(); g.stroke(); } else if (k === 1) { g.fillStyle = "#2a1a14"; g.strokeStyle = "#e0a040"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -7); g.lineTo(7, 5); g.lineTo(-7, 5); g.closePath(); g.fill(); g.stroke(); } else if (k === 2) { g.fillStyle = "#ffd36b"; g.strokeStyle = "#1a1208"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -8); g.lineTo(5, 0); g.lineTo(0, 8); g.lineTo(-5, 0); g.closePath(); g.fill(); g.stroke(); } else { g.fillStyle = "#fff"; g.strokeStyle = "#e8702a"; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 5, 0, 7); g.fill(); g.stroke(); } g.restore(); });
+  // hover tip
+  const hv = WM.hover; if (hv) { const z = hv.z, lines = [z ? z[0] : "", z ? z[1] : ""].filter(Boolean); if (hv.place) lines.unshift(hv.place); g.font = "700 13px sans-serif"; const tw = Math.max(...lines.map(l => g.measureText(l).width)) + 20, th = lines.length * 18 + 10, tx = Math.min(W - tw - 8, hv.x + 16), ty = Math.min(H - th - 8, hv.y + 16); g.fillStyle = "rgba(20,14,10,.94)"; g.strokeStyle = "#e0a040"; g.lineWidth = 1; g.beginPath(); g.roundRect(tx, ty, tw, th, 8); g.fill(); g.stroke(); g.textAlign = "left"; lines.forEach((l, k) => { g.font = k === 0 ? "700 13px sans-serif" : "12px sans-serif"; g.fillStyle = k === 0 ? "#ffd88a" : "#d9c9a8"; g.fillText(l, tx + 10, ty + 18 + k * 18); }); }
+}
+function wmLoop() { if ($("wmap").hidden) { WM.raf = 0; return; } drawWorldMap(); WM.raf = requestAnimationFrame(wmLoop); }
+function wmWire() {
+  const cv = $("wmc"); if (cv._wired) return; cv._wired = 1;
+  cv.addEventListener("wheel", e => { e.preventDefault(); const V = wmView(), r = cv.getBoundingClientRect(), i = V.I(e.clientX - r.left), j = V.J(e.clientY - r.top); WM.z = Math.max(1, Math.min(6, WM.z * (e.deltaY < 0 ? 1.18 : 1 / 1.18))); const V2 = wmView(); WM.cx += i - V2.I(e.clientX - r.left); WM.cy += j - V2.J(e.clientY - r.top); wmClamp(); }, { passive: false });
+  cv.addEventListener("mousedown", e => { WM.dragging = { x: e.clientX, y: e.clientY, cx: WM.cx, cy: WM.cy }; });
+  addEventListener("mouseup", () => { WM.dragging = null; });
+  cv.addEventListener("mousemove", e => { const V = wmView(), r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    if (WM.dragging) { WM.cx = WM.dragging.cx - (e.clientX - WM.dragging.x) / V.k; WM.cy = WM.dragging.cy - (e.clientY - WM.dragging.y) / V.k; wmClamp(); }
+    const i = V.I(mx), j = V.J(my); let place = null; for (const [n, pi, pj] of wmPlaces()) if (Math.hypot(V.X(pi) - mx, V.Y(pj) - my) < 14) place = n;
+    const bi = AREAS.world.biome[Math.floor(i)] && AREAS.world.biome[Math.floor(i)][Math.floor(j)], ok = bi !== undefined && bi !== B.VOID && bi !== B.ROCK; let z = null; if (ok && i >= 0 && j >= 0) { const s = toScreen(i, j); z = zoneOf(s.x, s.y); }
+    WM.hover = ok || place ? { x: mx, y: my, z, place } : null; });
+  cv.addEventListener("mouseleave", () => { WM.hover = null; });
+  cv.addEventListener("dblclick", () => { WM.z = 1; WM.cx = 150; WM.cy = 70; });
+  $("wmZoomIn").onclick = () => { WM.z = Math.min(6, WM.z * 1.5); }; $("wmZoomOut").onclick = () => { WM.z = Math.max(1, WM.z / 1.5); if (WM.z === 1) { WM.cx = 150; WM.cy = 70; } };
+  $("wmFog").onclick = () => { WM.fog = !WM.fog; $("wmFog").classList.toggle("on", WM.fog); try { localStorage.setItem("ashen-fog-on", WM.fog ? "1" : "0"); } catch (e) {} };
+  $("wmFind").onclick = () => { if (!player) return; const t = toTile(player.x, player.y); WM.cx = t.i; WM.cy = t.j; WM.z = Math.max(WM.z, 3); wmClamp(); };
+}
+function toggleWorldMap() { const el = $("wmap"); if (el.hidden) { el.hidden = false; wmWire(); try { WM.fog = localStorage.getItem("ashen-fog-on") === "1"; } catch (e) {} $("wmFog").classList.toggle("on", WM.fog); if (area === "world" && player) { const t = toTile(player.x, player.y); WM.cx = t.i; WM.cy = t.j; WM.z = t.i < 140 ? 2.6 : 1.4; wmClamp(); } if (!WM.raf) wmLoop(); } else el.hidden = true; }
 
 // ---------------------------------------------------------------- other players' spell visuals
 // Each cast records the effects it creates and sends a light copy to players in the same area, who replay it as harmless visuals.
@@ -5558,7 +5617,6 @@ if (TOUCH) {
   $t("touchnote").hidden = true;
 }
 
-function toggleWorldMap() { const el = $("wmap"); if (el.hidden) { el.hidden = false; drawWorldMap(); } else el.hidden = true; }
 addEventListener("keydown", e => { if (!running || paused || e.repeat) return; if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; if (e.code === "KeyM") { toggleWorldMap(); e.preventDefault(); } }, true);
 addEventListener("keydown", e => { if (e.code === "Escape" && !$("wmap").hidden) { $("wmap").hidden = true; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 addEventListener("resize", () => { if (!$("wmap").hidden) drawWorldMap(); });
@@ -5622,7 +5680,7 @@ function update(dt) {
   // zone banner
   if (player) { const z = zoneOf(player.x, player.y); if (z[0] !== lastZone) { lastZone = z[0]; showZone(z); } }
   if (maren.bubble > 0) maren.bubble -= dt;
-  TL.update(dt);
+  TL.update(dt); fogTick(dt);
 }
 let fireList = [];
 function firesNear() { if (!player) return null; const near = fireList.filter(p => Math.abs(p.x - cam.x) < W / zoom && Math.abs(p.y - cam.y) < H / zoom); return near.length ? pick(near) : null; }
