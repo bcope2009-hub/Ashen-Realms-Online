@@ -4667,6 +4667,11 @@ const AUD = (() => {
     levelUp() { if (!ok()) return; const t = ac.currentTime; [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * .09, .5, "triangle", .22, sfxG)); },
     potion() { if (!ok()) return; const t = ac.currentTime; for (let i = 0; i < 4; i++) tone(300 + i * 90 + Math.random() * 40, t + i * .06, .09, "sine", .2, sfxG, 700); },
     cast() { if (!ok() || !lim("cast", 100)) return; const t = ac.currentTime; tone(320, t, .3, "sine", .2, sfxG, 880); noise(t, .25, .18, "bandpass", 800, 3000, sfxG, 2); },
+    step(surf, alt) { if (!ok()) return; const t = ac.currentTime, v = .8 + Math.random() * .4, f = alt ? 1 : .88;
+      if (surf === "stone") { noise(t, .06, .16 * v, "bandpass", 2000 * f, 900, sfxG, 1.4); tone(170 * f, t, .06, "triangle", .08 * v, sfxG, 90); }
+      else if (surf === "wood") { tone(150 * f, t, .09, "triangle", .16 * v, sfxG, 85); noise(t, .05, .1 * v, "bandpass", 700, 400, sfxG, 1.2); }
+      else if (surf === "snow") noise(t, .1, .13 * v, "highpass", 2400 * f, 3800, sfxG, .6);
+      else noise(t, .08, .12 * v, "lowpass", 1000 * f, 500, sfxG, .5); },
     quest() { if (!ok()) return; const t = ac.currentTime; [392, 523, 659].forEach((f, i) => tone(f, t + i * .12, .4, "triangle", .2, sfxG)); }
   };
   function crowd() { return 0; }
@@ -4684,6 +4689,11 @@ const AUD = (() => {
   function update(dt) {
     if (!ac || !ok() || !player || !running) { if (ac && windG) { windG.gain.value = 0; rainG.gain.value = 0; } return; }
     const now = ac.currentTime, z = zone(), W_ = WXN.st, world = area === "world", rain = world && (W_.type === "rain" || W_.type === "storm") && !W_.snow ? W_.k : 0, dk = darkness();
+    // footsteps: one step per stretch of ground covered
+    { const px = update.lx == null ? player.x : update.lx, py = update.ly == null ? player.y : update.ly, d = Math.hypot(player.x - px, player.y - py); update.lx = player.x; update.ly = player.y;
+      if (d > 220 || player.dead) update.acc = 0; else { update.acc = (update.acc || 0) + d; if (update.acc > 54) { update.acc = 0; update.alt = !update.alt;
+        let surf = "stone"; if (area === "world") { const t = toTile(player.x, player.y), b = biome[Math.max(0, Math.min(MAP_W - 1, Math.floor(t.i)))][Math.max(0, Math.min(MAP_H - 1, Math.floor(t.j)))]; surf = b === B.WOOD ? "wood" : t.i >= FROST_I0 ? "snow" : t.i < 14 && t.j > 3 && t.j < 29 ? "stone" : "grass"; } else if (area === "inn") surf = "wood";
+        S.step(surf, update.alt); } } }
     // combat level
     let c = 0; for (const e of enemies) { if (e.dead || e.puppet || e.state !== "chase" || e.duel) continue; if (dist(player.x, player.y, e.x, e.y) < 650) { c = 1; break; } } combat += (c - combat) * Math.min(1, dt * (c ? 1.2 : .4));
     // wind and rain beds
