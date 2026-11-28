@@ -5170,7 +5170,7 @@ function zoneTick(g, dt) {
 function stun(e, t) { e.stun = Math.max(e.stun || 0, e.boss ? t * .25 : t); if (!e.boss) floatText(e.x, e.y - 70, "Stunned", "#ffd36b"); }
 const ABIL = {
   whirl(p) { whirl(p); if (mod("wwTwice")) timers.push({ t: .3, fn: () => { if (!p.dead) whirl(p); } }); },
-  mend(p) { heal(p, p.maxHp * .35 * (1 + mod("healPow")), true); log("Blood Mend restores your strength.");
+  mend(p) { heal(p, p.maxHp * .35 * (1 + mod("healPow")), true); log("Blood Mend restores your strength."); effects.push({ type: "mend", p, x: p.x, y: p.y, t: 0, max: 1.1 });
     if (mod("mendShield")) p.shield = 4; if (mod("tideWard")) { p.absorb = Math.max(p.absorb || 0, p.maxHp * mod("tideWard")); p.buffs.barrier = 6; }
     if (mod("mendBlast")) { for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < 150 + e.radius) hurtEnemy(e, p.attack * mod("mendBlast"), false); effects.push({ type: "whirl", x: p.x, y: p.y, t: 0, max: .35 }); }
     for (let k = 0; k < 26; k++) particles.push({ x: p.x + rr(-18, 18), y: p.y + rr(-6, 6), z: rr(0, 30), vx: 0, vy: 0, vz: rr(40, 90), life: 1, max: 1, col: [230, 30, 40], size: rr(2, 3.5), add: true }); },
@@ -5210,8 +5210,8 @@ const ABIL = {
   shout(p) { p.buffs.shout = 12; log("Battle Shout! Your damage is increased.", "quest"); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.2 }); burst(p.x, p.y, 30, 20, [255, 200, 90], 90, .7, 2.5); },
   nova(p) {
     for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < 140 + e.radius) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm * 1.4, c); if (!e.dead) { const kd = step(e.x - p.x, e.y - p.y, 90); e.x += kd.x; e.y += kd.y; resolve(e); if (mod("burn")) e.burn = { t: 3, dps: dm * mod("burn") / 3, tick: 0 }; } }
-    effects.push({ type: "nova", x: p.x, y: p.y, t: 0, max: .5 }); shake = 4; burst(p.x, p.y, 20, 30, [255, 140, 40], 170, .6, 3); },
-  blink(p, aim) { const d = aimDir(aim); burst(p.x, p.y, 20, 18, [190, 120, 255], 90, .5, 3); for (let k = 0; k < 12; k++) { p.x += d.x * 27.5; p.y += d.y * 13.75; resolve(p); } burst(p.x, p.y, 20, 18, [190, 120, 255], 90, .5, 3); },
+    effects.push({ type: "fnova", x: p.x, y: p.y, t: 0, max: .9 }); effects.push({ type: "scorch", x: p.x, y: p.y, t: 0, max: 2.2, r: 160, a: .4 }); shake = 4; burst(p.x, p.y, 20, 36, [255, 140, 40], 200, .7, 3); },
+  blink(p, aim) { const d = aimDir(aim), ox = p.x, oy = p.y; burst(p.x, p.y, 20, 18, [255, 150, 60], 90, .5, 3); effects.push({ type: "blinkout", x: ox, y: oy, t: 0, max: .6 }); for (let k = 0; k < 12; k++) { p.x += d.x * 27.5; p.y += d.y * 13.75; resolve(p); } effects.push({ type: "blinkstreak", x: ox, y: oy, x2: p.x, y2: p.y, t: 0, max: .3 }); effects.push({ type: "blinkin", x: p.x, y: p.y, t: 0, max: .6 }); burst(p.x, p.y, 20, 24, [255, 190, 90], 110, .6, 3); },
   meteor(p) { let gx = mouse.wx, gy = mouse.wy; const dd = dist(p.x, p.y, gx, gy); if (dd > 520) { const k = 520 / dd; gx = p.x + (gx - p.x) * k; gy = p.y + (gy - p.y) * k; } const [dm, c] = roll(p.attack); groundFx.push({ type: "meteor", x: gx, y: gy, t: 0, max: 1, dmg: dm * 3, crit: c, done: false }); },
   roll(p, aim) { const d = aimDir(aim); p.dash = { dx: -d.x, dy: -d.y, left: 300, hit: false }; p.buffs.roll = 3; },
   hamstring(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "arrow", 720, 560 * (1 + mod("range")), dm * 1.2, c); projectiles[projectiles.length - 1].slow = true; },
@@ -5470,7 +5470,7 @@ function update(dt) {
     for (const e of enemies) { if (e.dead || (pr.hit && pr.hit.includes(e))) continue;
       if (dist(pr.x, pr.y, e.x, e.y) < e.radius + 14) {
         hurtEnemy(e, pr.dmg, pr.crit); if (pr.slow && !e.dead) { e.slow = 4; floatText(e.x, e.y - 70, "Slowed", "#9fd8ff"); } if (pr.ignite && !e.dead) e.burn = { t: 4, dps: pr.dmg * .2, tick: 0 };
-        if (pr.dot && !e.dead) e.burn = { t: pr.dot.t, dps: pr.dot.dps, tick: 0 }; if (pr.decay && !e.dead) applyDecay(e, pr.decay.total, pr.decay.t); if (pr.kind === "reap" || pr.kind === "bone") burst(pr.x, pr.y, pr.z, 8, pr.kind === "bone" ? [235, 230, 205] : [120, 235, 140], 110, .35, 2.5); if (BOLTC[pr.kind]) { burst(pr.x, pr.y, pr.z, 14, BOLTC[pr.kind], 140, .45, 3);
+        if (pr.dot && !e.dead) e.burn = { t: pr.dot.t, dps: pr.dot.dps, tick: 0 }; if (pr.decay && !e.dead) applyDecay(e, pr.decay.total, pr.decay.t); if (pr.kind === "reap" || pr.kind === "bone") burst(pr.x, pr.y, pr.z, 8, pr.kind === "bone" ? [235, 230, 205] : [120, 235, 140], 110, .35, 2.5); if (BOLTC[pr.kind]) { if (pr.kind === "bolt") { effects.push({ type: "fbimp", x: pr.x, y: pr.y - pr.z, t: 0, max: .5, big: pr.ignite }); effects.push({ type: "scorch", x: pr.x, y: pr.y, t: 0, max: 1.4, r: pr.ignite ? 44 : 26, a: .5 }); } burst(pr.x, pr.y, pr.z, 14, BOLTC[pr.kind], 140, .45, 3);
           if (mod("burn") && !e.dead) e.burn = { t: 3, dps: pr.dmg * mod("burn") / 3, tick: 0 };
           if (mod("splash")) for (const o of enemies) if (o !== e && !o.dead && dist(pr.x, pr.y, o.x, o.y) < 100) hurtEnemy(o, pr.dmg * mod("splash"), false); }
         if (pr.pierce > 0) { pr.pierce--; pr.hit.push(e); continue; }
@@ -5496,10 +5496,10 @@ function update(dt) {
   if (player) { const tx = player.x, ty = player.y - 40; cam.x += (tx - cam.x) * Math.min(1, dt * 6); cam.y += (ty - cam.y) * Math.min(1, dt * 6); }
   shake = Math.max(0, shake - dt * 30);
   if (target && (target.dead || !enemies.includes(target) || !player || dist(player.x, player.y, target.x, target.y) > 1100)) target = null;
-  for (const g of groundFx) { g.t += dt; if (g.vis) { if (!g.kind && !g.done && g.t >= g.max) { g.done = true; effects.push({ type: "quake", x: g.x, y: g.y, t: 0, max: .6 }); burst(g.x, g.y, 10, 30, [255, 140, 40], 200, .7, 3); } continue; } if (g.kind) { zoneTick(g, dt); continue; }
+  for (const g of groundFx) { g.t += dt; if (g.vis) { if (!g.kind && !g.done && g.t >= g.max) { g.done = true; effects.push({ type: "meteorimp", x: g.x, y: g.y, t: 0, max: .9 }); effects.push({ type: "scorch", x: g.x, y: g.y, t: 0, max: 3, r: 95, a: .6, flames: true }); burst(g.x, g.y, 14, 40, [255, 130, 40], 320, 1.1, 4); burst(g.x, g.y, 10, 22, [120, 90, 70], 260, 1.2, 4); effects.push({ type: "quake", x: g.x, y: g.y, t: 0, max: .6 }); burst(g.x, g.y, 10, 30, [255, 140, 40], 200, .7, 3); } continue; } if (g.kind) { zoneTick(g, dt); continue; }
     if (!g.done && g.t >= g.max) { g.done = true;
       for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < 130 + e.radius) { hurtEnemy(e, g.dmg, g.crit); if (!e.dead) e.burn = { t: 3, dps: g.dmg * .25, tick: 0 }; }
-      effects.push({ type: "quake", x: g.x, y: g.y, t: 0, max: .6 }); burst(g.x, g.y, 10, 30, [255, 140, 40], 200, .7, 3); shake = 12; } }
+      effects.push({ type: "meteorimp", x: g.x, y: g.y, t: 0, max: .9 }); effects.push({ type: "scorch", x: g.x, y: g.y, t: 0, max: 3, r: 95, a: .6, flames: true }); burst(g.x, g.y, 14, 40, [255, 130, 40], 320, 1.1, 4); burst(g.x, g.y, 10, 22, [120, 90, 70], 260, 1.2, 4); effects.push({ type: "quake", x: g.x, y: g.y, t: 0, max: .6 }); shake = 12; } }
   groundFx = groundFx.filter(g => g.t < g.max + .3); bossTick(dt);
   // zone banner
   if (player) { const z = zoneOf(player.x, player.y); if (z[0] !== lastZone) { lastZone = z[0]; showZone(z); } }
@@ -5549,7 +5549,11 @@ function draw() {
   for (const e of enemies) if (e.mark > 0 && !e.dead) { const my = e.y - 78 * (e.d.scale || 1) - 6 + Math.sin(gameT * 6) * 2; ctx.save(); ctx.fillStyle = "#ff5a4a"; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(e.x - 7, my - 8); ctx.lineTo(e.x + 7, my - 8); ctx.lineTo(e.x, my + 2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
   // target ring and meteor warnings on the ground
   if (target && !target.dead) { const r = (target.radius || 20) * 1.3 + 12, pu = 1 + Math.sin(gameT * 5) * .04; ctx.save(); ctx.strokeStyle = target.boss ? "rgba(255,207,90,.95)" : "rgba(255,90,70,.9)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(target.x, target.y, r * pu, r * pu / 2, 0, 0, 7); ctx.stroke(); ctx.restore(); }
-  for (const g of groundFx) if (!g.done && !g.kind) { const k = g.t / g.max; ctx.save(); ctx.fillStyle = "rgba(255,70,20,.16)"; ctx.strokeStyle = "rgba(255,110,40,.85)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(g.x, g.y, 130, 65, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "rgba(255,120,30,.3)"; ctx.beginPath(); ctx.ellipse(g.x, g.y, 130 * k, 65 * k, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  for (const g of groundFx) if (!g.done && !g.kind) { const k = g.t / g.max; ctx.save(); ctx.globalCompositeOperation = "lighter"; const pu = .4 + .4 * Math.sin(g.t * 14); ctx.fillStyle = `rgba(255,70,20,${.07 + .1 * k})`; ctx.strokeStyle = `rgba(255,90,40,${pu})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(g.x, g.y, 130, 65, 0, 0, 7); ctx.fill(); ctx.stroke();
+    const ir = 130 * (1 - k) + 8; ctx.strokeStyle = "rgba(255,200,120,.9)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(g.x, g.y, ir, ir / 2, 0, 0, 7); ctx.stroke();
+    for (let i = 0; i < 6; i++) { const an = g.t * 1.6 + i / 6 * 6.283; ctx.fillStyle = "rgba(255,140,60,.9)"; ctx.fillRect(g.x + Math.cos(an) * 122 - 2, g.y + Math.sin(an) * 61 - 2, 4, 4); }
+    const fl = fxClamp((k - .2) / .8); if (fl > 0) { const mx = g.x - 260 * (1 - fl), my = g.y - 420 * (1 - fl); for (let i = 0; i < 14; i++) { const kk = i / 14; fxGlow(mx - 260 * .1 * kk * 2.2 + Math.sin(i + g.t * 30) * 3, my - 420 * .1 * kk * 2.2, 30 * (1 - kk) + 6, `255,${110 - kk * 40 | 0},30`, .7 * (1 - kk)); } fxGlow(mx, my, 40, "255,220,140", 1); ctx.fillStyle = "#fff0c0"; ctx.beginPath(); ctx.arc(mx, my, 11, 0, 7); ctx.fill(); }
+    ctx.restore(); }
   // sorted world objects
   const list = [];
   for (const p of props) { const c = p.cull; if (c ? (p.x - c.l < x1 && p.x + c.r > x0 && p.cy - c.t < y1 && p.cy + c.b > y0) : (p.x > x0 - 200 && p.x < x1 + 200 && p.y > y0 - 40 && p.y < y1 + 320)) list.push({ y: p.y, k: 0, o: p }); }
@@ -5786,11 +5790,42 @@ function drawProjectile(p) {
   const y = p.y - p.z, a = Math.atan2(p.vy, p.vx);
   if (p.kind === "reap") { ctx.save(); ctx.translate(p.x, y); ctx.rotate(a); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round"; ctx.strokeStyle = "rgba(90,230,130,.55)"; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(-8, 0, 19, -1.1, 1.1); ctx.stroke(); ctx.strokeStyle = "rgba(220,255,225,.95)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-8, 0, 19, -1.0, 1.0); ctx.stroke(); ctx.restore(); }
   else if (p.kind === "bone") { ctx.save(); ctx.translate(p.x, y); ctx.rotate(a); ctx.strokeStyle = "#d8d2bc"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(10, 0); ctx.stroke(); ctx.fillStyle = "#f2eedc"; ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(8, -5); ctx.lineTo(8, 5); ctx.fill(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = "rgba(140,255,170,.4)"; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(18, 0); ctx.stroke(); ctx.restore(); }
+  else if (p.kind === "bolt") { const big = p.ignite ? 1.7 : 1, vl = Math.hypot(p.vx, p.vy) || 1, ux = -p.vx / vl, uy = -p.vy / vl; ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 9; i++) { const kk = i / 9, tl = 62 * big * kk, wob = Math.sin(gameT * 30 + i * 1.7) * 3 * kk; fxGlow(p.x + ux * tl - uy * wob, y + uy * tl + ux * wob, (15 * (1 - kk) + 4) * big, `255,${120 - kk * 60 | 0},30`, .7 * (1 - kk)); }
+    fxGlow(p.x, y, 22 * big, "255,200,110", .9); ctx.fillStyle = "#fff3d0"; ctx.beginPath(); ctx.arc(p.x, y, 5.5 * big, 0, 7); ctx.fill(); ctx.restore(); }
   else if (BOLTC[p.kind]) { const bc = BOLTC[p.kind]; ctx.save(); ctx.globalCompositeOperation = "lighter"; const g = ctx.createRadialGradient(p.x, y, 0, p.x, y, 20); g.addColorStop(0, p.kind === "shadow" ? "rgba(235,215,255,1)" : "rgba(255,240,180,1)"); g.addColorStop(.3, `rgba(${bc[0]},${bc[1]},${bc[2]},.8)`); g.addColorStop(1, `rgba(${bc[0]},${bc[1]},${bc[2]},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, y, 20, 0, 7); ctx.fill(); ctx.restore(); }
   else { ctx.save(); ctx.translate(p.x, y); ctx.rotate(a); ctx.strokeStyle = "#7a5a34"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(6, 0); ctx.stroke(); ctx.fillStyle = "#d6dbe0"; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(4, -3); ctx.lineTo(4, 3); ctx.fill(); ctx.fillStyle = "#e8e2d0"; ctx.fillRect(-17, -2.5, 5, 1.6); ctx.fillRect(-17, 1, 5, 1.6); ctx.restore(); }
 }
+function fxGlow(x, y, r, c, a) { if (r < .5 || a <= 0) return; const q = ctx.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+const fxClamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+function drawMageFx(f, k) {
+  const L = "lighter", T = Math.PI * 2;
+  if (f.type === "fbimp") { ctx.globalCompositeOperation = L; const s = f.big ? 1.7 : 1; fxGlow(f.x, f.y, (14 + 58 * Math.sin(fxClamp(k * 1.4) * Math.PI / 1.4)) * s, "255,190,90", .9 * (1 - k));
+    for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + (i - 1) * .7; ctx.strokeStyle = `rgba(255,${150 + i * 30},50,${.9 * (1 - k)})`; ctx.lineWidth = (9 * (1 - k) + 1) * s; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x + Math.cos(a) * 34 * k * 1.6 * s, f.y + Math.sin(a) * 40 * k * 1.6 * s); ctx.stroke(); } }
+  else if (f.type === "scorch") { ctx.globalCompositeOperation = "source-over"; const a = (f.a || .5) * (1 - fxClamp((k - .35) / .65)); ctx.fillStyle = `rgba(18,8,4,${a})`; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r, f.r * .4, 0, 0, T); ctx.fill();
+    if (f.flames) { ctx.globalCompositeOperation = L; const kk = fxClamp((k - .15) / .85); for (let i = 0; i < 9; i++) { const fx = f.x - f.r * .8 + i * f.r * .2 + Math.sin(gameT * 5 + i) * 3, fh = (24 + Math.sin(gameT * 9 + i * 2) * 9) * (1 - kk * .75); fxGlow(fx, f.y - fh / 2 + Math.sin(i * 5) * 6, fh * .9, `255,${110 + i * 8},30`, .55 * (1 - kk * .7)); } } }
+  else if (f.type === "mend") { const p = f.p, x = p && !p.dead ? p.x : f.x, y = p && !p.dead ? p.y : f.y; ctx.globalCompositeOperation = L;
+    const a = fxClamp(k / .25) * (1 - fxClamp((k - .8) / .2));
+    for (let r = 0; r < 2; r++) { const rr0 = 44 + r * 16; ctx.strokeStyle = `rgba(255,60,70,${.7 * a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y + 4, rr0, rr0 * .4, 0, 0, T); ctx.stroke();
+      for (let i = 0; i < 8; i++) { const an = f.t * (r ? -1.6 : 1.6) + i / 8 * T; ctx.fillStyle = `rgba(255,110,90,${.8 * a})`; ctx.fillRect(x + Math.cos(an) * rr0 - 1.5, y + 4 + Math.sin(an) * rr0 * .4 - 1.5, 3, 3); } }
+    for (let i = 0; i < 12; i++) { const pr = fxClamp((k - .08 - i * .02) / .5); if (pr <= 0 || pr >= 1) continue; const an = i / 12 * T + f.t * 3, rad = 46 * (1 - pr * .9); fxGlow(x + Math.cos(an) * rad, y + 4 + Math.sin(an) * rad * .4 - pr * 46, 6 * (1 - pr * .5) + 2, "255,50,60", .9 * (1 - pr * .3)); }
+    if (k > .5) { const kk = fxClamp((k - .5) / .45); fxGlow(x, y - 34, 40 + kk * 52, "255,70,70", .5 * (1 - kk)); ctx.strokeStyle = `rgba(255,200,140,${.8 * (1 - kk)})`; ctx.lineWidth = 5 * (1 - kk) + 1; ctx.beginPath(); ctx.arc(x, y - 34, 14 + kk * 52, 0, T); ctx.stroke();
+      for (let i = 0; i < 8; i++) { const an = i / 8 * T + .2; ctx.strokeStyle = `rgba(255,220,160,${.5 * (1 - kk)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * (22 + kk * 20), y - 34 + Math.sin(an) * (22 + kk * 20)); ctx.lineTo(x + Math.cos(an) * (44 + kk * 60), y - 34 + Math.sin(an) * (44 + kk * 60)); ctx.stroke(); } } }
+  else if (f.type === "fnova") { ctx.globalCompositeOperation = L; const ch = fxClamp(k / .14), kk0 = fxClamp((k - .1) / .9);
+    if (k < .2) { ctx.strokeStyle = `rgba(255,120,40,${.8 * (1 - fxClamp((k - .1) / .1))})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(f.x, f.y, 50 * ch + 14, (50 * ch + 14) * .5, 0, 0, T); ctx.stroke(); }
+    for (let j = 0; j < 2; j++) { const kk = fxClamp(kk0 - j * .12); if (kk <= 0) continue; const rx = 30 + kk * 150, ry = rx * .5; ctx.strokeStyle = `rgba(255,${160 - j * 50},40,${.95 * (1 - kk)})`; ctx.lineWidth = (12 - j * 5) * (1 - kk) + 1.5; ctx.beginPath(); ctx.ellipse(f.x, f.y, rx, ry, 0, 0, T); ctx.stroke();
+      if (!j) for (let i = 0; i < 28; i++) { const an = i / 28 * T; fxGlow(f.x + Math.cos(an) * rx, f.y + Math.sin(an) * ry - 5 * (1 - kk), 11 * (1 - kk) + 2.5, "255,120,30", .6 * (1 - kk)); } } }
+  else if (f.type === "blinkout") { ctx.globalCompositeOperation = L; const kk = fxClamp(k); for (let i = 0; i < 7; i++) { const an = i / 7 * T + f.t * 6, rad = 32 * (1 - kk) + 4; fxGlow(f.x + Math.cos(an) * rad, f.y - 20 - kk * 50 + Math.sin(an) * 5 - Math.sin(i) * 10, 12 * (1 - kk) + 3, "255,120,40", .7 * (1 - kk * .5)); }
+    ctx.fillStyle = `rgba(255,200,120,${.5 * (1 - kk)})`; ctx.fillRect(f.x - 5, f.y - 20 - 70 * kk, 10, 70 * kk); }
+  else if (f.type === "blinkstreak") { ctx.globalCompositeOperation = L; const x = f.x + (f.x2 - f.x) * k, y = f.y + (f.y2 - f.y) * k - 28; for (let i = 0; i < 12; i++) { const kk = i / 12, tx = x - (f.x2 - f.x) * .22 * kk, ty = y - (f.y2 - f.y) * .22 * kk; fxGlow(tx, ty, 13 * (1 - kk) + 2.5, "255,160,60", .7 * (1 - kk) * (1 - k * .5)); } fxGlow(x, y, 16, "255,230,160", .9 * (1 - k)); }
+  else if (f.type === "blinkin") { ctx.globalCompositeOperation = L; ctx.strokeStyle = `rgba(255,160,50,${.9 * (1 - k)})`; ctx.lineWidth = 6 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(f.x, f.y, 14 + k * 62, (14 + k * 62) * .45, 0, 0, T); ctx.stroke(); fxGlow(f.x, f.y - 26, 30 * (1 - k) + 6, "255,190,100", .6 * (1 - k)); }
+  else if (f.type === "meteorimp") { ctx.globalCompositeOperation = L; fxGlow(f.x, f.y - 24, 140 * Math.sin(fxClamp(k * 2.2) * Math.PI / 2) + 16, "255,170,70", (1 - k) * .95);
+    ctx.strokeStyle = `rgba(255,190,100,${.9 * (1 - k)})`; ctx.lineWidth = 14 * (1 - k) + 2; ctx.beginPath(); ctx.ellipse(f.x, f.y, 24 + k * 190, (24 + k * 190) * .45, 0, 0, T); ctx.stroke();
+    ctx.fillStyle = `rgba(255,120,30,${.8 * (1 - k)})`; ctx.beginPath(); ctx.ellipse(f.x, f.y - 30 * k - 12, 56 * (1 - k * .4), 70 * (1 - k * .3) * Math.min(1, k * 5), 0, Math.PI, T); ctx.fill(); }
+}
 function drawEffect(f) {
   const k = f.t / f.max; ctx.save();
+  if (f.type === "fbimp" || f.type === "scorch" || f.type === "mend" || f.type === "fnova" || f.type === "blinkout" || f.type === "blinkstreak" || f.type === "blinkin" || f.type === "meteorimp") { drawMageFx(f, k); ctx.restore(); return; }
   if (f.type === "slash") { ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = `rgba(255,240,210,${.8 * (1 - k)})`; ctx.lineWidth = 6 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(f.x, f.y - 26, 70, 40, 0, f.a - 1 + k * .4, f.a + 1 + k * .4); ctx.stroke(); }
   else if (f.type === "whirl") { ctx.globalCompositeOperation = "lighter"; for (let r = 0; r < 3; r++) { ctx.strokeStyle = `rgba(255,${200 - r * 40},150,${.6 * (1 - k)})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(f.x, f.y - 20, 125 * (.6 + k * .4) - r * 12, 62 * (.6 + k * .4) - r * 6, 0, k * 9 + r, k * 9 + r + 4.5); ctx.stroke(); } }
   else if (f.type === "beam") { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = f.col; ctx.lineWidth = 3 * (1 - k) + 1; ctx.beginPath(); ctx.moveTo(f.x, f.y - 30); ctx.lineTo(f.x2, f.y2 - 30); ctx.stroke(); ctx.restore(); }
