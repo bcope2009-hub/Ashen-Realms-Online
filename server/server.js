@@ -14,7 +14,9 @@ const parties = new Map(); let nextParty = 1;
 // Each "domain" (the open world, or one party's dungeon run) has a host: the player whose browser runs its monsters.
 let nextId = 1;
 
+const { handleApi } = require("./accounts");
 const server = http.createServer((req, res) => {
+  if (handleApi(req, res)) return;
   res.writeHead(200, { "content-type": "text/plain", "access-control-allow-origin": "*" });
   let n = 0; for (const r of rooms.values()) n += r.size;
   res.end("Ashen Realms server is running. Players online: " + n + "\n");

@@ -1,0 +1,86 @@
+// Ashen Realms accounts: sign up, log in, and keep each player's heroes on the server.
+// No dependencies. Heroes are stored in Supabase (a free hosted database) when SUPABASE_URL and SUPABASE_KEY are set,
+// and otherwise in a JSON file on this server (fine for testing, but Render wipes it on every redeploy).
+const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
+
+const SB_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), SB_KEY = process.env.SUPABASE_KEY || "";
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
+const TOKEN_DAYS = 30, MAX_BODY = 600 * 1024, MAX_SLOTS = 5;
+
+// ---------- the signing secret (set TOKEN_SECRET on the host so logins survive restarts) ----------
+let SECRET = process.env.TOKEN_SECRET || "";
+if (!SECRET) { SECRET = crypto.randomBytes(32).toString("hex"); console.log("TOKEN_SECRET is not set: logins will end whenever this server restarts."); }
+
+// ---------- storage ----------
+const file = path.join(DATA_DIR, "accounts.json");
+let mem = null;
+function load() { if (mem) return mem; try { mem = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { mem = {}; } return mem; }
+function flush() { try { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(file + ".tmp", JSON.stringify(mem)); fs.renameSync(file + ".tmp", file); } catch (e) { console.log("could not save accounts file:", e.message); } }
+async function sb(method, q, body, extra) {
+  const r = await fetch(SB_URL + "/rest/v1/accounts" + q, { method, headers: Object.assign({ apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "content-type": "application/json" }, extra || {}), body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) { const t = await r.text().catch(() => ""); const err = new Error("database " + r.status + " " + t.slice(0, 200)); err.status = r.status; throw err; }
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+const store = {
+  async get(u) { if (SB_URL && SB_KEY) { const a = await sb("GET", "?username=eq." + encodeURIComponent(u) + "&select=username,pw,slots"); return a && a[0] || null; } return load()[u] || null; },
+  async create(u, pw, slots) { if (SB_URL && SB_KEY) { try { await sb("POST", "", { username: u, pw, slots }, { Prefer: "return=minimal" }); return true; } catch (e) { if (e.status === 409) return false; throw e; } } const m = load(); if (m[u]) return false; m[u] = { username: u, pw, slots }; flush(); return true; },
+  async setSlots(u, slots) { if (SB_URL && SB_KEY) { await sb("PATCH", "?username=eq." + encodeURIComponent(u), { slots, updated: new Date().toISOString() }, { Prefer: "return=minimal" }); return; } const m = load(); if (m[u]) { m[u].slots = slots; flush(); } },
+};
+
+// ---------- passwords and tokens ----------
+const hashPw = (pw, salt) => new Promise((ok, no) => crypto.scrypt(pw, salt, 32, { N: 16384 }, (e, k) => e ? no(e) : ok(k.toString("hex"))));
+async function makePw(pw) { const salt = crypto.randomBytes(16).toString("hex"); return salt + ":" + await hashPw(pw, salt); }
+async function checkPw(pw, stored) { const [salt, h] = String(stored).split(":"); if (!salt || !h) return false; const a = Buffer.from(await hashPw(pw, salt), "hex"), b = Buffer.from(h, "hex"); return a.length === b.length && crypto.timingSafeEqual(a, b); }
+const sign = s => crypto.createHmac("sha256", SECRET).update(s).digest("base64url");
+function makeToken(u) { const p = u + "." + (Date.now() + TOKEN_DAYS * 864e5); return p + "." + sign(p); }
+function readToken(t) { const parts = String(t || "").split("."); if (parts.length !== 3) return null; const p = parts[0] + "." + parts[1], s = sign(p); const a = Buffer.from(s), b = Buffer.from(parts[2]); if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null; return +parts[1] > Date.now() ? parts[0] : null; }
+
+// ---------- checks ----------
+const okUser = u => /^[a-z0-9_]{3,16}$/.test(u);
+const okPass = p => typeof p === "string" && p.length >= 6 && p.length <= 100;
+function cleanSlots(s) {
+  if (!Array.isArray(s)) return null; const out = [];
+  for (let i = 0; i < MAX_SLOTS; i++) { const h = s[i]; out.push(h && typeof h === "object" && typeof h.cls === "string" && h.cls.length < 20 ? h : null); }
+  return out;
+}
+const tries = new Map(); // ip -> [count, resetAt]
+function limited(ip) { const now = Date.now(); let t = tries.get(ip); if (!t || t[1] < now) { t = [0, now + 60000]; tries.set(ip, t); } return ++t[0] > 12; }
+setInterval(() => { const now = Date.now(); for (const [k, v] of tries) if (v[1] < now) tries.delete(k); }, 60000).unref();
+
+function json(res, code, obj) { res.writeHead(code, { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" }); res.end(JSON.stringify(obj)); }
+function body(req) { return new Promise((ok, no) => { let n = 0; const ch = []; req.on("data", d => { n += d.length; if (n > MAX_BODY) { no(new Error("too big")); req.destroy(); } else ch.push(d); }); req.on("end", () => { try { ok(JSON.parse(Buffer.concat(ch).toString() || "{}")); } catch (e) { no(new Error("bad json")); } }); req.on("error", no); }); }
+
+// Returns true when the request was an /api request and has been answered.
+function handleApi(req, res) {
+  const url = new URL(req.url, "http://x"); if (!url.pathname.startsWith("/api/")) return false;
+  if (req.method === "OPTIONS") { res.writeHead(204, { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,POST,PUT,OPTIONS", "access-control-allow-headers": "content-type,authorization", "access-control-max-age": "86400" }); res.end(); return true; }
+  (async () => {
+    const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+    try {
+      if (url.pathname === "/api/ping") return json(res, 200, { ok: true, accounts: true, db: SB_URL && SB_KEY ? "supabase" : "file" });
+      if (req.method === "POST" && (url.pathname === "/api/register" || url.pathname === "/api/login")) {
+        if (limited(ip)) return json(res, 429, { error: "Too many attempts. Wait a minute and try again." });
+        const b = await body(req), u = String(b.user || "").trim().toLowerCase(), p = b.pass;
+        if (url.pathname === "/api/register") {
+          if (!okUser(u)) return json(res, 400, { error: "Usernames are 3 to 16 letters, numbers or underscores." });
+          if (!okPass(p)) return json(res, 400, { error: "Passwords need at least 6 characters." });
+          const slots = cleanSlots(b.slots) || [null, null, null, null, null];
+          if (!await store.create(u, await makePw(p), slots)) return json(res, 409, { error: "That username is taken." });
+          return json(res, 200, { token: makeToken(u), user: u, slots });
+        }
+        const a = u && typeof p === "string" ? await store.get(u) : null;
+        if (!a || !await checkPw(p, a.pw)) return json(res, 401, { error: "Wrong username or password." });
+        return json(res, 200, { token: makeToken(u), user: u, slots: cleanSlots(a.slots) || [null, null, null, null, null] });
+      }
+      const u = readToken((req.headers.authorization || "").replace(/^Bearer /, ""));
+      if (!u) return json(res, 401, { error: "Please log in again." });
+      if (url.pathname === "/api/slots" && req.method === "GET") { const a = await store.get(u); if (!a) return json(res, 401, { error: "Please log in again." }); return json(res, 200, { user: u, slots: cleanSlots(a.slots) || [null, null, null, null, null] }); }
+      if (url.pathname === "/api/slots" && req.method === "PUT") { const b = await body(req), s = cleanSlots(b.slots); if (!s) return json(res, 400, { error: "Bad data." }); await store.setSlots(u, s); return json(res, 200, { ok: true }); }
+      return json(res, 404, { error: "Not found." });
+    } catch (e) { console.log("api error:", e.message); return json(res, e.message === "too big" ? 413 : 500, { error: e.message === "too big" ? "Too much data." : "Server problem. Try again in a moment." }); }
+  })();
+  return true;
+}
+module.exports = { handleApi };
