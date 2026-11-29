@@ -8748,7 +8748,7 @@ function updateTarget(p, set) {
   tf.hidden = false;
   if (tfKey !== e.type) { tfKey = e.type; paintPortrait($("tfPort"), e.d.kind !== "human" ? { beast: e.d } : { look: lookOf(e.d) }); }
   set("tName", e.name); set("tLvl", e.level >= p.level + 5 ? "??" : String(e.level));
-  $("tLvl").style.color = e.level > p.level + 2 ? "#ff7a6a" : e.level < p.level - 2 ? "#a8a8a8" : "#ffe2a0";
+  $("tLvl").style.color = e.level > p.level + 2 ? "#ff7a6a" : e.level < p.level - 4 ? "#a8a8a8" : "#ffe2a0";
   set("tSub", e.boss ? "Boss" : e.state === "return" ? "Evading" : ({ wolf: "Beast", boar: "Beast", bear: "Beast", spider: "Arachnid", bat: "Beast", golem: "Construct" }[e.d.kind] || "Humanoid"));
   $("tHpFill").style.transform = `scaleX(${Math.max(0, e.hp / e.maxHp)})`; set("tHpText", `${Math.ceil(Math.max(0, e.hp))} / ${Math.round(e.maxHp)}`);
   tf.classList.toggle("boss", !!e.boss);
