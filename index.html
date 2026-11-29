@@ -5096,6 +5096,30 @@ function buildFrost() {
 const FROST_RESPAWN = FROST_HUBS.filter(h => h.ri);
 function respawnTile() { if (area === "oath") return [284, 129.5, "the Hall of the First Oath"]; const t = toTile(player.x, player.y); if (area === "world" && inFrost(t)) { let b = null, bd = 1e9; for (const h of FROST_RESPAWN) { const d = Math.hypot(h.i - t.i, h.j - t.j); if (d < bd) { bd = d; b = h; } } if (b) return [b.ri, b.rj, b.name]; } return [SPAWN_TILE[0], SPAWN_TILE[1], "Emberwatch"]; }
 
+// ---------------------------------------------------------------- Frostveil: the Whiteout (a blizzard every seven minutes)
+const WO = { period: 420, warn: 25, rise: 10, hold: 60, fade: 20 };
+function whiteBase() { const t = (Date.now() / 1000) % WO.period, s0 = 275; if (t < s0) return 0; const a = t - s0;
+  if (a < WO.warn) return .25 * a / WO.warn; if (a < WO.warn + WO.rise) return .25 + .75 * (a - WO.warn) / WO.rise;
+  if (a < WO.warn + WO.rise + WO.hold) return 1; const f = a - WO.warn - WO.rise - WO.hold; return f < WO.fade ? 1 - f / WO.fade : 0; }
+function whiteAmt() { if (!player || area !== "world" || !inFrost(toTile(player.x, player.y))) return 0; return whiteBase(); }
+let whiteStage = 0;
+function whiteTick() {
+  const w = whiteAmt();
+  if (w <= 0) { if (whiteStage) { whiteStage = 0; log("The whiteout passes. The wind drops and the sky clears.", "quest"); } return; }
+  const raw = (Date.now() / 1000) % WO.period;
+  if (whiteStage === 0 && raw >= 275 && raw < 300) { whiteStage = 1; log("The wind rises. A whiteout is coming. Stay near a fire.", "bad"); }
+  else if (whiteStage <= 1 && raw >= 300) { whiteStage = 2; log("The whiteout hits. You can barely see, and the cold bites harder. Warm fires and camps are safe.", "bad"); }
+}
+function drawWhiteout() {
+  const w = whiteAmt(); if (w <= .01 || !player) return;
+  const sx = (player.x - cam.x) * zoom + W / 2, sy = (player.y - 40 - cam.y) * zoom + H / 2, warm = warmAt(player.x, player.y), R = (900 - 600 * w + (warm ? 120 * w : 0)) * zoom;
+  ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const gr = ctx.createRadialGradient(sx, sy, R * .25, sx, sy, R * 1.15); gr.addColorStop(0, "rgba(232,242,250,0)"); gr.addColorStop(.55, `rgba(226,238,248,${.35 * w})`); gr.addColorStop(1, `rgba(222,234,246,${.93 * w})`);
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = `rgba(255,255,255,${.5 * w})`; ctx.lineWidth = 1.4; ctx.beginPath();
+  for (let k = 0; k < 90; k++) { const sp = 380 + (k % 7) * 60, x = ((k * 173.3 + gameT * sp) % (W + 200)) - 100, y = ((k * 97.7 + gameT * (sp * .35)) % (H + 100)) - 50; ctx.moveTo(x, y); ctx.lineTo(x - 26 - (k % 5) * 6, y - 7); }
+  ctx.stroke(); ctx.restore();
+}
 // ---------------------------------------------------------------- Frostveil: the cold
 function warmAt(x, y) { if (isSafe(x, y)) return true; for (const f of fireList) if (Math.abs(f.x - x) < 300 && Math.abs(f.y - y) < 160 && dist(x, y, f.x, f.y) < 300) return true; return false; }
 function chillVic(v) { if (v === player && !v.dead && !isSafe(v.x, v.y)) { v.cold = Math.min(100, (v.cold || 0) + 9); } }
@@ -5280,6 +5304,7 @@ function fogThrough(draw) {
 const fogSprite = (k, c) => { if (fogSprite[k]) return fogSprite[k]; const cv = mkCanvas(520, 240), g = cv.getContext("2d"), gr = g.createRadialGradient(260, 120, 10, 260, 120, 250); gr.addColorStop(0, `rgba(${c},.34)`); gr.addColorStop(.6, `rgba(${c},.14)`); gr.addColorStop(1, `rgba(${c},0)`); g.save(); g.translate(0, 120); g.scale(1, .46); g.translate(0, -120); g.fillStyle = gr; g.fillRect(0, 0, 520, 240); g.restore(); return fogSprite[k] = cv; };
 function drawAtmosphere() {
   if (area !== "world" || !player) return;
+  drawWhiteout();
   const t = toTile(player.x, player.y), dk = darkness(), gl = WXN.st.gloom, dg = Math.max(dk, gl), tz = DPR * zoom;
   // fog drifting over the marshes (and a thin cold mist in the mountains)
   const fogK = t.i >= FROST_I0 ? "f" : t.i > 72 ? "m" : t.i > 28 && t.i < 44 ? "w" : null;
@@ -6810,6 +6835,7 @@ function hurtPlayer(p, amt) {
   if (p.dead) return;
   if (p.hs) cancelHearth("Hearthstone interrupted: you were hit.");
   if (rnd() < mod("block")) { floatText(p.x, p.y - 70, "Blocked", "#9fd0ff"); if (mod("retal") && p === player) { let best = null, bd = 160; for (const e of enemies) if (!e.dead) { const d = dist(p.x, p.y, e.x, e.y) - e.radius; if (d < bd) { bd = d; best = e; } } if (best) { hurtEnemy(best, p.attack * mod("retal"), false); burst(best.x, best.y, 10, 12, [150, 195, 255], 120, .4, 3); } } return; }
+  if (p === player) { const wa = whiteAmt(); if (wa > .05 && !warmAt(p.x, p.y)) amt *= 1 + .12 * wa; }
   amt *= Math.max(.2, 1 - (mod("dr") + (p.hp < p.maxHp * .4 ? mod("lowDr") : 0) + (p.shield > 0 ? mod("mendShield") : 0) + (p === player && gameT < (p.sanctUntil || 0) ? p.sanctDr || .2 : 0)));
   if (p.absorb > 0) { const a = Math.min(p.absorb, amt); p.absorb -= a; amt -= a; floatText(p.x, p.y - 85, "Absorbed " + Math.round(a), "#e06a90"); if (p.absorb <= 0) { p.buffs.barrier = 0; if (p.cls === "Necromancer") effects.push({ type: "boneshatter", x: p.x, y: p.y, t: 0, max: .8 }); else if (p.cls === "Priest") effects.push({ type: "bubblepop", x: p.x, y: p.y, t: 0, max: .8 }); } if (amt <= 0) return; }
   p.hp -= amt; p.flash = .15; p.sinceHit = 0; if (p === player) AUD.hurt(); floatText(p.x, p.y - 70, Math.round(amt), "#ff5a4a"); shake = Math.max(shake, 3);
@@ -7361,7 +7387,7 @@ function update(dt) {
   curT -= dt; if (curT <= 0) { curT = .1; curApply(); } colTick(dt);
   if (player) { if (!fade) playerUpdate(player, dt); if (player.dead) player.dead += dt; }
   for (const e of enemies) enemyUpdate(e, dt);
-  hsTick(dt); poisonTick(dt); coldTick(dt); tideTick(); questTick(dt); mpTick(dt);
+  hsTick(dt); poisonTick(dt); coldTick(dt); whiteTick(); tideTick(); questTick(dt); mpTick(dt);
   updateMinions(dt);
   if (instance && area === "cellars") gateTick();
   if (instance) { for (const b of instance.bots) botUpdate(b, dt); if (instance.stats && !instance.stats.done && inDg()) instance.stats.t += dt; }
