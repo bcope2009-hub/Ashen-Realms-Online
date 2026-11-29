@@ -8291,15 +8291,30 @@ function questSpots() {
     else if (quest.state === "active") { if (q.area && q.area !== "world") { const st = dgStairs(q.area); if (st) out.push({ t: "door", x: st.x, y: st.y, label: (DUNGEONS[q.area] || {}).name || "Dungeon", main: true, col: "#e8702a" }); } else if (q.kind === "kill" || q.kind === "item") hunt(q.type, true); } }
   for (const sq of SIDE) { const N = NPCS[sq.npc]; if (!N || (N.actOnly && quest.i < QUESTS.length)) continue; const st = sideState(sq.id);
     if (st === "offer") giver(N, "!", N.name, false); else if (st === "ready") giver(N, "?", N.name, false); else if (st === "active" && (sq.kind === "kill" || sq.kind === "item")) hunt(sq.type, false); }
+  for (const g of WORLDQ.gather) if (!g.taken && !(g.low && reachHigh())) out.push({ t: "gather", x: g.x, y: g.y, label: g.item, main: false, col: "#ffd36b" });
+  for (const e of WORLDQ.explore) out.push({ t: "explore", x: e.x, y: e.y, label: "Explore", main: false, col: "#ffd36b" });
   return out;
 }
 function drawQuestArrow() {
-  if (area !== "world" || !player) return; const sp = questSpots(); if (!sp.length) return;
-  let best = null, bd = 1e9; for (const s of sp) { const d = dist(player.x, player.y, s.x, s.y) - (s.main ? 800 : 0); if (d < bd) { bd = d; best = s; } }
-  const sx = (best.x - cam.x) * zoom + W / 2, sy = (best.y - cam.y) * zoom + H / 2, m = 70; if (sx > m && sx < W - m && sy > m && sy < H - m) return;
-  const cx = W / 2, cy = H / 2, dx = sx - cx, dy = sy - cy, k = Math.min((W / 2 - m) / Math.abs(dx || 1e-3), (H / 2 - m) / Math.abs(dy || 1e-3)), ax = cx + dx * k, ay = cy + dy * k, a = Math.atan2(dy, dx), tiles = Math.round(dist(player.x, player.y, best.x, best.y) / 90);
-  ctx.save(); ctx.translate(ax, ay); ctx.globalAlpha = .9; ctx.save(); ctx.rotate(a); ctx.fillStyle = best.col; ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-9, -11); ctx.lineTo(-4, 0); ctx.lineTo(-9, 11); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
-  ctx.font = '700 14px "Alegreya Sans", sans-serif'; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.fillStyle = "#ffe9b0"; const ly = ay > H / 2 ? -22 : 30; ctx.strokeText(best.label + " · " + tiles, 0, ly); ctx.fillText(best.label + " · " + tiles, 0, ly); ctx.restore();
+  // a bold arrow that circles your hero and points at the nearest quest objective; fades out once you are close
+  if (area !== "world" || !player || player.dead) return; const sp = questSpots(); if (!sp.length) return;
+  let best = null, bd = 1e9; for (const s of sp) { const d = dist(player.x, player.y, s.x, s.y); if (d < bd) { bd = d; best = s; } }
+  if (bd < 320) return;
+  const px = (player.x - cam.x) * zoom + W / 2, py = (player.y - cam.y) * zoom + H / 2 - 34 * zoom, sx = (best.x - cam.x) * zoom + W / 2, sy = (best.y - cam.y) * zoom + H / 2;
+  const a = Math.atan2(sy - py, sx - px), pu = Math.sin(gameT * 4), z = Math.max(.85, Math.min(1.25, zoom)), R = (112 + pu * 5) * z, ax = px + Math.cos(a) * R * 1.2, ay = py + Math.sin(a) * R * .66;
+  const fa = Math.min(1, (bd - 320) / 220), tiles = Math.round(bd / 90), col = best.col || "#ffd36b", txt = best.label + " · " + tiles + " m";
+  ctx.save(); ctx.globalAlpha = fa * .96; ctx.translate(ax, ay); ctx.rotate(a); ctx.scale(z, z);
+  ctx.shadowColor = col; ctx.shadowBlur = 16;
+  for (let i = 2; i >= 1; i--) { ctx.globalAlpha = fa * (.5 - i * .15); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-6 - i * 15, -11); ctx.lineTo(4 - i * 15, 0); ctx.lineTo(-6 - i * 15, 11); ctx.lineTo(-1 - i * 15, 0); ctx.closePath(); ctx.fill(); }
+  ctx.globalAlpha = fa * .96; ctx.shadowBlur = 18;
+  const g = ctx.createLinearGradient(-8, 0, 26, 0); g.addColorStop(0, col); g.addColorStop(1, "#fff6d0");
+  ctx.beginPath(); ctx.moveTo(27, 0); ctx.lineTo(-2, -17); ctx.lineTo(5, 0); ctx.lineTo(-2, 17); ctx.closePath();
+  ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(20,10,4,.92)"; ctx.lineWidth = 5; ctx.stroke(); ctx.shadowBlur = 0; ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = "rgba(255,250,225,.9)"; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha = fa; ctx.font = '700 14px "Alegreya Sans", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const tw = ctx.measureText(txt).width + 18, ly = ay + (Math.sin(a) > .2 ? -30 : 32), lx = Math.max(tw / 2 + 6, Math.min(W - tw / 2 - 6, ax));
+  ctx.fillStyle = "rgba(18,11,7,.8)"; ctx.strokeStyle = "rgba(255,211,107,.55)"; ctx.lineWidth = 1.2; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(lx - tw / 2, ly - 12, tw, 24, 12); else ctx.rect(lx - tw / 2, ly - 12, tw, 24); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffe9b0"; ctx.fillText(txt, lx, ly + 1); ctx.restore();
 }
 function questMarker(x, y) {
   const q = curQuest(); if (!q) return;
