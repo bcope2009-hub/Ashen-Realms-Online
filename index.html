@@ -8325,7 +8325,7 @@ let spotsC = [], spotsT = -9;
 function questSpots() {
   if (gameT - spotsT < .5) return spotsC; spotsT = gameT; const out = []; spotsC = out;
   const p = player; if (!p || area !== "world" || !p.side) return out;
-  const giver = (o, ch, label, main, qid) => { if (o && isFinite(o.x) && !out.some(z => z.t === "npc" && z.x === o.x && z.y === o.y && (z.ch === ch || z.main))) out.push({ t: "npc", x: o.x, y: o.y, ch, label, main, qid: qid || (main ? "main" : ""), col: "#ffd36b" }); };
+  const giver = (o, ch, label, main, qid) => { const offer = ch === "!"; if (o && isFinite(o.x) && !out.some(z => z.t === "npc" && z.x === o.x && z.y === o.y && (z.ch === ch || z.main))) out.push({ t: "npc", x: o.x, y: o.y, ch, label, main, offer, qid: qid || (main ? "main" : ""), col: "#ffd36b" }); };
   const hunt = (type, main, nm, qid) => {
     const cells = new Map(); for (const e of enemies) { if (e.dead || e.type !== type) continue; const k = Math.round(e.x / 700) + "," + Math.round(e.y / 350); let c = cells.get(k); if (!c) cells.set(k, c = { x: 0, y: 0, n: 0 }); c.x += e.x; c.y += e.y; c.n++; }
     const arr = [...cells.values()].map(c => ({ x: c.x / c.n, y: c.y / c.n, n: c.n })).sort((a, b) => dist(p.x, p.y, a.x, a.y) - dist(p.x, p.y, b.x, b.y)).slice(0, 3);
@@ -8341,7 +8341,7 @@ function questSpots() {
 }
 function drawQuestArrow() {
   // a bold arrow that circles your hero and points at the nearest quest objective; fades out once you are close
-  if (area !== "world" || !player || player.dead) return; const sp = questSpots(); if (!sp.length) return;
+  if (area !== "world" || !player || player.dead) return; const sp = questSpots().filter(s => !s.offer); if (!sp.length) return;
   let pool = sp; if (player.track) { const tp = sp.filter(s => s.qid === player.track); if (tp.length) pool = tp; }
   let best = null, bd = 1e9; for (const s of pool) { const d = dist(player.x, player.y, s.x, s.y); if (d < bd) { bd = d; best = s; } }
   if (bd < 320) return;
