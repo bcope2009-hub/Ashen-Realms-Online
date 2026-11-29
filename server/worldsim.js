@@ -44,8 +44,8 @@ function resolve(e) {
 function create(host) {
   // host: { players(): [{id,x,y,dead}], sendTo(id,topic,data), sendAll(topic,data) }
   const enemies = new Map(); let nid = 1; const timers = [];
-  function make(gi, pos) {
-    const g = DATA.sp[gi], d = DATA.types[g.type], lvl = ri(g.lv[0], g.lv[1]), a = rr(0, 7), dd = rr(0, g.r);
+  function make(gi, pos, lv) {
+    const g = DATA.sp[gi], d = DATA.types[g.type], lvl = lv || ri(g.lv[0], g.lv[1]), a = rr(0, 7), dd = rr(0, g.r);
     const h = pos ? { x: pos.x, y: pos.y } : toScreen(g.tile[0] + Math.cos(a) * dd, g.tile[1] + Math.sin(a) * dd), gr = 1 + .25 * (lvl - 1), hp = d.hp * gr * 1.7875;
     const e = { id: "s" + (nid++), gi, g, type: g.type, d, level: lvl, maxHp: hp, hp, damage: d.damage * (1 + .15 * (lvl - 1)), speed: d.speed, radius: d.radius, boss: d.boss, aggro: d.aggro, leash: 620,
       home: { x: h.x, y: h.y }, x: h.x, y: h.y, state: "idle", wx: h.x, wy: h.y, wt: rr(0, 3), fx: Math.random() < .5 ? -1 : 1, atkT: -1, atkTimer: 0, dead: 0, slam: 6, tele: 0, vic: null };
@@ -59,28 +59,44 @@ function create(host) {
     for (let i = 0; i < Math.max(1, rows.length); i += 60) { const d = { dm: "world", r: i === 0 ? 1 : 0, last: i + 60 >= rows.length ? 1 : 0, e: rows.slice(i, i + 60) }; if (id) host.sendTo(id, "ed", d); else host.sendAll("ed", d); }
   }
   function kill(e) {
-    e.dead = .001; e.hp = 0; host.sendAll("kill", { dm: "world", id: e.id }); if (ev && ev.alive.delete(e.id) && !ev.alive.size) evNext();
+    e.dead = .001; e.hp = 0; host.sendAll("kill", { dm: "world", id: e.id }); for (const k in evs) if (evs[k].alive.delete(e.id) && !evs[k].alive.size) evNext(k);
     if (e.g.respawn) timers.push({ t: e.g.respawn, fn: () => { const n = make(e.gi); host.sendAll("ed", { dm: "world", r: 0, last: 0, e: [row(n)] }); } });
   }
-  // ---- The Bells of Valdren (Sunken Cloisters event): ring the bell, survive 5 waves, share a cache
-  const BELL = DATA.BELL || null; let ev = null, bellCd = 0;
-  const bellPos = () => BELL ? toScreen(BELL.i, BELL.j) : null;
-  const near = (v, r) => { const b = bellPos(); return b && dist(v.x, v.y, b.x, b.y) < r; };
-  function evSpawn(type, n) { const gi = DATA.sp.findIndex(g => g.evt === type), b = bellPos(); if (gi < 0) return;
-    for (let k = 0; k < n; k++) { const a = rr(0, 6.28), p = { x: b.x + Math.cos(a) * rr(190, 300), y: b.y + Math.sin(a) * rr(95, 150) / 1 }, e = make(gi, p); e.state = "chase"; e.leash = 1400; ev.alive.add(e.id); host.sendAll("ed", { dm: "world", r: 0, last: 0, e: [row(e)] }); } }
-  function evSay(o) { host.sendAll("bell", o); }
-  function evNext() {
-    if (!ev) return; const me = ev;
-    if (me.wave >= 5) { const to = host.players().filter(v => !v.dead && near(v, 900)); for (const v of to) host.sendTo(v.id, "bell", { k: "win" }); ev = null; return; }
-    timers.push({ t: me.wave ? 5 : 3, fn: () => { if (ev !== me) return; me.wave++; evSay({ k: "wave", w: me.wave }); evSpawn("drowned", 2 + me.wave); if (me.wave >= 3) evSpawn("bellringer", me.wave - 2); } });
+  // ---- World events (Bells of Valdren, Hollowbrook well, Ashfield Harvest Raid) and escort ambushes. Definitions live in worlddata.json (EVENTS, AMBUSH).
+  const EVS = DATA.EVENTS || {}, AMB = DATA.AMBUSH || {}, evs = {}, cd = {}, autoT = {}, ambCd = new Map();
+  for (const k in EVS) { cd[k] = 0; autoT[k] = EVS[k].auto ? EVS[k].auto * .5 : 0; }
+  const sitePos = k => toScreen(EVS[k].i, EVS[k].j);
+  const nearSite = (v, k, r) => { const b = sitePos(k); return dist(v.x, v.y, b.x, b.y) < r; };
+  function spawnAt(type, pos, lvl) { const gi = DATA.sp.findIndex(g => g.evt === type); if (gi < 0) return null; const e = make(gi, pos, lvl); e.state = "chase"; e.leash = 1600; host.sendAll("ed", { dm: "world", r: 0, last: 0, e: [row(e)] }); return e; }
+  function evTell(k, o, r) { const b = sitePos(k); for (const v of host.players()) if (dist(v.x, v.y, b.x, b.y) < (r || 2600)) host.sendTo(v.id, "bell", Object.assign({ key: k }, o)); }
+  function evSpawn(k, ev, list) { const E = EVS[k], b = sitePos(k);
+    for (const [type, n] of list) for (let i = 0; i < n; i++) { const a = rr(0, 6.28), e = spawnAt(type, { x: b.x + Math.cos(a) * rr(190, 300), y: b.y + Math.sin(a) * rr(95, 150) }, ri(E.lv[0], E.lv[1])); if (e) ev.alive.add(e.id); } }
+  function evNext(k) {
+    const ev = evs[k], E = EVS[k]; if (!ev) return;
+    if (ev.wave >= E.waves.length) { const b = sitePos(k); for (const v of host.players().filter(v => !v.dead && dist(v.x, v.y, b.x, b.y) < (E.rewardR || 900))) host.sendTo(v.id, "bell", { k: "win", key: k }); delete evs[k]; return; }
+    timers.push({ t: ev.wave ? 5 : 3, fn: () => { if (evs[k] !== ev) return; ev.wave++; evTell(k, { k: "wave", w: ev.wave, n: E.waves.length }); evSpawn(k, ev, E.waves[ev.wave - 1]); } });
   }
-  function ring(pid) {
-    const v = host.players().find(q => q.id === pid); if (!BELL || !v || v.dead) return;
-    if (!near(v, 260)) { host.sendTo(pid, "bell", { k: "far" }); return; }
-    if (ev) { host.sendTo(pid, "bell", { k: "busy" }); return; }
-    if (bellCd > 0) { host.sendTo(pid, "bell", { k: "cd", s: Math.ceil(bellCd) }); return; }
-    ev = { wave: 0, alive: new Set() }; bellCd = 600; const me = ev; evSay({ k: "start" }); evNext();
-    timers.push({ t: 300, fn: () => { if (ev !== me) return; for (const id of me.alive) { const e = enemies.get(id); if (e && !e.dead) { e.dead = .001; e.hp = 0; host.sendAll("kill", { dm: "world", id }); } } ev = null; evSay({ k: "fail" }); } });
+  function evStart(k) {
+    const E = EVS[k], ev = evs[k] = { wave: 0, alive: new Set() }; cd[k] = E.cd; evTell(k, { k: "start" }); evNext(k);
+    timers.push({ t: E.limit || 300, fn: () => { if (evs[k] !== ev) return; for (const id of ev.alive) { const e = enemies.get(id); if (e && !e.dead) { e.dead = .001; e.hp = 0; host.sendAll("kill", { dm: "world", id }); } } delete evs[k]; evTell(k, { k: "fail" }); } });
+  }
+  function ring(pid, k) {
+    const v = host.players().find(q => q.id === pid), E = EVS[k]; if (!E || !v || v.dead) return;
+    if (!nearSite(v, k, E.r || 260)) { host.sendTo(pid, "bell", { k: "far", key: k }); return; }
+    if (evs[k]) { host.sendTo(pid, "bell", { k: "busy", key: k }); return; }
+    if (cd[k] > 0) { host.sendTo(pid, "bell", { k: "cd", s: Math.ceil(cd[k]), key: k }); return; }
+    evStart(k);
+  }
+  function ambush(pid, k) {
+    const v = host.players().find(q => q.id === pid), A = AMB[k]; if (!A || !v || v.dead) return;
+    const s = toScreen(A.i, A.j); if (dist(v.x, v.y, s.x, s.y) > 500) return;
+    const key = pid + ":" + k, now = Date.now(); if (now - (ambCd.get(key) || 0) < 25000) return; ambCd.set(key, now);
+    const made = [];
+    for (let i = 0; i < A.n; i++) { const a = rr(0, 6.28), e = spawnAt(A.type, { x: v.x + Math.cos(a) * rr(220, 320), y: v.y + Math.sin(a) * rr(110, 160) }, ri(A.lv[0], A.lv[1])); if (e) { e.vic = pid; made.push(e.id); } }
+    timers.push({ t: 100, fn: () => { for (const id of made) { const e = enemies.get(id); if (e && !e.dead) { e.dead = .001; e.hp = 0; host.sendAll("kill", { dm: "world", id }); } } } });
+  }
+  function evTick(dt) {
+    for (const k in EVS) { if (cd[k] > 0) cd[k] -= dt; const E = EVS[k]; if (E.auto && !evs[k]) { autoT[k] -= dt; if (autoT[k] <= 0) { autoT[k] = E.auto; if (host.players().some(v => !v.dead && nearSite(v, k, 1400))) evStart(k); } } }
   }
   function hurtPlayer(e, v, a, p) { host.sendTo(v.id, "hit", { to: v.id, a: Math.round(a), p: p ? Math.round(p * 10) / 10 : 0 }); }
   function pick(e, pl) {
@@ -117,7 +133,7 @@ function create(host) {
   }
   let acc = 0, fullT = 8;
   function tick(dt) {
-    const all = host.players(); if (!all.length) return; if (bellCd > 0) bellCd -= dt;
+    const all = host.players(); if (!all.length) return; evTick(dt);
     for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= dt; if (timers[i].t <= 0) { const f = timers[i].fn; timers.splice(i, 1); try { f(); } catch (e) {} } }
     for (const [id, e] of enemies) { if (e.dead) { e.dead += dt * .8; if (e.dead > 30) enemies.delete(id); continue; } think(e, dt, all); }
     acc += dt; fullT -= dt; if (fullT <= 0) { fullT = 8; for (const v of all) sendDefs(v.id); }
@@ -140,6 +156,6 @@ function create(host) {
       e.hp -= amt; e.state = "chase"; e.vic = playerId; if (e.hp <= 0) kill(e);
     }
   }
-  return { tick, damage, sendDefs, ring, count: () => enemies.size };
+  return { tick, damage, sendDefs, ring, ambush, count: () => enemies.size };
 }
 module.exports = { create, toScreen };
