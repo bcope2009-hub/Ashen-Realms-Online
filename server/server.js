@@ -348,6 +348,8 @@ function cleanPresence(p) {
   if ("o" in p) o.o = p.o ? 1 : 0;
   if ("h" in p) o.h = num(p.h, 0, 100) | 0;
   if ("s" in p) o.s = num(p.s, 0, 4095) | 0;
+  if ("pt" in p) o.pt = str(p.pt, 8).replace(/[^a-z]/g, "");
+  if ("mt" in p) o.mt = str(p.mt, 8).replace(/[^a-z]/g, "");
   if ("tt" in p) o.tt = num(p.tt, 0, 3) | 0;
   if ("dr" in p) o.dr = num(p.dr, 0, 3) | 0;
   if (p.app && typeof p.app === "object") { o.app = {}; for (const k of APP_KEYS) o.app[k] = num(p.app[k], 0, 9) | 0; }

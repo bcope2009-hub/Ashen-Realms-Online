@@ -6113,10 +6113,8 @@ function colTick(dt) {
   if (p.level >= 20 && !C.hint20) { C.hint20 = true; log("Stablemaster Orsa in Emberwatch is looking for riders. Speak with her about mounts.", "quest"); save(); }
   if (area === "world" && !C.pets.wisp) for (let k = 0; k < COL_BRAZ.length; k++) { if (C.braz[k]) continue; const q = toScreen(COL_BRAZ[k][0], COL_BRAZ[k][1]); if (dist(p.x, p.y, q.x, q.y) < 70) { C.braz[k] = 1; const n = Object.keys(C.braz).length; if (n >= COL_BRAZ.length) colGrant("pet", "wisp"); else if (n === 1) log("A brazier flares as you pass. Something stirs in the flame…", "lore"); else log(`The flame leans toward you. (${n} / ${COL_BRAZ.length})`, "lore"); save(); } }
 }
-function colDrawPet(o) {
-  const p = player; if (!p || !p.col || !PET.on) return; const im = COL_IMG[p.col.pet]; if (!im || !im.complete) return; const w = 46, h = w * .7, bob = PET.mv ? -Math.abs(Math.sin(PET.t)) * 4 : Math.sin(PET.t) * 1;
-  ctx.save(); ctx.translate(PET.x, PET.y + 4 + bob); ctx.scale(PET.fx, 1); ctx.drawImage(im, -w / 2, -h + 3, w, h); ctx.restore();
-}
+function colPetDraw(Q, id) { const im = COL_IMG[id]; if (!im || !im.complete) return; const w = 46, h = w * .7, bob = Q.mv ? -Math.abs(Math.sin(Q.t)) * 4 : Math.sin(Q.t) * 1; ctx.save(); ctx.translate(Q.x, Q.y + 4 + bob); ctx.scale(Q.fx, 1); ctx.drawImage(im, -w / 2, -h + 3, w, h); ctx.restore(); }
+function colDrawPet(o) { const p = player; if (!p || !p.col || !PET.on) return; colPetDraw(PET, p.col.pet); }
 function colDrawMount(o) {
   const im = COL_IMG[o.mounted], m = colMountDef(o.mounted); if (!im || !im.complete) return;
   const ar = m.id === "drake" ? 152 / 206 : 116 / 140, w = m.w, h = w * ar, bob = o.moving ? -Math.abs(Math.sin(o.walk * .6)) * 3 : 0;
@@ -7474,6 +7472,7 @@ function mpApply(r, P) {
   if (isFinite(i) && isFinite(j)) { const q = toScreen(Math.max(0, Math.min(400, i)), Math.max(0, Math.min(200, j))); r.tx = q.x; r.ty = q.y; if (r.fresh) { r.x = q.x; r.y = q.y; r.fresh = false; } }
   if (Array.isArray(P.m)) { const old = r.mn || []; r.mn = P.m.slice(0, 10).map((q, k) => { if (!Array.isArray(q)) return null; const i = +q[0] / 10, j = +q[1] / 10; if (!isFinite(i) || !isFinite(j)) return null; const c = toScreen(Math.max(0, Math.min(400, i)), Math.max(0, Math.min(200, j)));
     const o = old[k] || { x: c.x, y: c.y, fx: 1, fy: 1, walk: 0, moving: false, t: Math.random() * 9 }; o.tx = c.x; o.ty = c.y; o.big = q[2] ? 1 : 0; o.hp = Math.max(0, Math.min(100, +q[3] | 0)); return o; }).filter(Boolean); } else r.mn = [];
+  r.pt = COL_PETS.some(x => x.id === P.pt) ? P.pt : ""; r.mt = COL_MOUNTS.some(x => x.id === P.mt) ? P.mt : "";
   r.tt = Math.max(0, Math.min(3, P.tt | 0)); r.dr = Math.max(0, Math.min(3, P.dr | 0)); r.guild = typeof P.gd === "string" ? P.gd.replace(/[^A-Za-z0-9 '\-]/g, "").slice(0, 20) : ""; r.fx = P.f === -1 ? -1 : 1; r.dead = P.d ? 1 : 0; r.h = P.h == null ? 100 : Math.max(0, Math.min(100, P.h | 0));
   if (P.app && typeof P.app === "object" && r.cls) {
     const key = r.cls + JSON.stringify(P.app) + "|" + (P.s | 0) + JSON.stringify(P.gl || 0); r.s = P.s | 0;
@@ -7513,13 +7512,14 @@ function mpTick(dt) {
     const dx = r.tx - r.x, dy = r.ty - r.y, d = Math.hypot(dx, dy);
     if (d > 700) { r.x = r.tx; r.y = r.ty; } else { const k = Math.min(1, dt * 9); r.x += dx * k; r.y += dy * k; }
     r.moving = d > 4; if (r.moving) { r.walk += dt * 11; r.fy = dy; } r.t += dt; if (r.sayT > 0) r.sayT -= dt;
+    if (r.pt) { const Q = r.pet || (r.pet = { x: r.x - 40, y: r.y + 10, t: 0, fx: 1, mv: false }), tx = r.x - r.fx * 54, ty = r.y + 14, dd = Math.hypot(tx - Q.x, ty - Q.y); if (dd > 700) { Q.x = tx; Q.y = ty; } else if (dd > 6) { const k = Math.min(1, Math.min(dd * 4, 300) * dt / dd); Q.x += (tx - Q.x) * k; Q.y += (ty - Q.y) * k; Q.fx = tx >= Q.x ? 1 : -1; Q.mv = true; } else Q.mv = false; Q.t += dt * (Q.mv ? 11 : 3); } else r.pet = null;
     if (r.mn) for (const o of r.mn) { const ex = o.tx - o.x, ey = o.ty - o.y, dd = Math.hypot(ex, ey); if (dd > 700) { o.x = o.tx; o.y = o.ty; } else { const k = Math.min(1, dt * 8); o.x += ex * k; o.y += ey * k; } o.moving = dd > 4; if (o.moving) { o.walk += dt * 11; o.fx = ex >= 0 ? 1 : -1; o.fy = ey; } o.t += dt; }
   }
   const R = MP.room; if (!R) return;
   if (!running || !player) { if (MP.live) { MP.live = false; MP.last = ""; MP.sentApp = ""; R.presence({ a: null }).catch(() => {}); } return; }
   MP.live = true; MP.acc += dt; if (MP.acc < .12) return; MP.acc = 0;
   const t = toTile(player.x, player.y), a = area === "world" || area === "inn" ? area : "dg";
-  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0, s: setCode(player), tt: clrTitle(player), dr: player.dw ? player.dw.r | 0 : 0, m: minions.length ? minions.filter(q => q.area === area).slice(0, 10).map(q => { const u = toTile(q.x, q.y); return [Math.round(u.i * 10), Math.round(u.j * 10), q.big ? 1 : 0, Math.max(0, Math.min(100, Math.round(q.hp / q.maxHp * 100)))]; }) : 0 };
+  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0, s: setCode(player), tt: clrTitle(player), pt: player.col && PET.on ? player.col.pet || "" : "", mt: player.mounted || "", dr: player.dw ? player.dw.r | 0 : 0, m: minions.length ? minions.filter(q => q.area === area).slice(0, 10).map(q => { const u = toTile(q.x, q.y); return [Math.round(u.i * 10), Math.round(u.j * 10), q.big ? 1 : 0, Math.max(0, Math.min(100, Math.round(q.hp / q.maxHp * 100)))]; }) : 0 };
   const gl = gearSync(player), key = JSON.stringify(patch), ak = player.cls + JSON.stringify(player.app || {}) + JSON.stringify(gl);
   if (key === MP.last && ak === MP.sentApp) return; MP.last = key;
   if (ak !== MP.sentApp) { patch.app = player.app || {}; patch.gl = gl; MP.sentApp = ak; }
@@ -8007,12 +8007,14 @@ function drawRemote(o) {
   if (o === pmTarget && !$("pmenu").hidden) { ctx.save(); ctx.strokeStyle = "rgba(255,225,150,.95)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 26, 13, 0, 0, 7); ctx.stroke(); ctx.restore(); }
   if (MP.duel && MP.duel.id === o.peer) { ctx.save(); ctx.strokeStyle = MP.duel.state === "live" ? "rgba(255,90,70,.95)" : "rgba(255,200,90,.9)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 28, 14, 0, 0, 7); ctx.stroke(); ctx.restore(); }
   if (o === healTarget) { ctx.save(); ctx.strokeStyle = "rgba(120,255,150,.9)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 24, 12, 0, 0, 7); ctx.stroke(); ctx.restore(); }
-  drawBody(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: -1, flash: 0, dead: 0, scale: 1.05, t: o.t });
-  nameplate(o.x, o.y - 82, `${inMyParty(o.peer) ? "★ " : ""}${o.name} · ${o.level}`, inMyParty(o.peer) ? "#ffe08a" : (CLS_COL[o.cls] || "#9fe08f"), null);
-  if (o.guild) nameplate(o.x, o.y - 96, "<" + o.guild + ">", "#6fe08a", null);
-  if (o.tt) nameplate(o.x, o.y - (o.guild ? 110 : 96), CLRTITLE[o.tt].t, CLRTITLE[o.tt].c, null);
-  if (o.dr) nameplate(o.x, o.y - (o.guild ? 110 : 96) - (o.tt ? 14 : 0), DRANK[o.dr].t, DRANK[o.dr].c, null);
-  if (o.sayT > 0 && o.say) { ctx.save(); ctx.font = '600 15px "Alegreya Sans", sans-serif'; ctx.textAlign = "center"; const w = Math.min(260, ctx.measureText(o.say).width + 16); ctx.globalAlpha = Math.min(1, o.sayT); ctx.fillStyle = "rgba(14,10,8,.85)"; ctx.strokeStyle = "#c9a24c"; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(o.x - w / 2, o.y - 128, w, 24, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#f3e4c8"; ctx.fillText(o.say, o.x, o.y - 111, 244); ctx.restore(); }
+  const mr = o.mt ? 26 : 0; if (mr) colDrawMount({ mounted: o.mt, x: o.x, y: o.y, moving: o.moving, walk: o.walk, fx: o.fx });
+  drawBody(ctx, o.x, o.y - mr, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: -1, flash: 0, dead: 0, scale: 1.05, t: o.t });
+  nameplate(o.x, o.y - mr - 82, `${inMyParty(o.peer) ? "★ " : ""}${o.name} · ${o.level}`, inMyParty(o.peer) ? "#ffe08a" : (CLS_COL[o.cls] || "#9fe08f"), null);
+  if (o.guild) nameplate(o.x, o.y - mr - 96, "<" + o.guild + ">", "#6fe08a", null);
+  if (o.tt) nameplate(o.x, o.y - mr - (o.guild ? 110 : 96), CLRTITLE[o.tt].t, CLRTITLE[o.tt].c, null);
+  if (o.dr) nameplate(o.x, o.y - mr - (o.guild ? 110 : 96) - (o.tt ? 14 : 0), DRANK[o.dr].t, DRANK[o.dr].c, null);
+  if (o.sayT > 0 && o.say) { ctx.save(); ctx.font = '600 15px "Alegreya Sans", sans-serif'; ctx.textAlign = "center"; const w = Math.min(260, ctx.measureText(o.say).width + 16); ctx.globalAlpha = Math.min(1, o.sayT); ctx.fillStyle = "rgba(14,10,8,.85)"; ctx.strokeStyle = "#c9a24c"; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(o.x - w / 2, o.y - mr - 128, w, 24, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#f3e4c8"; ctx.fillText(o.say, o.x, o.y - 111, 244); ctx.restore(); }
+  if (o.pt && o.pet) colPetDraw(o.pet, o.pt);
 }
 
 window.__ashen = { MP, mpParty, toggleParty, mpApply, mpPeers, mpChat, get player() { return player; }, get enemies() { return enemies; }, get quest() { return quest; }, set quest(v) { quest = v; }, get area() { return area; }, AREAS, maren, start, toScreen, keys, mouse, cam, interact, nearby, hurtEnemy, switchArea, curQuest, castSlot, BARS, allAbil, get instance() { return instance; }, DIFF, completeDungeon, showClear, teleportOut, vendorStock, buyItem, openVendor, isBerserker, openShrine, enterInstance, defaultRole, botsNeeded, partyList, cycleTarget, makeItem, giveItem, equipItem, unequip, sellItem, RAR, rollDrop, recalc: recalcTalents, toggleInv, renderInv, itemTipHTML, get target() { return target; }, set target(v) { target = v; }, get groundFx() { return groundFx; }, TALENTS, rankUp, pointsFree, spentIn, mainSpec, mod, toggleTalents, resetTalents, cc: () => cc, buildLook };
