@@ -1106,6 +1106,10 @@ const EVENTS = {
     waves: [[["drowned", 3]], [["drowned", 4]], [["drowned", 5], ["bellringer", 1]], [["drowned", 6], ["bellringer", 2]], [["drowned", 7], ["bellringer", 3]]] },
   well: { name: "Hollowbrook Well", i: 24.5, j: 41.8, r: 260, cd: 240, limit: 220, lv: [4, 5], rewardR: 700, obj: "Ring the alarm at the Well",
     waves: [[["brookspider", 3]], [["brookspider", 3], ["imp", 2]]] },
+  trial5: { name: "Trial of Ash", i: 17.2, j: 22.6, r: 260, cd: 90, limit: 240, lv: [5, 6], rewardR: 700, obj: "Light the Trial Brazier",
+    waves: [[["cultist", 3]], [["cultist", 3], ["imp", 2]], [["cultist", 4], ["imp", 3]]] },
+  trial8: { name: "Trial of Embers", i: 21.0, j: 23.8, r: 260, cd: 90, limit: 280, lv: [8, 9], rewardR: 700, obj: "Light the Trial Brazier",
+    waves: [[["cultist", 4], ["imp", 3]], [["cultist", 4], ["scarecrow", 3]], [["cultist", 4], ["imp", 3], ["warlordguard", 1]]] },
   harvest: { name: "The Harvest Raid", i: 19.5, j: 16.3, r: 260, cd: 300, limit: 260, lv: [2, 3], rewardR: 900, auto: 1200, obj: "Sound the Warning Horn",
     waves: [[["bandit", 3]], [["bandit", 4]], [["bandit", 3], ["banditcaptain", 1]]] }
 };
@@ -3593,6 +3597,7 @@ function buildWorld() {
   addProp(86.2, 13.2, shrineImg(), 26, { glow: true });
   addProp(35.2, 41.8, shrineImg(), 26, { glow: true });
   addProp(14.8, 17.2, signImg("Bounty Board", null), 16);
+  for (const k of ["trial5", "trial8"]) { const E = EVENTS[k], q = toScreen(E.i, E.j); addProp(E.i, E.j, brazierImg(), 10, { fire: { h: 54, size: .9 } }); decals.push({ x: q.x, y: q.y - 120, type: "label", text: E.name }); }
   for (const [i, j] of [[54.5, 19.6], [58.5, 19.6]]) addProp(i, j, bannerImg(), 8);
   for (let k = 0; k < 10; k++) addProp(rr(44.5, 48.5), rr(22, 28), gravestoneImg(k % 2), 10);
 }
@@ -4200,7 +4205,7 @@ function makePlayer(cls, save, app) {
   const d = CLASSES[cls];
   const p = { cls, d, app, name: app.name, look: buildLook(cls, app), talents: (save && save.talents) || {}, mods: {}, cds: {}, cdm: {}, buffs: {}, dash: null, appliedHp: 0, lsCd: 0, shield: 0, abiMax: ABILITY_CD, x: 0, y: 0, level: 1, xp: 0, gold: 0, potions: 2, home: "emberwatch", hsReady: 0, hs: null, bag: [], equip: {}, cleared: {}, side: { done: {}, act: {}, rdy: {} }, maxHp: d.hp, hp: d.hp, attack: d.attack,
     fx: 1, fy: 1, walk: 0, moving: false, atkT: -1, atkTimer: 0, abiTimer: 0, potTimer: 0, flash: 0, sinceHit: 99, dead: 0, radius: 16, t: 0, swingFull: 0 };
-  if (save) { p.played = save.played || 0; p.level = save.level; p.xp = save.xp; p.gold = save.gold; p.potions = save.potions; p.cleared = save.cleared || {}; p.home = save.home || "emberwatch"; p.hsReady = save.hsReady || 0; p.side = Object.assign({ done: {}, act: {}, rdy: {} }, save.side || {}); p.board = save.board || null; p.bag = (save.bag || []).map(i => fixItem(i, cls)); p.equip = {}; for (const [sl, i] of Object.entries(save.equip || {})) p.equip[sl] = fixItem(i, cls);
+  if (save) { p.played = save.played || 0; p.level = save.level; p.xp = save.xp; p.gold = save.gold; p.potions = save.potions; p.cleared = save.cleared || {}; p.home = save.home || "emberwatch"; p.hsReady = save.hsReady || 0; p.side = Object.assign({ done: {}, act: {}, rdy: {} }, save.side || {}); p.board = save.board || null; p.trials = save.trials || {}; p.bag = (save.bag || []).map(i => fixItem(i, cls)); p.equip = {}; for (const [sl, i] of Object.entries(save.equip || {})) p.equip[sl] = fixItem(i, cls);
     if (save.talentsV !== 2) { p.talents = {}; setTimeout(() => log("Talents have been reworked: your points were refunded. Press N to respec.", "quest"), 900); }
     { const tot = TALENTS[cls].map(tr => tr.nodes.reduce((a, n) => a + (p.talents[n.id] || 0), 0)); if (tot[0] && tot[1]) { p.talents = {}; setTimeout(() => log("You can now only specialise in one tree: your talent points were refunded.", "quest"), 900); } } }
   { const live = new Set(TALENTS[cls].flatMap(t => t.nodes.map(n => n.id))); for (const k of Object.keys(p.talents)) if (!live.has(k)) delete p.talents[k]; } // healer rework: points from the old Bloodmage and Holy trees come back
@@ -5470,6 +5475,7 @@ const NPCS = {
   orsa: { name: "Stablemaster Orsa", tile: [86.5, 19.4], look: { skin: "#c89c78", tunic: "#6a4a2a", trim: "#d0a24c", pants: "#3a2f24", boots: "#2a1f18", helm: "none", eyes: "#3a2a1a", hair: { style: 4, color: "#5a3a22" }, beard: null, mark: 0, cape: "#5a3a22" } },
 };
 Object.assign(NPCS, {
+  harn: { name: "Veteran Harn", tile: [16.3, 18.9], look: { skin: "#b98b70", tunic: "#5a3a2a", trim: "#c0392b", pants: "#3a2a22", boots: "#1d1210", helm: "none", eyes: "#2a1a10", hair: { style: 2, color: "#7a7a7a" }, beard: { style: 3, color: "#7a7a7a" }, mark: 0, armor: "#6a5a58", cape: "#6a1c17" } },
   tilda: { name: "Farmhand Tilda", tile: [20.6, 17.8], look: { skin: "#e0b898", tunic: "#8a5a3a", trim: "#d8b84a", pants: "#4a3a2a", boots: "#2a1f18", helm: "none", eyes: "#3a2a1a", hair: { style: 4, color: "#a8683a" }, beard: null, mark: 0, cape: "#6a4a2a" } },
   wen: { name: "Shepherd Wen", tile: [21.4, 32.4], look: { skin: "#c8946e", tunic: "#6a7a4a", trim: "#c9b37a", pants: "#4a4030", boots: "#2a1f18", helm: "none", eyes: "#3a2a1a", hair: { style: 1, color: "#6a4a2a" }, beard: { style: 1, color: "#6a4a2a" }, mark: 0, cape: "#4a5a30" } },
   brann: { name: "Forester Brann", tile: [33.4, 17.6], look: { skin: "#b07f62", tunic: "#3a5a34", trim: "#a8883a", pants: "#2a3a24", boots: "#2a1f18", helm: "none", eyes: "#3a2a1a", hair: { style: 3, color: "#2a2018" }, beard: { style: 2, color: "#2a2018" }, mark: 0, cape: "#2a4224" } },
@@ -5545,6 +5551,10 @@ const SIDE = [
 ];
 SIDE.push(
   // ---- Ashfield Farms
+  { id: "trial1", npc: "harn", title: "Trial of Ash", kind: "defend", event: "trial5", trial: 1, goal: 1, req: 5, what: "Trial of Ash passed", reward: { xp: 160, gold: 50, potions: 1, gear: { slot: "cloak", rar: 3, ilvl: 6, name: "Ashbound {n}" } },
+    offer: "Every soul who guards Emberwatch faces the Trial of Ash. {C} The brazier stands south of the board. Light it, and hold the ground until the last wave breaks.", active: "Light the Trial Brazier south of the Bounty Board and survive the waves.", done: "You held the fire. From today you are Ashbound, and the gate will remember it." },
+  { id: "trial2", npc: "harn", title: "Trial of Embers", kind: "defend", event: "trial8", trial: 2, goal: 1, req: 8, after: "trial1", lockText: "Pass the Trial of Ash first. Then we will talk about embers.", what: "Trial of Embers passed", reward: { xp: 260, gold: 90, potions: 2, gear: { slot: "weapon", rar: 3, ilvl: 9, name: "Emberforged {n}" } },
+    offer: "The second trial is harder. {C} Light the eastern brazier and break every wave, and I will name you Emberforged.", active: "Light the eastern Trial Brazier and survive three waves, the last with a guard captain.", done: "Emberforged. Few reach it this young. Wear it well." },
   { id: "tilda1", npc: "tilda", title: "Crows in the Corn", kind: "kill", type: "crow", goal: 6, req: 1, what: "Ash Crows driven off", reward: { xp: 60, gold: 18 },
     offer: "The crows came with the ash and they eat everything, seed and all. Chase off six and I might save a row of corn.", active: "Ash Crows over the fields, six of them.", done: "There are a few ears left, anyway. Thank you." },
   { id: "tilda2", npc: "tilda", title: "Straw and Spite", kind: "kill", type: "scarecrow", goal: 5, req: 2, what: "Hollow Scarecrows destroyed", reward: { xp: 90, gold: 28, potions: 1 },
@@ -5756,6 +5766,14 @@ function sideAdd(id, k) {
   else log(`${q.what}: ${n} / ${q.goal}`, "quest");
   save();
 }
+const TRIAL_FLAV = {
+  Warrior: ["You are the wall, so stand like one: let them break on you.", "Draw the whole line onto your shield and do not give a step."],
+  Mage: ["Keep your distance and your nerve; the fire answers to you, not them.", "Burn the first rank before they reach you, and freeze what is left."],
+  Priest: ["Light is a patient weapon. Keep yourself standing and the rest will follow.", "Heal through the pain, and let your light do the burning."],
+  Ranger: ["Pick your ground, pick your shots, and never be where they expect.", "Thin them from afar and move before they close."],
+  Necromancer: ["Let the dead do the dying. Spend your minions, not yourself.", "Raise what falls, and turn the battlefield against them."]
+};
+const TRIAL_TITLE = ["Ashbound", "Emberforged"];
 function sideRewardText(r) { const parts = [`${r.xp} XP`, `${r.gold} gold`]; if (r.potions) parts.push(`${r.potions} Health Potion${r.potions > 1 ? "s" : ""}`); if (r.gear) parts.push(`${r.gear.name.replace("{n}", r.gear.slot === "weapon" ? "Weapon" : "Armor")} (${RAR[r.gear.rar].n})`); if (r.col) parts.push((r.col[0] === "mount" ? "Mount: " : "Companion: ") + (COL_MOUNTS.concat(COL_PETS).find(x => x.id === r.col[1]) || {}).name); return "Reward: " + parts.join(" · "); }
 let talkNpc = null, talkAt = null;
 function openSideTalk(npcId) {
@@ -5767,6 +5785,7 @@ function openSideTalk(npcId) {
     else if (st === "offer") { text = q.offer; rew = sideRewardText(q.reward); btn = "Accept quest"; close = "Not now"; }
     else if (st === "active") text = q.active;
     else { text = q.done; rew = sideRewardText(q.reward); btn = "Complete quest"; } }
+  if (q && q.trial && text.includes("{C}")) text = text.replace("{C}", (TRIAL_FLAV[player.cls] || TRIAL_FLAV.Warrior)[q.trial - 1]);
   $("tQuest").textContent = title; $("tText").textContent = text; $("tRew").textContent = rew; $("tRew").hidden = !rew;
   $("tBtn").hidden = !btn; if (btn) $("tBtn").textContent = btn + "  [F]"; $("tClose").textContent = close;
 }
@@ -5777,7 +5796,8 @@ function sideAction() {
   else if (st === "ready") {
     const r = q.reward; log(`Quest complete: <b>${q.title}</b>`, "lvl"); p.gold += r.gold; floatText(p.x, p.y - 70, `+${r.gold} gold`, "#ffd65a");
     if (r.potions) { p.potions += r.potions; log(`Received ${r.potions} Health Potion${r.potions > 1 ? "s" : ""}.`, "loot"); }
-    if (r.gear) giveItem(makeItem(r.gear.slot, r.gear.rar, r.gear.ilvl, p.cls, { name: r.gear.name }));
+    if (r.gear) giveItem(makeItem(r.gear.slot, r.gear.rar, r.gear.ilvl, p.cls, { name: q.trial ? (q.trial === 1 ? `Ashbound ${p.cls}\u2019s Mantle` : `Emberforged ${p.cls}\u2019s Arms`) : r.gear.name }));
+    if (q.trial) { p.trials = p.trials || {}; p.trials["t" + q.trial] = 1; log(`You are now <b>${TRIAL_TITLE[q.trial - 1]}</b>.`, "lvl"); }
     if (r.col) colGrant(r.col[0], r.col[1]);
     delete p.side.rdy[q.id]; p.side.done[q.id] = true; if (q.vision) setTimeout(() => log(q.vision, "lore"), 1500); gainXp(r.xp); save(); openSideTalk(talkNpc);
   } else closeTalk();
@@ -7714,7 +7734,7 @@ let hudCache = {};
 function updateHud() {
   const p = player; if (!p) return;
   const set = (id, v) => { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } };
-  { const sp = mainSpec(p); set("uName", p.name); set("uLevel", (sp ? `${sp.name} ${p.cls}` : p.cls) + (clrTitle(p) ? " · " + CLRTITLE[clrTitle(p)].t : "") + (p.dw && p.dw.r ? " · " + DRANK[p.dw.r].t : "")); set("uLvlBadge", String(p.level)); }
+  { const sp = mainSpec(p); set("uName", p.name); set("uLevel", (sp ? `${sp.name} ${p.cls}` : p.cls) + (clrTitle(p) ? " · " + CLRTITLE[clrTitle(p)].t : "") + (p.trials && p.trials.t2 ? " · Emberforged" : p.trials && p.trials.t1 ? " · Ashbound" : "") + (p.dw && p.dw.r ? " · " + DRANK[p.dw.r].t : "")); set("uLvlBadge", String(p.level)); }
   $("hpFill").style.transform = `scaleX(${Math.max(0, p.hp / p.maxHp)})`; set("hpText", `${Math.ceil(p.hp)} / ${Math.round(p.maxHp)}`);
   $("xpFill").style.transform = `scaleX(${p.level >= MAX_LEVEL ? 1 : p.xp / xpForLevel(p.level)})`;
   set("xpText", p.level >= MAX_LEVEL ? `Level ${p.level} · maximum level` : `Level ${p.level} · ${p.xp} / ${xpForLevel(p.level)} XP`);
@@ -8307,7 +8327,7 @@ function pushSlots(now) {
 addEventListener("pagehide", () => pushSlots(true));
 document.addEventListener("visibilitychange", () => { if (document.hidden) { if (typeof running !== "undefined" && running && player) save(); pushSlots(true); } });
 setInterval(() => { if (typeof running !== "undefined" && running) pushSlots(true); }, 5000);
-function save() { if (!player) return; try { wScan(player); const o = slotsRead(); o.slots[curSlot] = { tm: player.tm || {}, hide: player.hide || {}, outfits: player.outfits || {}, cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, board: player.board || null, quest, col: player.col, hr2: 1, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, clr: player.clr || {}, dw: player.dw || null, guild: player.guild || null, pos: area === "world" ? (() => { const t = toTile(player.x, player.y); return [+t.i.toFixed(2), +t.j.toFixed(2)]; })() : ((o.slots[curSlot] || {}).pos || null), ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
+function save() { if (!player) return; try { wScan(player); const o = slotsRead(); o.slots[curSlot] = { tm: player.tm || {}, hide: player.hide || {}, outfits: player.outfits || {}, cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, board: player.board || null, trials: player.trials || {}, quest, col: player.col, hr2: 1, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, clr: player.clr || {}, dw: player.dw || null, guild: player.guild || null, pos: area === "world" ? (() => { const t = toTile(player.x, player.y); return [+t.i.toFixed(2), +t.j.toFixed(2)]; })() : ((o.slots[curSlot] || {}).pos || null), ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
 let roSel = 0;
 const roLook = c => { const app = Object.assign(defaultApp(c.cls), c.app || {}); try { return gearLook({ cls: c.cls, app, equip: c.equip || {}, talents: c.talents || {}, level: c.level, tm: cleanTm(c.tm), hide: c.hide || {} }); } catch (e) { return buildLook(c.cls, app); } };
 const roHero = () => slotsRead().slots[roSel] || null;
@@ -8798,7 +8818,7 @@ function mpOnBell(m) {
   else if (d.k === "fail") L(`${E.name}: the attackers melt away.`, "bad");
   else if (d.k === "win") {
     for (const q of SIDE) if (q.kind === "defend" && q.event === key && sideState(q.id) === "active") sideAdd(q.id, 1);
-    const lv = key === "bell" ? 16 : key === "well" ? 5 : 3, bq = toScreen(E.i, E.j + 1.4), it = [{ kind: "gold", value: ri(key === "bell" ? 10 : 3, key === "bell" ? 16 : 7) * player.level }];
+    const lv = key === "bell" ? 16 : key === "well" ? 5 : key === "trial5" ? 5 : key === "trial8" ? 8 : 3, bq = toScreen(E.i, E.j + 1.4), it = [{ kind: "gold", value: ri(key === "bell" ? 10 : 3, key === "bell" ? 16 : 7) * player.level }];
     L(key === "bell" ? "The last of the Drowned fall. A cache surfaces beside the bell." : `${E.name} is over. A cache is left behind.`, "lvl"); player.gainXp(Math.round((key === "bell" ? 60 : key === "harvest" ? 35 : 25) * player.level));
     const ng = key === "bell" ? 2 : key === "harvest" ? 1 : (rnd() < .5 ? 1 : 0); for (let k = 0; k < ng; k++) it.push({ kind: "gear", value: rollDrop({ level: lv, boss: key !== "well" }) });
     if (key !== "bell" && rnd() < .5) it.push({ kind: "potion", value: 1 });
