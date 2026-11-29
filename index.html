@@ -24,7 +24,7 @@
 html, body { height: 100%; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(--body); font-size: 15px; overflow: hidden; user-select: none; -webkit-user-select: none; }
-.colwin { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 40; width: min(560px, 94vw); padding: 12px 14px; pointer-events: auto; color: var(--bone); }
+.colwin { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 40; width: min(560px, 94vw); padding: 12px 14px; pointer-events: auto; color: var(--bone); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; box-sizing: border-box; }
 .colwin .ch { display: flex; gap: 12px; align-items: center; font-family: var(--display); font-size: 18px; color: #ffd88a; border-bottom: 1px solid #3a302a; padding-bottom: 6px; margin-bottom: 8px; }
 .colwin .ch span:first-child { flex: 1; } .colwin button { font: inherit; cursor: pointer; }
 .colwin .ch button, .colwin .cgo { background: #3a2a1a; color: #f0e3cc; border: 1px solid #6a4a2a; border-radius: 4px; padding: 3px 10px; font-size: 13px; }
@@ -268,6 +268,8 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 #vendor, #clear { top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: auto; padding: 14px 16px; display: grid; gap: 10px; z-index: 5; background: #1b1511; border-color: #5a4630; max-height: calc(100vh - 24px); overflow: auto; }
 #board { top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: auto; padding: 14px 16px; display: grid; gap: 10px; z-index: 5; background: #1b1511; border-color: #5a4630; max-height: calc(100vh - 24px); overflow: auto; width: min(520px, calc(100vw - 24px)); box-sizing: border-box; }
 .bd-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 10px; border: 1px solid #4a3a28; border-radius: 6px; background: #231a13; } .bd-row b { color: #ffd36b; } .bd-row .m { font-size: 13px; opacity: .8; } .bd-row.done { opacity: .55; } .bd-row button { padding: 5px 12px; }
+.ct b, .ct small { justify-self: start; text-align: left; }
+.ctl { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px; } .ct { display: grid; text-align: left; padding: 5px 9px; border: 1px solid #4a3a28; border-radius: 6px; background: #231a13; color: inherit; cursor: pointer; font: inherit; } .ct small { opacity: .7; font-size: 12px; } .ct.act { border-color: #ffd36b; background: #3a2a18; } .ct.lk { opacity: .45; cursor: default; }
 #vendor { width: min(560px, calc(100vw - 24px)); } #clear { width: min(480px, calc(100vw - 24px)); text-align: center; }
 .clr-t { font-family: var(--display); font-size: 34px; color: #ffd88a; text-shadow: 0 2px 12px rgba(255,150,40,.4); } .clr-s { font-size: 14px; color: var(--ash); }
 .clr-g { display: grid; grid-template-columns: 1fr auto; gap: 3px 18px; font-size: 15px; color: var(--ash); text-align: left; padding: 8px 14px; background: #15110f; border-radius: 6px; } .clr-g b { color: var(--bone); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
@@ -4205,7 +4207,7 @@ function makePlayer(cls, save, app) {
   const d = CLASSES[cls];
   const p = { cls, d, app, name: app.name, look: buildLook(cls, app), talents: (save && save.talents) || {}, mods: {}, cds: {}, cdm: {}, buffs: {}, dash: null, appliedHp: 0, lsCd: 0, shield: 0, abiMax: ABILITY_CD, x: 0, y: 0, level: 1, xp: 0, gold: 0, potions: 2, home: "emberwatch", hsReady: 0, hs: null, bag: [], equip: {}, cleared: {}, side: { done: {}, act: {}, rdy: {} }, maxHp: d.hp, hp: d.hp, attack: d.attack,
     fx: 1, fy: 1, walk: 0, moving: false, atkT: -1, atkTimer: 0, abiTimer: 0, potTimer: 0, flash: 0, sinceHit: 99, dead: 0, radius: 16, t: 0, swingFull: 0 };
-  if (save) { p.played = save.played || 0; p.level = save.level; p.xp = save.xp; p.gold = save.gold; p.potions = save.potions; p.cleared = save.cleared || {}; p.home = save.home || "emberwatch"; p.hsReady = save.hsReady || 0; p.side = Object.assign({ done: {}, act: {}, rdy: {} }, save.side || {}); p.board = save.board || null; p.trials = save.trials || {}; p.bag = (save.bag || []).map(i => fixItem(i, cls)); p.equip = {}; for (const [sl, i] of Object.entries(save.equip || {})) p.equip[sl] = fixItem(i, cls);
+  if (save) { p.played = save.played || 0; p.level = save.level; p.xp = save.xp; p.gold = save.gold; p.potions = save.potions; p.cleared = save.cleared || {}; p.home = save.home || "emberwatch"; p.hsReady = save.hsReady || 0; p.side = Object.assign({ done: {}, act: {}, rdy: {} }, save.side || {}); p.board = save.board || null; p.trials = save.trials || {}; p.title = save.title; p.bountyN = save.bountyN | 0; p.rk = save.rk || {}; p.bag = (save.bag || []).map(i => fixItem(i, cls)); p.equip = {}; for (const [sl, i] of Object.entries(save.equip || {})) p.equip[sl] = fixItem(i, cls);
     if (save.talentsV !== 2) { p.talents = {}; setTimeout(() => log("Talents have been reworked: your points were refunded. Press N to respec.", "quest"), 900); }
     { const tot = TALENTS[cls].map(tr => tr.nodes.reduce((a, n) => a + (p.talents[n.id] || 0), 0)); if (tot[0] && tot[1]) { p.talents = {}; setTimeout(() => log("You can now only specialise in one tree: your talent points were refunded.", "quest"), 900); } } }
   { const live = new Set(TALENTS[cls].flatMap(t => t.nodes.map(n => n.id))); for (const k of Object.keys(p.talents)) if (!live.has(k)) delete p.talents[k]; } // healer rework: points from the old Bloodmage and Holy trees come back
@@ -5852,7 +5854,7 @@ function openBoard() { if (!player) return; closeTalk && closeTalk(); renderBoar
 function closeBoard() { $("board").hidden = true; }
 function boardClaim(i) {
   const B = boardGet(), j = B.jobs[i], p = player; if (!j || j.claimed || j.n < j.goal) return;
-  j.claimed = true; p.gold += j.gold; floatText(p.x, p.y - 70, `+${j.gold} gold`, "#ffd65a"); log(`Bounty claimed: <b>${escHtml(bjTitle(j))}</b>`, "lvl"); gainXp(j.xp);
+  j.claimed = true; p.bountyN = (p.bountyN | 0) + 1; p.gold += j.gold; floatText(p.x, p.y - 70, `+${j.gold} gold`, "#ffd65a"); log(`Bounty claimed: <b>${escHtml(bjTitle(j))}</b>`, "lvl"); gainXp(j.xp);
   if (B.jobs.every(x => x.claimed) && !B.bonus) { B.bonus = true; giveItem(makeItem(pick(["head", "chest", "legs", "boots"]), 3, B.L + 1, p.cls, {})); p.potions += 2; log("Bonus cache: a piece of gear and 2 Health Potions.", "loot"); }
   save(); renderBoard();
 }
@@ -5973,6 +5975,7 @@ function killEnemy(e, by) {
 function killRewards(e) {
   const kxp = Math.max(1, Math.round(Math.max(1, Math.round(e.xp * KILL_XP)) * .8)); { const tb = inReeds(e.x, e.y) && tideNow() ? 1.5 : 1; player.gainXp(Math.max(1, Math.round(e.xp * KILL_XP * tb))); log(`Defeated ${e.name} <span style="color:var(--rune)">+${Math.round(kxp * tb)} XP</span>`); }
   if (e.boss) { if (e.type === "garrick") log("Garrick Thorne falls. A Kindled flame is branded into his armour…", "lore"); else if (e.raid) log(RAIDAI[e.type].death, "lore"); else if (area === "granary") log(e.type === "hollowbaker" ? "The Hollow Baker crumbles into cold ash. The ovens go dark, one by one." : `${e.name} falls. The way deeper opens.`, "lore"); else if (e.d.rare) log(`${e.name} falls. The marsh goes quiet for a while.`, "lore"); else log("The Border-Warden of Valdren sinks at last. The road to the Drowned Library is open…", "lore"); shake = 14; }
+  if (e.d.rare) { player.rk = player.rk || {}; player.rk[e.type] = 1; }
   questKill(e);
   if (e.type === "archivist") log("The Archivist comes apart into loose pages. A voice in your mind, old and tired: “You read it. Now you know.”", "lore");
   dropLoot(e);
@@ -7145,6 +7148,23 @@ function colDrawMount(o) {
   ctx.save(); ctx.translate(o.x, o.y + 8 + bob); ctx.scale(o.fx < 0 ? -1 : 1, 1); ctx.drawImage(im, -w / 2, -h + 4, w, h); ctx.restore();
 }
 let colSel = null;
+// ---------------------------------------------------------------- titles (earned, then equipped in the Collection)
+const TITLES = [
+  { id: "cd1", t: "Cellar Delver", c: "#9fd08a", how: "Clear the Old Watchtower Cellars on Normal.", ok: p => clrTitle(p) >= 1 },
+  { id: "cd2", t: "Heroic Delver", c: "#6aa8ff", how: "Clear a dungeon on Heroic.", ok: p => clrTitle(p) >= 2 },
+  { id: "cd3", t: "Mythic Conqueror", c: "#ff7a3a", how: "Clear a dungeon on Mythic.", ok: p => clrTitle(p) >= 3 },
+  { id: "du1", t: "Duelist", c: "#e8c56a", how: "Reach Duelist rank on the duel board.", ok: p => p.dw && p.dw.r >= 1 },
+  { id: "du2", t: "Gladiator", c: "#ff9a5a", how: "Reach Gladiator rank on the duel board.", ok: p => p.dw && p.dw.r >= 2 },
+  { id: "du3", t: "Arena Champion", c: "#ff5a5a", how: "Reach Arena Champion rank on the duel board.", ok: p => p.dw && p.dw.r >= 3 },
+  { id: "tr1", t: "Ashbound", c: "#ffb060", how: "Pass the Trial of Ash (level 5, Veteran Harn).", ok: p => p.trials && p.trials.t1 },
+  { id: "tr2", t: "Emberforged", c: "#ff7a3a", how: "Pass the Trial of Embers (level 8, Veteran Harn).", ok: p => p.trials && p.trials.t2 },
+  { id: "gr1", t: "Granary Clearer", c: "#e0c070", how: "Clear the Burnt Granary.", ok: p => p.cleared && p.cleared.gr_normal },
+  { id: "bh1", t: "Bounty Hunter", c: "#d8b84a", how: "Claim 25 bounties from the Bounty Board.", ok: p => (p.bountyN | 0) >= 25 },
+  { id: "rh1", t: "Rare Hunter", c: "#c78aff", how: "Slay 5 different rare monsters.", ok: p => Object.keys(p.rk || {}).length >= 5 }
+];
+const titleEarned = p => TITLES.filter(x => { try { return !!x.ok(p); } catch (e) { return false; } });
+function curTitle(p) { if (!p) return null; const E = titleEarned(p); if (p.title === undefined) return E.length ? E[E.length - 1] : null; return E.find(x => x.id === p.title) || null; }
+const titleIdx = p => { const t = curTitle(p); return t ? TITLES.indexOf(t) + 1 : 0; };
 const colEl = document.createElement("div"); colEl.id = "coll"; colEl.className = "panel colwin"; colEl.hidden = true; document.body.appendChild(colEl);
 function colRender() {
   const p = player; if (!p || !p.col || colEl.hidden) return; const C = p.col;
@@ -7154,11 +7174,13 @@ function colRender() {
   let det = `<div class="cd-h">Select a companion or mount.</div>`;
   if (colSel) { const kind = colSel[0], d = (kind === "pet" ? COL_PETS : COL_MOUNTS).find(x => x.id === colSel[1]), have = (kind === "pet" ? C.pets : C.mounts)[d.id];
     det = `<div class="cd-h"><b style="color:${COL_RC[d.rar]}">${have ? d.name : "Undiscovered"}</b> <small>${d.rar}${kind === "mount" ? " · +" + Math.round(d.spd * 100) + "% speed" : ""}</small></div><div class="cd-t">${d.how}</div>` + (have ? (kind === "pet" ? `<button class="cgo" data-a="pet">${C.pet === d.id ? "Dismiss" : "Summon"}</button>` : `<button class="cgo" data-a="mount">${p.mounted === d.id ? "Dismount" : "Mount [X]"}</button>`) : ""); }
-  colEl.innerHTML = `<div class="ch"><span>Collection</span><span>${n} / ${COL_PETS.length + COL_MOUNTS.length}</span><button id="colX">Close [C]</button></div><div class="cg-h">Companions</div><div class="cg">${COL_PETS.map(d => slot("pet", d)).join("")}</div><div class="cg-h">Mounts</div><div class="cg">${COL_MOUNTS.map(d => slot("mount", d)).join("")}</div><div class="cdet">${det}</div><div class="cnote">Mounts work in the open world only. Press X to ride. Taking damage or fighting knocks you off.</div>`;
+  const E = new Set(titleEarned(p).map(x => x.id)), cur = curTitle(p), tlist = `<button class="ct${!cur ? " act" : ""}" data-ti="none"><b>No title</b></button>` + TITLES.map(x => E.has(x.id) ? `<button class="ct${cur && cur.id === x.id ? " act" : ""}" data-ti="${x.id}"><b style="color:${x.c}">${x.t}</b><small>${x.how}</small></button>` : `<button class="ct lk" data-ti="" disabled><b>???</b><small>${x.how}</small></button>`).join("");
+  colEl.innerHTML = `<div class="ch"><span>Collection</span><span>${n} / ${COL_PETS.length + COL_MOUNTS.length}</span><button id="colX">Close [C]</button></div><div class="cg-h">Companions</div><div class="cg">${COL_PETS.map(d => slot("pet", d)).join("")}</div><div class="cg-h">Mounts</div><div class="cg">${COL_MOUNTS.map(d => slot("mount", d)).join("")}</div><div class="cdet">${det}</div><div class="cg-h">Titles</div><div class="ctl">${tlist}</div><div class="cnote">Mounts work in the open world only. Press X to ride. Taking damage or fighting knocks you off.</div>`;
 }
 colEl.addEventListener("click", e => {
   if (e.target.id === "colX") { toggleColl(); return; }
   const b = e.target.closest("button"); if (!b || !player) return; const C = player.col;
+  if (b.dataset.ti !== undefined && b.dataset.ti !== "") { player.title = b.dataset.ti === "none" ? null : b.dataset.ti; save(); colRender(); return; }
   if (b.dataset.a === "pet") { C.pet = C.pet === colSel[1] ? null : colSel[1]; PET.on = false; save(); }
   else if (b.dataset.a === "mount") { if (player.mounted === colSel[1]) player.mounted = false; else { C.mount = colSel[1]; colMount(); } save(); }
   else if (b.dataset.k) colSel = [b.dataset.k, b.dataset.i];
@@ -7734,7 +7756,7 @@ let hudCache = {};
 function updateHud() {
   const p = player; if (!p) return;
   const set = (id, v) => { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } };
-  { const sp = mainSpec(p); set("uName", p.name); set("uLevel", (sp ? `${sp.name} ${p.cls}` : p.cls) + (clrTitle(p) ? " · " + CLRTITLE[clrTitle(p)].t : "") + (p.trials && p.trials.t2 ? " · Emberforged" : p.trials && p.trials.t1 ? " · Ashbound" : "") + (p.dw && p.dw.r ? " · " + DRANK[p.dw.r].t : "")); set("uLvlBadge", String(p.level)); }
+  { const sp = mainSpec(p); set("uName", p.name); set("uLevel", (sp ? `${sp.name} ${p.cls}` : p.cls) + (curTitle(p) ? " · " + curTitle(p).t : "")); set("uLvlBadge", String(p.level)); }
   $("hpFill").style.transform = `scaleX(${Math.max(0, p.hp / p.maxHp)})`; set("hpText", `${Math.ceil(p.hp)} / ${Math.round(p.maxHp)}`);
   $("xpFill").style.transform = `scaleX(${p.level >= MAX_LEVEL ? 1 : p.xp / xpForLevel(p.level)})`;
   set("xpText", p.level >= MAX_LEVEL ? `Level ${p.level} · maximum level` : `Level ${p.level} · ${p.xp} / ${xpForLevel(p.level)} XP`);
@@ -8327,7 +8349,7 @@ function pushSlots(now) {
 addEventListener("pagehide", () => pushSlots(true));
 document.addEventListener("visibilitychange", () => { if (document.hidden) { if (typeof running !== "undefined" && running && player) save(); pushSlots(true); } });
 setInterval(() => { if (typeof running !== "undefined" && running) pushSlots(true); }, 5000);
-function save() { if (!player) return; try { wScan(player); const o = slotsRead(); o.slots[curSlot] = { tm: player.tm || {}, hide: player.hide || {}, outfits: player.outfits || {}, cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, board: player.board || null, trials: player.trials || {}, quest, col: player.col, hr2: 1, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, clr: player.clr || {}, dw: player.dw || null, guild: player.guild || null, pos: area === "world" ? (() => { const t = toTile(player.x, player.y); return [+t.i.toFixed(2), +t.j.toFixed(2)]; })() : ((o.slots[curSlot] || {}).pos || null), ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
+function save() { if (!player) return; try { wScan(player); const o = slotsRead(); o.slots[curSlot] = { tm: player.tm || {}, hide: player.hide || {}, outfits: player.outfits || {}, cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, board: player.board || null, trials: player.trials || {}, title: player.title, bountyN: player.bountyN | 0, rk: player.rk || {}, quest, col: player.col, hr2: 1, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, clr: player.clr || {}, dw: player.dw || null, guild: player.guild || null, pos: area === "world" ? (() => { const t = toTile(player.x, player.y); return [+t.i.toFixed(2), +t.j.toFixed(2)]; })() : ((o.slots[curSlot] || {}).pos || null), ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
 let roSel = 0;
 const roLook = c => { const app = Object.assign(defaultApp(c.cls), c.app || {}); try { return gearLook({ cls: c.cls, app, equip: c.equip || {}, talents: c.talents || {}, level: c.level, tm: cleanTm(c.tm), hide: c.hide || {} }); } catch (e) { return buildLook(c.cls, app); } };
 const roHero = () => slotsRead().slots[roSel] || null;
@@ -8538,7 +8560,7 @@ function mpApply(r, P) {
   if (Array.isArray(P.m)) { const old = r.mn || []; r.mn = P.m.slice(0, 10).map((q, k) => { if (!Array.isArray(q)) return null; const i = +q[0] / 10, j = +q[1] / 10; if (!isFinite(i) || !isFinite(j)) return null; const c = toScreen(Math.max(0, Math.min(400, i)), Math.max(0, Math.min(200, j)));
     const o = old[k] || { x: c.x, y: c.y, fx: 1, fy: 1, walk: 0, moving: false, t: Math.random() * 9 }; o.tx = c.x; o.ty = c.y; o.big = q[2] ? 1 : 0; o.hp = Math.max(0, Math.min(100, +q[3] | 0)); return o; }).filter(Boolean); } else r.mn = [];
   r.tk = P.tk ? 1 : 0; r.pt = COL_PETS.some(x => x.id === P.pt) ? P.pt : ""; r.mt = COL_MOUNTS.some(x => x.id === P.mt) ? P.mt : "";
-  r.tt = Math.max(0, Math.min(3, P.tt | 0)); r.dr = Math.max(0, Math.min(3, P.dr | 0)); r.guild = typeof P.gd === "string" ? P.gd.replace(/[^A-Za-z0-9 '\-]/g, "").slice(0, 20) : ""; r.fx = P.f === -1 ? -1 : 1; r.dead = P.d ? 1 : 0; r.h = P.h == null ? 100 : Math.max(0, Math.min(100, P.h | 0));
+  r.tt = Math.max(0, Math.min(3, P.tt | 0)); r.dr = Math.max(0, Math.min(3, P.dr | 0)); r.ti = Math.max(0, Math.min(TITLES.length, P.ti | 0)); r.guild = typeof P.gd === "string" ? P.gd.replace(/[^A-Za-z0-9 '\-]/g, "").slice(0, 20) : ""; r.fx = P.f === -1 ? -1 : 1; r.dead = P.d ? 1 : 0; r.h = P.h == null ? 100 : Math.max(0, Math.min(100, P.h | 0));
   if (P.app && typeof P.app === "object" && r.cls) {
     const key = r.cls + JSON.stringify(P.app) + "|" + (P.s | 0) + JSON.stringify(P.gl || 0); r.s = P.s | 0;
     if (r.lookKey !== key) { try { const A = { name: r.name }; for (const k of ["skin", "hair", "hairColor", "beard", "mark", "eyes", "outfit", "helm"]) A[k] = Math.max(0, Math.min(7, +P.app[k] | 0)); { const L0 = buildLook(r.cls, A); applyGear(L0, P.gl); r.look = setLookFromCode(L0, r.s); } r.lookKey = key; } catch (e) { r.look = null; } }
@@ -8584,7 +8606,7 @@ function mpTick(dt) {
   if (!running || !player) { if (MP.live) { MP.live = false; MP.last = ""; MP.sentApp = ""; R.presence({ a: null }).catch(() => {}); } return; }
   MP.live = true; MP.acc += dt; if (MP.acc < .12) return; MP.acc = 0;
   const t = toTile(player.x, player.y), a = area === "world" || area === "inn" ? area : "dg";
-  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0, s: setCode(player), tt: clrTitle(player), pt: player.col && PET.on ? player.col.pet || "" : "", mt: player.mounted || "", tk: isTankP(player) ? 1 : 0, dr: player.dw ? player.dw.r | 0 : 0, m: minions.length ? minions.filter(q => q.area === area).slice(0, 10).map(q => { const u = toTile(q.x, q.y); return [Math.round(u.i * 10), Math.round(u.j * 10), q.big ? 1 : 0, Math.max(0, Math.min(100, Math.round(q.hp / q.maxHp * 100)))]; }) : 0 };
+  const patch = { n: String(player.name || "Wanderer").slice(0, 16), c: player.cls, l: player.level, a, i: Math.round(t.i * 100) / 100, j: Math.round(t.j * 100) / 100, f: player.fx >= 0 ? 1 : -1, d: player.dead ? 1 : 0, h: Math.max(0, Math.min(100, Math.round(player.hp / player.maxHp * 100))), z: instance && instance.z ? instance.z : null, o: instance && instance.owner ? 1 : 0, s: setCode(player), tt: 0, ti: titleIdx(player), pt: player.col && PET.on ? player.col.pet || "" : "", mt: player.mounted || "", tk: isTankP(player) ? 1 : 0, dr: player.dw ? player.dw.r | 0 : 0, m: minions.length ? minions.filter(q => q.area === area).slice(0, 10).map(q => { const u = toTile(q.x, q.y); return [Math.round(u.i * 10), Math.round(u.j * 10), q.big ? 1 : 0, Math.max(0, Math.min(100, Math.round(q.hp / q.maxHp * 100)))]; }) : 0 };
   const gl = gearSync(player), key = JSON.stringify(patch), ak = player.cls + JSON.stringify(player.app || {}) + JSON.stringify(gl);
   if (key === MP.last && ak === MP.sentApp) return; MP.last = key;
   if (ak !== MP.sentApp) { patch.app = player.app || {}; patch.gl = gl; MP.sentApp = ak; }
@@ -9138,8 +9160,9 @@ function drawRemote(o) {
   drawBody(ctx, o.x, o.y - mr, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: -1, flash: 0, dead: 0, scale: 1.05, t: o.t });
   nameplate(o.x, o.y - mr - 82, `${inMyParty(o.peer) ? "★ " : ""}${o.name} · ${o.level}`, inMyParty(o.peer) ? "#ffe08a" : (CLS_COL[o.cls] || "#9fe08f"), null);
   if (o.guild) nameplate(o.x, o.y - mr - 96, "<" + o.guild + ">", "#6fe08a", null);
-  if (o.tt) nameplate(o.x, o.y - mr - (o.guild ? 110 : 96), CLRTITLE[o.tt].t, CLRTITLE[o.tt].c, null);
-  if (o.dr) nameplate(o.x, o.y - mr - (o.guild ? 110 : 96) - (o.tt ? 14 : 0), DRANK[o.dr].t, DRANK[o.dr].c, null);
+  if (o.ti && TITLES[o.ti - 1]) nameplate(o.x, o.y - mr - (o.guild ? 110 : 96), TITLES[o.ti - 1].t, TITLES[o.ti - 1].c, null);
+  else { if (o.tt) nameplate(o.x, o.y - mr - (o.guild ? 110 : 96), CLRTITLE[o.tt].t, CLRTITLE[o.tt].c, null);
+  if (o.dr) nameplate(o.x, o.y - mr - (o.guild ? 110 : 96) - (o.tt ? 14 : 0), DRANK[o.dr].t, DRANK[o.dr].c, null); }
   if (o.sayT > 0 && o.say) { ctx.save(); ctx.font = '600 15px "Alegreya Sans", sans-serif'; ctx.textAlign = "center"; const w = Math.min(260, ctx.measureText(o.say).width + 16); ctx.globalAlpha = Math.min(1, o.sayT); ctx.fillStyle = "rgba(14,10,8,.85)"; ctx.strokeStyle = "#c9a24c"; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(o.x - w / 2, o.y - mr - 128, w, 24, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#f3e4c8"; ctx.fillText(o.say, o.x, o.y - 111, 244); ctx.restore(); }
   if (o.pt && o.pet) colPetDraw(o.pet, o.pt);
 }
