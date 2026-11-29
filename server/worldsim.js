@@ -64,12 +64,13 @@ function create(host) {
   }
   function hurtPlayer(e, v, a, p) { host.sendTo(v.id, "hit", { to: v.id, a: Math.round(a), p: p ? Math.round(p * 10) / 10 : 0 }); }
   function pick(e, pl) {
+    if (e.taunt && e.taunt.t > 0) { const tv = pl.find(q => q.id === e.taunt.id); if (tv) { e.vic = tv.id; return tv; } }
     let best = null, bd = 1e9;
-    for (const v of pl) { let d = dist(e.x, e.y, v.x, v.y); if (v.id === e.vic) d *= .75; if (d < bd) { bd = d; best = v; } }
+    for (const v of pl) { let d = dist(e.x, e.y, v.x, v.y); if (v.id === e.vic) d *= .75; if (v.tk) d *= .5; if (d < bd) { bd = d; best = v; } }
     e.vic = best ? best.id : null; return best;
   }
   function think(e, dt, all) {
-    e.atkTimer -= dt; if (e.atkT >= 0) { e.atkT += dt / .3; if (e.atkT >= 1) e.atkT = -1; }
+    e.atkTimer -= dt; if (e.taunt && e.taunt.t > 0) e.taunt.t -= dt; if (e.atkT >= 0) { e.atkT += dt / .3; if (e.atkT >= 1) e.atkT = -1; }
     const pl = all.filter(v => !safeAt(v.x, v.y)), p = pick(e, pl), ok = !!p, d = ok ? dist(e.x, e.y, p.x, p.y) : 1e9;
     const moveTo = (tx, ty, spd) => { const dd = dist(e.x, e.y, tx, ty); if (dd < 2) return; const s = stepv(tx - e.x, ty - e.y, Math.min(dd, spd * dt)); e.x += s.x; e.y += s.y; e.fx = s.x >= 0 ? 1 : -1; };
     if (e.state === "idle") {
@@ -109,6 +110,7 @@ function create(host) {
     for (const a of list.slice(0, 40)) {
       if (!Array.isArray(a)) continue; const e = enemies.get(String(a[0])); if (!e || e.dead || e.state === "return") continue;
       if (dist(e.x, e.y, v.x, v.y) > 2600) continue;
+      if (+a[2] > 0) { e.taunt = { id: playerId, t: Math.min(8, +a[2]) }; e.state = "chase"; e.vic = playerId; }
       const amt = Math.max(0, Math.min(5000, +a[1] || 0)); if (!amt) continue;
       e.hp -= amt; e.state = "chase"; e.vic = playerId; if (e.hp <= 0) kill(e);
     }

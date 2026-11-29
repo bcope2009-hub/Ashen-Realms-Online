@@ -24,7 +24,7 @@ function simFor(name) {
   const R = () => rooms.get(name) || new Map(), inWorld = () => [...R().values()].filter(c => c.open && c.pres.a === "world");
   const out = (c, topic, d) => send(c, { t: "ev", id: "srv", topic, d });
   s = worldsim.create({
-    players: () => inWorld().filter(c => isFinite(+c.pres.i) && isFinite(+c.pres.j)).map(c => { const p = worldsim.toScreen(+c.pres.i, +c.pres.j); return { id: c.id, x: p.x, y: p.y, dead: !!c.pres.d }; }).filter(v => !v.dead),
+    players: () => inWorld().filter(c => isFinite(+c.pres.i) && isFinite(+c.pres.j)).map(c => { const p = worldsim.toScreen(+c.pres.i, +c.pres.j); return { id: c.id, x: p.x, y: p.y, dead: !!c.pres.d, tk: !!c.pres.tk }; }).filter(v => !v.dead),
     sendTo: (id, topic, d) => { const c = R().get(id); if (c) out(c, topic, d); },
     sendAll: (topic, d) => { for (const c of inWorld()) out(c, topic, d); }
   });
@@ -348,6 +348,7 @@ function cleanPresence(p) {
   if ("o" in p) o.o = p.o ? 1 : 0;
   if ("h" in p) o.h = num(p.h, 0, 100) | 0;
   if ("s" in p) o.s = num(p.s, 0, 4095) | 0;
+  if ("tk" in p) o.tk = p.tk ? 1 : 0;
   if ("pt" in p) o.pt = str(p.pt, 8).replace(/[^a-z]/g, "");
   if ("mt" in p) o.mt = str(p.mt, 8).replace(/[^a-z]/g, "");
   if ("tt" in p) o.tt = num(p.tt, 0, 3) | 0;
