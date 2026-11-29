@@ -1054,6 +1054,15 @@ Object.assign(ENEMIES, {
             look: { skin: "#9ab8b0", tunic: "#4a5a48", trim: "#d8b060", pants: "#2a3a30", boots: "#16201a", helm: "hood", hood: "#34463a", weapon: "axe", robe: true } },
   marshhag: { name: "Marsh Hag", poison: 1, trick: "curse", hp: 150, damage: 12, speed: 125, xp: 92, radius: 20, gear: 0.17, kind: "human", scale: 1.05,
             look: { skin: "#7a9a78", tunic: "#2a3a2a", trim: "#9fe0a0", pants: "#1a2a1a", boots: "#10180f", helm: "hood", hood: "#1e2e22", weapon: "dagger", robe: true } },
+  gnarlmaw: { name: "Old Gnarlmaw", rare: 1, poison: 1, boss: true, aggro: 360, hp: 420, damage: 12, speed: 170, xp: 300, radius: 34, gear: 1.0, kind: "wolf", scale: 1.7, fur: "#5a3a2a" },
+  reedwhisper: { name: "Mother Reedwhisper", rare: 1, poison: 1, trick: "heal", boss: true, aggro: 380, hp: 480, damage: 11, speed: 128, xp: 360, radius: 28, gear: 1.0, kind: "human", scale: 1.45,
+            look: { skin: "#a8c0b0", tunic: "#2a5a48", trim: "#f0d890", pants: "#1a3a30", boots: "#16241f", helm: "hood", hood: "#1f4a3c", weapon: "dagger", robe: true, cape: "#1f4a3c" } },
+  cinderjaw: { name: "Captain Cinderjaw", rare: 1, boss: true, aggro: 380, hp: 520, damage: 13, speed: 140, xp: 380, radius: 28, gear: 1.0, kind: "human", scale: 1.5, flame: true,
+            look: { skin: "#b98b70", tunic: "#8a2a14", trim: "#ffb04a", pants: "#3a1810", boots: "#1d1210", helm: "horned", armor: "#6a2a1a", weapon: "axe", cape: "#9d2c17" } },
+  bellkeeper: { name: "The Bellkeeper", rare: 1, trick: "bell", boss: true, aggro: 400, hp: 700, damage: 15, speed: 122, xp: 600, radius: 30, gear: 1.0, kind: "human", scale: 1.55,
+            look: { skin: "#9ab8b0", tunic: "#4a5a48", trim: "#e8c070", pants: "#2a3a30", boots: "#16201a", helm: "hood", hood: "#34463a", weapon: "axe", robe: true, cape: "#8a6a2a" } },
+  isaure: { name: "Drowned Queen Isaure", rare: 1, poison: 1, trick: "curse", boss: true, aggro: 420, hp: 900, damage: 17, speed: 132, xp: 900, radius: 30, gear: 1.0, kind: "human", scale: 1.6,
+            look: { skin: "#8ab0a0", tunic: "#1a4a4a", trim: "#9fe8d8", pants: "#102a2a", boots: "#0e1c1c", helm: "hood", hood: "#143a3a", weapon: "sword", robe: true, cape: "#12403f" } },
   lurker: { name: "Mere Lurker", poison: 1, hp: 230, damage: 14, speed: 112, xp: 100, radius: 30, gear: 0.18, kind: "golem", scale: 1.3, fur: "#3a6a68" },
   frostgolem: { name: "Rime Golem", chill: 1, hp: 270, damage: 16, speed: 95, xp: 140, radius: 32, gear: 0.14, kind: "golem", scale: 1.5, fur: "#a9c9dc" },
 });
@@ -1131,6 +1140,14 @@ const SPAWNS = [
   { type: "marshhag", tile: [129, 37], r: 3, n: 3, lv: [18, 19], respawn: 34 },
   { type: "lurker",   tile: [130, 19], r: 3, n: 3, lv: [18, 19], respawn: 34 },
   { type: "lurker",   tile: [124, 44], r: 3, n: 3, lv: [18, 19], respawn: 34 },
+  // rare elites (long respawn) and the Bells of Valdren wave templates (n: 0, spawned by the event)
+  { type: "gnarlmaw",    tile: [82, 38],  r: 0, n: 1, lv: [12, 12], respawn: 600 },
+  { type: "reedwhisper", tile: [101, 19], r: 0, n: 1, lv: [14, 14], respawn: 600 },
+  { type: "cinderjaw",   tile: [97, 41],  r: 0, n: 1, lv: [14, 14], respawn: 600 },
+  { type: "bellkeeper",  tile: [110, 34], r: 0, n: 1, lv: [17, 17], respawn: 600 },
+  { type: "isaure",      tile: [131, 31], r: 0, n: 1, lv: [20, 20], respawn: 600 },
+  { type: "drowned",     tile: [114, 31.5], r: 0, n: 0, lv: [15, 16], respawn: 0, evt: "drowned" },
+  { type: "bellringer",  tile: [114, 31.5], r: 0, n: 0, lv: [16, 17], respawn: 0, evt: "bellringer" },
   { type: "warden",  tile: [134, 24],  r: 0, n: 1, lv: [20, 20], respawn: 300 },
 ];
 
@@ -2436,6 +2453,7 @@ function buildGrid() {
 const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, (by - ay) * 2);
 function step(dx, dy, amt) { const mx = dx, my = dy * 2, l = Math.hypot(mx, my); if (l < 1e-4) return { x: 0, y: 0 }; return { x: mx / l * amt, y: my / l * amt / 2 }; }
 function clampToMap(p) { const t = toTile(p.x, p.y); t.i = Math.max(1.2, Math.min(MAP_W - 1.2, t.i)); t.j = Math.max(1.2, Math.min(MAP_H - 1.2, t.j)); const s = toScreen(t.i, t.j); p.x = s.x; p.y = s.y; }
+const BELL_SITE = { i: 114, j: 31.5 };
 const MARSH_HUBS = [{ id: "dock", name: "Tobin's Dock", i: 98, j: 12, safe: 5 }, { id: "picket", name: "Ember Picket", i: 96, j: 31.5, safe: 5 }, { id: "bellwatch", name: "Bellwatch Camp", i: 109, j: 20.5, safe: 5 }, { id: "lantern", name: "Last Lantern", i: 123.5, j: 22.5, safe: 5 }];
 const marshSafe = t => MARSH_HUBS.some(h => Math.hypot(t.i - h.i, t.j - h.j) < h.safe);
 const isSafe = (x, y) => { if (area === "inn") return true; if (area !== "world") return false; const t = toTile(x, y); return t.i < 12.6 || (t.i >= 73.5 && t.i <= 87.5 && t.j >= 10.5 && t.j <= 21.5) || marshSafe(t) || frostSafe(t); };
@@ -3453,6 +3471,7 @@ function buildWorld() {
     for (const [i, j] of [[96.4, 29.4], [99.4, 33.6]]) addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } }); addProp(93.8, 31, bannerImg(), 8); addProp(99.2, 29.6, weaponRackImg(), 16);
     for (const [i, j] of [[107.2, 18.4], [111.2, 22.8]]) addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } });
     addProp(123.5, 21.4, brazierImg(), 12, { fire: { h: 90, size: 1.6 } }); addProp(122, 24.6, crateImg(0), 14); addProp(125.2, 24, bannerImg(), 8); addProp(121.6, 21.2, shrineImg(), 26, { glow: true }); addProp(125.4, 21.2, brazierImg(), 10, { fire: { h: 54, size: .8 } });
+    { const bp = addProp(BELL_SITE.i, BELL_SITE.j, bellImg(), 30); const q = toScreen(BELL_SITE.i, BELL_SITE.j); decals.push({ x: q.x, y: q.y - 150, type: "label", text: "Bell of Valdren" }); }
     post(96, 31.5, 2); post(109, 20.5, 2); addProp(105.5, 18, pillarImg(1), 20); addProp(111.8, 17.6, pillarImg(0), 20); post(118, 37.5, 3);
   }
   // stair down to the Old Watchtower Cellars
@@ -4680,6 +4699,17 @@ function wireShrine() {
   $("shDiff").addEventListener("click", e => { const b = e.target.closest(".rchip"); if (!b) return; const k = b.dataset.d; if (!diffOpen(player, k)) { log(`Clear ${k === "heroic" ? "Normal" : "Heroic"} first to unlock ${DIFF[k].n}.`, "bad"); return; } shrineDiff = k; renderShrine(); });
   $("shCards").addEventListener("click", e => { const b = e.target.closest(".go"); if (!b || !b.dataset.m) return; if (b.dataset.m === "gfjoin") gfJoin(); else if (b.dataset.m === "gfleave") gfLeave(); else enterInstance(b.dataset.m); });
 }
+function bellImg() { return painted("bellv", 120, 150, 60, 130, (g) => {
+  groundShadow(g, 34, 11);
+  g.strokeStyle = "rgba(20,14,10,.85)"; g.lineWidth = 1.6; g.fillStyle = "#4a3a2a";
+  for (const x of [-34, 30]) { g.fillRect(x, -108, 6, 108); g.strokeRect(x, -108, 6, 108); }
+  g.fillRect(-36, -112, 76, 8); g.strokeRect(-36, -112, 76, 8);
+  g.fillStyle = "#c88a3c"; g.beginPath(); g.moveTo(-22, -34); g.quadraticCurveTo(-22, -84, 0, -90); g.quadraticCurveTo(22, -84, 22, -34); g.lineTo(26, -28); g.lineTo(-26, -28); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#e0a85a"; g.beginPath(); g.moveTo(-14, -40); g.quadraticCurveTo(-14, -78, -2, -84); g.lineTo(-2, -40); g.closePath(); g.fill();
+  g.strokeStyle = "#5a3a10"; g.lineWidth = 2; g.beginPath(); g.moveTo(-6, -70); g.lineTo(2, -56); g.lineTo(-4, -46); g.stroke();
+  g.fillStyle = "#6a4416"; g.beginPath(); g.arc(0, -24, 5, 0, 7); g.fill();
+  g.strokeStyle = "#6a4416"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -112); g.lineTo(0, -90); g.stroke();
+}); }
 function shrineImg() { return painted("shrine", 90, 130, 45, 110, (g) => {
   groundShadow(g, 30, 10);
   g.fillStyle = "#4b443d"; g.beginPath(); g.ellipse(0, -4, 30, 12, 0, 0, 7); g.fill(); g.fillStyle = "#6a6158"; g.beginPath(); g.ellipse(0, -10, 26, 10, 0, 0, 7); g.fill();
@@ -5604,6 +5634,7 @@ function nearby() {
   if (area === "inn" && dist(player.x, player.y, innk.x, innk.y) < 200) return { kind: "innkeeper", text: "Speak with Innkeeper Bram" };
   { const D = AREAS[area] && AREAS[area].doors; if (D) for (const d of D) if (dist(player.x, player.y, d.x, d.y) < 120) return { kind: "stairs", st: d, text: d.label }; }
   if (area === "world") for (const id in NPCS) { const N = NPCS[id]; if (N.actOnly && quest.i < QUESTS.length) continue; if (dist(player.x, player.y, N.x, N.y) < 140) return { kind: "npc", id, text: `Speak with ${N.name}` }; }
+  if (area === "world") { const bq = toScreen(BELL_SITE.i, BELL_SITE.j); if (dist(player.x, player.y, bq.x, bq.y) < 150) return { kind: "bell", text: "Ring the Bell of Valdren" }; }
   if (area === "world" && dist(player.x, player.y, vendor.x, vendor.y) < 150) return { kind: "vendor", text: "Browse wares · Quartermaster Brannoch" };
   const sh = AREAS[area] && AREAS[area].shrine; if (sh && dist(player.x, player.y, sh.x, sh.y) < 120) return { kind: "shrine", text: "Use the Dungeon Shrine · Old Watchtower Cellars" };
   const sh2 = AREAS[area] && AREAS[area].shrine2; if (sh2 && dist(player.x, player.y, sh2.x, sh2.y) < 120) return { kind: "shrine", dg: "library", text: "Use the Ferry Waystone · The Drowned Library" };
@@ -5617,7 +5648,7 @@ function interact() {
   if (talkOpen) { talkAction(); return; }
   const n = nearby(); if (!n) { const c = nearestCorpse(130); if (c) openLoot(c); return; }
   if (n.kind === "lever") { instance.lev[n.k] = true; log("You haul the lever down. Somewhere, a chain rattles.", "quest"); shake = Math.max(shake, 4); }
-  else if (n.kind === "maren") openTalk(); else if (n.kind === "shrine") openShrine(n.dg); else if (n.kind === "vendor") openVendor(); else if (n.kind === "innkeeper") openInnTalk(); else if (n.kind === "npc") openSideTalk(n.id); else goTo(n.st);
+  else if (n.kind === "maren") openTalk(); else if (n.kind === "shrine") openShrine(n.dg); else if (n.kind === "vendor") openVendor(); else if (n.kind === "innkeeper") openInnTalk(); else if (n.kind === "bell") { if (MP.room) MP.room.emit("bell", { dm: "world" }).catch(() => {}); else log("The bell only answers when you are connected to the realm.", "quest"); } else if (n.kind === "npc") openSideTalk(n.id); else goTo(n.st);
 }
 
 // ---------------------------------------------------------------- collision
@@ -5662,8 +5693,8 @@ function killEnemy(e, by) {
   const g = e.group; if (g && g.respawn) timers.push({ t: g.respawn, fn: () => spawnFrom(g) });
 }
 function killRewards(e) {
-  const kxp = Math.max(1, Math.round(Math.max(1, Math.round(e.xp * KILL_XP)) * .8)); player.gainXp(Math.max(1, Math.round(e.xp * KILL_XP))); log(`Defeated ${e.name} <span style="color:var(--rune)">+${kxp} XP</span>`);
-  if (e.boss) { if (e.type === "garrick") log("Garrick Thorne falls. A Kindled flame is branded into his armour…", "lore"); else if (e.raid) log(RAIDAI[e.type].death, "lore"); else log("The Border-Warden of Valdren sinks at last. The road to the Drowned Library is open…", "lore"); shake = 14; }
+  const kxp = Math.max(1, Math.round(Math.max(1, Math.round(e.xp * KILL_XP)) * .8)); { const tb = inReeds(e.x, e.y) && tideNow() ? 1.5 : 1; player.gainXp(Math.max(1, Math.round(e.xp * KILL_XP * tb))); log(`Defeated ${e.name} <span style="color:var(--rune)">+${Math.round(kxp * tb)} XP</span>`); }
+  if (e.boss) { if (e.type === "garrick") log("Garrick Thorne falls. A Kindled flame is branded into his armour…", "lore"); else if (e.raid) log(RAIDAI[e.type].death, "lore"); else if (e.d.rare) log(`${e.name} falls. The marsh goes quiet for a while.`, "lore"); else log("The Border-Warden of Valdren sinks at last. The road to the Drowned Library is open…", "lore"); shake = 14; }
   questKill(e);
   if (e.type === "archivist") log("The Archivist comes apart into loose pages. A voice in your mind, old and tired: “You read it. Now you know.”", "lore");
   dropLoot(e);
@@ -5769,7 +5800,7 @@ function playerUpdate(p, dt) {
   if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
   if (tj.on && (tj.x || tj.y)) { mx = tj.x; my = tj.y; }
   p.moving = mx !== 0 || my !== 0;
-  if (p.moving) { const st = step(mx, my, p.d.speed * (1 + mod("speed")) * colSpeed(p) * (p.buffs.zerk > 0 ? 1 : 1 - (p.cold || 0) * .0025) * dt); p.x += st.x; p.y += st.y; p.walk += dt * 11; if (p.atkT < 0) { p.fx = mx || p.fx; p.fy = my; } resolve(p); }
+  if (p.moving) { const st = step(mx, my, p.d.speed * (1 + mod("speed")) * colSpeed(p) * (tideHere() ? .85 : 1) * (p.buffs.zerk > 0 ? 1 : 1 - (p.cold || 0) * .0025) * dt); p.x += st.x; p.y += st.y; p.walk += dt * 11; if (p.atkT < 0) { p.fx = mx || p.fx; p.fy = my; } resolve(p); }
   const aim = { x: mouse.wx - p.x, y: mouse.wy - (p.y - 30) };
   if ((mouse.down || keys.Space || keys.Digit1) && p.atkTimer <= 0) { faceAim(p, aim); basicAttack(p, aim); }
   if (p.hp < p.maxHp) { if (isSafe(p.x, p.y)) heal(p, p.maxHp * .15 * dt); else if (p.sinceHit > 6) heal(p, p.maxHp * .02 * dt); }
@@ -6864,7 +6895,7 @@ function update(dt) {
   curT -= dt; if (curT <= 0) { curT = .1; curApply(); } colTick(dt);
   if (player) { if (!fade) playerUpdate(player, dt); if (player.dead) player.dead += dt; }
   for (const e of enemies) enemyUpdate(e, dt);
-  hsTick(dt); poisonTick(dt); coldTick(dt); mpTick(dt);
+  hsTick(dt); poisonTick(dt); coldTick(dt); tideTick(); mpTick(dt);
   updateMinions(dt);
   if (instance && area === "cellars") gateTick();
   if (instance) { for (const b of instance.bots) botUpdate(b, dt); if (instance.stats && !instance.stats.done && inDg()) instance.stats.t += dt; }
@@ -7047,6 +7078,7 @@ function draw() {
   if (inFr) { ctx.fillStyle = "rgba(130,170,215,.10)"; ctx.fillRect(0, 0, W, H); }
   WXN.draw();
   drawAtmosphere();
+  if (tideHere()) { ctx.fillStyle = "rgba(40,120,150,.2)"; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = "rgba(170,225,235,.22)"; ctx.lineWidth = 1.5; for (let k = 0; k < 9; k++) { const yy = (k * H / 8 + gameT * 14) % H; ctx.beginPath(); for (let xx = 0; xx <= W; xx += 40) ctx.lineTo(xx, yy + Math.sin(xx * .02 + gameT * 1.5 + k) * 4); ctx.stroke(); } }
   if (area === "world" && player && toTile(player.x, player.y).i > 44 && toTile(player.x, player.y).i < 72 && toTile(player.x, player.y).j < 15) { ctx.fillStyle = "rgba(120,30,10,.12)"; ctx.fillRect(0, 0, W, H); }
   if (area === "inn") { ctx.fillStyle = "rgba(60,26,6,.16)"; ctx.fillRect(0, 0, W, H); }
   if (inDg()) { const m = Math.min(W, H), gr = ctx.createRadialGradient(W / 2, H * .52, m * .22, W / 2, H * .52, Math.max(W, H) * .68); gr.addColorStop(0, "rgba(6,4,3,0)"); gr.addColorStop(1, "rgba(6,4,3,.78)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
@@ -8206,7 +8238,7 @@ function wsRoom(url) {
 function mpInit() {
   const url = (new URLSearchParams(location.search).get("server") || MP_SERVER || "").trim();
   const use = (room) => { MP.room = room; room.onPeers(mpPeers); room.on("chat", mpChat);
-    if (room.shared) { MP.mode = "ws"; room.onHost(mpSetHost); room.onRaw(mpRaw); room.on("pchat", mpPChat); room.on("heal", mpOnHeal); room.on("gchat", mpGChat); room.on("ed", mpOnDefs); room.on("es", mpOnState); room.on("kill", mpOnKill); room.on("dmg", mpOnDmg); room.on("hit", mpOnHit); room.on("bfx", mpOnBfx); room.on("fx", mpOnFx); } };
+    if (room.shared) { MP.mode = "ws"; room.onHost(mpSetHost); room.onRaw(mpRaw); room.on("pchat", mpPChat); room.on("heal", mpOnHeal); room.on("gchat", mpGChat); room.on("bell", mpOnBell); room.on("ed", mpOnDefs); room.on("es", mpOnState); room.on("kill", mpOnKill); room.on("dmg", mpOnDmg); room.on("hit", mpOnHit); room.on("bfx", mpOnBfx); room.on("fx", mpOnFx); } };
   if (/^wss?:\/\//.test(url)) { use(wsRoom(url + (url.includes("?") ? "&" : "?") + "room=main")); return; }
   try {
     if (!window.claude || !window.claude.use) return;
@@ -8485,6 +8517,27 @@ function cycleAlly() {
   const list = samePeers().filter(r => !r.dead).sort((a, b) => dist(player.x, player.y, a.x, a.y) - dist(player.x, player.y, b.x, b.y));
   const seq = [null].concat(list), k = seq.indexOf(healTarget); healTarget = seq[(k + 1) % seq.length]; renderAllies(true);
   if (healTarget) log("Healing target: " + healTarget.name, "quest"); else log("Healing target: yourself", "quest");
+}
+// The Tide Rises: every 15 minutes the Weeping Reeds flood for 2 minutes (same clock for everyone)
+const tideNow = () => Math.floor(Date.now() / 1000) % 900 < 120;
+const inReeds = (x, y) => { if (area !== "world") return false; const t = toTile(x, y); return t.i >= 90 && t.i < 106 && t.j < 26; };
+const tideHere = () => !!player && tideNow() && inReeds(player.x, player.y);
+let tideWas = null;
+function tideTick() { const n = tideNow(); if (tideWas !== null && n !== tideWas && player && area === "world") log(n ? "The tide rises over the Weeping Reeds. Water slows you, but everything here is worth more experience." : "The tide recedes from the Weeping Reeds.", n ? "bad" : "lore"); tideWas = n; }
+function mpOnBell(m) {
+  const d = m.data; if (!d || !player || area !== "world") return; const L = (t, c) => log(t, c || "quest");
+  if (d.k === "start") L("The Bell of Valdren tolls. The Drowned stir beneath the Cloisters. Hold the camp: five waves are coming.", "bad");
+  else if (d.k === "wave") { L(`Wave ${d.w} of 5.`, "bad"); shake = Math.max(shake, 5); }
+  else if (d.k === "far") L("Step closer to the bell to ring it.");
+  else if (d.k === "busy") L("The bell is already tolling.");
+  else if (d.k === "cd") L(`The bell is silent. It will answer again in about ${Math.max(1, Math.ceil(d.s / 60))} min.`);
+  else if (d.k === "fail") L("The tolling fades. The Drowned sink back into the water.", "bad");
+  else if (d.k === "win") {
+    L("The last of the Drowned fall. A cache surfaces beside the bell.", "lvl"); player.gainXp(Math.round(40 * player.level * 1.5));
+    const it = [{ kind: "gold", value: ri(10, 16) * player.level }, { kind: "gear", value: rollDrop({ level: 16, boss: true }) }, { kind: "gear", value: rollDrop({ level: 16, boss: true }) }];
+    const bq = toScreen(BELL_SITE.i, BELL_SITE.j + 1.4); loots.push({ kind: "corpse", items: it, x: bq.x, y: bq.y, z: 0, vz: 0, t: 0, name: "Valdren's Cache", boss: true });
+    if (player.col && rnd() < .15) { colGrant("pet", "lantern"); colBanner(`<small>Epic companion</small><b>Lantern Skull</b><span>rises from the bell's cache!</span>`); }
+  }
 }
 let healRate = {};
 function mpOnHeal(m) {
