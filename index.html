@@ -7918,7 +7918,7 @@ function pushSlots(now) {
 }
 addEventListener("pagehide", () => pushSlots(true));
 document.addEventListener("visibilitychange", () => { if (document.hidden) { if (typeof running !== "undefined" && running && player) save(); pushSlots(true); } });
-setInterval(() => { if (typeof running !== "undefined" && running) pushSlots(true); }, 15000);
+setInterval(() => { if (typeof running !== "undefined" && running) pushSlots(true); }, 5000);
 function save() { if (!player) return; try { wScan(player); const o = slotsRead(); o.slots[curSlot] = { tm: player.tm || {}, hide: player.hide || {}, outfits: player.outfits || {}, cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, quest, col: player.col, hr2: 1, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, clr: player.clr || {}, dw: player.dw || null, guild: player.guild || null, pos: area === "world" ? (() => { const t = toTile(player.x, player.y); return [+t.i.toFixed(2), +t.j.toFixed(2)]; })() : ((o.slots[curSlot] || {}).pos || null), ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
 let roSel = 0;
 const roLook = c => { const app = Object.assign(defaultApp(c.cls), c.app || {}); try { return gearLook({ cls: c.cls, app, equip: c.equip || {}, talents: c.talents || {}, level: c.level, tm: cleanTm(c.tm), hide: c.hide || {} }); } catch (e) { return buildLook(c.cls, app); } };
@@ -8060,7 +8060,7 @@ function start(cls, saved, app) {
   running = true; lastZone = ""; save();
   canvas.focus();
 }
-setInterval(() => { if (running) save(); }, 8000); addEventListener("pagehide", () => { if (running) save(); });
+setInterval(() => { if (running) save(); }, 5000); addEventListener("pagehide", () => { if (running) save(); });
 // big moments (level up, loot, quest, new mount) go to the server straight away
 function saveNow() { save(); pushSlots(true); } document.addEventListener("visibilitychange", () => { if (document.hidden && running) save(); });
 let last = performance.now();
