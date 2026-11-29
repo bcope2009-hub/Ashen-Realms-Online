@@ -283,6 +283,12 @@ button.mini { all: unset; cursor: pointer; font-family: var(--body); font-size: 
 .pz-t { font-family: var(--display); font-size: 34px; text-align: center; color: #f3d9b0; } .pbox button { all: unset; cursor: pointer; text-align: center; font-size: 16px; color: var(--bone); background: #2a211b; border: 1px solid #5a4630; border-radius: 6px; padding: 9px 12px; } .pbox button:hover, .pbox button:focus-visible { border-color: #c9a24c; } .pbox button.go { background: linear-gradient(#a8441c, #7a2c10); border-color: #d9743a; color: #fff1dc; } .pz-s { font-size: 12.5px; color: var(--ash); text-align: center; min-height: 1.2em; }
 .hscd { font-style: normal; font-size: 11px; font-weight: 700; color: #ffb08a; font-variant-numeric: tabular-nums; } .hscd:empty { display: none; } #hsBtn.cd { opacity: .75; }
 #cast { left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom, 0px)); width: 260px; } #cast .bar { height: 18px; background: #15100d; border: 2px solid #5a4630; border-radius: 4px; position: relative; overflow: hidden; } #cast .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#e8a23c, #a8641e); } #cast .bar span { position: relative; display: block; text-align: center; font-size: 12px; line-height: 14px; color: #fff1dc; text-shadow: 0 1px 2px #000; }
+.spm { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-top: 5px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sc, #ffb070); text-shadow: 0 1px 2px #000, 0 0 3px #000; font-variant-numeric: tabular-nums; pointer-events: none; }
+.spmb { position: relative; height: 9px; border-radius: 5px; background: rgba(8,5,3,.7); border: 1px solid rgba(255,255,255,.14); overflow: hidden; }
+.spmb i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: linear-gradient(var(--sc, #ffb070), color-mix(in srgb, var(--sc, #ffb070) 55%, #000)); box-shadow: 0 0 8px var(--sc, #ffb070); transition: transform .12s; }
+.spmb::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n, 5) - 1px), rgba(8,5,3,.85) calc(100% / var(--n, 5) - 1px) calc(100% / var(--n, 5))); }
+.spm.full .spmb i { animation: spmPulse .6s ease-in-out infinite alternate; } @keyframes spmPulse { to { filter: brightness(1.45); } }
+body.touch .spm { font-size: 9px; margin-top: 3px; } body.touch .spmb { height: 7px; }
 #pf.poisoned { box-shadow: 0 0 0 2px #7ddc5a, 0 0 16px rgba(110,220,80,.65); }
 /* Character creation */
 #creator { display: grid; grid-template-columns: 250px minmax(0, 1fr) 310px; gap: 16px; width: 100%; align-items: start; }
@@ -827,7 +833,7 @@ body:not(.touch) #log { left: 20px; bottom: 20px; background: none; border: 0; b
 
 <div class="hud panel uf" id="pf" hidden>
   <div class="port"><canvas class="pc" id="pfPort" width="132" height="132"></canvas><span class="lvlb" id="uLvlBadge">1</span></div>
-  <div class="body"><div class="nm" id="uName"></div><div class="sub" id="uLevel"></div><div class="bar hp"><i id="hpFill"></i><span id="hpText"></span></div></div>
+  <div class="body"><div class="nm" id="uName"></div><div class="sub" id="uLevel"></div><div class="bar hp"><i id="hpFill"></i><span id="hpText"></span></div><div class="spm" id="spm" hidden><span id="spmL"></span><div class="spmb" id="spmB"><i id="spmF"></i></div><span id="spmV"></span></div></div>
 </div>
 <div class="hud panel" id="chill" hidden><span id="chillTxt"></span><i></i></div>
 <div class="hud panel uf hostile" id="tf" hidden>
@@ -4075,24 +4081,26 @@ const SA = {
   shieldwall: { id: "shieldwall", name: "Shield Wall", cd: 45, desc: "Raise your shield: take 50% less damage for 6 sec." },
   roar: { id: "roar", name: "Challenging Roar", cd: 10, desc: "Roar at everything nearby: every enemy in range must attack you for 6 sec, is slowed by 50% for 4 sec and takes 60% damage." },
   standard: { id: "standard", name: "Rallying Standard", cd: 35, desc: "Plant your war banner for 10 sec. You and every ally near it take 15% less damage and recover 1.5% of their health each second. Enemies near it are pulled back to you every 2 sec." },
-  bloodthirst: { id: "bloodthirst", name: "Bloodthirst", cd: 7, desc: "A savage strike in front of you for 250% damage. Heals you for 10% of your maximum health." },
+  bloodthirst: { id: "bloodthirst", name: "Bloodthirst", cd: 6, desc: "A savage strike in front of you for 250% damage that heals you for 8% of your maximum health and gives 3 Fury." },
   reckless: { id: "reckless", name: "Recklessness", cd: 60, desc: "For 10 sec: +40% damage and +30% attack speed, but you take 20% more damage." },
+  berserk: { id: "berserk", name: "Berserk", cd: 45, desc: "Fly into a rage for 12 sec: your Fury fills up and stays full, Whirlwind recharges twice as fast and nothing slows you, but you take 10% more damage." },
   rejuv: { id: "rejuv", name: "Rejuvenating Blood", cd: 30, desc: "Heal 4% of your maximum health every second for 8 sec." },
   barrier: { id: "barrier", name: "Sanguine Barrier", cd: 40, desc: "Surround yourself with a barrier that absorbs damage equal to 40% of your maximum health for 10 sec." },
-  fireball: { id: "fireball", name: "Fireball", cd: 8, desc: "Hurl a huge fireball at the cursor for 400% damage. It sets the target ablaze." },
+  fireball: { id: "fireball", name: "Fireball", cd: 8, desc: "Hurl a huge fireball at the cursor for 400% damage that sets the target ablaze. With Hot Streak it is ready at once, hits 50% harder and always crits." },
   inferno: { id: "inferno", name: "Inferno", cd: 35, desc: "Ignite the ground around you for 6 sec, burning enemies inside it." },
-  aimed: { id: "aimed", name: "Aimed Shot", cd: 10, desc: "A long, perfectly aimed arrow that always critically strikes for massive damage." },
-  mark: { id: "mark", name: "Hunter's Mark", cd: 25, desc: "Mark your target for 12 sec. Marked enemies take 25% more damage from everything." },
-  trap: { id: "trap", name: "Explosive Trap", cd: 15, desc: "Place a trap at your feet. It explodes when an enemy gets close, dealing 300% damage and stunning for 1.5 sec." },
+  combust: { id: "combust", name: "Combustion", cd: 45, desc: "Stoke the fire inside you for 10 sec: +40% critical strike chance, and every critical hit spreads burning to enemies near the target." },
+  aimed: { id: "aimed", name: "Aimed Shot", cd: 10, desc: "A long, perfectly aimed arrow that always crits for massive damage. At full Focus it recharges twice as fast." },
+  mark: { id: "mark", name: "Hunter's Mark", cd: 25, desc: "Mark your target for 12 sec: it takes 25% more damage from everyone. If it dies, the mark jumps to the nearest enemy for the rest of its time." },
+  trap: { id: "trap", name: "Explosive Trap", cd: 15, desc: "Throw a trap to the cursor. It is armed the moment it lands and explodes when an enemy gets close, dealing 300% damage and stunning for 1.5 sec." },
   renew: { id: "renew", name: "Renew", cd: 20, desc: "A soothing light heals you for 5% of your maximum health every second for 8 sec, and your allies nearby too." },
   ward: { id: "ward", name: "Power Word: Ward", cd: 30, desc: "Surround yourself with a holy ward that absorbs damage equal to 45% of your maximum health for 10 sec." },
-  swpain: { id: "swpain", name: "Shadow Word: Pain", cd: 9, desc: "A shadow bolt for 150% damage that leaves the target decaying for 250% damage over 8 sec." },
-  voidnova: { id: "voidnova", name: "Void Eruption", cd: 30, desc: "A pool of void opens around you for 6 sec, draining enemies inside it and healing you for a share of the damage." },
-  tailwind: { id: "tailwind", name: "Tailwind", cd: 35, desc: "For 6 sec: move 50% faster and attack 25% faster." },
-  colossus: { id: "colossus", name: "Bone Colossus", cd: 60, desc: "Raise a towering Bone Colossus for 20 sec. It is huge, hits hard, and enemies prefer to attack it." },
-  command: { id: "command", name: "Dark Command", cd: 25, desc: "For 8 sec your skeletons rush your target and fight 50% faster and move faster." },
-  corrupt: { id: "corrupt", name: "Corruption", cd: 8, desc: "Hurl a bolt of rot for 120% damage that leaves the target decaying for 350% damage over 10 sec." },
-  plague: { id: "plague", name: "Plague Cloud", cd: 30, desc: "A cloud of pestilence spreads around you for 8 sec, rotting every enemy inside it and healing you for a share of the damage." },
+  swpain: { id: "swpain", name: "Shadow Word: Pain", cd: 6, desc: "A shadow bolt for 150% damage that leaves the target decaying for 250% damage over 8 sec. Every tick gives you 3 Insanity." },
+  voidnova: { id: "voidnova", name: "Void Eruption", cd: 30, desc: "Tear open a pool of void at the cursor for 6 sec. It drains every enemy inside, heals you for a share of the damage and gives you 30 Insanity at once." },
+  tailwind: { id: "tailwind", name: "Tailwind", cd: 35, desc: "For 6 sec: your Momentum fills to the top and can't drop even if you stop, you move 50% faster and fire 25% faster." },
+  colossus: { id: "colossus", name: "Bone Colossus", cd: 45, desc: "Raise the Soulbound Brute for 20 sec. As it claws out of the ground it taunts every enemy nearby onto itself for 4 sec. Counts as 2 for Legion." },
+  command: { id: "command", name: "Dark Command", cd: 25, desc: "For 8 sec every skeleton rushes your target and fights 50% faster. When you cast it they also heal 25% of their health." },
+  corrupt: { id: "corrupt", name: "Corruption", cd: 6, desc: "Hurl a bolt of rot for 120% damage that leaves the target decaying for 350% damage over 10 sec. If the target is already rotting, the rot spreads to 2 enemies near it." },
+  plague: { id: "plague", name: "Plague Cloud", cd: 30, desc: "A cloud of pestilence clings to you for 8 sec, rotting every enemy inside it and healing you for a share of the damage. Walk it through a pack." },
 };
 const T = (id, name, tier, max, desc, fx) => ({ id, name, tier, max, desc, fx });
 const AB = (id, tier, a) => ({ id, name: a.name, tier, max: 1, desc: "Learn " + a.name + ": " + a.desc, fx: {}, ability: a });
@@ -4106,14 +4114,14 @@ const TALENTS = {
       AB("wb_ab2", 4, SA.standard), T("wb_retal", "Retribution", 4, 3, "When you block an attack, strike back for 34% damage.", { retal: .34 }),
       T("wb_stal", "Stalwart", 5, 2, "Spec abilities and Shield Wall recharge 8% faster.", { scd: .08 }), T("wb_banner", "Iron Banner", 5, 2, "Rallying Standard lasts 1.5 sec longer and blocks 2.5% more damage.", { ironBanner: 1 }),
       T("wb_last", "Last Stand", 6, 1, "Once every 90 seconds, a killing blow leaves you at 30% health instead.", { lastStand: 1 })] },
-    { id: "berserker", name: "Berserker", role: "Damage", color: "#e8643a", blurb: "Hit harder and faster, and bleed your enemies to stay alive. Learns Bloodthirst and Recklessness.", nodes: [
-      T("b_blows", "Heavy Blows", 0, 3, "+3% damage.", { dmg: .03 }), T("b_rhythm", "Battle Rhythm", 0, 3, "Attack 3% faster.", { haste: .03 }),
-      T("b_lust", "Bloodlust", 1, 2, "+10% damage while below 50% health.", { lowDmg: .1 }), T("b_edge", "Keen Edge", 1, 2, "+3% critical strike chance.", { crit: .03 }), AB("b_ab1", 1, SA.bloodthirst),
-      T("b_savage", "Savage Strikes", 2, 3, "Critical hits deal 15% more damage.", { critDmg: .15 }), T("b_fury", "Whirling Fury", 2, 2, "Whirlwind recharges 8% faster.", { cdr: .08 }),
-      T("b_thirst", "Bloodletting", 3, 2, "Heal for 2% of the damage you deal.", { leech: .02 }), T("b_exec", "Executioner", 3, 2, "+15% damage against enemies below 30% health.", { execute: .15 }),
-      AB("b_ab2", 4, SA.reckless), T("b_rage", "Fury", 4, 3, "+3% damage.", { dmg: .03 }),
-      T("b_frenzy", "Frenzy", 5, 2, "Attack 3% faster.", { haste: .03 }), T("b_relent", "Relentless", 5, 2, "Spec abilities recharge 10% faster.", { scd: .1 }),
-      T("b_twin", "Twin Whirl", 6, 1, "Whirlwind strikes a second time after a moment.", { wwTwice: 1 })] },
+    { id: "berserker", name: "Berserker", role: "Damage", color: "#e8643a", blurb: "Build Fury with every hit and cash it in. Shield Slam becomes Execute, a finisher that eats your Fury. Learns Bloodthirst and Berserk.", nodes: [
+      T("bz_blows", "Heavy Blows", 0, 3, "+3% damage.", { dmg: .03 }), T("bz_rhythm", "Battle Rhythm", 0, 3, "Attack 3% faster.", { haste: .03 }),
+      T("bz_lust", "Bloodlust", 1, 2, "+10% damage while below 50% health.", { lowDmg: .1 }), T("bz_wounds", "Deep Wounds", 1, 2, "Critical hits make the enemy bleed for 15% of the hit over 4 sec.", { deepW: .15 }), AB("bz_ab1", 1, SA.bloodthirst),
+      T("bz_savage", "Savage Strikes", 2, 3, "Critical hits deal 15% more damage.", { critDmg: .15 }), T("bz_unbr", "Unbridled", 2, 2, "Fury lasts 1 sec longer before draining, and you can hold 1 more stack.", { unbr: 1 }),
+      T("bz_letting", "Bloodletting", 3, 2, "Heal for 2% of the damage you deal.", { leech: .02 }), T("bz_exec", "Executioner", 3, 2, "Execute's double damage starts 2.5% sooner (35% health at 2 ranks).", { execT: .025 }),
+      AB("bz_ab2", 4, SA.berserk), T("bz_ash", "Fury of the Ash", 4, 3, "+3% damage.", { dmg: .03 }),
+      T("bz_sudden", "Sudden Death", 5, 2, "Your hits have a 2% chance to make Execute ready again.", { sudden: .02 }), T("bz_relent", "Relentless", 5, 2, "Spec abilities and Execute recharge 10% faster.", { scd: .1 }),
+      T("bz_twin", "Twin Whirl", 6, 1, "Whirlwind strikes a second time after a moment.", { wwTwice: 1 })] },
   ],
   Mage: [
     { id: "bloodmage", name: "Bloodmage", role: "Healer", color: "#d9344a", blurb: "Outlawed blood magic: pay in your own blood to heal your allies. Blood Mend becomes Transfusion, a heal for your chosen target. Learns Crimson Rain and Sanguine Nova.", nodes: [
@@ -4124,14 +4132,14 @@ const TALENTS = {
       AB("b2_ab2", 4, SA.sangnova), T("b2_tap", "Life Tap", 4, 3, "Heal for 2% of the damage you deal.", { leech: .02 }),
       T("b2_master", "Mending Mastery", 5, 2, "Spec abilities recharge 8% faster.", { scd: .08 }), T("b2_resil", "Resilience", 5, 2, "Take 3% less damage.", { dr: .03 }),
       T("b2_coven", "Heart of the Coven", 6, 1, "Transfusion leaps on to a second hurt ally nearby at half strength.", { coven: 1 })] },
-    { id: "pyromancer", name: "Pyromancer", role: "Damage", color: "#ff9a3c", blurb: "Pure fire: burning, exploding bolts and crushing critical hits. Learns Fireball and Inferno.", nodes: [
-      T("p_mastery", "Fire Mastery", 0, 3, "+4% damage.", { dmg: .04 }), T("p_heat", "Piercing Heat", 0, 3, "+3% critical strike chance.", { crit: .03 }),
-      T("p_ignite", "Ignite", 1, 2, "Fire bolts burn for 25% of their damage over 3 seconds.", { burn: .25 }), T("p_explode", "Explosive Bolts", 1, 2, "Bolts splash 20% of their damage to nearby enemies.", { splash: .2 }), AB("p_ab1", 1, SA.fireball),
-      T("p_combust", "Combustion", 2, 3, "Critical hits deal 15% more damage.", { critDmg: .15 }), T("p_haste", "Arcane Haste", 2, 2, "Cast 5% faster.", { haste: .05 }),
-      T("p_scorch", "Scorch", 3, 2, "+10% damage against enemies below 30% health.", { execute: .1 }), T("p_soul", "Burning Soul", 3, 2, "+3% damage.", { dmg: .03 }),
-      AB("p_ab2", 4, SA.inferno), T("p_mania", "Pyromania", 4, 3, "+3% critical strike chance.", { crit: .03 }),
-      T("p_fire", "Spellfire", 5, 2, "+3% damage.", { dmg: .03 }), T("p_quick", "Quicken", 5, 2, "Spec abilities recharge 10% faster.", { scd: .1 }),
-      T("p_tri", "Tri-Bolt", 6, 1, "Each cast fires two extra bolts at 60% damage.", { multibolt: 1 })] },
+    { id: "pyromancer", name: "Pyromancer", role: "Damage", color: "#ff9a3c", blurb: "A crit-chaser: two critical hits in a row light up Hot Streak for a free, empowered Fireball. Blood Mend becomes Flame Shield. Learns Fireball and Combustion.", nodes: [
+      T("py2_mastery", "Fire Mastery", 0, 3, "+4% damage.", { dmg: .04 }), T("py2_heat", "Piercing Heat", 0, 3, "+3% critical strike chance.", { crit: .03 }),
+      T("py2_ignite", "Ignite", 1, 2, "Fire bolts burn for 25% of their damage over 3 seconds.", { burn: .25 }), T("py2_explode", "Explosive Bolts", 1, 2, "Bolts splash 20% of their damage to nearby enemies.", { splash: .2 }), AB("py2_ab1", 1, SA.fireball),
+      T("py2_sear", "Searing Crits", 2, 3, "Critical hits deal 15% more damage.", { critDmg: .15 }), T("py2_scorched", "Scorched Earth", 2, 1, "Flame Nova leaves the ground burning for 4 sec.", { scorched: 1 }),
+      T("py2_scorch", "Scorch", 3, 2, "+10% damage against enemies below 30% health.", { execute: .1 }), T("py2_kindle", "Kindling", 3, 2, "Your fire critical hits take 0.5 sec off Fireball's recharge.", { kindle: .5 }),
+      AB("py2_ab2", 4, SA.combust), T("py2_mania", "Pyromania", 4, 3, "+3% critical strike chance.", { crit: .03 }),
+      T("py2_clasm", "Pyroclasm", 5, 1, "A Hot Streak Fireball leaves a pool of fire where it lands.", { pyroclasm: 1 }), T("py2_quick", "Quicken", 5, 2, "Spec spells and Flame Shield recharge 10% faster.", { scd: .1 }),
+      T("py2_tri", "Tri-Bolt", 6, 1, "Each cast fires two extra bolts at 60% damage.", { multibolt: 1 })] },
   ],
   Priest: [
     { id: "holy", name: "Holy", role: "Healer", color: "#ffe27a", blurb: "Radiant light that shields, lingers and hallows the ground for the whole party. Learns Circle of Renewal and Sanctuary.", nodes: [
@@ -4142,50 +4150,50 @@ const TALENTS = {
       AB("h2_ab2", 4, SA.sanctuary), T("h2_pure", "Purity", 4, 3, "Heal for 2% of the damage you deal.", { leech: .02 }),
       T("h2_mast", "Prayer Mastery", 5, 2, "Spec abilities recharge 8% faster.", { scd: .08 }), T("h2_res", "Resolve", 5, 2, "Take 3% less damage.", { dr: .03 }),
       T("h2_angel", "Guardian Angel", 6, 1, "Mending Shield is twice as strong on anyone below 35% health.", { angel: 1 })] },
-    { id: "shadoweave", name: "Shadoweave", role: "Damage", color: "#a56bff", blurb: "Forbidden shadow magic: decay, drain and crushing critical strikes. Your bolts turn to shadow. Learns Shadow Word: Pain and Void Eruption.", nodes: [
-      T("s_mast", "Shadow Mastery", 0, 3, "+4% damage.", { dmg: .04 }), T("s_mind", "Piercing Mind", 0, 3, "+3% critical strike chance.", { crit: .03 }),
-      T("s_decay", "Decay", 1, 2, "Shadow bolts rot the target for 25% of their damage over 3 seconds.", { burn: .25 }), T("s_split", "Shadowburst", 1, 2, "Bolts splash 20% of their damage to nearby enemies.", { splash: .2 }), AB("s_ab1", 1, SA.swpain),
-      T("s_dark", "Dark Omen", 2, 3, "Critical hits deal 15% more damage.", { critDmg: .15 }), T("s_haste", "Mind Haste", 2, 2, "Cast 5% faster.", { haste: .05 }),
-      T("s_cull", "Cull the Weak", 3, 2, "+10% damage against enemies below 30% health.", { execute: .1 }), T("s_soul", "Soul Siphon", 3, 2, "+3% damage.", { dmg: .03 }),
-      AB("s_ab2", 4, SA.voidnova), T("s_mania", "Dread", 4, 3, "+3% critical strike chance.", { crit: .03 }),
-      T("s_weave", "Weaving", 5, 2, "+3% damage.", { dmg: .03 }), T("s_quick", "Quickening", 5, 2, "Spec abilities recharge 10% faster.", { scd: .1 }),
-      T("s_tri", "Triple Spike", 6, 1, "Each cast fires two extra bolts at 60% damage.", { multibolt: 1 })] },
+    { id: "shadoweave", name: "Shadoweave", role: "Damage", color: "#a56bff", blurb: "Build Insanity with shadow spells until you burst into Voidform. Your bolts turn to shadow and Holy Light becomes Mind Blast. Learns Shadow Word: Pain and Void Eruption.", nodes: [
+      T("sh2_mast", "Shadow Mastery", 0, 3, "+4% damage.", { dmg: .04 }), T("sh2_mind", "Piercing Mind", 0, 3, "+3% critical strike chance.", { crit: .03 }),
+      T("sh2_vamp", "Vampiric Embrace", 1, 2, "Heal for 1.5% of the damage you deal.", { leech: .015 }), T("sh2_split", "Shadowburst", 1, 2, "Bolts splash 20% of their damage to nearby enemies.", { splash: .2 }), AB("sh2_ab1", 1, SA.swpain),
+      T("sh2_omen", "Dark Omen", 2, 3, "Critical hits deal 15% more damage.", { critDmg: .15 }), T("sh2_unrav", "Unravelling", 2, 2, "Mind Blast deals 15% more to enemies suffering Shadow Word: Pain.", { unrav: .15 }),
+      T("sh2_cull", "Cull the Weak", 3, 2, "+10% damage against enemies below 30% health.", { execute: .1 }), T("sh2_dark", "Dark Thoughts", 3, 2, "Shadow Word: Pain ticks have a 5% chance to make Mind Blast ready again.", { darkT: .05 }),
+      AB("sh2_ab2", 4, SA.voidnova), T("sh2_dread", "Dread", 4, 3, "+3% critical strike chance.", { crit: .03 }),
+      T("sh2_ling", "Lingering Madness", 5, 2, "Voidform lasts 2 sec longer.", { ling: 2 }), T("sh2_quick", "Quickening", 5, 2, "Spec spells and Mind Blast recharge 10% faster.", { scd: .1 }),
+      T("sh2_tri", "Triple Spike", 6, 1, "Each cast fires two extra bolts at 60% damage.", { multibolt: 1 })] },
   ],
   Necromancer: [
-    { id: "summoner", name: "Summoner", role: "Summoner", color: "#8fe0a8", blurb: "Command an army of bone. Your skeletons are stronger, tougher and more numerous. Learns Bone Colossus and Dark Command.", nodes: [
-      T("su_bone", "Strong Bones", 0, 3, "Skeletons deal 8% more damage.", { minionDmg: .08 }), T("su_flesh", "Sinew and Marrow", 0, 3, "Skeletons have 10% more health.", { minionHp: .1 }),
-      T("su_last", "Lasting Curse", 1, 2, "Skeletons last 20% longer.", { minionDur: .2 }), T("su_pact", "Dark Pact", 1, 2, "Your skeletons' attacks heal you for 4% of the damage they deal.", { minionLeech: .04 }), AB("su_ab1", 1, SA.colossus),
-      T("su_horde", "Gathering Horde", 2, 2, "You can command 1 more skeleton at a time.", { minionCap: 1 }), T("su_hard", "Calcified", 2, 2, "+3% maximum health.", { hpPct: .03 }),
-      T("su_fury", "Rattling Fury", 3, 2, "Skeletons attack 8% faster.", { minionHaste: .08 }), T("su_master", "Master of Bones", 3, 2, "+4% damage.", { dmg: .04 }),
-      AB("su_ab2", 4, SA.command), T("su_blast", "Bone Burst", 4, 3, "Skeletons explode when they fall, hitting nearby enemies for 40% of their damage.", { minionBlast: .4 }),
-      T("su_res", "Resolve of the Dead", 5, 2, "Take 3% less damage.", { dr: .03 }), T("su_quick", "Grim Efficiency", 5, 2, "Spec abilities recharge 10% faster.", { scd: .1 }),
-      T("su_lord", "Lord of the Dead", 6, 1, "You can command 2 more skeletons, and all skeletons deal 15% more damage.", { minionCap: 2, minionDmg: .15 })] },
-    { id: "decay", name: "Decay", role: "Damage", color: "#a8e04a", blurb: "Rot, plague and slow death. Your Reap leaves enemies decaying and your curses spread from corpse to corpse. Learns Corruption and Plague Cloud.", nodes: [
-      T("de_rot", "Rot", 0, 3, "Decay deals 10% more damage.", { decayPow: .1 }), T("de_gaze", "Withering Gaze", 0, 3, "+3% critical strike chance.", { crit: .03 }),
-      T("de_long", "Lingering Rot", 1, 2, "Decay lasts 20% longer.", { decayDur: .2 }), T("de_haste", "Swift Reaping", 1, 2, "Attack 5% faster.", { haste: .05 }), AB("de_ab1", 1, SA.corrupt),
-      T("de_tap", "Life Tap", 2, 3, "Heal for 8% of the damage your decay deals.", { decayLeech: .08 }), T("de_vig", "Unholy Vigor", 2, 2, "+3% maximum health.", { hpPct: .03 }),
-      T("de_plague", "Plague Bearer", 3, 2, "When a decaying enemy dies, its decay spreads to 1 nearby enemy per rank.", { spread: 1 }), T("de_soul", "Soul Reaper", 3, 2, "+4% damage.", { dmg: .04 }),
-      AB("de_ab2", 4, SA.plague), T("de_dread", "Dread Harvest", 4, 3, "Critical hits deal 15% more damage.", { critDmg: .15 }),
-      T("de_cull", "Cull the Weak", 5, 2, "+10% damage against enemies below 30% health.", { execute: .1 }), T("de_quick", "Grim Patience", 5, 2, "Spec abilities recharge 10% faster.", { scd: .1 }),
-      T("de_epi", "Epidemic", 6, 1, "Decay deals 30% more damage, and Reap's wave cuts through one more enemy.", { decayPow: .3, pierce: 1 })] },
+    { id: "summoner", name: "Summoner", role: "Summoner", color: "#8fe0a8", blurb: "Command an army of bone: every skeleton you lead makes you stronger (Legion), and Bone Spike becomes Sacrifice. Learns Bone Colossus and Dark Command.", nodes: [
+      T("sm2_bone", "Strong Bones", 0, 3, "Skeletons deal 8% more damage.", { minionDmg: .08 }), T("sm2_flesh", "Sinew and Marrow", 0, 3, "Skeletons have 10% more health.", { minionHp: .1 }),
+      T("sm2_last", "Lasting Curse", 1, 2, "Skeletons last 20% longer.", { minionDur: .2 }), T("sm2_pact", "Dark Pact", 1, 2, "Your skeletons' attacks heal you for 4% of the damage they deal.", { minionLeech: .04 }), AB("sm2_ab1", 1, SA.colossus),
+      T("sm2_horde", "Gathering Horde", 2, 2, "You can command 1 more skeleton at a time.", { minionCap: 1 }), T("sm2_harvest", "Grave Harvest", 2, 2, "Sacrifice hits 25% harder and slows survivors for 3 sec.", { harvest: 1 }),
+      T("sm2_fury", "Rattling Fury", 3, 2, "Skeletons attack 8% faster.", { minionHaste: .08 }), T("sm2_oss", "Ossuary Legion", 3, 1, "Legion counts up to 7 skeletons instead of 5.", { legionCap: 2 }),
+      AB("sm2_ab2", 4, SA.command), T("sm2_blast", "Bone Burst", 4, 3, "Skeletons explode when they fall, hitting nearby enemies for 40% of their damage.", { minionBlast: .4 }),
+      T("sm2_res", "Resolve of the Dead", 5, 2, "Take 3% less damage.", { dr: .03 }), T("sm2_quick", "Grim Efficiency", 5, 2, "Spec spells and Sacrifice recharge 10% faster.", { scd: .1 }),
+      T("sm2_lord", "Lord of the Dead", 6, 1, "You can command 2 more skeletons, and all skeletons deal 15% more damage.", { minionCap: 2, minionDmg: .15 })] },
+    { id: "decay", name: "Decay", role: "Damage", color: "#a8e04a", blurb: "Rot, plague and slow death. Rotting enemies take more damage from you (Blight) and their rot jumps on when they die. Raise Skeleton becomes Wither. Learns Corruption and Plague Cloud.", nodes: [
+      T("dc2_rot", "Rot", 0, 3, "Decay deals 10% more damage.", { decayPow: .1 }), T("dc2_gaze", "Withering Gaze", 0, 3, "+3% critical strike chance.", { crit: .03 }),
+      T("dc2_long", "Lingering Rot", 1, 2, "Decay lasts 20% longer.", { decayDur: .2 }), T("dc2_haste", "Swift Reaping", 1, 2, "Attack 5% faster.", { haste: .05 }), AB("dc2_ab1", 1, SA.corrupt),
+      T("dc2_tap", "Life Tap", 2, 3, "Heal for 8% of the damage your decay deals.", { decayLeech: .08 }), T("dc2_creep", "Creeping Wither", 2, 2, "Wither covers 10% more ground and slows 5% more.", { creep: 1 }),
+      T("dc2_plague", "Plague Bearer", 3, 2, "Blight's jump hits 1 more enemy.", { spread: 1 }), T("dc2_burst", "Necrotic Burst", 3, 2, "Rotting enemies that die burst for 30% damage around them.", { necBurst: .3 }),
+      AB("dc2_ab2", 4, SA.plague), T("dc2_dread", "Dread Harvest", 4, 3, "Critical hits deal 15% more damage.", { critDmg: .15 }),
+      T("dc2_cull", "Cull the Weak", 5, 2, "+10% damage against enemies below 30% health.", { execute: .1 }), T("dc2_quick", "Grim Patience", 5, 2, "Spec spells and Wither recharge 10% faster.", { scd: .1 }),
+      T("dc2_epi", "Epidemic", 6, 1, "Decay deals 30% more damage, and Reap's wave cuts through one more enemy.", { decayPow: .3, pierce: 1 })] },
   ],
   Ranger: [
-    { id: "deadeye", name: "Deadeye", role: "Marksman", color: "#9ad06a", blurb: "One arrow, one problem solved: range, precision and critical strikes. Learns Aimed Shot and Hunter's Mark.", nodes: [
-      T("d_aim", "Steady Aim", 0, 3, "+3% damage.", { dmg: .03 }), T("d_eye", "Eagle Eye", 0, 3, "+3% critical strike chance.", { crit: .03 }),
-      T("d_long", "Long Shot", 1, 2, "Arrows fly 15% further.", { range: .15 }), T("d_lethal", "Lethal Precision", 1, 2, "Critical hits deal 15% more damage.", { critDmg: .15 }), AB("d_ab1", 1, SA.aimed),
-      T("d_sniper", "Sniper", 2, 3, "+3% damage.", { dmg: .03 }), T("d_draw", "Quick Draw", 2, 2, "Fire 5% faster.", { haste: .05 }),
-      T("d_camo", "Camouflage", 3, 2, "Take 2% less damage.", { dr: .02 }), T("d_head", "Headhunter", 3, 2, "+15% damage against enemies below 30% health.", { execute: .15 }),
-      AB("d_ab2", 4, SA.mark), T("d_deadly", "Deadly Aim", 4, 3, "+3% critical strike chance.", { crit: .03 }),
-      T("d_marks", "Marksman", 5, 2, "Critical hits deal 20% more damage.", { critDmg: .2 }), T("d_focus", "Focus", 5, 2, "Spec abilities recharge 10% faster.", { scd: .1 }),
-      T("d_pierce", "Piercing Shot", 6, 1, "Arrows pierce up to two extra enemies.", { pierce: 2 })] },
-    { id: "windrunner", name: "Windrunner", role: "Skirmisher", color: "#5ad0c8", blurb: "Never stand still: speed, evasion and a storm of arrows. Learns Explosive Trap and Tailwind.", nodes: [
-      T("r_fleet", "Fleet Foot", 0, 3, "Move 3% faster.", { speed: .03 }), T("r_hands", "Quick Hands", 0, 3, "Fire 3% faster.", { haste: .03 }),
-      T("r_quiver", "Deeper Quiver", 1, 2, "Volley fires 1 extra arrow.", { arrows: 1 }), T("r_evade", "Evasion", 1, 2, "4% chance to dodge an attack completely.", { block: .04 }), AB("r_ab1", 1, SA.trap),
-      T("r_train", "Volley Training", 2, 3, "Volley recharges 8% faster.", { cdr: .08 }), T("r_satchel", "Alchemist's Satchel", 2, 2, "Health potions heal 20% more.", { potionPow: .2 }),
-      T("r_step", "Light Step", 3, 2, "Move 2% faster.", { speed: .02 }), T("r_wind", "Windborne", 3, 2, "Take 2% less damage.", { dr: .02 }),
-      AB("r_ab2", 4, SA.tailwind), T("r_multi", "Barrage", 4, 3, "+3% damage.", { dmg: .03 }),
-      T("r_reload", "Rapid Reload", 5, 2, "Fire 4% faster.", { haste: .04 }), T("r_agil", "Agility", 5, 2, "Spec abilities recharge 10% faster.", { scd: .1 }),
-      T("r_rain", "Rain of Arrows", 6, 1, "Volley fires 3 extra arrows and recharges 15% faster.", { arrows: 3, cdr: .15 })] },
+    { id: "deadeye", name: "Deadeye", role: "Marksman", color: "#9ad06a", blurb: "Plant your feet and build Focus for huge, precise hits. Volley becomes Piercing Arrow. Learns Aimed Shot and Hunter's Mark.", nodes: [
+      T("de2_aim", "Steady Aim", 0, 3, "+3% damage.", { dmg: .03 }), T("de2_eye", "Eagle Eye", 0, 3, "+3% critical strike chance.", { crit: .03 }),
+      T("de2_long", "Long Shot", 1, 2, "Arrows fly 15% further.", { range: .15 }), T("de2_lethal", "Lethal Precision", 1, 2, "Critical hits deal 15% more damage.", { critDmg: .15 }), AB("de2_ab1", 1, SA.aimed),
+      T("de2_patient", "Patient Hunter", 2, 2, "Focus builds 25% faster.", { patient: .25 }), T("de2_draw", "Quick Draw", 2, 2, "Fire 5% faster.", { haste: .05 }),
+      T("de2_unshaken", "Unshaken", 3, 2, "You can move for 1 more second before losing Focus.", { unshaken: 1 }), T("de2_kill", "Kill Shot", 3, 1, "Aimed Shot deals double damage to enemies below 30% health.", { killShot: 1 }),
+      AB("de2_ab2", 4, SA.mark), T("de2_deadly", "Deadly Aim", 4, 3, "+3% critical strike chance.", { crit: .03 }),
+      T("de2_marks", "Marksman", 5, 2, "Critical hits deal 20% more damage.", { critDmg: .2 }), T("de2_focus", "Focus Mastery", 5, 2, "Spec spells and Piercing Arrow recharge 10% faster.", { scd: .1 }),
+      T("de2_pierce", "Piercing Shot", 6, 1, "Your arrows pierce up to two extra enemies.", { pierce: 2 })] },
+    { id: "windrunner", name: "Windrunner", role: "Skirmisher", color: "#5ad0c8", blurb: "Never stand still: moving builds Momentum for more damage and speed. Hamstring Shot becomes Tumble Shot. Learns Explosive Trap and Tailwind.", nodes: [
+      T("wr2_fleet", "Fleet Foot", 0, 3, "Move 3% faster.", { speed: .03 }), T("wr2_hands", "Quick Hands", 0, 3, "Fire 3% faster.", { haste: .03 }),
+      T("wr2_quiver", "Deeper Quiver", 1, 2, "Volley fires 1 extra arrow.", { arrows: 1 }), T("wr2_evade", "Evasion", 1, 2, "4% chance to dodge an attack completely.", { block: .04 }), AB("wr2_ab1", 1, SA.trap),
+      T("wr2_train", "Volley Training", 2, 3, "Volley recharges 8% faster.", { cdr: .08 }), T("wr2_slip", "Slipstream", 2, 2, "Momentum builds 25% faster.", { slip: .25 }),
+      T("wr2_trapper", "Trapper", 3, 2, "Explosive Trap stuns 0.5 sec longer and slows survivors.", { trapper: 1 }), T("wr2_second", "Second Wind", 3, 2, "Momentum stays 1 sec longer when you stop.", { secondW: 1 }),
+      AB("wr2_ab2", 4, SA.tailwind), T("wr2_multi", "Barrage", 4, 3, "+3% damage.", { dmg: .03 }),
+      T("wr2_reload", "Rapid Reload", 5, 2, "Fire 4% faster.", { haste: .04 }), T("wr2_agil", "Agility", 5, 2, "Spec spells and Tumble Shot recharge 10% faster.", { scd: .1 }),
+      T("wr2_rain", "Rain of Arrows", 6, 1, "Volley fires 3 extra arrows and recharges 15% faster.", { arrows: 3, cdr: .15 })] },
   ],
 };
 const XTRA = {
@@ -4194,10 +4202,10 @@ const XTRA = {
   holy: [["h_x1", "Devotion", 1, 4, "Heal for 1% of the damage you deal.", { leech: .01 }], ["h_x2", "Lifelight", 2, 4, "Healing abilities are 5% stronger.", { healPow: .05 }], ["h_x3", "Sanctuary", 3, 4, "Take 1.5% less damage.", { dr: .015 }], ["h_x4", "Hymnal", 4, 4, "Spec abilities recharge 3% faster.", { scd: .03 }], ["h_x5", "Radiance", 5, 4, "+2% damage.", { dmg: .02 }]],
   shadoweave: [["s_x1", "Gloom", 1, 4, "+2% damage.", { dmg: .02 }], ["s_x2", "Dire Focus", 2, 4, "+2% critical strike chance.", { crit: .02 }], ["s_x3", "Malice", 3, 4, "Critical hits deal 10% more damage.", { critDmg: .1 }], ["s_x4", "Twilight", 4, 4, "Cast 1.5% faster.", { haste: .015 }], ["s_x5", "Nightfall", 5, 4, "+2% damage.", { dmg: .02 }]],
   bloodmage: [["m_x1", "Vampirism", 1, 4, "Heal for 1% of the damage you deal.", { leech: .01 }], ["m_x2", "Lifespring", 2, 4, "Healing abilities are 5% stronger.", { healPow: .05 }], ["m_x3", "Dark Vitality", 3, 4, "+2% maximum health.", { hpPct: .02 }], ["m_x4", "Blood Focus", 4, 4, "Blood Mend recharges 4% faster.", { cdr: .04 }], ["m_x5", "Crimson Armor", 5, 4, "Take 1.5% less damage.", { dr: .015 }]],
-  pyromancer: [["p_x1", "Kindling", 1, 4, "+2% damage.", { dmg: .02 }], ["p_x2", "Hot Streak", 2, 4, "+2% critical strike chance.", { crit: .02 }], ["p_x3", "Wildfire", 3, 4, "Critical hits deal 10% more damage.", { critDmg: .1 }], ["p_x4", "Flashfire", 4, 4, "Cast 3% faster.", { haste: .03 }], ["p_x5", "Smolder", 5, 4, "Burning deals 10% more damage.", { burn: .1 }]],
+  pyromancer: [["p_x1", "Fanned Flames", 1, 4, "+2% damage.", { dmg: .02 }], ["p_x2", "Flashpoint", 2, 4, "+2% critical strike chance.", { crit: .02 }], ["p_x3", "Wildfire", 3, 4, "Critical hits deal 10% more damage.", { critDmg: .1 }], ["p_x4", "Flashfire", 4, 4, "Cast 3% faster.", { haste: .03 }], ["p_x5", "Smolder", 5, 4, "Burning deals 10% more damage.", { burn: .1 }]],
   deadeye: [["d_x1", "Fletching", 1, 4, "+2% damage.", { dmg: .02 }], ["d_x2", "Keen Sight", 2, 4, "+2% critical strike chance.", { crit: .02 }], ["d_x3", "Bullseye", 3, 4, "Critical hits deal 10% more damage.", { critDmg: .1 }], ["d_x4", "Steady Hands", 4, 4, "Fire 2% faster.", { haste: .02 }], ["d_x5", "Predator", 5, 4, "+5% damage against enemies below 30% health.", { execute: .05 }]],
   summoner: [["su_x1", "Grave Dust", 1, 4, "Skeletons deal 2% more damage.", { minionDmg: .02 }], ["su_x2", "Thick Marrow", 2, 4, "Skeletons have 3% more health.", { minionHp: .03 }], ["su_x3", "Ossuary", 3, 4, "+2% maximum health.", { hpPct: .02 }], ["su_x4", "Bonecraft", 4, 4, "Skeletons attack 2% faster.", { minionHaste: .02 }], ["su_x5", "Deathless", 5, 4, "Take 1.5% less damage.", { dr: .015 }]],
-  decay: [["de_x1", "Blight", 1, 4, "Decay deals 4% more damage.", { decayPow: .04 }], ["de_x2", "Grim Focus", 2, 4, "+2% critical strike chance.", { crit: .02 }], ["de_x3", "Wasting", 3, 4, "Critical hits deal 10% more damage.", { critDmg: .1 }], ["de_x4", "Quick Reaping", 4, 4, "Attack 2% faster.", { haste: .02 }], ["de_x5", "Festering", 5, 4, "Decay lasts 5% longer.", { decayDur: .05 }]],
+  decay: [["de_x1", "Pestilence", 1, 4, "Decay deals 4% more damage.", { decayPow: .04 }], ["de_x2", "Grim Focus", 2, 4, "+2% critical strike chance.", { crit: .02 }], ["de_x3", "Wasting", 3, 4, "Critical hits deal 10% more damage.", { critDmg: .1 }], ["de_x4", "Quick Reaping", 4, 4, "Attack 2% faster.", { haste: .02 }], ["de_x5", "Festering", 5, 4, "Decay lasts 5% longer.", { decayDur: .05 }]],
   windrunner: [["r_x1", "Footwork", 1, 4, "Move 1.5% faster.", { speed: .015 }], ["r_x2", "Feather Quiver", 2, 4, "Fire 2% faster.", { haste: .02 }], ["r_x3", "Dodge", 3, 4, "1.5% chance to dodge an attack completely.", { block: .015 }], ["r_x4", "Sharp Arrows", 4, 4, "+2% damage.", { dmg: .02 }], ["r_x5", "Windwalker", 5, 4, "Spec abilities recharge 4% faster.", { scd: .04 }]],
 };
 for (const cls in TALENTS) for (const tr of TALENTS[cls]) for (const x of XTRA[tr.id]) tr.nodes.push(T(...x));
@@ -4212,8 +4220,20 @@ const BUFFS = {
   barrier: { name: "Barrier", ico: "BA", fx: {}, desc: "Absorbs incoming damage" },
   renew: { name: "Renew", ico: "RN", fx: {}, desc: "Healing 5% of your health every second" },
   tail: { name: "Tailwind", ico: "TW", fx: { speed: .5, haste: .25 }, desc: "+50% movement speed, +25% attack speed" },
+  zerk: { name: "Berserk", ico: "BZ", fx: { dr: -.1 }, desc: "Fury stays full, Whirlwind recharges twice as fast, you take 10% more damage" },
+  fshield: { name: "Flame Shield", ico: "FS", fx: {}, desc: "Absorbs damage and sets melee attackers alight" },
+  combust: { name: "Combustion", ico: "CB", fx: { crit: .4 }, desc: "+40% critical strike chance; critical hits spread burning" },
+  voidf: { name: "Voidform", ico: "VF", fx: { dmg: .3 }, desc: "+30% damage, shadow bolts splash, kills extend it" },
 };
-function buffMod(k) { let v = 0; if (player && player.buffs) for (const id in BUFFS) if (player.buffs[id] > 0) v += BUFFS[id].fx[k] || 0; return v; }
+function buffMod(k) { let v = 0; if (player && player.buffs) for (const id in BUFFS) if (player.buffs[id] > 0) v += BUFFS[id].fx[k] || 0; return v + specMod(k); }
+// spec passives (Fury, Legion, Focus, Momentum) feed straight into the stat mods
+function specMod(k) { const S = player && player.sx; if (!S || !S.id) return 0;
+  switch (S.id) {
+    case "berserker": return k === "dmg" || k === "haste" ? Math.floor(S.fury) * .02 : 0;
+    case "summoner": return k === "dmg" || k === "dr" ? S.legion * .02 : 0;
+    case "deadeye": return k === "dmg" ? S.focus * .06 : k === "crit" ? S.focus * .04 : 0;
+    case "windrunner": return k === "dmg" ? S.mom * .04 : k === "speed" ? S.mom * .03 : 0;
+  } return 0; }
 function mod(k) { return ((player && player.mods && player.mods[k]) || 0) + buffMod(k); }
 const spentIn = tr => tr.nodes.reduce((a, n) => a + (player.talents[n.id] || 0), 0);
 const pointsSpent = () => Object.values(player.talents).reduce((a, b) => a + b, 0);
@@ -4297,6 +4317,7 @@ const TG = {
 };
 const TG_NAME = { "Rallying Standard": "rampart", "Heavy Slam": "shield", "Booming Voice": "shock", "Iron Banner": "rampart", "Crimson Rain": "dropplus", "Sanguine Nova": "dropshield", "Circle of Renewal": "leaf", "Shield Wall": "shieldwall", "Challenging Roar": "roar", "Bloodthirst": "slash", "Recklessness": "burst", "Rejuvenating Blood": "dropplus", "Sanguine Barrier": "dropshield", "Fireball": "comet", "Inferno": "ringflame", "Renew": "leaf", "Power Word: Ward": "haloshield", "Shadow Word: Pain": "dagger", "Void Eruption": "void", "Bone Colossus": "skull", "Dark Command": "crown", "Corruption": "drip", "Plague Cloud": "cloud", "Aimed Shot": "crosshair", "Hunter's Mark": "target", "Explosive Trap": "trap", "Tailwind": "wind",
   "Shockwave": "shock", "Last Stand": "mountain", "Unbreakable": "rampart", "Bastion": "rampart", "Sanctuary": "rampart", "Ossuary": "rampart", "Iron Hide": "armor", "Thick Skin": "armor", "Shield Block": "shield", "Parry": "parry", "Counterattack": "parry", "Retribution": "parry", "Whirling Fury": "whirl", "Twin Whirl": "whirl", "Executioner": "skull", "Lord of the Dead": "crown", "Gathering Horde": "ghost", "Soul Siphon": "ghost", "Dark Pact": "ghost", "Soul Reaper": "scythe", "Swift Reaping": "scythe", "Quick Reaping": "scythe", "Plague Bearer": "rot", "Epidemic": "rot", "Tri-Bolt": "fan", "Triple Spike": "fan", "Rain of Arrows": "volley", "Deeper Quiver": "volley", "Volley Training": "volley", "Barrage": "volley", "Piercing Shot": "pierce", "Long Shot": "arrow", "Camouflage": "eyeoff", "Evasion": "feather", "Dodge": "feather", "Light Step": "feather", "Fleet Foot": "boots", "Footwork": "boots", "Agility": "hourglass", "Crimson Ward": "dropshield", "Aegis of Light": "haloshield", "Transfusion": "dropplus", "Blessings": "cross", "Divine Grace": "cross", "Radiant Burst": "sun", "Blood Nova": "burst", "Bone Burst": "burst", "Explosive Bolts": "burst", "Shadowburst": "burst", "Combustion": "burst", "Hot Streak": "flame", "Smolder": "flame", "Ignite": "flame", "Bullseye": "target", "Marksman": "target", "Guardian's Resolve": "heartbolt", "Indomitable": "heartbolt", "Bloodlust": "heartbolt", "Savage Strikes": "slash", "Cruelty": "slash", "Brutality": "slash", "Slaughter": "slash" };
+Object.assign(TG_NAME, { "Deep Wounds": "fang", "Unbridled": "roar", "Berserk": "roar", "Fury of the Ash": "flame", "Sudden Death": "skull", "Grave Harvest": "scythe", "Ossuary Legion": "crown", "Creeping Wither": "rot", "Necrotic Burst": "burst", "Searing Crits": "burst", "Scorched Earth": "ringflame", "Kindling": "flame", "Pyroclasm": "comet", "Combustion": "ringflame", "Patient Hunter": "crosshair", "Unshaken": "mountain", "Kill Shot": "skull", "Slipstream": "wind", "Trapper": "trap", "Vampiric Embrace": "fang", "Unravelling": "void", "Dark Thoughts": "moon", "Lingering Madness": "void" });
 const TG_DMG = { Bulwark: "sword", Berserker: "axe", Bloodmage: "drop", Pyromancer: "flame", Holy: "sun", Shadoweave: "moon", Summoner: "skull", Decay: "rot", Deadeye: "arrow", Windrunner: "arrow" };
 function tlGlyph(tr, n) {
   let k = TG_NAME[n.name]; const d = n.desc;
@@ -5534,6 +5555,7 @@ function hurtEnemy(e, dmg, crit) {
   if (e.dead) return; if (!dmgSrc && player) { focusE = e; focusT = gameT; }
   if (e.state === "return") { floatText(e.x, e.y - 60 * (e.d.scale || 1), "Evade", "#bbb"); return; }
   dmg *= .9; if (e.inkT > 0 && player && mod("inkDmg")) dmg *= 1 + mod("inkDmg"); if (e.mark > 0) dmg *= 1.25; if (e.hp < e.maxHp * .3) dmg *= 1 + mod("execute");
+  const pd = !dmgSrc && player && !player.dead && player.sx; if (pd && player.sx.id === "decay" && e.burn && e.burn.dk) dmg *= 1.1; if (pd) specOnHit(e, dmg, crit);
   if (e.puppet) { mpPuppetHit(e, dmg, crit); return; }
   if (e.shieldHp > 0) { e.shieldHp -= dmg; e.flash = .06; floatText(e.x, e.y - 60 * (e.d.scale || 1), "Shielded", "#9fd8ff"); if (e.shieldHp <= 0) { e.shieldHp = 0; e.stun = 3; log(`${e.name}'s shield shatters!`, "quest"); burst(e.x, e.y, 40, 30, [180, 230, 255], 160, .7, 3); shake = 8; } return; }
   e.hp -= dmg; e.flash = .12; e.state = "chase"; if (player && e.hp > 0 && mod("slowHit") && rnd() < mod("slowHit")) e.slow = Math.max(e.slow || 0, 3); if (player && e.hp > 0 && mod("inkDmg")) e.inkT = 6; if (player && e.hp > 0 && mod("ign")) { const dp = dmg * mod("ign") / 4; if (!e.burn) e.burn = { t: 4, dps: dp, tick: 0 }; else if (!e.burn.dk) { e.burn.t = Math.max(e.burn.t, 4); if (e.burn.dps < dp) e.burn.dps = dp; } } if (player && mod("leech")) heal(player, dmg * mod("leech")); if (player && (!target || target.dead)) target = e;
@@ -5543,7 +5565,7 @@ function hurtEnemy(e, dmg, crit) {
 }
 function killEnemy(e, by) {
   AUD.death(e.boss);
-  e.dead = .001; e.hp = 0; if (e.burn && e.burn.dk) spreadDecay(e);
+  e.dead = .001; e.hp = 0; specOnKill(e); if (e.burn && e.burn.dk) spreadDecay(e);
   if (e.raid && e.boss) for (const o of enemies) if (o.addOf === e && !o.dead) { o.dead = .001; o.hp = 0; burst(o.x, o.y, 26, 18, [180, 220, 255], 90, .6, 2.4); }
   if (MP.isHost && MP.room && shareArea()) MP.room.emit("kill", { dm: myDomain(), id: e.id }).catch(() => {});
   if (by !== "remote" || (e.boss && inDg()) || (player && dist(player.x, player.y, e.x, e.y) < 1400)) killRewards(e);
@@ -5650,13 +5672,14 @@ function playerUpdate(p, dt) {
   for (const k in p.buffs) if (p.buffs[k] > 0) p.buffs[k] -= dt;
   if (p.buffs.regen > 0) heal(p, p.maxHp * .04 * (1 + mod("healPow")) * dt); if (p.buffs.renew > 0) { const rn = p.maxHp * (p.renewRate || .05) * dt; heal(p, rn); if (instance) for (const b of instance.bots) if (!b.dead && dist(p.x, p.y, b.x, b.y) < 420) b.hp = Math.min(b.maxHp, b.hp + rn); } if (!(p.buffs.barrier > 0)) p.absorb = 0;
   if (p.atkT >= 0) { p.atkT += dt / .28; if (p.atkT >= 1) p.atkT = -1; }
+  if (p === player) specTick(p, dt);
   if (p.dash) { dashStep(p, dt); return; }
   let mx = 0, my = 0;
   if (keys.KeyW || keys.ArrowUp) my -= 1; if (keys.KeyS || keys.ArrowDown) my += 1;
   if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
   if (tj.on && (tj.x || tj.y)) { mx = tj.x; my = tj.y; }
   p.moving = mx !== 0 || my !== 0;
-  if (p.moving) { const st = step(mx, my, p.d.speed * (1 + mod("speed")) * colSpeed(p) * (1 - (p.cold || 0) * .0025) * dt); p.x += st.x; p.y += st.y; p.walk += dt * 11; if (p.atkT < 0) { p.fx = mx || p.fx; p.fy = my; } resolve(p); }
+  if (p.moving) { const st = step(mx, my, p.d.speed * (1 + mod("speed")) * colSpeed(p) * (p.buffs.zerk > 0 ? 1 : 1 - (p.cold || 0) * .0025) * dt); p.x += st.x; p.y += st.y; p.walk += dt * 11; if (p.atkT < 0) { p.fx = mx || p.fx; p.fy = my; } resolve(p); }
   const aim = { x: mouse.wx - p.x, y: mouse.wy - (p.y - 30) };
   if ((mouse.down || keys.Space || keys.Digit1) && p.atkTimer <= 0) { faceAim(p, aim); basicAttack(p, aim); }
   if (p.hp < p.maxHp) { if (isSafe(p.x, p.y)) heal(p, p.maxHp * .15 * dt); else if (p.sinceHit > 6) heal(p, p.maxHp * .02 * dt); }
@@ -5664,7 +5687,7 @@ function playerUpdate(p, dt) {
 function faceAim(p, aim) { p.fx = aim.x >= 0 ? 1 : -1; p.fy = aim.y; }
 function aimDir(aim) { const l = Math.hypot(aim.x, aim.y * 2) || 1; return { x: aim.x / l, y: aim.y * 2 / l }; } // flat unit vector
 function basicAttack(p, aim) {
-  p.atkTimer = p.d.cooldown * (1 - mod("haste")); p.atkT = 0; AUD.swing();
+  p.atkTimer = p.d.cooldown * Math.max(.3, 1 - mod("haste")); p.atkT = 0; AUD.swing();
   const dir = aimDir(aim);
   if (p.cls === "Warrior") {
     for (const e of enemies) { if (e.dead) continue; const dx = e.x - p.x, dy = (e.y - p.y) * 2, d = Math.hypot(dx, dy); if (d < 92 + e.radius && (d < 1 || (dx * dir.x + dy * dir.y) / d > .15)) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm, c); burst(e.x, e.y, 30, 7, [255, 235, 170], 210, .4, 2.5); } }
@@ -5678,14 +5701,63 @@ function basicAttack(p, aim) {
     effects.push({ type: "slash", x: p.x, y: p.y, a: Math.atan2(dir.y / 2, dir.x), t: 0, max: .2 }); }
   else { const [dm, c] = roll(p.attack); fire(p, dir, "arrow", 720, 560 * (1 + mod("range")), dm, c); effects.push({ type: "bowflash", x: p.x + dir.x * 26, y: p.y - 38, a: Math.atan2(dir.y, dir.x), t: 0, max: .15 }); }
 }
+// ---------------------------------------------------------------- spec passives: Fury, Legion, Focus, Momentum, Hot Streak, Insanity
+function specTick(p, dt) {
+  const sp = mainSpec(p), id = sp ? sp.id : null, S = p.sx || (p.sx = { fury: 0, idle: 0, legion: 0, focus: 0, ft: 0, mt: 0, mom: 0, st: 0, wt: 0, ins: 0, chain: 0, hot: false });
+  if (S.id !== id) { Object.assign(S, { fury: 0, legion: 0, focus: 0, mom: 0, ins: 0, chain: 0, hot: false }); S.id = id; }
+  const mv = p.moving || !!p.dash;
+  if (id === "berserker") { const cap = 10 + mod("unbr"); if (p.buffs.zerk > 0) S.fury = cap; else { S.idle += dt; if (S.idle > 4 + mod("unbr")) S.fury = Math.max(0, S.fury - 2.5 * dt); } S.fury = Math.min(S.fury, cap); }
+  else if (id === "summoner") { let n = 0; for (const m of minions) if (m.life > 0 && m.area === area) n += m.big ? 2 : 1; S.legion = Math.min(n, 5 + mod("legionCap")); }
+  else if (id === "deadeye") { if (!mv) { S.mt = 0; S.ft += dt * (1 + mod("patient")); while (S.ft >= .5) { S.ft -= .5; if (S.focus < 5 && ++S.focus === 5) floatText(p.x, p.y - 95, "Full Focus", "#e8d27a"); } } else { S.ft = 0; S.mt += dt; if (S.mt > 1 + mod("unshaken")) S.focus = 0; } }
+  else if (id === "windrunner") { if (p.buffs.tail > 0) { S.mom = 5; S.wt = 0; } else if (mv) { S.wt = 0; S.st += dt * (1 + mod("slip")); while (S.st >= 1) { S.st -= 1; S.mom = Math.min(5, S.mom + 1); } } else { S.wt += dt; if (S.wt > 1 + mod("secondW")) { S.mom = 0; S.st = 0; } } }
+  else if (id === "pyromancer" && S.hot && rnd() < .6) particles.push({ x: p.x + (p.fx || 1) * 14 + rr(-4, 4), y: p.y + 2, z: 38 + rr(-4, 4), vx: rr(-8, 8), vy: 0, vz: rr(30, 70), life: .4, max: .4, col: [255, rr(120, 190), 40], size: rr(2, 3.5), add: true });
+}
+function addIns(n) { const p = player, S = p && p.sx; if (!S || S.id !== "shadoweave" || p.dead || p.buffs.voidf > 0) return; S.ins = Math.min(100, S.ins + n);
+  if (S.ins >= 100) { S.ins = 0; p.buffs.voidf = 10 + mod("ling"); log("Voidform! Shadow pours through you.", "quest"); floatText(p.x, p.y - 95, "Voidform", "#c79bff", true); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "165,107,255", r: 220, t: 0, max: 1 }); burst(p.x, p.y, 40, 36, [170, 90, 255], 160, .8, 3); shake = 5; } }
+function specOnHit(e, dmg, crit) { const p = player, S = p.sx; if (!S) return;
+  if (S.id === "berserker") { S.fury = Math.min(10 + mod("unbr"), S.fury + 1); S.idle = 0; if (mod("sudden") && (p.cds.execute || 0) > 0 && rnd() < mod("sudden")) { p.cds.execute = 0; floatText(p.x, p.y - 95, "Sudden Death!", "#ff6a4a", true); } }
+  else if (S.id === "pyromancer") {
+    if (crit) { if (mod("kindle") && (p.cds.fireball || 0) > 0) p.cds.fireball -= mod("kindle");
+      if (++S.chain >= 2 && !S.hot) { S.chain = 0; S.hot = true; p.cds.fireball = 0; floatText(p.x, p.y - 95, "Hot Streak!", "#ffb347", true); burst(p.x, p.y, 40, 16, [255, 160, 40], 120, .5, 3); }
+      if (p.buffs.combust > 0) for (const o of enemies) if (o !== e && !o.dead && dist(e.x, e.y, o.x, o.y) < 160 && !(o.burn && o.burn.t > 2)) { o.burn = { t: 3, dps: dmg * .25 / 3, tick: 0 }; burst(o.x, o.y, 30, 8, [255, 140, 40], 80, .5, 2.5); } }
+    else S.chain = 0; }
+  if (crit && mod("deepW") && e.hp > 0) { const dp = dmg * mod("deepW") / 4; if (!e.burn || (!e.burn.dk && !e.burn.sw && e.burn.dps < dp)) e.burn = { t: 4, dps: dp, tick: 0, bl: 1 }; }
+}
+function specOnKill(e) { const p = player; if (!p) return; const S = p.sx || {};
+  if (e.mark > 0) { let best = null, bd = 420; for (const o of enemies) if (o !== e && !o.dead) { const d = dist(e.x, e.y, o.x, o.y); if (d < bd) { bd = d; best = o; } }
+    if (best) { best.mark = Math.max(best.mark || 0, e.mark); if (target === e || !target || target.dead) target = best; floatText(best.x, best.y - 95, "Marked", "#ff6a5a", true); effects.push({ type: "wshout", x: best.x, y: best.y, c: "255,80,60", r: 70, t: 0, max: .8 }); } e.mark = 0; }
+  if (S.id === "shadoweave" && p.buffs.voidf > 0) p.buffs.voidf += 1;
+  if (S.id === "decay" && e.burn && e.burn.dk && mod("necBurst")) { const x = e.x, y = e.y, dm = p.attack * (1 + mod("dmg")) * mod("necBurst") * 3;
+    timers.push({ t: .05, fn: () => { dmgSrc = 1; for (const o of enemies) if (!o.dead && dist(x, y, o.x, o.y) < 150 + o.radius) hurtEnemy(o, dm, false); dmgSrc = null; effects.push({ type: "greenring", x, y, t: 0, max: .5 }); burst(x, y, 20, 26, [140, 230, 90], 150, .6, 3); } }); }
+}
+function corrSpread(e, dc) { const near = enemies.filter(o => o !== e && !o.dead && dist(e.x, e.y, o.x, o.y) < 300).sort((a, b) => dist(e.x, e.y, a.x, a.y) - dist(e.x, e.y, b.x, b.y)).slice(0, 2);
+  for (const o of near) { applyDecay(o, dc.total, dc.t); healBeam(e, o, [140, 230, 90]); burst(o.x, o.y, 30, 10, [140, 230, 90], 80, .5, 2.5); } }
+function slowE(e, t, amt) { if (!(e.slow > 0) || e.slowAmt) e.slowAmt = Math.max(e.slowAmt || 0, amt); e.slow = Math.max(e.slow || 0, t); }
+function burnTick(e, dt) { const B = e.burn; B.t -= dt; B.tick -= dt;
+  if (B.tick <= 0) { B.tick = .5; const bd = B.dps * .5;
+    if (e.puppet) { e.hp = Math.max(1, e.hp - bd); MP.dmgQ.set(e.id, (MP.dmgQ.get(e.id) || 0) + bd); } else e.hp -= bd;
+    floatText(e.x, e.y - 50, Math.round(bd), B.dk ? "#9be05a" : B.sw ? "#c79bff" : B.bl ? "#ff5a4a" : "#ff9a3c"); burst(e.x, e.y, 30, 3, B.dk ? [130, 220, 80] : B.sw ? [160, 90, 255] : B.bl ? [200, 30, 30] : [255, 140, 40], 40, .4, 2);
+    if (B.dk && player && mod("decayLeech")) heal(player, bd * mod("decayLeech"));
+    if (B.sw && player) { addIns(3); if (mod("darkT") && (player.cds.mindblast || 0) > 0 && rnd() < mod("darkT")) { player.cds.mindblast = 0; floatText(player.x, player.y - 95, "Dark Thoughts", "#c79bff", true); } }
+    if (!e.puppet && e.hp <= 0) { killEnemy(e); return true; } }
+  if (e.burn === B && B.t <= 0) e.burn = null; return false; }
+function igniteE(e) { if (!e || e.dead || !player) return; e.burn = { t: 4, dps: player.attack * .5, tick: 0 }; burst(e.x, e.y, 30, 10, [255, 140, 40], 90, .5, 3); }
+const SPEC_METER = {
+  berserker: (p, S) => ["Fury", "#ff6a4a", Math.floor(S.fury), 10 + mod("unbr")],
+  summoner: (p, S) => ["Legion", "#8fe0a8", S.legion, 5 + mod("legionCap")],
+  deadeye: (p, S) => ["Focus", "#e8d27a", S.focus, 5],
+  windrunner: (p, S) => ["Momentum", "#5ad0c8", S.mom, 5],
+  pyromancer: (p, S) => ["Hot Streak", "#ff9a3c", S.hot ? 2 : Math.min(1, S.chain), 2],
+  shadoweave: (p, S) => p.buffs.voidf > 0 ? ["Voidform", "#d9b8ff", p.buffs.voidf, 10 + mod("ling"), 1] : ["Insanity", "#a56bff", Math.floor(S.ins), 100, 1],
+};
 // ---------------------------------------------------------------- Necromancer: decay damage-over-time and skeleton minions
 function applyDecay(e, total, secs) {
-  if (e.dead || e.puppet) return; secs *= 1 + mod("decayDur"); const dps = total * (1 + mod("decayPow")) / secs;
+  if (e.dead || e.duel) return; secs *= 1 + mod("decayDur"); const dps = total * (1 + mod("decayPow")) / secs;
   if (e.burn && e.burn.dk && e.burn.dps > dps) { e.burn.t = Math.max(e.burn.t, secs); return; }
   e.burn = { t: secs, dps, tick: 0, dk: 1 };
 }
 function spreadDecay(e) {
-  let n = Math.round(mod("spread")); if (n <= 0 || !e.burn) return;
+  let n = Math.round(mod("spread")) + (player && player.sx && player.sx.id === "decay" ? 1 : 0); if (n <= 0 || !e.burn) return;
   const near = enemies.filter(o => o !== e && !o.dead && dist(e.x, e.y, o.x, o.y) < 280).sort((a, b) => dist(e.x, e.y, a.x, a.y) - dist(e.x, e.y, b.x, b.y));
   for (const o of near) { if (n <= 0) break; if (o.burn && o.burn.dk) continue; o.burn = { t: Math.max(3, e.burn.t), dps: e.burn.dps, tick: 0, dk: 1 }; burst(o.x, o.y, 30, 10, [140, 230, 90], 80, .5, 2.5); n--; }
 }
@@ -5953,16 +6025,28 @@ const isBloodmage = p => p && p.cls === "Mage" && mainSpec(p) && mainSpec(p).id 
 const isTankP = p => p && p.cls === "Warrior" && mainSpec(p) && mainSpec(p).id === "bulwark";
 const BULWARK_WALL = { id: "shieldwall", name: "Shield Wall", lvl: 7, cd: 40, scdOk: true, desc: "Raise your shield: take 50% less damage for 6 sec." };
 const isHealerP = p => p && (p.cls === "Priest" || isBloodmage(p));
+// each damage spec swaps one base ability for its own signature move
+const SPEC_SWAP = {
+  berserker: ["slam", { id: "execute", name: "Execute", lvl: 5, cd: 8, scdOk: true, desc: "Spend all your Fury on a finishing blow on the enemy in front of you: 300% damage plus 40% per Fury stack, doubled against enemies below 30% health. If it kills, it is ready again at once and you keep half your Fury." }],
+  summoner: ["bonespike", { id: "sacrifice", name: "Sacrifice", lvl: 3, cd: 10, scdOk: true, desc: "Detonate the skeleton closest to your cursor: it bursts for 300% damage to every enemy around it, and Raise Skeleton recharges instantly." }],
+  decay: ["raise", { id: "wither", name: "Wither", lvl: 1, cd: 8, sig: true, sigScd: true, desc: "Curse the ground at your cursor: every enemy there starts rotting for 300% damage over 8 sec and is slowed by 30%." }],
+  pyromancer: ["mend", { id: "flameshield", name: "Flame Shield", lvl: 1, cd: 12, sig: true, sigMul: 1.5, sigScd: true, desc: "Wrap yourself in fire that absorbs damage equal to 30% of your maximum health for 8 sec. Enemies that hit you in melee while it holds are set alight." }],
+  deadeye: ["volley", { id: "pierce", name: "Piercing Arrow", lvl: 1, cd: 8, sig: true, sigScd: true, desc: "Loose one heavy arrow that pierces every enemy in a line for 200% damage." }],
+  windrunner: ["hamstring", { id: "tumble", name: "Tumble Shot", lvl: 5, cd: 6, scdOk: true, desc: "Roll a short way toward the cursor and loose 3 arrows at the nearest enemy, each for 90% damage and slowing it. Gives 2 Momentum." }],
+  shadoweave: ["holylight", { id: "mindblast", name: "Mind Blast", lvl: 1, cd: 8, sig: true, sigScd: true, desc: "Crush the mind of the enemy nearest your cursor for 280% damage and gain 20 Insanity." }],
+};
 function allAbil(p) {
   const L = BARS[p.cls].slice(), sp = mainSpec(p);
   if (isBloodmage(p)) { const k = L.findIndex(a => a.id === "mend"); if (k >= 0) L[k] = TRANSFUSION; }
   if (isTankP(p)) { const k = L.findIndex(a => a.id === "shout"); if (k >= 0) L[k] = BULWARK_WALL; }
+  if (sp && SPEC_SWAP[sp.id]) { const [from, to] = SPEC_SWAP[sp.id], k = L.findIndex(a => a.id === from); if (k >= 0) L[k] = to; }
   if (sp) { const ab = sp.nodes.filter(n => n.ability); for (let k = 0; k < 2; k++) { const a = ab[k].ability; L.push({ id: a.id, name: a.name, cd: a.cd, desc: a.desc, lvl: 1, node: ab[k].id, spec: sp }); } }
   else for (let k = 0; k < 2; k++) L.push({ id: "empty", name: "Specialization ability", desc: "Spend talent points in a specialization (press N) to learn its two active abilities.", cd: 0, lvl: 1, placeholder: true });
   return L;
 }
 const abLocked = (p, A) => p.level < A.lvl || !!A.placeholder || !!(A.node && !p.talents[A.node]);
 function zoneTick(g, dt) {
+  if (g.follow) { if (g.follow.dead) g.t = g.max; else { g.x = g.follow.x; g.y = g.follow.y; } }
   if (g.kind === "hzone") { const p = player, inz = (x, y) => Math.hypot(x - g.x, (y - g.y) * 1.6) < g.r;
     if (p && !p.dead && inz(p.x, p.y) && (g.style === "sanct" || g.style === "banner")) { p.sanctUntil = gameT + .4; p.sanctDr = Math.max(gameT < (p.sanctUntil0 || 0) ? p.sanctDr || 0 : 0, g.style === "sanct" ? .2 : g.dr || .15); p.sanctUntil0 = gameT + .4; }
     if (g.style === "banner" && !g.remote && p && !p.dead) { g.pull += dt; if (g.pull >= 2) { g.pull = 0; for (const e of enemies) if (!e.dead && inz(e.x, e.y)) tauntEnemy(e, p, 2.5); } }
@@ -5972,9 +6056,9 @@ function zoneTick(g, dt) {
       if (!g.remote && g.style === "sanct") for (const e of enemies) if (!e.dead && inz(e.x, e.y)) e.slow = Math.max(e.slow || 0, 1 + 2 * mod("hallow") / .15); }
     return; }
   if (g.kind === "zone") { g.acc += dt; if (g.acc >= .5) { g.acc -= .5; for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < g.r + e.radius) { hurtEnemy(e, g.dmg, false); if (g.drain && player && !player.dead) heal(player, g.dmg * g.drain); if (!e.dead) { if (g.decay) applyDecay(e, g.dmg * 3, 3); else e.burn = { t: 2, dps: g.dmg * .3, tick: 0 }; } } } }
-  else if (g.kind === "trap" && g.t > .6 && !g.hit) {
+  else if (g.kind === "trap" && g.t > .6 && !g.hit) { const tr = g.tr || 0;
     for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < 70 + e.radius) { g.hit = true; break; }
-    if (g.hit) { for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < 150 + e.radius) { hurtEnemy(e, g.dmg, false); if (!e.dead) stun(e, 1.5); }
+    if (g.hit) { for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < 150 + e.radius) { hurtEnemy(e, g.dmg, false); if (!e.dead) { stun(e, 1.5 + .5 * tr); if (tr) e.slow = Math.max(e.slow || 0, 4); } }
       effects.push({ type: "meteorimp", sc: .75, x: g.x, y: g.y, t: 0, max: .8 }); effects.push({ type: "scorch", x: g.x, y: g.y, t: 0, max: 2.5, r: 75, a: .55 }); effects.push({ type: "quake", x: g.x, y: g.y, t: 0, max: .5 }); burst(g.x, g.y, 10, 30, [255, 150, 50], 240, .9, 4); burst(g.x, g.y, 10, 14, [90, 80, 70], 80, 1.2, 7, false); shake = 8; g.t = g.max; }
   }
 }
@@ -5983,7 +6067,7 @@ function stun(e, t) { e.stun = Math.max(e.stun || 0, e.boss ? t * .25 : t); if (
 function healZone(x, y, r, dur, rate, style, remote) { groundFx.push({ kind: "hzone", x, y, r, t: 0, max: dur, rate, style, acc: 0, pull: 0, dr: style === "banner" ? .15 : 0, remote: !!remote }); }
 function peersNear(x, y, r) { return MP.room && myDomain() ? samePeers().filter(o => !o.dead && dist(x, y, o.x, o.y) < r) : []; }
 function healBeam(a, b, col) { for (let k = 0; k <= 14; k++) { const u = k / 14; particles.push({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, z: 30 + Math.sin(u * Math.PI) * 60, vx: 0, vy: 0, vz: rr(10, 30), life: .55, max: .55, col, size: rr(2.5, 4), add: true }); } }
-function tauntEnemy(e, p, t) { e.tauntBy = p; e.tauntT = Math.max(e.tauntT || 0, t); e.state = "chase"; if (MP.room && !MP.isHost) MP.tq.set(e.id, Math.max(MP.tq.get(e.id) || 0, t)); }
+function tauntEnemy(e, p, t) { e.tauntBy = p; e.tauntT = Math.max(e.tauntT || 0, t); e.state = "chase"; if (MP.room && !MP.isHost && !p.isMinion) MP.tq.set(e.id, Math.max(MP.tq.get(e.id) || 0, t)); }
 const ABIL = {
   standard(p) { const u = 10 + 1.5 * mod("ironBanner"), dr = .15 + .025 * mod("ironBanner"); groundFx.push({ kind: "hzone", x: p.x, y: p.y, r: 260, t: 0, max: u, rate: .015, dr, style: "banner", acc: 0, pull: 0 });
     for (const o of peersNear(p.x, p.y, 1200)) sendHeal(o, "z", .015, u, true, { x: Math.round(p.x), y: Math.round(p.y), r: 260, s: "b" });
@@ -6038,17 +6122,50 @@ const ABIL = {
     timers.push({ t: 1, fn: () => { if (p.dead) return; for (const e of enemies) if (!e.dead && dist(gx, gy, e.x, e.y) < 130 + e.radius) hurtEnemy(e, dm * 2.8, c); heal(p, p.maxHp * .1 * (1 + mod("healPow")), true); effects.push({ type: "pillar", x: gx, y: gy, t: 0, max: .9 }); effects.push({ type: "cracks", x: gx, y: gy, t: 0, max: 2.2 }); effects.push({ type: "quake", x: gx, y: gy, t: 0, max: .4 }); burst(gx, gy, 20, 40, [255, 240, 170], 190, .7, 3); burst(gx, gy, 10, 24, [255, 250, 220], 120, 1.2, 3); shake = 5; } }); },
   renew(p) { const T = healTargetPeer(); if (T === false) return false; const rate = .05 * (1 + mod("healPow")); if (T) { sendHeal(T, "r", rate); healAllies(p, p.maxHp * .1); log("Renew soothes " + T.name + "."); return; } p.renewRate = rate; p.buffs.renew = 8; log("Renew soothes your wounds over time.", "quest"); for (let k = 0; k < 20; k++) particles.push({ x: p.x + rr(-16, 16), y: p.y + rr(-6, 6), z: rr(0, 30), vx: 0, vy: 0, vz: rr(40, 90), life: 1, max: 1, col: [255, 235, 140], size: rr(2, 3.5), add: true }); },
   ward(p) { const T = healTargetPeer(); if (T === false) return false; if (T) { sendHeal(T, "w", .45 * (1 + mod("healPow")), 10); log("Power Word: Ward shields " + T.name + "."); return; } p.buffs.barrier = 10; p.absorb = p.maxHp * .45 * (1 + mod("healPow")); log("Power Word: Ward absorbs the next " + Math.round(p.absorb) + " damage.", "quest"); burst(p.x, p.y, 30, 30, [255, 235, 170], 100, .8, 3); },
-  swpain(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "shadow", 560, 560, dm * 1.5, c); const pr = projectiles[projectiles.length - 1]; pr.dot = { t: 8, dps: dm * 2.5 / 8, tick: 0 }; burst(p.x + dir.x * 20, p.y + dir.y * 10, 40, 12, [170, 90, 255], 120, .4, 3); },
-  voidnova(p) { groundFx.push({ kind: "zone", x: p.x, y: p.y, t: 0, max: 6, r: 170, dmg: p.attack * .6, acc: 0, col: [150, 70, 255], drain: .3, void: true }); log("Void Eruption opens around you.", "quest"); },
+  swpain(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "shadow", 560, 560, dm * 1.5, c); const pr = projectiles[projectiles.length - 1]; pr.dot = { t: 8, dps: dm * 2.5 / 8, tick: 0, sw: true }; burst(p.x + dir.x * 20, p.y + dir.y * 10, 40, 12, [170, 90, 255], 120, .4, 3); },
+  voidnova(p) { let gx = mouse.wx, gy = mouse.wy; const dd = dist(p.x, p.y, gx, gy); if (dd > 520) { const k = 520 / dd; gx = p.x + (gx - p.x) * k; gy = p.y + (gy - p.y) * k; } if (inDg() && !lineClear(p.x, p.y, gx, gy)) { gx = p.x; gy = p.y; }
+    groundFx.push({ kind: "zone", x: gx, y: gy, t: 0, max: 6, r: 170, dmg: p.attack * .6, acc: 0, col: [150, 70, 255], drain: .3, void: true }); burst(gx, gy, 20, 30, [160, 80, 255], 150, .7, 3); addIns(30); log("Void Eruption tears open.", "quest"); },
+  execute(p, aim) { const dir = aimDir(aim); let best = null, bd = 1e9;
+    for (const e of enemies) { if (e.dead) continue; const dx = e.x - p.x, dy = (e.y - p.y) * 2, d = Math.hypot(dx, dy); if (d < 135 + e.radius && (d < 1 || (dx * dir.x + dy * dir.y) / d > -.2)) { const sc = d - (e === target ? 80 : 0); if (sc < bd) { bd = sc; best = e; } } }
+    if (!best) { log("Execute needs an enemy in front of you.", "bad"); return false; }
+    const S = p.sx || {}, n = Math.floor(S.fury || 0), [dm, c] = roll(p.attack), low = best.hp < best.maxHp * (.3 + mod("execT"));
+    S.fury = 0; hurtEnemy(best, dm * (3 + .4 * n) * (low ? 2 : 1), c); const killed = best.dead || best.hp <= (best.puppet ? 1 : 0);
+    effects.push({ type: "slash", x: p.x + dir.x * 50, y: p.y + dir.y * 25, a: Math.atan2(dir.y / 2, dir.x), col: "255,60,50", t: 0, max: .35 }); effects.push({ type: "wshock", x: best.x, y: best.y, t: 0, max: .5 }); burst(best.x, best.y, 40, 18 + n * 2, [220, 30, 40], 160, .6, 3); shake = 5 + Math.min(6, n * .6);
+    if (killed) { p.cds.execute = 0; S.fury = Math.max(S.fury || 0, n / 2); floatText(p.x, p.y - 95, "Execute!", "#ff6a4a", true); } },
+  berserk(p) { p.buffs.zerk = 12; if (p.sx) p.sx.fury = 10 + mod("unbr"); log("Berserk! Your rage burns at its peak.", "quest"); burst(p.x, p.y, 30, 34, [255, 60, 40], 130, .8, 3); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,50,40", r: 220, t: 0, max: 1 }); shake = 5; },
+  sacrifice(p) { let m = null, bd = 1e9; for (const o of minions) { if (o.life <= 0 || o.area !== area || o.big) continue; const d = dist(mouse.wx, mouse.wy, o.x, o.y); if (d < bd) { bd = d; m = o; } }
+    if (!m) { log("You have no skeleton to sacrifice.", "bad"); return false; }
+    const h = mod("harvest"), [dm, c] = roll(p.attack); m.life = 0; m.quiet = true;
+    for (const e of enemies) if (!e.dead && dist(m.x, m.y, e.x, e.y) < 170 + e.radius) { hurtEnemy(e, dm * 3 * (1 + .25 * h), c); if (h && !e.dead) e.slow = Math.max(e.slow || 0, 3); }
+    p.cds.raise = 0; effects.push({ type: "nova", x: m.x, y: m.y, t: 0, max: .5 }); effects.push({ type: "greenring", x: m.x, y: m.y, t: 0, max: .6 }); effects.push({ type: "boneshatter", x: m.x, y: m.y, t: 0, max: .8 });
+    burst(m.x, m.y, 20, 34, [140, 255, 170], 200, .7, 3); burst(m.x, m.y, 14, 22, [235, 230, 205], 180, .8, 3.5, false); shake = 6; },
+  wither(p) { let gx = mouse.wx, gy = mouse.wy; const dd = dist(p.x, p.y, gx, gy); if (dd > 520) { const k = 520 / dd; gx = p.x + (gx - p.x) * k; gy = p.y + (gy - p.y) * k; } if (inDg() && !lineClear(p.x, p.y, gx, gy)) { gx = p.x; gy = p.y; }
+    const cr = mod("creep"), R = 150 * (1 + .1 * cr), [dm] = roll(p.attack); let n = 0;
+    for (const e of enemies) if (!e.dead && dist(gx, gy, e.x, e.y) < R + e.radius) { applyDecay(e, dm * 3, 8); slowE(e, 3, .3 + .05 * cr); burst(e.x, e.y, 30, 8, [130, 220, 80], 70, .6, 2.5); n++; }
+    groundFx.push({ kind: "zone", vis: true, x: gx, y: gy, t: 0, max: 1.8, r: R, dmg: 0, acc: 0, col: [110, 200, 70], decay: true }); effects.push({ type: "greenring", x: gx, y: gy, t: 0, max: .7 }); burst(gx, gy, 10, 26, [120, 220, 90], 120, .8, 3); },
+  flameshield(p) { p.buffs.fshield = 8; p.buffs.barrier = 8; p.absorb = Math.max(p.absorb || 0, p.maxHp * .3 * (1 + mod("healPow"))); log("Flame Shield absorbs the next " + Math.round(p.absorb) + " damage.", "quest"); burst(p.x, p.y, 30, 30, [255, 140, 40], 110, .8, 3); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,140,40", r: 120, t: 0, max: .8 }); },
+  combust(p) { p.buffs.combust = 10; log("Combustion! Your fire burns white-hot.", "quest"); burst(p.x, p.y, 30, 36, [255, 120, 30], 140, .8, 3); effects.push({ type: "fnova", x: p.x, y: p.y, t: 0, max: .7 }); shake = 4; },
+  pierce(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "arrow", 1050, 780 * (1 + mod("range")), dm * 2, c); const pr = projectiles[projectiles.length - 1]; pr.pierce = 99; pr.aimed = true;
+    effects.push({ type: "bowflash", x: p.x + dir.x * 26, y: p.y - 38, a: Math.atan2(dir.y, dir.x), t: 0, max: .3 }); burst(p.x + dir.x * 24, p.y + dir.y * 12, 38, 12, [255, 235, 150], 140, .4, 3); },
+  tumble(p, aim) { const d = aimDir(aim); p.dash = { dx: d.x, dy: d.y, left: 210, hit: false }; burst(p.x, p.y, 4, 14, [150, 130, 100], 90, .6, 5, false); if (p.sx && p.sx.id === "windrunner") { p.sx.mom = Math.min(5, p.sx.mom + 2); p.sx.wt = 0; }
+    for (let k = 0; k < 3; k++) timers.push({ t: .2 + k * .08, fn: () => { if (p.dead || !player) return; let best = null, bd = 720; for (const e of enemies) if (!e.dead) { const dd = dist(p.x, p.y, e.x, e.y); if (dd < bd) { bd = dd; best = e; } }
+      const base = best ? aimDir({ x: best.x - p.x, y: best.y - p.y }) : d, a = Math.atan2(base.y, base.x) + (k - 1) * .06, [dm, c] = roll(p.attack); fire(p, { x: Math.cos(a), y: Math.sin(a) }, "arrow", 820, 600 * (1 + mod("range")), dm * .9, c); projectiles[projectiles.length - 1].slow = true;
+      effects.push({ type: "bowflash", x: p.x + Math.cos(a) * 26, y: p.y - 38, a, t: 0, max: .15 }); } }); },
+  mindblast(p) { let e = null, bd = 260; for (const o of enemies) { if (o.dead) continue; const d = dist(mouse.wx, mouse.wy, o.x, o.y); if (d < bd && dist(p.x, p.y, o.x, o.y) < 760) { bd = d; e = o; } }
+    if (!e && target && !target.dead && dist(p.x, p.y, target.x, target.y) < 760) e = target;
+    if (!e) { log("Mind Blast needs an enemy near your cursor.", "bad"); return false; }
+    const [dm, c] = roll(p.attack), sw = e.burn && e.burn.sw; hurtEnemy(e, dm * 2.8 * (sw ? 1 + mod("unrav") : 1), c); addIns(20); target = e;
+    effects.push({ type: "holyimp", x: e.x, y: e.y - 50, shadow: true, t: 0, max: .6 }); effects.push({ type: "wshout", x: e.x, y: e.y, c: "165,107,255", r: 90, t: 0, max: .7 }); burst(e.x, e.y, 55, 26, [170, 90, 255], 170, .6, 3); healBeam(p, e, [170, 90, 255]); },
   raise(p, aim) { let gx = mouse.wx, gy = mouse.wy; const dd = dist(p.x, p.y, gx, gy); if (dd > 380) { const k = 380 / dd; gx = p.x + (gx - p.x) * k; gy = p.y + (gy - p.y) * k; } if (inDg() && !lineClear(p.x, p.y, gx, gy)) { gx = p.x + 40; gy = p.y + 20; }
     summonMinion(p, gx, gy, {}); effects.push({ type: "raisefx", x: gx, y: gy, t: 0, max: 1.3 }); burst(gx, gy, 10, 14, [120, 235, 140], 70, .8, 3); },
   bonespike(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "bone", 760, 600, dm * 2.2, c); projectiles[projectiles.length - 1].pierce = 4 + mod("pierce"); burst(p.x + dir.x * 20, p.y + dir.y * 10, 30, 12, [235, 230, 205], 100, .4, 3); },
   bonearmor(p) { p.buffs.barrier = 8; p.absorb = p.maxHp * .3 * (1 + mod("healPow")); log("Bone Armor absorbs the next " + Math.round(p.absorb) + " damage.", "quest"); burst(p.x, p.y, 30, 30, [235, 230, 205], 100, .8, 3); },
   army(p) { for (let k = 0; k < 4; k++) { const a = k * 1.571 + .6; summonMinion(p, p.x + Math.cos(a) * 90, p.y + Math.sin(a) * 45, { temp: true, dur: 20, quiet: true }); } log("The dead rise at your command!", "quest"); effects.push({ type: "greenring", x: p.x, y: p.y, t: 0, max: .7 }); for (let k = 0; k < 4; k++) { const a = k * 1.571 + .6; effects.push({ type: "raisefx", x: p.x + Math.cos(a) * 90, y: p.y + Math.sin(a) * 45, r: 34, t: 0, max: 1.2 }); } },
-  colossus(p) { for (const m of minions) if (m.big) m.life = 0; summonMinion(p, p.x + 70, p.y + 35, { big: true, dur: 20, quiet: true }); log("A Bone Colossus tears itself from the earth.", "quest"); shake = 6; },
-  command(p) { p.frenzy = 8; log("Dark Command! Your skeletons fight in a frenzy.", "quest"); for (const m of minions) burst(m.x, m.y, 30, 16, [140, 255, 170], 90, .6, 3); burst(p.x, p.y, 30, 24, [140, 255, 170], 100, .7, 3); },
-  corrupt(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "rot", 520, 560, dm * 1.2, c); projectiles[projectiles.length - 1].decay = { total: dm * 3.5, t: 10 }; burst(p.x + dir.x * 20, p.y + dir.y * 10, 40, 12, [120, 230, 110], 120, .4, 3); },
-  plague(p) { groundFx.push({ kind: "zone", x: p.x, y: p.y, t: 0, max: 8, r: 190, dmg: p.attack * .4, acc: 0, col: [120, 220, 90], drain: .15, decay: true }); log("A Plague Cloud rolls out around you.", "quest"); },
+  colossus(p) { for (const m of minions) if (m.big) m.life = 0; const m = summonMinion(p, p.x + 70, p.y + 35, { big: true, dur: 20, quiet: true }); log("A Bone Colossus tears itself from the earth.", "quest"); shake = 6;
+    let n = 0; for (const e of enemies) if (!e.dead && dist(m.x, m.y, e.x, e.y) < 380 + e.radius) { tauntEnemy(e, m, 4); n++; floatText(e.x, e.y - 85, "Taunted", "#8fe0a8"); } if (n) effects.push({ type: "greenring", x: m.x, y: m.y, t: 0, max: .8 }); },
+  command(p) { p.frenzy = 8; for (const m of minions) if (m.life > 0) { const h = m.maxHp * .25; m.hp = Math.min(m.maxHp, m.hp + h); floatText(m.x, m.y - 60 * m.scale, "+" + Math.round(h), "#6dff7a"); } log("Dark Command! Your skeletons fight in a frenzy.", "quest"); for (const m of minions) burst(m.x, m.y, 30, 16, [140, 255, 170], 90, .6, 3); burst(p.x, p.y, 30, 24, [140, 255, 170], 100, .7, 3); },
+  corrupt(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "rot", 520, 560, dm * 1.2, c); projectiles[projectiles.length - 1].decay = { total: dm * 3.5, t: 10 }; projectiles[projectiles.length - 1].corr = true; burst(p.x + dir.x * 20, p.y + dir.y * 10, 40, 12, [120, 230, 110], 120, .4, 3); },
+  plague(p) { groundFx.push({ kind: "zone", follow: p, x: p.x, y: p.y, t: 0, max: 8, r: 190, dmg: p.attack * .4, acc: 0, col: [120, 220, 90], drain: .15, decay: true }); log("A Plague Cloud rolls out around you.", "quest"); },
   volley(p, aim) { const dir = aimDir(aim), a0 = Math.atan2(dir.y, dir.x), n = 5 + mod("arrows"); for (let k = 0; k < n; k++) { const a = a0 - (n - 1) * .1 + k * .2; const [dm, c] = roll(p.attack); fire(p, { x: Math.cos(a), y: Math.sin(a) }, "arrow", 720, 560, dm * .9, c); } effects.push({ type: "bowflash", x: p.x + dir.x * 26, y: p.y - 38, a: a0, t: 0, max: .3 }); },
   charge(p, aim) { const d = aimDir(aim); p.dash = { dx: d.x, dy: d.y, left: 430, hit: true }; },
   slam(p, aim) { const dir = aimDir(aim);
@@ -6057,6 +6174,7 @@ const ABIL = {
   shout(p) { p.buffs.shout = 12; log("Battle Shout! Your damage is increased.", "quest"); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,110,60", r: 240, t: 0, max: 1.1 }); burst(p.x, p.y, 30, 20, [255, 200, 90], 90, .7, 2.5); },
   nova(p) {
     for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < 140 + e.radius) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm * 1.4, c); if (!e.dead) { const kd = step(e.x - p.x, e.y - p.y, 90); e.x += kd.x; e.y += kd.y; resolve(e); if (mod("burn")) e.burn = { t: 3, dps: dm * mod("burn") / 3, tick: 0 }; } }
+    if (mod("scorched")) { groundFx.push({ kind: "zone", x: p.x, y: p.y, t: 0, max: 4, r: 150, dmg: p.attack * .3, acc: 0 }); effects.push({ type: "scorch", x: p.x, y: p.y, t: 0, max: 4.4, r: 150, a: .5, flames: true }); }
     effects.push({ type: "fnova", x: p.x, y: p.y, t: 0, max: .9 }); effects.push({ type: "scorch", x: p.x, y: p.y, t: 0, max: 2.2, r: 160, a: .4 }); shake = 4; burst(p.x, p.y, 20, 36, [255, 140, 40], 200, .7, 3); },
   blink(p, aim) { const d = aimDir(aim), ox = p.x, oy = p.y; burst(p.x, p.y, 20, 18, [255, 150, 60], 90, .5, 3); effects.push({ type: "blinkout", x: ox, y: oy, t: 0, max: .6 }); for (let k = 0; k < 12; k++) { p.x += d.x * 27.5; p.y += d.y * 13.75; resolve(p); } effects.push({ type: "blinkstreak", x: ox, y: oy, x2: p.x, y2: p.y, t: 0, max: .3 }); effects.push({ type: "blinkin", x: p.x, y: p.y, t: 0, max: .6 }); burst(p.x, p.y, 20, 24, [255, 190, 90], 110, .6, 3); },
   meteor(p) { let gx = mouse.wx, gy = mouse.wy; const dd = dist(p.x, p.y, gx, gy); if (dd > 520) { const k = 520 / dd; gx = p.x + (gx - p.x) * k; gy = p.y + (gy - p.y) * k; } const [dm, c] = roll(p.attack); groundFx.push({ type: "meteor", x: gx, y: gy, t: 0, max: 1, dmg: dm * 3, crit: c, done: false }); },
@@ -6068,19 +6186,21 @@ const ABIL = {
   bloodthirst(p, aim) { const dir = aimDir(aim); let hit = 0;
     for (const e of enemies) { if (e.dead) continue; const dx = e.x - p.x, dy = (e.y - p.y) * 2, d = Math.hypot(dx, dy); if (d < 125 + e.radius && (d < 1 || (dx * dir.x + dy * dir.y) / d > 0)) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm * 2.5, c); hit++; } }
     effects.push({ type: "slash", x: p.x + dir.x * 50, y: p.y + dir.y * 25, a: Math.atan2(dir.y / 2, dir.x), col: "255,90,90", t: 0, max: .3 }); shake = 4;
-    if (hit) { heal(p, p.maxHp * .1, true); burst(p.x, p.y, 25, 14, [220, 30, 40], 80, .6, 3); } },
+    if (hit) { heal(p, p.maxHp * .08, true); if (p.sx && p.sx.id === "berserker") { p.sx.fury = Math.min(10 + mod("unbr"), p.sx.fury + 3); p.sx.idle = 0; } burst(p.x, p.y, 25, 14, [220, 30, 40], 80, .6, 3); } },
   reckless(p) { p.buffs.reck = 10; log("Recklessness! You fight with abandon.", "quest"); burst(p.x, p.y, 30, 30, [255, 70, 40], 120, .8, 3); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,50,40", r: 200, t: 0, max: 1 }); },
   rejuv(p) { p.buffs.regen = 8; log("Rejuvenating Blood mends you over time.", "quest"); for (let k = 0; k < 20; k++) particles.push({ x: p.x + rr(-16, 16), y: p.y + rr(-6, 6), z: rr(0, 30), vx: 0, vy: 0, vz: rr(40, 90), life: 1, max: 1, col: [230, 30, 40], size: rr(2, 3.5), add: true }); },
   barrier(p) { p.buffs.barrier = 10; p.absorb = p.maxHp * .4 * (1 + mod("healPow")); log("Sanguine Barrier absorbs the next " + Math.round(p.absorb) + " damage.", "quest"); burst(p.x, p.y, 30, 30, [210, 40, 70], 100, .8, 3); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.2 }); },
-  fireball(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "bolt", 420, 620, dm * 4, c); const pr = projectiles[projectiles.length - 1]; pr.ignite = true; burst(p.x + dir.x * 20, p.y + dir.y * 10, 40, 12, [255, 140, 40], 120, .4, 3); },
+  fireball(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack), S = p.sx, hot = !!(S && S.hot); fire(p, dir, "bolt", 420, 620, dm * 4 * (hot ? 1.5 : 1), c || hot); const pr = projectiles[projectiles.length - 1]; pr.ignite = true;
+    if (hot) { S.hot = false; S.chain = 0; pr.pyro = mod("pyroclasm") > 0; burst(p.x + dir.x * 20, p.y + dir.y * 10, 40, 20, [255, 210, 90], 160, .5, 3.5); } burst(p.x + dir.x * 20, p.y + dir.y * 10, 40, 12, [255, 140, 40], 120, .4, 3); },
   inferno(p) { groundFx.push({ kind: "zone", x: p.x, y: p.y, t: 0, max: 6, r: 170, dmg: p.attack * .6, acc: 0 }); log("Inferno scorches the ground around you.", "quest"); },
-  aimed(p, aim) { const dir = aimDir(aim), [dm] = roll(p.attack); fire(p, dir, "arrow", 950, 720 * (1 + mod("range")), dm * 3 * (2 + mod("critDmg")), true); projectiles[projectiles.length - 1].aimed = true; effects.push({ type: "bowflash", x: p.x + dir.x * 26, y: p.y - 38, a: Math.atan2(dir.y, dir.x), t: 0, max: .25 }); },
+  aimed(p, aim) { const dir = aimDir(aim), [dm] = roll(p.attack); fire(p, dir, "arrow", 950, 720 * (1 + mod("range")), dm * 3 * (2 + mod("critDmg")), true); projectiles[projectiles.length - 1].aimed = true; projectiles[projectiles.length - 1].ks = mod("killShot") > 0; effects.push({ type: "bowflash", x: p.x + dir.x * 26, y: p.y - 38, a: Math.atan2(dir.y, dir.x), t: 0, max: .25 }); },
   mark(p) { let e = target && !target.dead && dist(p.x, p.y, target.x, target.y) < 800 ? target : null;
     if (!e) { let bd = 360; for (const o of enemies) { if (o.dead) continue; const d = dist(mouse.wx, mouse.wy, o.x, o.y); if (d < bd) { bd = d; e = o; } } }
     if (!e) { log("Hunter's Mark needs a target.", "bad"); return false; }
     e.mark = 12; target = e; floatText(e.x, e.y - 95, "Marked", "#ff6a5a", true); burst(e.x, e.y, 40, 14, [255, 90, 70], 80, .5, 2.5); effects.push({ type: "wshout", x: e.x, y: e.y, c: "255,80,60", r: 70, t: 0, max: .8 }); },
-  trap(p) { groundFx.push({ kind: "trap", x: p.x, y: p.y, t: 0, max: 20, dmg: p.attack * 3, hit: false }); log("Explosive Trap set.", "quest"); },
-  tailwind(p) { p.buffs.tail = 6; log("Tailwind! You are swift as the wind.", "quest"); burst(p.x, p.y, 20, 24, [160, 235, 200], 110, .7, 2.5); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "160,235,200", r: 140, t: 0, max: .8 }); },
+  trap(p) { let gx = mouse.wx, gy = mouse.wy; const dd = dist(p.x, p.y, gx, gy); if (dd > 420) { const k = 420 / dd; gx = p.x + (gx - p.x) * k; gy = p.y + (gy - p.y) * k; } if (inDg() && !lineClear(p.x, p.y, gx, gy)) { gx = p.x; gy = p.y; }
+    groundFx.push({ kind: "trap", x: gx, y: gy, t: .6, max: 20.6, dmg: p.attack * 3, hit: false, tr: mod("trapper") }); for (let k = 0; k <= 10; k++) { const u = k / 10; particles.push({ x: p.x + (gx - p.x) * u, y: p.y + (gy - p.y) * u, z: 30 + Math.sin(u * Math.PI) * 70, vx: 0, vy: 0, vz: 0, life: .35 + u * .2, max: .55, col: [255, 170, 70], size: 3, add: true }); } burst(gx, gy, 6, 12, [200, 180, 140], 70, .5, 3, false); log("Explosive Trap set.", "quest"); },
+  tailwind(p) { p.buffs.tail = 6; if (p.sx) p.sx.mom = 5; log("Tailwind! You are swift as the wind.", "quest"); burst(p.x, p.y, 20, 24, [160, 235, 200], 110, .7, 2.5); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "160,235,200", r: 140, t: 0, max: .8 }); },
   rapid(p) { p.buffs.rapid = 8; log("Rapid Fire! You loose arrows faster.", "quest"); burst(p.x, p.y, 30, 20, [160, 220, 120], 90, .7, 2.5); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,235,150", r: 120, t: 0, max: .8 }); },
 };
 function castSlot(i) {
@@ -6092,7 +6212,8 @@ function castSlot(i) {
   if (A.id === "potion") { if (p.potTimer <= 0) drinkPotion(p); return; }
   if (i === 0) { if (p.atkTimer <= 0 && !p.dash) { faceAim(p, aim); basicAttack(p, aim); } return; }
   if ((p.cds[A.id] || 0) > 0 || p.dash) return;
-  faceAim(p, aim); const cd = A.sig ? p.abiMax * (A.sigMul || 1) : A.node || A.scdOk ? A.cd * (1 - mod("scd")) : A.cd; p.cds[A.id] = cd; p.cdm[A.id] = cd; p.atkT = 0; AUD.cast();
+  faceAim(p, aim); let cd = A.sig ? p.abiMax * (A.sigMul || 1) * (A.sigScd ? 1 - mod("scd") : 1) : A.node || A.scdOk ? A.cd * (1 - mod("scd")) : A.cd;
+  if (A.id === "whirl" && p.buffs.zerk > 0) cd *= .5; if (A.id === "aimed" && p.sx && p.sx.focus >= 5) cd *= .5; p.cds[A.id] = cd; p.cdm[A.id] = cd; p.atkT = 0; AUD.cast();
   if (ABIL[A.id](p, aim) === false) p.cds[A.id] = 0;
 }
 function dashStep(p, dt) {
@@ -6154,14 +6275,14 @@ function enemyUpdate(e, dt) {
   e.t += dt;
   if (e.dead) { e.dead += dt * .8; return; }
   if (e.inkT > 0) e.inkT -= dt;
-  if (e.burn) { e.burn.t -= dt; e.burn.tick -= dt; if (e.burn.tick <= 0) { e.burn.tick = .5; const bd = e.burn.dps * .5; e.hp -= bd; floatText(e.x, e.y - 50, Math.round(bd), e.burn.dk ? "#9be05a" : "#ff9a3c"); burst(e.x, e.y, 30, 3, e.burn.dk ? [130, 220, 80] : [255, 140, 40], 40, .4, 2); if (e.burn.dk && player && mod("decayLeech")) heal(player, bd * mod("decayLeech")); if (e.hp <= 0) { killEnemy(e); return; } } if (e.burn.t <= 0) e.burn = null; }
+  if (e.burn && burnTick(e, dt)) return;
   e.flash -= dt; e.atkTimer -= dt; if (e.atkT >= 0) { e.atkT += dt / .3; if (e.atkT >= 1) e.atkT = -1; }
   const p = pickVictim(e), ok = !!p, d = ok ? dist(e.x, e.y, p.x, p.y) : 1e9;
   e.moving = false;
   if (e.mark > 0) e.mark -= dt; if (e.tauntT > 0) e.tauntT -= dt; if (e.sunder > 0) e.sunder -= dt;
   if (e.stun > 0) { e.stun -= dt; return; }
-  if (e.slow > 0) e.slow -= dt;
-  const moveTo = (tx, ty, spd) => { if (e.slow > 0) spd *= .5; const dd = dist(e.x, e.y, tx, ty); if (dd < 2) return; const st = step(tx - e.x, ty - e.y, Math.min(dd, spd * dt)); e.x += st.x; e.y += st.y; e.fx = st.x >= 0 ? 1 : -1; e.fy = st.y; e.moving = true; e.walk += dt * 10 * spd / 140; };
+  if (e.slow > 0) { e.slow -= dt; if (e.slow <= 0) e.slowAmt = 0; }
+  const moveTo = (tx, ty, spd) => { if (e.slow > 0) spd *= 1 - (e.slowAmt || .5); const dd = dist(e.x, e.y, tx, ty); if (dd < 2) return; const st = step(tx - e.x, ty - e.y, Math.min(dd, spd * dt)); e.x += st.x; e.y += st.y; e.fx = st.x >= 0 ? 1 : -1; e.fy = st.y; e.moving = true; e.walk += dt * 10 * spd / 140; };
   if (e.state === "idle") {
     e.wt -= dt; if (e.wt <= 0) { const t = toTile(e.home.x, e.home.y), s = toScreen(t.i + rr(-1.2, 1.2), t.j + rr(-1.2, 1.2)); e.wx = s.x; e.wy = s.y; e.wt = rr(2, 5); }
     moveTo(e.wx, e.wy, e.speed * .35); resolve(e);
@@ -6175,7 +6296,7 @@ function enemyUpdate(e, dt) {
     if (e.boss && e.type !== "archivist") { e.slam -= dt; if (e.slam <= 0) { e.tele = 1; e.atkT = -1; return; } }
     const reach = e.radius + p.radius + 16;
     if (d > reach) { moveTo(p.x, p.y, e.speed); resolve(e); }
-    else { e.fx = p.x >= e.x ? 1 : -1; e.fy = p.y - e.y; if (e.atkTimer <= 0) { e.atkTimer = 1.2; e.atkT = 0; timers.push({ t: .12, fn: () => { if (!e.dead && dist(e.x, e.y, p.x, p.y) < reach + 20) { hurtVic(p, e.damage * rr(.85, 1.15) * (e.sunder > 0 ? 1 - (e.sunderAmt || .1) : 1)); if (e.d.poison) poisonVic(p, e); if (e.d.chill) chillVic(p); } } }); } }
+    else { e.fx = p.x >= e.x ? 1 : -1; e.fy = p.y - e.y; if (e.atkTimer <= 0) { e.atkTimer = 1.2; e.atkT = 0; timers.push({ t: .12, fn: () => { if (!e.dead && dist(e.x, e.y, p.x, p.y) < reach + 20) { hurtVic(p, e.damage * rr(.85, 1.15) * (e.sunder > 0 ? 1 - (e.sunderAmt || .1) : 1)); if (p === player && p.buffs.fshield > 0 && p.buffs.barrier > 0) igniteE(e); if (e.d.poison) poisonVic(p, e); if (e.d.chill) chillVic(p); } } }); } }
   } else if (e.state === "return") {
     moveTo(e.home.x, e.home.y, e.speed * 1.4); e.hp = Math.min(e.maxHp, e.hp + e.maxHp * .5 * dt);
     if (dist(e.x, e.y, e.home.x, e.home.y) < 10) { e.state = "idle"; e.hp = e.maxHp; if (e.raid) raidReset(e); if (e.type === "archivist") { e.ph = 0; e.ink = null; e.damage = e.d.damage * (1 + .15 * (e.level - 1)) * (instance ? instance.dm : 1); e.speed = e.d.speed; } }
@@ -6663,10 +6784,12 @@ function update(dt) {
     if (pr.vis) continue;
     for (const e of enemies) { if (e.dead || (pr.hit && pr.hit.includes(e))) continue;
       if (dist(pr.x, pr.y, e.x, e.y) < e.radius + 14) {
-        hurtEnemy(e, pr.dmg, pr.crit); if (pr.kind === "arrow") { effects.push({ type: "arrowhit", x: pr.x, y: pr.y - pr.z, kind: pr.aimed ? 2 : pr.slow ? 1 : 0, t: 0, max: pr.aimed ? .7 : .45 }); if (!pr.aimed) burst(pr.x, pr.y, pr.z, 4, [150, 130, 100], 60, .5, 4, false); else burst(e.x, e.y, 30, 22, [255, 235, 150], 300, .7, 3); } if (pr.slow && !e.dead) { e.slow = 4; effects.push({ type: "chains", e, t: 0, max: 2 }); floatText(e.x, e.y - 70, "Slowed", "#9fd8ff"); } if (pr.ignite && !e.dead) e.burn = { t: 4, dps: pr.dmg * .2, tick: 0 };
-        if (pr.dot && !e.dead) e.burn = { t: pr.dot.t, dps: pr.dot.dps, tick: 0 }; if (pr.decay && !e.dead) applyDecay(e, pr.decay.total, pr.decay.t); if (pr.kind === "reap" || pr.kind === "bone") { effects.push({ type: "wisps", x: pr.x, y: pr.y - pr.z, t: 0, max: .8 }); } if (pr.kind === "reap" || pr.kind === "bone") burst(pr.x, pr.y, pr.z, 8, pr.kind === "bone" ? [235, 230, 205] : [120, 235, 140], 110, .35, 2.5); if (BOLTC[pr.kind]) { if (pr.kind === "holy" || pr.kind === "shadow") effects.push({ type: "holyimp", x: pr.x, y: pr.y - pr.z, shadow: pr.kind === "shadow", t: 0, max: .5 }); if (pr.kind === "bolt") { effects.push({ type: "fbimp", x: pr.x, y: pr.y - pr.z, t: 0, max: .5, big: pr.ignite }); effects.push({ type: "scorch", x: pr.x, y: pr.y, t: 0, max: 1.4, r: pr.ignite ? 44 : 26, a: .5 }); } burst(pr.x, pr.y, pr.z, 14, BOLTC[pr.kind], 140, .45, 3);
+        hurtEnemy(e, pr.dmg * (pr.ks && e.hp < e.maxHp * .3 ? 2 : 1), pr.crit); if (pr.kind === "arrow") { effects.push({ type: "arrowhit", x: pr.x, y: pr.y - pr.z, kind: pr.aimed ? 2 : pr.slow ? 1 : 0, t: 0, max: pr.aimed ? .7 : .45 }); if (!pr.aimed) burst(pr.x, pr.y, pr.z, 4, [150, 130, 100], 60, .5, 4, false); else burst(e.x, e.y, 30, 22, [255, 235, 150], 300, .7, 3); } if (pr.slow && !e.dead) { e.slow = 4; effects.push({ type: "chains", e, t: 0, max: 2 }); floatText(e.x, e.y - 70, "Slowed", "#9fd8ff"); } if (pr.ignite && !e.dead) e.burn = { t: 4, dps: pr.dmg * .2, tick: 0 };
+        if (pr.dot && !e.dead) e.burn = { t: pr.dot.t, dps: pr.dot.dps, tick: 0, sw: pr.dot.sw }; if (pr.decay && !e.dead) { const was = e.burn && e.burn.dk; applyDecay(e, pr.decay.total, pr.decay.t); if (pr.corr && was) corrSpread(e, pr.decay); }
+        if (pr.kind === "shadow") { addIns(5); if (player && player.buffs.voidf > 0) { dmgSrc = 1; for (const o of enemies) if (o !== e && !o.dead && dist(pr.x, pr.y, o.x, o.y) < 110) hurtEnemy(o, pr.dmg * .3, false); dmgSrc = null; effects.push({ type: "holyimp", x: pr.x, y: pr.y - pr.z, shadow: true, t: 0, max: .5 }); } }
+        if (pr.pyro) { groundFx.push({ kind: "zone", x: pr.x, y: pr.y, t: 0, max: 4, r: 120, dmg: player.attack * .5, acc: 0 }); effects.push({ type: "scorch", x: pr.x, y: pr.y, t: 0, max: 4.4, r: 110, a: .6, flames: true }); } if (pr.kind === "reap" || pr.kind === "bone") { effects.push({ type: "wisps", x: pr.x, y: pr.y - pr.z, t: 0, max: .8 }); } if (pr.kind === "reap" || pr.kind === "bone") burst(pr.x, pr.y, pr.z, 8, pr.kind === "bone" ? [235, 230, 205] : [120, 235, 140], 110, .35, 2.5); if (BOLTC[pr.kind]) { if (pr.kind === "holy" || pr.kind === "shadow") effects.push({ type: "holyimp", x: pr.x, y: pr.y - pr.z, shadow: pr.kind === "shadow", t: 0, max: .5 }); if (pr.kind === "bolt") { effects.push({ type: "fbimp", x: pr.x, y: pr.y - pr.z, t: 0, max: .5, big: pr.ignite }); effects.push({ type: "scorch", x: pr.x, y: pr.y, t: 0, max: 1.4, r: pr.ignite ? 44 : 26, a: .5 }); } burst(pr.x, pr.y, pr.z, 14, BOLTC[pr.kind], 140, .45, 3);
           if (mod("burn") && !e.dead) e.burn = { t: 3, dps: pr.dmg * mod("burn") / 3, tick: 0 };
-          if (mod("splash")) for (const o of enemies) if (o !== e && !o.dead && dist(pr.x, pr.y, o.x, o.y) < 100) hurtEnemy(o, pr.dmg * mod("splash"), false); }
+          if (mod("splash")) { dmgSrc = 1; for (const o of enemies) if (o !== e && !o.dead && dist(pr.x, pr.y, o.x, o.y) < 100) hurtEnemy(o, pr.dmg * mod("splash"), false); dmgSrc = null; } }
         if (pr.pierce > 0) { pr.pierce--; pr.hit.push(e); continue; }
         pr.left = -1; break; } }
     const t = toTile(pr.x, pr.y); if (t.i < 0 || t.j < 0 || t.i > MAP_W || t.j > MAP_H) pr.left = -1; if (inDg() && blockedAt(pr.x, pr.y)) pr.left = -1;
@@ -6809,7 +6932,7 @@ function draw() {
     if (lf) ctx.restore();
   }
   // effects on top
-  TL.above(); drawBoneShell(); drawWarAura(); drawRanAura(); for (const f of effects) drawEffect(f);
+  TL.above(); drawBoneShell(); drawWarAura(); drawRanAura(); drawSpecAura(); for (const f of effects) drawEffect(f);
   for (const g of groundFx) if (!g.done && !g.kind) { const k = g.t / g.max, ry = g.y - (1 - k) * 520, rx = g.x + (1 - k) * 140; ctx.save(); ctx.globalCompositeOperation = "lighter"; const gr = ctx.createRadialGradient(rx, ry, 0, rx, ry, 46); gr.addColorStop(0, "rgba(255,240,180,1)"); gr.addColorStop(.35, "rgba(255,130,40,.85)"); gr.addColorStop(1, "rgba(255,60,10,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(rx, ry, 46, 0, 7); ctx.fill(); ctx.restore(); }
   // particles
   ctx.save();
@@ -7094,8 +7217,16 @@ function drawWarFx(f, k) {
   else if (f.type === "wshock") { ctx.strokeStyle = `rgba(255,220,150,${.9 * (1 - k)})`; ctx.lineWidth = 8 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(f.x, f.y, 20 + k * 110, (20 + k * 110) * .42, 0, 0, T); ctx.stroke(); fxGlow(f.x, f.y - 30, 50 * (1 - k) + 10, "255,240,200", .7 * (1 - k)); }
   else if (f.type === "wscuff") { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = `rgba(20,12,6,${.5 * (1 - k)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(f.x, f.y + 4); ctx.lineTo(f.x - 12, f.y + 10); ctx.moveTo(f.x, f.y + 4); ctx.lineTo(f.x - 4, f.y + 14); ctx.stroke(); }
 }
+function drawSpecAura() { const p = player; if (!p || p.dead) return; ctx.save(); ctx.globalCompositeOperation = "lighter";
+  if (p.buffs.fshield > 0 && p.buffs.barrier > 0) { for (let i = 0; i < 10; i++) { const a = gameT * 2.4 + i / 10 * 6.283, fh = 16 + Math.sin(gameT * 9 + i * 1.7) * 5; fxGlow(p.x + Math.cos(a) * 30, p.y - 30 + Math.sin(a) * 14, fh, "255,130,40", .22); } fxGlow(p.x, p.y - 34, 46, "255,150,60", .12); }
+  if (p.buffs.voidf > 0) { for (let i = 0; i < 6; i++) { const a = -gameT * 1.6 + i / 6 * 6.283; fxGlow(p.x + Math.cos(a) * 24, p.y - 40 + Math.sin(a) * 10, 20, "150,80,255", .24); } fxGlow(p.x, p.y - 40, 62, "120,60,230", .15); }
+  if (p.buffs.combust > 0) fxGlow(p.x, p.y - 30, 50 + Math.sin(gameT * 7) * 6, "255,110,30", .13);
+  if (p.sx && p.sx.hot) fxGlow(p.x + (p.fx || 1) * 14, p.y - 40, 18 + Math.sin(gameT * 12) * 4, "255,170,60", .55);
+  if (p.sx && p.sx.id === "deadeye" && p.sx.focus >= 5) fxGlow(p.x, p.y - 4, 34, "232,210,122", .12 + .05 * Math.sin(gameT * 5));
+  if (p.sx && p.sx.id === "windrunner" && p.sx.mom >= 5 && p.moving) fxGlow(p.x - (p.fx || 1) * 18, p.y - 20, 26, "90,208,200", .16);
+  ctx.restore(); }
 function drawWarAura() { const p = player; if (!p || p.dead || p.cls !== "Warrior") return; ctx.save(); ctx.globalCompositeOperation = "lighter";
-  if (p.buffs.shout > 0 || p.buffs.reck > 0) { const rk = p.buffs.reck > 0, c = rk ? "255,60,40" : "255,150,70"; for (let i = 0; i < 5; i++) { const fx = p.x - 16 + i * 8, fh = 20 + Math.sin(gameT * 10 + i * 2) * 7; fxGlow(fx, p.y - 6 - fh * .4, fh, c, rk ? .26 : .16); } }
+  if (p.buffs.shout > 0 || p.buffs.reck > 0 || p.buffs.zerk > 0) { const rk = p.buffs.reck > 0 || p.buffs.zerk > 0, c = rk ? "255,60,40" : "255,150,70"; for (let i = 0; i < 5; i++) { const fx = p.x - 16 + i * 8, fh = 20 + Math.sin(gameT * 10 + i * 2) * 7; fxGlow(fx, p.y - 6 - fh * .4, fh, c, rk ? .26 : .16); } }
   if (p.buffs.swall > 0) { const as = fxClamp((6 - p.buffs.swall + .05) / .25), fd = fxClamp(p.buffs.swall / .5), px = p.x + (p.fx || 1) * 52, a = as * fd; const gr = ctx.createLinearGradient(px - 24, 0, px + 24, 0); gr.addColorStop(0, "rgba(120,170,255,0)"); gr.addColorStop(.5, `rgba(150,195,255,${.28 * a})`); gr.addColorStop(1, "rgba(120,170,255,0)");
     ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(px - 16, p.y - 112); ctx.lineTo(px + 20, p.y - 98); ctx.lineTo(px + 20, p.y + 10); ctx.lineTo(px - 16, p.y); ctx.closePath(); ctx.fill(); ctx.strokeStyle = `rgba(190,220,255,${.9 * a})`; ctx.lineWidth = 3; ctx.stroke();
     fxGlow(px + 2, p.y - 54, 80, "120,170,255", .2 * a); ctx.fillStyle = `rgba(210,230,255,${.8 * a})`; ctx.beginPath(); ctx.moveTo(px + 2, p.y - 78); ctx.lineTo(px + 12, p.y - 52); ctx.lineTo(px + 2, p.y - 26); ctx.lineTo(px - 8, p.y - 52); ctx.closePath(); ctx.fill(); }
@@ -7200,12 +7331,16 @@ function updateHud() {
   $("xpFill").style.transform = `scaleX(${p.level >= MAX_LEVEL ? 1 : p.xp / xpForLevel(p.level)})`;
   set("xpText", p.level >= MAX_LEVEL ? `Level ${p.level} · maximum level` : `Level ${p.level} · ${p.xp} / ${xpForLevel(p.level)} XP`);
   set("sGold", String(p.gold)); set("sAtk", String(Math.round(p.attack))); set("sGear", String(avgIlvl(p))); set("bagBadge", p.bag.length ? String(p.bag.length) : "");
+  { const S = p.sx, M = S && SPEC_METER[S.id], el = $("spm"); if (el.hidden !== !M) el.hidden = !M;
+    if (M) { const [lab, col, v, mx, bar] = M(p, S); set("spmL", lab); set("spmV", lab === "Voidform" ? Math.ceil(v) + "s" : bar ? String(v) : v + "/" + mx);
+      const key = col + mx + (bar ? 1 : 0); if (hudCache.spmK !== key) { hudCache.spmK = key; el.style.setProperty("--sc", col); $("spmB").style.setProperty("--n", bar ? 1 : mx); }
+      const f = Math.max(0, Math.min(1, v / mx)); if (hudCache.spmF !== f) { hudCache.spmF = f; $("spmF").style.transform = `scaleX(${f})`; } el.classList.toggle("full", f >= 1); } }
   allAbil(p).forEach((A, i) => {
     const el = $("slot" + i); if (!el) return; const locked = abLocked(p, A), isPot = A.id === "potion";
     el.classList.toggle("locked", locked);
     let rem, max = 1;
     if (isPot) { rem = p.potTimer; set("cnt" + i, String(p.potions)); el.classList.toggle("empty", p.potions <= 0); }
-    else if (i === 0) { rem = p.atkTimer; max = Math.max(.1, p.d.cooldown * (1 - mod("haste"))); }
+    else if (i === 0) { rem = p.atkTimer; max = Math.max(.1, p.d.cooldown * Math.max(.3, 1 - mod("haste"))); }
     else { rem = p.cds[A.id] || 0; max = p.cdm[A.id] || A.cd; }
     rem = Math.max(0, rem);
     el.querySelector(".cd").style.setProperty("--p", (locked || rem <= 0 ? 0 : rem / max * 100) + "%");
@@ -7654,6 +7789,7 @@ tailwind(g){glow(g,0,0,48,'#9ae8e0',.5);g.lineCap='round';for(const[y,w,c]of[[-2
 const BASE={Warrior:{slash:'steel',whirl:'steel',charge:'steel',slam:'fire',shout:'holy'},Mage:{bolt:'fire',mend:'blood',nova:'fire',blink:'shadow',meteor:'fire'},Priest:{smite:'holy',holylight:'holy',radiance:'holy',pshield:'holy',judgement:'holy'},Necromancer:{reap:'bone',raise:'bone',bonespike:'bone',bonearmor:'bone',army:'bone'},Ranger:{shot:'nature',volley:'nature',roll:'nature',hamstring:'wind',rapid:'nature'}};
 const THEME={potion:'potion',shieldwall:'steel',roar:'blood',bloodthirst:'blood',reckless:'fire',rejuv:'blood',barrier:'blood',fireball:'fire',inferno:'fire',renew:'nature',ward:'holy',swpain:'shadow',voidnova:'shadow',colossus:'bone',command:'shadow',corrupt:'nature',plague:'nature',aimed:'blood',mark:'blood',trap:'fire',tailwind:'wind'};
 Object.assign(THEME,{standard:'steel',crimsonrain:'blood',sangnova:'blood',circle:'nature',sanctuary:'holy'});for(const [a,b] of [['standard','shout'],['crimsonrain','rejuv'],['sangnova','barrier'],['circle','renew'],['sanctuary','ward']])if(!D[a])D[a]=D[b];
+Object.assign(THEME,{execute:'blood',berserk:'blood',sacrifice:'bone',wither:'nature',flameshield:'fire',combust:'fire',pierce:'steel',tumble:'wind',mindblast:'shadow'});for(const [a,b] of [['execute','slam'],['berserk','reckless'],['sacrifice','nova'],['wither','voidnova'],['flameshield','barrier'],['combust','inferno'],['pierce','volley'],['tumble','hamstring'],['mindblast','blink']])if(!D[a])D[a]=D[b];
 const FR={Warrior:['#c8d0dc','#5a6574'],Mage:['#ffb070','#7a3a1a'],Priest:['#ffe9a0','#8a6a22'],Necromancer:['#9ae8b0','#2a6a4a'],Ranger:['#b8e08a','#4a7a2a']};
 window.paintNew=function(cv,id,cls){const S=128,g=cv.getContext('2d');cv.width=cv.height=S;g.clearRect(0,0,S,S);
  const th=TH[(BASE[cls]&&BASE[cls][id])||THEME[id]||'steel'];g.save();g.beginPath();g.roundRect(2,2,S-4,S-4,18);g.clip();
@@ -8071,6 +8207,7 @@ function mpPuppetHit(e, dmg, crit) {
 function mpPuppetUpdate(e, dt) {
   if (e.duel) { const r = MP.duel && MP.peers.get(MP.duel.id); if (r) { e.x = r.x; e.y = r.y; e.tx = r.x; e.ty = r.y; e.hp = Math.max(1, r.h == null ? 100 : r.h); e.maxHp = 100; e.fx = r.fx; e.level = r.level || e.level; e.flash -= dt; } return; }
   if (e.dead) { e.dead += dt * .8; return; }
+  if (e.burn) burnTick(e, dt);
   e.flash -= dt; if (e.atkT >= 0) { e.atkT += dt / .3; if (e.atkT >= 1) e.atkT = -1; }
   const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy);
   if (d > 600) { e.x = e.tx; e.y = e.ty; } else { const k = Math.min(1, dt * 10); e.x += dx * k; e.y += dy * k; }
@@ -8275,7 +8412,7 @@ document.addEventListener("click", e => { const a = e.target.closest && e.target
 addEventListener("keydown", e => { if (!running || paused || e.repeat || !player || player.cls !== "Priest") return; if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; if (e.code === "KeyV") { cycleAlly(); e.preventDefault(); } }, true);
 function mpOnHit(m) {
   const d = m.data; if (!d || d.to !== MP.myId || m.peer !== MP.hostId || !player || player.dead || !shareArea()) return;
-  const a = mpNum(d.a, 0, 3000); if (a > 0) hurtPlayer(player, a);
+  const a = mpNum(d.a, 0, 3000); if (a > 0) { const fs = player.buffs.fshield > 0 && player.buffs.barrier > 0; hurtPlayer(player, a); if (fs) { let b = null, bd = 150; for (const o of enemies) if (!o.dead) { const dd = dist(player.x, player.y, o.x, o.y) - o.radius; if (dd < bd) { bd = dd; b = o; } } igniteE(b); } }
   const p = mpNum(d.p, 0, 300); if (p > 0) { if (!player.poison) log("You are poisoned! Drink a health potion to purge it.", "bad"); player.poison = { t: 6, dps: p, acc: 0 }; floatText(player.x, player.y - 80, "Poisoned", "#8be05a"); }
 }
 function mpShareTick(dt) {
