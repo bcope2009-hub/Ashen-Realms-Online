@@ -2410,9 +2410,9 @@ Object.assign(SETS, {
     names: T5("Reefstalker Hood", "Reefstalker Jerkin", "Reefstalker Leggings", "Reefstalker Treads", "Reefstalker Mantle"),
     lore: "Sharkskin and coral thread. It is very quiet, and the things in the water have learned to be quieter.",
     bon: [[2, { crit: .07, speed: .06 }, "+7% critical strike chance and 6% movement speed."], [4, { dmg: .12, haste: .1, range: .15, slowHit: .3 }, "+12% damage, 10% faster attacks and arrows fly 15% further. Hits have a 30% chance to slow."], [5, { arrows: 2, pierce: 1, critDmg: .3 }, "Volley fires 2 extra arrows, arrows pierce one more enemy, and critical hits deal 30% more."]] },
-  mtp: { dg: 3, rar: 4, req: 38, cls: "Priest", name: "Lamplit Stair Vestments", col: "#e8e4dc", hc: "#f4f0ea", cape: "#c8383a", trim: "#ffe9a0", glow: "#fffbe0", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
-    names: T5("Lamplit Mitre", "Lamplit Vestments", "Lamplit Leggings", "Lamplit Sandals", "Lamplit Wingcloak"),
-    lore: "Pale linen, hemmed in lamp-gold. Every thread was blessed on the Stair while the water rose around it.",
+  mtp: { dg: 3, rar: 4, req: 38, cls: "Priest", name: "Pearlsaint Vestments", col: "#1c2a6a", hc: "#2a3a8a", cape: "#16205a", trim: "#f2e8ff", glow: "#9ab0ff", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
+    names: T5("Pearlsaint Diadem", "Pearlsaint Vestments", "Pearlsaint Leggings", "Pearlsaint Sandals", "Pearlsaint Clamcloak"),
+    lore: "Sapphire robes strung with black pearls, worn by the saints who sang the Reef to sleep. The shell on the back still hums with the tide.",
     bon: [[2, { healPow: .14, hpPct: .07 }, "Healing is 14% stronger and +7% maximum health."], [4, { cdr: .14, scd: .1, leech: .05, dmg: .08, tideWard: .14 }, "Abilities recharge 14% faster. Heal for 5% of damage dealt, deal 8% more, and Holy Light leaves a ward absorbing 14% of your maximum health."], [5, { mendBlast: 3, mendShield: .22, haste: .1 }, "Holy Light also bursts outward for 3x your attack and reduces damage taken. Cast 10% faster."]] },
   mtn: { dg: 3, rar: 4, req: 38, cls: "Necromancer", name: "Drownedking's Shroud", col: "#0e1a24", hc: "#0a141c", cape: "#162a38", trim: "#c9a23a", glow: "#4affd8", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
     names: T5("Drownedking's Cowl", "Drownedking's Shroud", "Drownedking's Leggings", "Drownedking's Wraps", "Drownedking's Pall"),
@@ -2577,12 +2577,13 @@ function drawMawFx(ctx, L, front, st, sw, layer) {
       ctx.lineCap = "round"; for (const [a, l] of [[-.5, 46], [-.25, 52], [.05, 48], [.3, 44]]) { ctx.save(); ctx.translate(-2 + a * 14, -22); ctx.rotate(a); ctx.strokeStyle = "#3a2c22"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(0, -l); ctx.stroke(); poly([[0, -l - 7], [-3.2, -l + 1], [0, -l - 1], [3.2, -l + 1]], "#cfd6d8", OL, .8); ctx.restore(); }
       ctx.strokeStyle = "rgba(210,190,150,.75)"; ctx.lineWidth = .9; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-12 + k * 6, -40); ctx.quadraticCurveTo(-8 + k * 6 + f, -24, -14 + k * 6 + f, -6); ctx.stroke(); } for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(-13 + f * .3, -34 + k * 10); ctx.lineTo(12 + f * .6, -32 + k * 10); ctx.stroke(); }
       add(() => { for (const [x, y] of [[-12, -22], [11, -30], [-9, -8]]) { ctx.fillStyle = ra(.85); ctx.beginPath(); ctx.arc(x + f * .6, y, 2, 0, 7); ctx.fill(); } }); }
-    else if (id === "mtp") { // lighthouse beams sweeping behind, and a hanging lantern
-      const sweep = Math.sin(t * 1.3) * .35;
-      beam(0, -48, -2.4 + sweep, 58, .26, .5); beam(0, -48, -.74 - sweep, 58, .26, .5);
-      for (const k of [-1, 1]) { ctx.fillStyle = k > 0 ? "#f4f0ea" : "#c8383a"; poly([[k * 6, -40], [k * 14, -40], [k * 13 + f * .4, -8], [k * 7 + f * .4, -8]], k > 0 ? "#f4f0ea" : "#b43030", OL, 1);
-        ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(k * 7, -32); ctx.lineTo(k * 13, -28); ctx.moveTo(k * 7, -22); ctx.lineTo(k * 12.5, -18); ctx.stroke(); }
-      orb(0, -46, 20, .4); }
+    else if (id === "mtp") { // a giant open clamshell behind the shoulders, glowing pearl at its heart
+      for (const k of [-1, 1]) { ctx.save(); ctx.scale(k, 1);
+        for (let i = 0; i < 7; i++) { const a0 = -.15 - i * .27 + Math.sin(t * 1.4) * .03; ctx.fillStyle = i % 2 ? "#e8dcf4" : "#c8b8e8"; ctx.strokeStyle = "rgba(60,40,100,.9)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(2, -36); ctx.lineTo(2 + Math.cos(a0) * 34, -36 + Math.sin(a0) * 34); ctx.lineTo(2 + Math.cos(a0 - .27) * 34, -36 + Math.sin(a0 - .27) * 34); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        ctx.restore(); }
+      add(() => { ctx.strokeStyle = ra(.5); ctx.lineWidth = 1.2; for (const k of [-1, 1]) { ctx.beginPath(); ctx.arc(0, -36, 34, k > 0 ? -2.5 : -.65, k > 0 ? -.65 : -2.5, k < 0); ctx.stroke(); } });
+      disc(0, -38, 4, "#f4eaff", "#8a70c8", 1); orb(0, -38, 26, .5);
+      add(() => { for (let k = 0; k < 4; k++) { const ph = (t * .35 + k / 4) % 1, x = Math.sin(k * 2.7) * 20; ctx.fillStyle = ra((1 - ph) * .8); ctx.beginPath(); ctx.arc(x, -30 - ph * 40, 1.7, 0, 7); ctx.fill(); } }); }
     else if (id === "mtn") { // torn ghost-ship sail with glowing rents and rope rigging
       poly([[-3, -66], [16 + f * .3, -56], [20 + f, -6], [8 + f, -12], [2 + f, 0], [-6 + f, -10], [-14 + f, -4], [-12, -50]], "#1a2630", OL);
       ctx.strokeStyle = "#5a4a38"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-3, -68); ctx.lineTo(-3, -4); ctx.stroke(); ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(-3, -66); ctx.lineTo(18 + f, -8); ctx.moveTo(-3, -66); ctx.lineTo(-14 + f, -6); ctx.stroke();
@@ -2609,12 +2610,11 @@ function drawMawFx(ctx, L, front, st, sw, layer) {
         ctx.strokeStyle = "rgba(220,200,160,.85)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(-9, -40); ctx.lineTo(9, -20); ctx.moveTo(-5, -41); ctx.lineTo(10, -25); ctx.moveTo(-9, -36); ctx.lineTo(5, -20); ctx.stroke();
         add(() => { for (const [x, y] of [[-3, -34], [3, -29], [8, -23]]) { ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(x, y, 1.9, 0, 7); ctx.fill(); } });
         ctx.fillStyle = "#5a2a2a"; ctx.beginPath(); ctx.ellipse(12, -38, 5, 3.4, .3, 0, 7); ctx.fill(); ctx.stroke(); }
-      else if (id === "mtp") { // striped capelet and a hanging lantern
-        ctx.fillStyle = "#f4f0ea"; ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-13, -39); ctx.quadraticCurveTo(0, -48, 13, -39); ctx.lineTo(11, -33); ctx.quadraticCurveTo(0, -38, -11, -33); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#c8383a"; for (const x of [-9, -3, 3, 9]) { ctx.beginPath(); ctx.moveTo(x - 1.6, -43 + Math.abs(x) * .15); ctx.lineTo(x + 1.6, -43 + Math.abs(x) * .15); ctx.lineTo(x + 1.2, -35); ctx.lineTo(x - 1.2, -35); ctx.fill(); }
-        ctx.strokeStyle = "#8a6a2a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-8, -37); ctx.quadraticCurveTo(0, -28, 8, -37); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, -29); ctx.stroke();
-        ctx.fillStyle = "#6a5a3a"; ctx.fillRect(-3.4, -29, 6.8, 1.4); ctx.fillRect(-3.4, -20.4, 6.8, 1.4); ctx.fillStyle = "rgba(255,255,230,.9)"; ctx.fillRect(-2.6, -27.6, 5.2, 7.2);
-        add(() => { const g = ctx.createRadialGradient(0, -24, 0, 0, -24, 12); g.addColorStop(0, ra(.9)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -24, 12, 0, 7); ctx.fill(); }); }
+      else if (id === "mtp") { // coral starfish pauldrons, pearl strands, great pearl brooch
+        for (const k of [-1, 1]) { ctx.fillStyle = "#e8788a"; ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -1.57 + i * .628, r = i % 2 ? 4 : 9; ctx.lineTo(k * 12 + Math.cos(a) * r, -39 + Math.sin(a) * r * .8); } ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffc0c8"; for (let i = 0; i < 5; i++) { const a = -1.57 + i * 1.257; ctx.beginPath(); ctx.arc(k * 12 + Math.cos(a) * 5, -39 + Math.sin(a) * 4, .9, 0, 7); ctx.fill(); } }
+        ctx.strokeStyle = "rgba(245,238,255,.95)"; ctx.lineWidth = 1.8; ctx.setLineDash([1.6, 1.2]); for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-8, -37); ctx.quadraticCurveTo(0, -30 + i * 3.5, 8, -37); ctx.stroke(); } ctx.setLineDash([]);
+        disc(0, -27, 4.2, "#f4eaff", "#8a70c8", 1.2); add(() => { ctx.fillStyle = ra(.8); ctx.beginPath(); ctx.arc(-1, -28, 1.6, 0, 7); ctx.fill(); }); orb(0, -27, 12, .7); }
       else if (id === "mtn") { // ragged captain's coat: gold epaulettes, crossed chains, skull button
         for (const k of [-1, 1]) { ctx.fillStyle = "#14202a"; ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(k * 12, -39, 7, 4.6, k * .3, 0, 7); ctx.fill(); ctx.stroke(); ctx.strokeStyle = "#c9a23a"; ctx.lineWidth = 1.6; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(k * (8 + i * 2.4), -42); ctx.lineTo(k * (8.6 + i * 2.4), -35.5); ctx.stroke(); }
           ctx.strokeStyle = "#7a8a86"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(k * 15, -35); ctx.quadraticCurveTo(k * 17, -28, k * 14, -22); ctx.stroke(); }
@@ -2639,11 +2639,10 @@ function drawMawFx(ctx, L, front, st, sw, layer) {
       poly([[-19, -62], [-14, -67], [-4, -66], [0, -72], [4, -66], [14, -67], [19, -62], [15, -57], [6, -58], [-6, -58], [-15, -57]], "#4a2020", OL, 1.2);
       poly([[-17, -62], [-13, -65], [-3, -64.5], [3, -64.5], [13, -65], [17, -62]], "rgba(200,70,70,.6)");
       for (const k of [-1, 1]) { disc(k * 16, -61.5, 2.4, "#1a0c0c", "#e86a5a", 1); } add(() => { for (const k of [-1, 1]) { ctx.fillStyle = ra(1); ctx.beginPath(); ctx.arc(k * 16, -61.5, 1.6, 0, 7); ctx.fill(); } if (front) { ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(-3, -50, 1.5, 0, 7); ctx.arc(4, -50, 1.5, 0, 7); ctx.fill(); } }); }
-    else if (id === "mtp") { // lighthouse hat: striped tower, lamp room, glowing top
-      poly([[-7, -56], [-4.5, -78], [4.5, -78], [7, -56]], "#f4f0ea", OL, 1.2);
-      ctx.fillStyle = "#c8383a"; poly([[-6.4, -62], [6.4, -62], [5.9, -67], [-5.9, -67]], "#c8383a"); poly([[-5.4, -72], [5.4, -72], [4.9, -76], [-4.9, -76]], "#c8383a");
-      ctx.fillStyle = "#3a3a3a"; ctx.fillRect(-5.4, -81, 10.8, 3); disc(0, -85, 4.6, "rgba(255,255,235,.9)", "#8a6a2a", 1.2); poly([[-6, -89], [0, -94], [6, -89]], "#c8383a", OL, 1);
-      beam(0, -85, -.2 + Math.sin(t * 1.3) * .3, 44, .22, .6); beam(0, -85, 3.34 - Math.sin(t * 1.3) * .3, 44, .22, .6); orb(0, -85, 12, .9); }
+    else if (id === "mtp") { // scallop-shell diadem fanned above the brow, with a black pearl
+      for (let i = 0; i < 7; i++) { const a = -2.7 + i * .39 - 0; ctx.fillStyle = i % 2 ? "#f0e6fa" : "#cfc0ee"; ctx.strokeStyle = "rgba(60,40,100,.9)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -58); ctx.lineTo(Math.cos(a - .2) * 9, -58 + Math.sin(a - .2) * 9); ctx.lineTo(Math.cos(a + .2) * 9, -58 + Math.sin(a + .2) * 9); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      ctx.strokeStyle = "#8a70c8"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-9, -58); ctx.lineTo(9, -58); ctx.stroke();
+      disc(0, -62, 3, "#16102a", "#f2e8ff", 1.2); add(() => { ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(-.8, -62.8, 1.1, 0, 7); ctx.fill(); ctx.strokeStyle = ra(.6); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, -62, 6, 0, 7); ctx.stroke(); if (front) { ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(3, -50, 1.5, 0, 7); ctx.arc(6.8, -50, 1.5, 0, 7); ctx.fill(); } }); orb(0, -64, 14, .5); }
     else if (id === "mtn") { // ghostly captain's tricorn with a glowing skull
       poly([[-14, -56], [-12, -64], [-6, -68], [0, -72], [6, -68], [12, -64], [14, -56], [8, -59], [0, -61], [-8, -59]], "#101a22", OL, 1.3);
       ctx.strokeStyle = "#c9a23a"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-13, -57); ctx.lineTo(-7, -61); ctx.lineTo(0, -62.6); ctx.lineTo(7, -61); ctx.lineTo(13, -57); ctx.stroke();
