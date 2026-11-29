@@ -2764,7 +2764,7 @@ const GOLDMUL = 1 / 3, goldAmt = n => Math.max(1, Math.round(n * GOLDMUL));
 const sellValue = it => Math.max(1, Math.round((it.sell || 1) * GOLDMUL));
 const potionPrice = () => Math.round(4 + ((player && player.level) || 1) * 2.2);
 const respecCost = () => { const l = (player && player.level) || 1; return l < 10 ? 0 : Math.round(l * l * .35); };
-const enchantCost = it => Math.round((15 + Math.pow(it.ilvl || 1, 1.5)) * (1 + (it.rar || 0) * .6) * (1 + .35 * (it.rr | 0)));
+const enchantCost = it => Math.round((15 + Math.pow(it.ilvl || 1, 1.5)) * (1 + (it.rar || 0) * .6) * (1 + .5 * (it.up | 0)));
 // levels 1-9 need 80% more XP than the base curve; the bonus fades out to nothing by level 18
 const xpForLevel = l => Math.floor(40 * 1.35 * Math.pow(l, 1.5) * (l <= 9 ? 1.8 : l >= 18 ? 1 : 1.8 - .8 * (l - 9) / 9));
 
@@ -5120,23 +5120,23 @@ function vendorStock() {
 function openVendor(v) { if (!player) return; curVendor = v || vendor; const rem = curVendor !== vendor; $("vendor").querySelector(".tl-title").textContent = curVendor.name || "Quartermaster Brannoch"; $("vendor").querySelector(".tl-free").innerHTML = (rem ? "Potions and enchanting" : "Basic gear for new adventurers") + ' · <span id="vGold">0</span> gold'; vTab = "shop"; $("vTip").textContent = "Right-click items in your bags (press I) to sell them while you are in the village."; closeTalents(); closeInv(); closeShrine(); renderVendor(); $("vendor").hidden = false; }
 function closeVendor() { $("vendor").hidden = true; $("itip").hidden = true; }
 let vTab = "shop";
-const enchItems = () => { const p = player, o = []; for (const sl of Object.keys(p.equip || {})) { const it = p.equip[sl]; if (it) o.push({ it, src: "e:" + sl }); } p.bag.forEach((it, i) => o.push({ it, src: "b:" + i })); return o.filter(x => !x.it.set && Object.keys(AFF).some(k => x.it.st && x.it.st[k] != null)); };
-const enchLine = it => Object.keys(AFF).filter(k => it.st[k] != null).map(k => statStr(k, it.st[k])).join(" · ");
+const enchItems = () => { const p = player, o = []; for (const sl of Object.keys(p.equip || {})) { const it = p.equip[sl]; if (it) o.push({ it, src: "e:" + sl }); } p.bag.forEach((it, i) => o.push({ it, src: "b:" + i })); return o.filter(x => !x.it.set && x.it.st && Object.keys(x.it.st).length && (x.it.rar | 0) >= 1); };
+const ENCH_MAX = 5, ENCH_STEP = .08;
+const enchLine = it => Object.keys(it.st).map(k => statStr(k, it.st[k])).join(" · ");
+const enchNext = it => { const n = (it.up | 0) + 1, b = it.b0 || it.st, o = {}; for (const k of Object.keys(b)) { const v = b[k] * (1 + ENCH_STEP * n); o[k] = (k === "attack" || k === "hp") ? Math.max(Math.round(b[k]) + n, Math.round(v)) : Math.round(v * 1000) / 1000; } return o; };
 function renderEnchant() {
   const p = player; $("vGold").textContent = p.gold;
-  const rows = enchItems().map((x, i) => { const c = enchantCost(x.it); return `<div class="vrow" data-e="${i}"><div class="cell has r0"><canvas width="64" height="64"></canvas></div><div class="vt"><b>${x.it.name}${x.src[0] === "e" ? " (worn)" : ""}</b><span class="ench">${enchLine(x.it)}</span></div><span class="vp">${c}<i class="coin"></i></span><button class="go" data-ench="${x.src}" ${p.gold >= c ? "" : "disabled"}>Reroll</button></div>`; });
-  $("vList").innerHTML = rows.length ? rows.join("") : `<div class="tl-tip">You carry nothing with bonus stats the Enchanter can rework. Set pieces cannot be enchanted.</div>`;
+  const rows = enchItems().map((x, i) => { const it = x.it, c = enchantCost(it), up = it.up | 0, max = up >= ENCH_MAX; return `<div class="vrow" data-e="${i}"><div class="cell has r0"><canvas width="64" height="64"></canvas></div><div class="vt"><b>${it.name}${x.src[0] === "e" ? " (worn)" : ""}</b><span class="ench">${enchLine(it)}</span><span class="m">Upgrade ${up} / ${ENCH_MAX}</span></div>${max ? `<span class="vp">Max</span><button class="go" disabled>Maxed</button>` : `<span class="vp">${c}<i class="coin"></i></span><button class="go" data-ench="${x.src}" ${p.gold >= c ? "" : "disabled"}>Upgrade</button>`}</div>`; });
+  $("vList").innerHTML = rows.length ? rows.join("") : `<div class="tl-tip">You carry nothing with magic or better gear the Enchanter can upgrade. Set pieces cannot be enchanted.</div>`;
   const items = enchItems(); $("vList").querySelectorAll(".vrow").forEach((r, i) => { const cv = r.querySelector("canvas"); if (cv && items[i]) paintCell(cv, items[i].it); });
 }
 function doEnchant(src) {
-  const p = player, [k, v] = src.split(":"), it = k === "e" ? p.equip[v] : p.bag[+v]; if (!it || it.set) return;
-  const have = Object.keys(AFF).filter(a => it.st[a] != null), c = enchantCost(it); if (!have.length || p.gold < c) return;
-  p.gold -= c; for (const a of have) delete it.st[a];
-  const keys = Object.keys(AFF).sort(() => rnd() - .5).slice(0, have.length); if (it.rar === 4 && !keys.includes("dmg")) keys[0] = "dmg";
-  const R = RAR[it.rar]; for (const a of keys) it.st[a] = Math.round(AFF[a].b * (1 + it.ilvl * .12) * R.m * rr(.8, 1.2) * 1000) / 1000;
-  it.rr = (it.rr | 0) + 1;
-  if (it.rar >= 1 && it.rar < 4) { const suf = Object.values(SUFFIX); for (const sx of suf) if (it.name.endsWith(" " + sx)) { it.name = it.name.slice(0, -(sx.length + 1)); break; } it.name += " " + SUFFIX[keys[0]]; }
-  recalcTalents(p); save(); log(`The Enchanter reworks ${itemLink(it)} for ${c} gold: ${enchLine(it)}.`, "loot"); renderVendor();
+  const p = player, [k, v] = src.split(":"), it = k === "e" ? p.equip[v] : p.bag[+v]; if (!it || it.set || !it.st) return;
+  const up = it.up | 0, c = enchantCost(it); if (up >= ENCH_MAX || p.gold < c) return;
+  if (!it.b0) it.b0 = Object.assign({}, it.st);
+  const nx = enchNext(it); p.gold -= c; for (const a of Object.keys(nx)) it.st[a] = nx[a];
+  it.up = up + 1; it.name = it.name.replace(/ \+\d$/, "") + " +" + it.up;
+  recalcTalents(p); save(); log(`The Enchanter upgrades ${itemLink(it)} to +${it.up} for ${c} gold: ${enchLine(it)}.`, "loot"); renderVendor();
 }
 function renderVendor() {
   $("vtShop").classList.toggle("on", vTab === "shop"); $("vtEnch").classList.toggle("on", vTab === "ench"); if (vTab === "ench") { renderEnchant(); return; }
@@ -5158,7 +5158,7 @@ function buyItem(k) {
 function wireVendor() {
   $("vClose").addEventListener("click", closeVendor);
   $("vtShop").addEventListener("click", () => { vTab = "shop"; $("vTip").textContent = "Right-click items in your bags (press I) to sell them while you are in the village."; renderVendor(); });
-  $("vtEnch").addEventListener("click", () => { vTab = "ench"; $("vTip").textContent = "Rerolls every bonus stat on an item (crit, haste, damage and so on) to fresh random ones. The same item costs more each time. Set pieces cannot be enchanted."; renderVendor(); });
+  $("vtEnch").addEventListener("click", () => { vTab = "ench"; $("vTip").textContent = "Upgrades an item up to +5, raising all of its stats by 8% of the original each time. Each upgrade costs more. Set pieces cannot be enchanted."; renderVendor(); });
   $("vList").addEventListener("click", e => { const b = e.target.closest("[data-buy]"); if (b) buyItem(b.dataset.buy); const en = e.target.closest("[data-ench]"); if (en) doEnchant(en.dataset.ench); });
   $("vList").addEventListener("mousemove", e => { const r = e.target.closest(".vrow"), tip = $("itip"); if (!r || r.dataset.i === undefined || r.querySelector("[data-pot]")) { tip.hidden = true; return; }
     const it = vendorStock()[+r.dataset.i].it; tip.innerHTML = itemTipHTML(it, player.equip[it.slot] || null, ""); tip.hidden = false; const h = tip.offsetHeight; tip.style.left = Math.min(innerWidth - 278, e.clientX + 16) + "px"; tip.style.top = Math.max(8, Math.min(innerHeight - h - 8, e.clientY + 12)) + "px"; });
