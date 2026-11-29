@@ -71,23 +71,28 @@ function create(host) {
   }
   function think(e, dt, all) {
     e.atkTimer -= dt; if (e.taunt && e.taunt.t > 0) e.taunt.t -= dt; if (e.atkT >= 0) { e.atkT += dt / .3; if (e.atkT >= 1) e.atkT = -1; }
+    if (e.d.trick === "heal") { e.ht = (e.ht || 0) - dt; if (e.ht <= 0) { e.ht = 3; for (const o of enemies.values()) if (o !== e && !o.dead && o.hp < o.maxHp && dist(e.x, e.y, o.x, o.y) < 260) o.hp = Math.min(o.maxHp, o.hp + o.maxHp * .08); } }
     const pl = all.filter(v => !safeAt(v.x, v.y)), p = pick(e, pl), ok = !!p, d = ok ? dist(e.x, e.y, p.x, p.y) : 1e9;
     const moveTo = (tx, ty, spd) => { const dd = dist(e.x, e.y, tx, ty); if (dd < 2) return; const s = stepv(tx - e.x, ty - e.y, Math.min(dd, spd * dt)); e.x += s.x; e.y += s.y; e.fx = s.x >= 0 ? 1 : -1; };
     if (e.state === "idle") {
       e.wt -= dt; if (e.wt <= 0) { const t = toTile(e.home.x, e.home.y), s = toScreen(t.i + rr(-1.2, 1.2), t.j + rr(-1.2, 1.2)); e.wx = s.x; e.wy = s.y; e.wt = rr(2, 5); }
       moveTo(e.wx, e.wy, e.speed * .35); resolve(e);
-      if (ok && d < e.aggro) e.state = "chase";
+      if (ok && d < e.aggro) { e.state = "chase"; if (e.d.trick === "bell") for (const o of enemies.values()) if (o !== e && !o.dead && o.state === "idle" && dist(e.x, e.y, o.x, o.y) < 330) o.state = "chase"; }
     } else if (e.state === "chase") {
       if (!ok || dist(e.x, e.y, e.home.x, e.home.y) > e.leash) { e.state = "return"; e.tele = 0; return; }
+      if (e.fuse > 0) { e.fuse -= dt; e.tele = e.fuse; e.fx = p.x >= e.x ? 1 : -1; if (e.fuse <= 0) { e.tele = 0; for (const v of pl) if (dist(e.x, e.y, v.x, v.y) < 130) hurtPlayer(e, v, e.damage * 1.8, 0); kill(e); } return; }
       if (e.boss && e.tele > 0) { e.tele -= dt; if (e.tele <= 0) { for (const v of pl) if (dist(e.x, e.y, v.x, v.y) < 140 + 16) hurtPlayer(e, v, e.damage * 2, 0); e.slam = 7; } return; }
       if (e.boss) { e.slam -= dt; if (e.slam <= 0) { e.tele = 1; e.atkT = -1; return; } }
       const reach = e.radius + 16 + 16;
       if (d > reach) { moveTo(p.x, p.y, e.speed); resolve(e); }
       else { e.fx = p.x >= e.x ? 1 : -1;
-        if (e.atkTimer <= 0) { e.atkTimer = 1.2; e.atkT = 0; const vid = p.id; timers.push({ t: .12, fn: () => { if (e.dead) return; const v = host.players().find(q => q.id === vid); if (v && !safeAt(v.x, v.y) && dist(e.x, e.y, v.x, v.y) < reach + 20) hurtPlayer(e, v, e.damage * rr(.85, 1.15), e.d.poison ? Math.max(1, e.damage * .2) : 0); } }); } }
+        if (e.atkTimer <= 0) {
+          if (e.d.trick === "fuse") { e.fuse = 1.5; e.tele = 1.5; e.atkTimer = 99; return; }
+          e.atkTimer = 1.2; e.atkT = 0; const vid = p.id; const open = e.d.trick === "ambush" && !e.opened; if (open) e.opened = true;
+          timers.push({ t: .12, fn: () => { if (e.dead) return; const v = host.players().find(q => q.id === vid); if (v && !safeAt(v.x, v.y) && dist(e.x, e.y, v.x, v.y) < reach + 20) { const a = e.damage * rr(.85, 1.15) * (open ? 2.2 : 1); hurtPlayer(e, v, a, e.d.poison ? Math.max(1, e.damage * (e.d.trick === "curse" ? .35 : .2)) : 0); if (e.d.trick === "leech") e.hp = Math.min(e.maxHp, e.hp + a * .6); } } }); } }
     } else if (e.state === "return") {
       moveTo(e.home.x, e.home.y, e.speed * 1.4); e.hp = Math.min(e.maxHp, e.hp + e.maxHp * .5 * dt);
-      if (dist(e.x, e.y, e.home.x, e.home.y) < 10) { e.state = "idle"; e.hp = e.maxHp; }
+      if (dist(e.x, e.y, e.home.x, e.home.y) < 10) { e.state = "idle"; e.hp = e.maxHp; e.opened = false; e.fuse = 0; e.tele = 0; }
     }
   }
   let acc = 0, fullT = 8;
