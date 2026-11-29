@@ -5506,7 +5506,7 @@ function completeQuest() {
   if (r.potions) { p.potions += r.potions; log(`Received ${r.potions} Health Potion${r.potions > 1 ? "s" : ""}.`, "loot"); }
   if (r.gear) giveItem(makeItem(r.gear.slot, r.gear.rar, r.gear.ilvl, p.cls, { name: r.gear.name }));
   const next = quest.i + 1; quest = { i: next, state: next >= QUESTS.length ? "done" : "offer", n: 0 };
-  gainXp(r.xp); save(); openTalk();
+  gainXp(r.xp); saveNow(); openTalk();
 }
 function nearby() {
   if (!player || player.dead || fade) return null;
@@ -6253,11 +6253,11 @@ function hurtPlayer(p, amt) {
     const rt = respawnTile(); timers.push({ t: 3, fn: () => { if (area !== "world") switchArea("world", rt[0], rt[1]); const s = toScreen(rt[0], rt[1]); p.x = s.x; p.y = s.y; p.hp = p.maxHp; p.dead = 0; p.cold = 0; cam.x = p.x; cam.y = p.y - 40; } }); }
 }
 function gainXp(amt) {
-  const p = player; if (p.level >= MAX_LEVEL) return; amt = Math.max(1, Math.round(amt * .8)); p.xp += amt;
+  const p = player; if (p.level >= MAX_LEVEL) return; amt = Math.max(1, Math.round(amt * .8)); p.xp += amt; const lv0 = p.level;
   while (p.level < MAX_LEVEL && p.xp >= xpForLevel(p.level)) { p.xp -= xpForLevel(p.level); p.level++; recalcTalents(p); p.hp = p.maxHp;
     AUD.levelUp(); log(`Level up! You are now level ${p.level}.`, "lvl"); log("You have a new talent point. Press <b>N</b>.", "quest"); if (!$("talents").hidden) renderTalents(); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.4 }); }
   if (p.level >= MAX_LEVEL) { p.xp = 0; }
-  save();
+  if (p.level !== lv0) saveNow(); else save();
 }
 function collect(l) {
   const p = player; if (l.kind === "gold") AUD.coin(); else if (l.kind === "gear" || l.kind === "potion") AUD.loot();
@@ -6702,7 +6702,7 @@ const PET = { x: 0, y: 0, t: 0, fx: 1, on: false }, colMountDef = id => COL_MOUN
 function colGrant(kind, id) {
   const p = player; if (!p || !p.col) return; const C = p.col, bag = kind === "pet" ? C.pets : C.mounts; if (bag[id]) return; bag[id] = 1;
   const d = (kind === "pet" ? COL_PETS : COL_MOUNTS).find(x => x.id === id); if (kind === "pet" && !C.pet) { C.pet = id; PET.on = false; }
-  log(`New ${kind === "pet" ? "companion" : "mount"} unlocked: <b style="color:${COL_RC[d.rar]}">${d.name}</b>. Press C to open your Collection.`, "lvl"); floatText(p.x, p.y - 100, d.name, COL_RC[d.rar], true); save(); colRender();
+  log(`New ${kind === "pet" ? "companion" : "mount"} unlocked: <b style="color:${COL_RC[d.rar]}">${d.name}</b>. Press C to open your Collection.`, "lvl"); floatText(p.x, p.y - 100, d.name, COL_RC[d.rar], true); saveNow(); colRender();
 }
 function colDismount() { const p = player; if (p && p.mounted) p.mounted = false; }
 function colMount() {
@@ -7651,8 +7651,8 @@ function renderLoot() {
   $("lwList").innerHTML = c.items.map((en, i) => { const f = lootInfo(en); return `<div class="lrow" data-i="${i}"><canvas width="64" height="64"></canvas><span class="ln" style="color:${f.c}">${f.n}<i>${f.sub}</i></span></div>`; }).join("");
   $("lwList").querySelectorAll(".lrow").forEach((r, i) => paintLootIcon(r.querySelector("canvas"), c.items[i]));
 }
-function takeLoot(i) { const c = lootCorpse; if (!c || !player) return; const en = c.items[i]; if (!en) return; if (en.kind === "gear" && !canTake(en.value)) { log("Your bags are full.", "bad"); return; } collect(en); c.items.splice(i, 1); renderLoot(); }
-function lootAll() { const c = lootCorpse; if (!c || !player) return; let full = false, i = 0; while (i < c.items.length) { const en = c.items[i]; if (en.kind === "gear" && !canTake(en.value)) { full = true; i++; continue; } collect(en); c.items.splice(i, 1); } if (full) log("Your bags are full.", "bad"); renderLoot(); }
+function takeLoot(i) { const c = lootCorpse; if (!c || !player) return; const en = c.items[i]; if (!en) return; if (en.kind === "gear" && !canTake(en.value)) { log("Your bags are full.", "bad"); return; } collect(en); c.items.splice(i, 1); if (en.kind === "gear") saveNow(); renderLoot(); }
+function lootAll() { const c = lootCorpse; if (!c || !player) return; let full = false, i = 0; while (i < c.items.length) { const en = c.items[i]; if (en.kind === "gear" && !canTake(en.value)) { full = true; i++; continue; } collect(en); c.items.splice(i, 1); } if (full) log("Your bags are full.", "bad"); saveNow(); renderLoot(); }
 function wireLoot() {
   const tip = $("itip");
   $("lwList").addEventListener("click", e => { const r = e.target.closest(".lrow"); if (r) { tip.hidden = true; takeLoot(+r.dataset.i); } });
@@ -8060,7 +8060,9 @@ function start(cls, saved, app) {
   running = true; lastZone = ""; save();
   canvas.focus();
 }
-setInterval(() => { if (running) save(); }, 8000); addEventListener("pagehide", () => { if (running) save(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && running) save(); });
+setInterval(() => { if (running) save(); }, 8000); addEventListener("pagehide", () => { if (running) save(); });
+// big moments (level up, loot, quest, new mount) go to the server straight away
+function saveNow() { save(); pushSlots(true); } document.addEventListener("visibilitychange", () => { if (document.hidden && running) save(); });
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
