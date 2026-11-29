@@ -9260,10 +9260,19 @@ async function doAuth() {
   } catch (e) { err(e.message === "Failed to fetch" ? "Cannot reach the server. Check your connection, or play as a guest." : e.message); }
   $("lgGo").disabled = false;
 }
+async function waitServer() {   // signed in but the server is asleep and this device holds no heroes: wait for it instead of dropping into character creation
+  showLogin("login"); $("lgErr").textContent = "Waking the server, this can take a minute. You'll be signed in automatically.";
+  for (let i = 0; i < 25; i++) {
+    await new Promise(r => setTimeout(r, 3000));
+    try { const r = await api("GET", "/api/slots"), m = mergeNewer(r.slots); storeSlots(m.slots); lastPushed = pushBody(); $("lgErr").textContent = ""; showAcct(); showRoster(); return; }
+    catch (e) { if (e.status === 401) { dropAuth(); $("lgErr").textContent = "Your session expired. Please log in again."; return; } }
+  }
+  $("lgErr").textContent = "The server is not answering yet. Try again in a minute, or play as a guest.";
+}
 async function initAuth() {
   if (!apiBase()) { showRoster(); return; }
   if (auth) { try { const r = await api("GET", "/api/slots"), m = mergeNewer(r.slots); storeSlots(m.slots); if (m.kept) { lastPushed = ""; pushSlots(true); } else lastPushed = pushBody(); showAcct(); showRoster(); return; }
-    catch (e) { if (e.status === 401) dropAuth(); else { showAcct(); showRoster(); return; } } }
+    catch (e) { if (e.status === 401) dropAuth(); else if (!slotsRead().slots.some(Boolean)) { waitServer(); return; } else { showAcct(); showRoster(); return; } } }
   let guest = false; try { guest = localStorage.getItem(GUEST_KEY) === "1"; } catch (e) { }
   if (guest) { showAcct(); showRoster(); } else showLogin("login");
 }
