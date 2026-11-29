@@ -263,6 +263,7 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 .shc ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 14px; color: var(--bone); } .shc.off { opacity: .7; } .shc button.go { padding: 7px 10px; font-size: 15px; } .shc button.go:disabled { opacity: .6; cursor: not-allowed; }
 @media (max-width: 760px) { .sh-cards { grid-template-columns: 1fr; } }
 .vrow { display: grid; grid-template-columns: 62px 1fr auto auto; gap: 10px; align-items: center; padding: 6px 8px; border: 1px solid #3a302a; border-radius: 6px; background: #15110f; margin-bottom: 6px; }
+.vtabs { display: flex; gap: 6px; } .vtabs button { all: unset; cursor: pointer; padding: 4px 12px; border: 1px solid #5a4a3e; border-radius: 5px; color: var(--bone); font-size: 14px; } .vtabs button.on { border-color: #ffd65a; color: #ffd65a; } .vrow .ench { color: #9fd08a; font-size: 12px; }
 .vrow.off { opacity: .55; } .vrow .cell { width: 54px; height: 54px; cursor: default; } .vt { display: grid; } .vt b { font-family: var(--display); font-weight: 400; font-size: 18px; color: #f3d9b0; } .vt span { font-size: 13px; color: var(--ash); }
 .vp { display: flex; align-items: center; gap: 4px; font-size: 16px; color: #ffd65a; font-variant-numeric: tabular-nums; } .vp .coin { margin-right: 0; margin-left: 2px; } .vrow button.go { padding: 5px 16px; }
 #vendor, #clear { top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: auto; padding: 14px 16px; display: grid; gap: 10px; z-index: 5; background: #1b1511; border-color: #5a4630; max-height: calc(100vh - 24px); overflow: auto; }
@@ -902,8 +903,9 @@ body:not(.touch) #log { left: 20px; bottom: 20px; background: none; border: 0; b
 <div class="hud" id="party" hidden></div>
 <div class="hud panel" id="vendor" hidden>
   <div class="tl-head"><div><div class="tl-title">Quartermaster Brannoch</div><div class="tl-free">Basic gear for new adventurers · <span id="vGold">0</span> gold</div></div><div class="tl-btns"><button id="vClose">Close</button></div></div>
+  <div class="vtabs"><button id="vtShop" class="on">Shop</button><button id="vtEnch">Enchanting</button></div>
   <div id="vList"></div>
-  <div class="tl-tip">Right-click items in your bags (press I) to sell them while you are in the village.</div>
+  <div class="tl-tip" id="vTip">Right-click items in your bags (press I) to sell them while you are in the village.</div>
 </div>
 <div class="hud panel" id="clear" hidden>
   <div class="clr-t">Dungeon Cleared</div><div class="clr-s" id="clrSub"></div>
@@ -2322,7 +2324,7 @@ function unequip(slot) { const p = player, it = p.equip[slot]; if (!it) return; 
 function sellItem(idx) {
   const p = player, it = p.bag[idx]; if (!it) return;
   if (!isSafe(p.x, p.y)) { log("You can sell items in Emberwatch Village.", "bad"); return; }
-  p.gold += it.sell; p.bag.splice(idx, 1); floatText(p.x, p.y - 70, `+${it.sell} gold`, "#ffd65a"); log(`Sold ${itemLink(it)} for ${it.sell} gold.`, "loot"); save(); renderInv();
+  const sv = sellValue(it); p.gold += sv; p.bag.splice(idx, 1); floatText(p.x, p.y - 70, `+${sv} gold`, "#ffd65a"); log(`Sold ${itemLink(it)} for ${sv} gold.`, "loot"); save(); renderInv();
 }
 
 // ---------------------------------------------------------------- tier sets (dropped by the Hall of the First Oath raid)
@@ -2736,6 +2738,12 @@ const KILL_XP = 0.5;
 const XPTUNE = [[20, 29, { kill: .45, quest: .625 }], [30, 40, { kill: .15, quest: .44 }]];
 const xpTune = (l, k) => { for (const [a, b, m] of XPTUNE) if (l >= a && l <= b) return m[k]; return 1; };
 const MAX_LEVEL = 50, POTION_HEAL = 0.4, ABILITY_CD = 8;
+// ---- gold economy: all income is cut to a third, and gold has real costs (potions, respec, death, enchanting)
+const GOLDMUL = 1 / 3, goldAmt = n => Math.max(1, Math.round(n * GOLDMUL));
+const sellValue = it => Math.max(1, Math.round((it.sell || 1) * GOLDMUL));
+const potionPrice = () => Math.round(4 + ((player && player.level) || 1) * 2.2);
+const respecCost = () => { const l = (player && player.level) || 1; return l < 10 ? 0 : Math.round(l * l * .35); };
+const enchantCost = it => Math.round((15 + Math.pow(it.ilvl || 1, 1.5)) * (1 + (it.rar || 0) * .6) * (1 + .35 * (it.rr | 0)));
 // levels 1-9 need 80% more XP than the base curve; the bonus fades out to nothing by level 18
 const xpForLevel = l => Math.floor(40 * 1.35 * Math.pow(l, 1.5) * (l <= 9 ? 1.8 : l >= 18 ? 1 : 1.8 - .8 * (l - 9) / 9));
 
@@ -4856,7 +4864,8 @@ function rankUp(tr, n) { if (!canRank(tr, n)) return; player.talents[n.id] = (pl
 function mainSpec(p) { let best = null, bs = 0; for (const tr of TALENTS[p.cls]) { const s = tr.nodes.reduce((a, n) => a + (p.talents[n.id] || 0), 0); if (s > bs) { bs = s; best = tr; } } return best; }
 function resetTalents() {
   if (!isSafe(player.x, player.y)) { log("You can only reset talents in Emberwatch Village.", "bad"); return; }
-  player.talents = {}; recalcTalents(player); buildBar(); save(); renderTalents(); log("Your talents have been reset.", "quest");
+  const rc = respecCost(); if (player.gold < rc) { log(`A respec costs ${rc} gold and you only have ${player.gold}.`, "bad"); return; }
+  player.gold -= rc; player.talents = {}; recalcTalents(player); buildBar(); save(); renderTalents(); log(rc ? `Your talents have been reset for ${rc} gold.` : "Your talents have been reset.", "quest");
 }
 const TG = {
   heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
@@ -5083,19 +5092,39 @@ function vendorStock() {
     VSTOCK = [F("offhand", "Warrior", "shield", "Basic Shield", { hp: 14, dr: .01 }, 25), F("weapon", "Warrior", "sword", "Basic Sword", { attack: 3 }, 20), F("weapon", "Ranger", "bow", "Basic Bow", { attack: 3 }, 20), F("weapon", "Mage", "staff", "Basic Staff", { attack: 3 }, 20), F("weapon", "Priest", "staff", "Basic Scepter", { attack: 3 }, 20), F("weapon", "Necromancer", "scythe", "Basic Scythe", { attack: 3 }, 20)]; }
   return VSTOCK;
 }
-function openVendor() { if (!player) return; closeTalents(); closeInv(); closeShrine(); renderVendor(); $("vendor").hidden = false; }
+function openVendor() { if (!player) return; vTab = "shop"; $("vTip").textContent = "Right-click items in your bags (press I) to sell them while you are in the village."; closeTalents(); closeInv(); closeShrine(); renderVendor(); $("vendor").hidden = false; }
 function closeVendor() { $("vendor").hidden = true; $("itip").hidden = true; }
+let vTab = "shop";
+const enchItems = () => { const p = player, o = []; for (const sl of Object.keys(p.equip || {})) { const it = p.equip[sl]; if (it) o.push({ it, src: "e:" + sl }); } p.bag.forEach((it, i) => o.push({ it, src: "b:" + i })); return o.filter(x => !x.it.set && Object.keys(AFF).some(k => x.it.st && x.it.st[k] != null)); };
+const enchLine = it => Object.keys(AFF).filter(k => it.st[k] != null).map(k => statStr(k, it.st[k])).join(" · ");
+function renderEnchant() {
+  const p = player; $("vGold").textContent = p.gold;
+  const rows = enchItems().map((x, i) => { const c = enchantCost(x.it); return `<div class="vrow" data-e="${i}"><div class="cell has r0"><canvas width="64" height="64"></canvas></div><div class="vt"><b>${x.it.name}${x.src[0] === "e" ? " (worn)" : ""}</b><span class="ench">${enchLine(x.it)}</span></div><span class="vp">${c}<i class="coin"></i></span><button class="go" data-ench="${x.src}" ${p.gold >= c ? "" : "disabled"}>Reroll</button></div>`; });
+  $("vList").innerHTML = rows.length ? rows.join("") : `<div class="tl-tip">You carry nothing with bonus stats the Enchanter can rework. Set pieces cannot be enchanted.</div>`;
+  const items = enchItems(); $("vList").querySelectorAll(".vrow").forEach((r, i) => { const cv = r.querySelector("canvas"); if (cv && items[i]) paintCell(cv, items[i].it); });
+}
+function doEnchant(src) {
+  const p = player, [k, v] = src.split(":"), it = k === "e" ? p.equip[v] : p.bag[+v]; if (!it || it.set) return;
+  const have = Object.keys(AFF).filter(a => it.st[a] != null), c = enchantCost(it); if (!have.length || p.gold < c) return;
+  p.gold -= c; for (const a of have) delete it.st[a];
+  const keys = Object.keys(AFF).sort(() => rnd() - .5).slice(0, have.length); if (it.rar === 4 && !keys.includes("dmg")) keys[0] = "dmg";
+  const R = RAR[it.rar]; for (const a of keys) it.st[a] = Math.round(AFF[a].b * (1 + it.ilvl * .12) * R.m * rr(.8, 1.2) * 1000) / 1000;
+  it.rr = (it.rr | 0) + 1;
+  if (it.rar >= 1 && it.rar < 4) { const suf = Object.values(SUFFIX); for (const sx of suf) if (it.name.endsWith(" " + sx)) { it.name = it.name.slice(0, -(sx.length + 1)); break; } it.name += " " + SUFFIX[keys[0]]; }
+  recalcTalents(p); save(); log(`The Enchanter reworks ${itemLink(it)} for ${c} gold: ${enchLine(it)}.`, "loot"); renderVendor();
+}
 function renderVendor() {
+  $("vtShop").classList.toggle("on", vTab === "shop"); $("vtEnch").classList.toggle("on", vTab === "ench"); if (vTab === "ench") { renderEnchant(); return; }
   const p = player; $("vGold").textContent = p.gold;
   const rows = vendorStock().map((v, i) => { const usable = !v.it.cls || v.it.cls === p.cls; return `<div class="vrow${usable ? "" : " off"}" data-i="${i}"><div class="cell has r0"><canvas width="64" height="64"></canvas></div><div class="vt"><b>${v.it.name}</b><span>${kindText(v.it)}${usable ? "" : " · " + v.it.cls + " only"}</span></div><span class="vp">${v.price}<i class="coin"></i></span><button class="go" data-buy="${i}" ${usable && p.gold >= v.price ? "" : "disabled"}>Buy</button></div>`; });
-  rows.push(`<div class="vrow"><div class="cell has r0"><canvas width="64" height="64" data-pot="1"></canvas></div><div class="vt"><b>Health Potion</b><span>Restores 40% of your health</span></div><span class="vp">10<i class="coin"></i></span><button class="go" data-buy="pot" ${p.gold >= 10 ? "" : "disabled"}>Buy</button></div>`);
+  rows.push(`<div class="vrow"><div class="cell has r0"><canvas width="64" height="64" data-pot="1"></canvas></div><div class="vt"><b>Health Potion</b><span>Restores 40% of your health</span></div><span class="vp">${potionPrice()}<i class="coin"></i></span><button class="go" data-buy="pot" ${p.gold >= potionPrice() ? "" : "disabled"}>Buy</button></div>`);
   $("vList").innerHTML = rows.join("");
   $("vList").querySelectorAll(".vrow").forEach((r, i) => { const cv = r.querySelector("canvas"); if (cv.dataset.pot) paintAbility80(cv); else paintCell(cv, vendorStock()[i].it); });
 }
 function paintAbility80(cv) { const g = cv.getContext("2d"); g.clearRect(0, 0, 64, 64); const c = document.createElement("canvas"); try { paintNew(c, "potion", player.cls); } catch (e) { c.width = c.height = 80; paintIcon(c, "pot", player.cls); } g.drawImage(c, 0, 0, 64, 64); }
 function buyItem(k) {
   const p = player;
-  if (k === "pot") { if (p.gold < 10) return; p.gold -= 10; p.potions++; log("Bought a Health Potion.", "loot"); save(); renderVendor(); return; }
+  if (k === "pot") { const pp = potionPrice(); if (p.gold < pp) return; p.gold -= pp; p.potions++; log("Bought a Health Potion.", "loot"); save(); renderVendor(); return; }
   const v = vendorStock()[+k]; if (!v || p.gold < v.price || (v.it.cls && v.it.cls !== p.cls)) return;
   const it = JSON.parse(JSON.stringify(v.it)); it.id = Math.random().toString(36).slice(2, 9);
   if (!canTake(it)) { log("Your bags are full.", "bad"); return; }
@@ -5103,8 +5132,10 @@ function buyItem(k) {
 }
 function wireVendor() {
   $("vClose").addEventListener("click", closeVendor);
-  $("vList").addEventListener("click", e => { const b = e.target.closest("[data-buy]"); if (b) buyItem(b.dataset.buy); });
-  $("vList").addEventListener("mousemove", e => { const r = e.target.closest(".vrow"), tip = $("itip"); if (!r || r.querySelector("[data-pot]")) { tip.hidden = true; return; }
+  $("vtShop").addEventListener("click", () => { vTab = "shop"; $("vTip").textContent = "Right-click items in your bags (press I) to sell them while you are in the village."; renderVendor(); });
+  $("vtEnch").addEventListener("click", () => { vTab = "ench"; $("vTip").textContent = "Rerolls every bonus stat on an item (crit, haste, damage and so on) to fresh random ones. The same item costs more each time. Set pieces cannot be enchanted."; renderVendor(); });
+  $("vList").addEventListener("click", e => { const b = e.target.closest("[data-buy]"); if (b) buyItem(b.dataset.buy); const en = e.target.closest("[data-ench]"); if (en) doEnchant(en.dataset.ench); });
+  $("vList").addEventListener("mousemove", e => { const r = e.target.closest(".vrow"), tip = $("itip"); if (!r || r.dataset.i === undefined || r.querySelector("[data-pot]")) { tip.hidden = true; return; }
     const it = vendorStock()[+r.dataset.i].it; tip.innerHTML = itemTipHTML(it, player.equip[it.slot] || null, ""); tip.hidden = false; const h = tip.offsetHeight; tip.style.left = Math.min(innerWidth - 278, e.clientX + 16) + "px"; tip.style.top = Math.max(8, Math.min(innerHeight - h - 8, e.clientY + 12)) + "px"; });
   $("vList").addEventListener("mouseleave", () => { $("itip").hidden = true; });
 }
@@ -6652,7 +6683,7 @@ function boardNew(day) {
   const pb = pool.filter(t => t !== a); jobs.push({ type: pick2(pb.length ? pb : pool), goal: ri(5, 8), rare: false });
   const rp = boardPool(L, true); if (rp.length) jobs.push({ type: pick2(rp), goal: 1, rare: true });
   else jobs.push({ type: pick2(pool), goal: 12, rare: false });
-  for (const j of jobs) { j.n = 0; j.claimed = false; j.xp = j.rare ? 35 + L * 18 : 15 + L * 8; j.gold = j.rare ? 30 + L * 10 : 10 + L * 4; }
+  for (const j of jobs) { j.n = 0; j.claimed = false; j.xp = j.rare ? 35 + L * 18 : 15 + L * 8; j.gold = goldAmt(j.rare ? 30 + L * 10 : 10 + L * 4); }
   return { day, L, jobs, bonus: false };
 }
 function boardGet() { const d = Math.floor(Date.now() / 86400000); if (!player.board || player.board.day !== d) { player.board = boardNew(d); save(); } return player.board; }
@@ -6810,7 +6841,7 @@ function dropLoot(e) {
     if (e.type === "scarecrowmarrow" && rnd() < .15) { colGrant("pet", "pip"); colBanner(`<small>Rare companion</small><b>Pip the Scarecrow</b><span>was tucked inside the scarecrow!</span>`); }
     if (e.type === "kaer" && !player.col.mounts.frost && rnd() < .01) { colGrant("mount", "frost"); colBanner(`<small>Legendary mount</small><b>Rimewing, the Frost Wyrm</b><span>has answered your call!</span>`); burst(player.x, player.y, 40, 40, [200, 245, 255], 220, 1.2, 3); if (MP.room && MP.party) MP.room.emit("pchat", { n: String(player.name || "Wanderer").slice(0, 16), t: "✦ Rimewing, the Frost Wyrm, has answered my call! ✦" }).catch(() => {}); } }
   const items = [], toss = (kind, value) => items.push({ kind, value });
-  toss("gold", ri(1, 4) * e.level); if (e.mini) toss("gold", ri(6, 10) * e.level);
+  toss("gold", goldAmt(ri(1, 4) * e.level)); if (e.mini) toss("gold", goldAmt(ri(6, 10) * e.level));
   if (rnd() < (e.boss ? .4 : .1)) toss("potion", 1);
   { const q = curQuest(); if (q && quest.state === "active" && q.kind === "item" && e.type === q.type && rnd() < .6) toss("brand", 1); }
   for (const q of SIDE) if (q.kind === "item" && q.type === e.type && sideState(q.id) === "active" && rnd() < .55) toss("qitem", q.id);
@@ -6822,7 +6853,7 @@ function dropLoot(e) {
   { const dgs = e.type === "garrick" ? 1 : e.type === "archivist" ? 2 : 0, tr = instance ? Math.max(0, DIFFS.indexOf(instance.diff)) : 0;
     if (dgs && instance) { player.clr = player.clr || {}; if ((player.clr[dgs] == null ? -1 : player.clr[dgs]) < tr || player.clr[dgs] == null) { const had = clrTitle(player); player.clr[dgs] = Math.max(tr, player.clr[dgs] == null ? 0 : player.clr[dgs]); if (clrTitle(player) > had) { log(`New title earned: <b>${CLRTITLE[clrTitle(player)].t}</b>`, "lvl"); floatText(player.x, player.y - 100, CLRTITLE[clrTitle(player)].t, CLRTITLE[clrTitle(player)].c, true); } save(); } }
     if (dgs && tr > 0 && rnd() < .05) { const w = makeExclusive(e.type, (dgs === 1 ? 11 : 21) + (e.ilvlBonus || 0), tr); if (w) { toss("gear", w); log(`<b>${w.name}</b> drops!`, "lvl"); } }
-    if (dgs && tr === 2 && rnd() < .5) toss("gold", ri(8, 14) * e.level);
+    if (dgs && tr === 2 && rnd() < .5) toss("gold", goldAmt(ri(8, 14) * e.level));
     if (dgs && tr === 2 && rnd() < .2) { const pc = makeSetPiece(pick(SETSLOTS), (dgs === 1 ? 11 : 21) + (e.ilvlBonus || 0), player.cls, 0, dgs, 2); if (pc) toss("gear", pc); } }
   // quest items go straight into your quest counter, no need to open the corpse
   for (let k = items.length - 1; k >= 0; k--) if (items[k].kind === "brand" || items[k].kind === "qitem" || items[k].kind === "gold") { const it = items.splice(k, 1)[0]; try { collect(it); } catch (err) {} }
@@ -7477,7 +7508,7 @@ function hurtPlayer(p, amt) {
   p.hp -= amt; p.flash = .15; p.sinceHit = 0; if (p === player) AUD.hurt(); floatText(p.x, p.y - 70, Math.round(amt), "#ff5a4a"); shake = Math.max(shake, 3);
   if (p.hp <= 0 && p === player && MP.duel && MP.duel.state === "live") { p.hp = 1; duelLose(); return; }
   if (p.hp <= 0 && mod("lastStand") && p.lsCd <= 0) { p.hp = p.maxHp * .3; p.lsCd = 90; log("Last Stand! You refuse to fall.", "lvl"); floatText(p.x, p.y - 90, "Last Stand!", "#ffd36b", true); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.4 }); }
-  else if (p.hp <= 0) { p.hp = 0; p.dead = .001; if (instance && instance.stats) instance.stats.deaths++; const lost = Math.floor(p.gold * .1); p.gold -= lost; log(`You have fallen. You lose ${lost} gold and wake at ${respawnTile()[2]}…`, "bad");
+  else if (p.hp <= 0) { p.hp = 0; p.dead = .001; if (instance && instance.stats) instance.stats.deaths++; const lost = Math.min(p.gold, Math.round(p.level * p.level * .12 + p.gold * .03)); p.gold -= lost; log(`You have fallen. You lose ${lost} gold and wake at ${respawnTile()[2]}…`, "bad");
     const rt = respawnTile(); timers.push({ t: 3, fn: () => { if (area !== "world") switchArea("world", rt[0], rt[1]); const s = toScreen(rt[0], rt[1]); p.x = s.x; p.y = s.y; p.hp = p.maxHp; p.dead = 0; p.cold = 0; cam.x = p.x; cam.y = p.y - 40; } }); }
 }
 function gainXp(amt) {
@@ -8730,7 +8761,7 @@ function itemTipHTML(it, cmp, hint) {
   if (it.set && SETS[it.set]) { const S = SETS[it.set], cnt = setCounts(p)[it.set] || 0; h += `<div class="m" style="color:${S.glow};margin-top:6px"><b>${S.name} (${cnt}/5)</b></div>` + SETSLOTS.map(sl => `<div class="m" style="color:${p.equip[sl] && p.equip[sl].set === it.set ? S.glow : "#7a7066"}">· ${S.names[sl]}</div>`).join("") + S.bon.map(([n, f, t]) => `<div class="m" style="color:${cnt >= n ? "#9fe08f" : "#7a7066"}">(${n}) ${t}</div>`).join(""); }
   h += `<div class="m ${p.level < it.req ? "bad" : ""}">Requires level ${it.req}</div>`;
   if (cmp) { const ks = STATORDER.filter(k => (it.st[k] || 0) !== (cmp.st[k] || 0)); if (ks.length) h += `<div class="cmp">Compared to equipped:${ks.map(k => { const d = (it.st[k] || 0) - (cmp.st[k] || 0), pc = STATN[k][1], t = pc ? (Math.abs(d) * 100).toFixed(1).replace(/\.0$/, "") + "%" : Math.abs(Math.round(d * 100) / 100); return `<span class="${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"} ${t} ${STATN[k][0]}</span>`; }).join("")}</div>`; }
-  h += `<div class="m">Sells for ${it.sell} gold</div>`; if (hint) h += `<div class="hint">${hint}</div>`;
+  h += `<div class="m">Sells for ${sellValue(it)} gold</div>`; if (hint) h += `<div class="hint">${hint}</div>`;
   return h;
 }
 function cellItem(c) { return c.dataset.eq ? player.equip[c.dataset.eq] : player.bag[+c.dataset.bag]; }
@@ -9691,7 +9722,7 @@ function mpOnBell(m) {
   else if (d.k === "fail") L(`${E.name}: the attackers melt away.`, "bad");
   else if (d.k === "win") {
     for (const q of SIDE) if (q.kind === "defend" && q.event === key && sideState(q.id) === "active") sideAdd(q.id, 1);
-    const lv = EVENTS[key].lv ? EVENTS[key].lv[1] : key === "bell" ? 16 : 3, bq = toScreen(E.i, E.j + 1.4), it = [{ kind: "gold", value: ri(key === "bell" ? 10 : 3, key === "bell" ? 16 : 7) * player.level }];
+    const lv = EVENTS[key].lv ? EVENTS[key].lv[1] : key === "bell" ? 16 : 3, bq = toScreen(E.i, E.j + 1.4), it = [{ kind: "gold", value: goldAmt(ri(key === "bell" ? 10 : 3, key === "bell" ? 16 : 7) * player.level) }];
     L(key === "bell" ? "The last of the Drowned fall. A cache surfaces beside the bell." : `${E.name} is over. A cache is left behind.`, "lvl"); player.gainXp(Math.round((key === "bell" ? 60 : key === "harvest" ? 35 : 25) * player.level));
     const ng = key === "bell" ? 2 : key === "harvest" ? 1 : (rnd() < .5 ? 1 : 0); for (let k = 0; k < ng; k++) it.push({ kind: "gear", value: rollDrop({ level: lv, boss: key !== "well" }) });
     if (key !== "bell" && rnd() < .5) it.push({ kind: "potion", value: 1 });
@@ -10025,6 +10056,7 @@ for (const id in NPCS) { const N = NPCS[id], q = toScreen(N.tile[0], N.tile[1]);
 { const s = toScreen(9.0, 16.9); maren.x = s.x; maren.y = s.y; const v = toScreen(8.9, 18.1); vendor.x = v.x; vendor.y = v.y; }
 buildMinimap();
 for (const q of SIDE) if (q.reward && q.reward.xp) q.reward.xp = Math.round(q.reward.xp * xpTune(q.req, "quest"));
+for (const q of SIDE.concat(QUESTS)) if (q.reward && q.reward.gold) q.reward.gold = goldAmt(q.reward.gold);
 { const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(5.9, 9.8), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.0, 21.0), shrine2: toScreen(86.2, 13.2), shrine3: toScreen(284.6, 121.4), shrine4: toScreen(35.2, 41.8), shrine5: toScreen(264.6, 35.0), shrine6: toScreen(361, 126), shrine7: toScreen(427, 127), stairs6: { ...toScreen(361, 126), label: "Enter the Drowned Cathedral", to: "cathedral", ti: 5.5, tj: 12.5 }, stairs7: { ...toScreen(427, 127), label: "Enter Leviathan's Maw", to: "maw", ti: 5.5, tj: 17 }, stairs5: { ...toScreen(264.6, 35.0), label: "Enter the Stormhollow Undercroft", to: "undercroft", ti: 5.5, tj: 12.5 }, stairs4: { ...toScreen(35.2, 41.8), label: "Enter the Burnt Granary", to: "granary", ti: 5.5, tj: 12 }, stairs3: { ...toScreen(284.6, 121.4), label: "Enter the Hall of the First Oath", to: "oath", ti: 5.5, tj: 19 }, stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 6 } }); }
 newAreaArrays(); MAP_W = LIB_W; MAP_H = LIB_H; buildLibrary(); fireList = props.filter(p => p.fire); buildMinimap();
 { const ls = toScreen(3.6, 15); AREAS.library = snapshotArea({ stairs: { x: ls.x, y: ls.y, label: "Climb back out of the Drowned Library", to: "world", ti: 85.0, tj: 14.8 } }); }
