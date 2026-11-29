@@ -5883,18 +5883,18 @@ addEventListener("keydown", e => { if (document.activeElement && /^(trGold|gName
 const WM = { z: 1, cx: 150, cy: 70, base: null, labels: null, fog: false, dragging: null, hover: null, raf: 0, cells: null };
 const WM_COL = { 0: "#86a35e", 1: "#b3a257", 2: "#c0a26c", 3: "#c2b596", 4: "#4f7a4a", 5: "#6a5646", 6: "#8f7552", 7: "#8f8b84", 9: "#3f7da4", 10: "#92704a", 11: "#51745a", 12: "#eaf1f6", 13: "#b9d7ea", 15: "#d9c9b2" };
 const FOGW = 60, FOGH = 28, FOGC = 5;
-function fogLoad() { WM.cells = new Uint8Array(FOGW * FOGH); try { const s = localStorage.getItem("ashen-fog-v1-" + (player ? player.name : "")); if (s) for (let k = 0; k < Math.min(s.length, WM.cells.length); k++) WM.cells[k] = s.charCodeAt(k) === 49 ? 1 : 0; } catch (e) {} }
-let fogOwner = null, fogDirty = 0, fogT = 0;
+function fogLoad() { fogVer++; WM.cells = new Uint8Array(FOGW * FOGH); try { const s = localStorage.getItem("ashen-fog-v1-" + (player ? player.name : "")); if (s) for (let k = 0; k < Math.min(s.length, WM.cells.length); k++) WM.cells[k] = s.charCodeAt(k) === 49 ? 1 : 0; } catch (e) {} }
+let fogOwner = null, fogDirty = 0, fogT = 0, fogVer = 0;
 function fogTick(dt) {
   if (!player || area !== "world") return; if (fogOwner !== player.name) { fogOwner = player.name; fogLoad(); fogDirty = 1; }
   fogT -= dt; if (fogT > 0) return; fogT = .6; const t = toTile(player.x, player.y), R = 3;
-  for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) { if (a * a + b * b > R * R + 1) continue; const ci = Math.floor(t.i / FOGC) + a, cj = Math.floor(t.j / FOGC) + b; if (ci < 0 || cj < 0 || ci >= FOGW || cj >= FOGH) continue; if (!WM.cells[cj * FOGW + ci]) { WM.cells[cj * FOGW + ci] = 1; fogDirty = 1; } }
+  for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) { if (a * a + b * b > R * R + 1) continue; const ci = Math.floor(t.i / FOGC) + a, cj = Math.floor(t.j / FOGC) + b; if (ci < 0 || cj < 0 || ci >= FOGW || cj >= FOGH) continue; if (!WM.cells[cj * FOGW + ci]) { WM.cells[cj * FOGW + ci] = 1; fogDirty = 1; fogVer++; } }
   if (fogDirty && ++fogDirty > 12) { fogDirty = 0; try { let s = ""; for (let k = 0; k < WM.cells.length; k++) s += WM.cells[k] ? "1" : "0"; localStorage.setItem("ashen-fog-v1-" + player.name, s); } catch (e) {} }
 }
 function wmBuild() {
   // 2.5D diorama: the world drawn once as raised isometric tiles (mountains, cliffs, water, trees, town blocks)
-  const W = AREAS.world, bio = W.biome, w = W.W, h = W.H, a = 6;
-  const PADX = 40, PADT = 90, cw = (w + h) * a + PADX * 2, chh = (w + h) * a / 2 + PADT + 60, c0 = mkCanvas(cw, chh), g = c0.getContext("2d");
+  const W = AREAS.world, bio = gbiome, w = GW, h = GH, a = 6, S0 = 3.5 / 6, dbio = W.biome, DW = W.W, DH = W.H;   // drawn on the fine ground grid, shrunk by S0 so the picture stays a sensible size
+  const PADX = 40, PADT = 90, cw = (w + h) * a + PADX * 2, chh = (w + h) * a / 2 + PADT + 60, c0 = mkCanvas(Math.ceil(cw * S0), Math.ceil(chh * S0)), g = c0.getContext("2d"); g.scale(S0, S0);
   const ox = h * a + PADX, oy = PADT, P = (i, j, z = 0) => [ox + (i - j) * a, oy + (i + j) * a / 2 - z];
   const rnd = (i, j, k = 0) => { let t = (i * 73856093 ^ j * 19349663 ^ k * 83492791) >>> 0; t = (t ^ t >>> 13) * 1274126177 >>> 0; return ((t ^ t >>> 16) >>> 0) / 4294967296; };
   const COL = { 0: [134, 163, 94], 1: [179, 162, 87], 2: [192, 162, 108], 3: [194, 181, 150], 4: [84, 128, 74], 5: [106, 86, 70], 6: [143, 117, 82], 7: [143, 139, 132], 9: [63, 125, 164], 10: [146, 112, 74], 11: [81, 116, 90], 12: [234, 241, 246], 13: [185, 215, 234], 14: [130, 124, 118], 15: [217, 201, 178] };
@@ -5908,7 +5908,7 @@ function wmBuild() {
   g.fillStyle = "rgba(60,35,10,.28)"; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) if (land(i, j)) { const [x, y] = P(i, j, -9); g.beginPath(); g.moveTo(x, y - a / 2); g.lineTo(x + a, y); g.lineTo(x, y + a / 2); g.lineTo(x - a, y); g.fill(); }
   for (let s2 = 0; s2 < w + h - 1; s2++) for (let i = Math.max(0, s2 - h + 1); i <= Math.min(w - 1, s2); i++) {
     const j = s2 - i; if (!land(i, j)) continue;
-    const b = bio[i][j], z = HT(i, j); let col = (COL[b] || [120, 120, 120]).slice(); const ash = W.ashLv && W.ashLv[i] ? W.ashLv[i][j] : 0, n = rnd(i, j, 5), k = .93 + n * .14;
+    const b = bio[i][j], z = HT(i, j); let col = (COL[b] || [120, 120, 120]).slice(); const ash = gash[i] ? gash[i][j] : 0, n = rnd(i, j, 5), k = .93 + n * .14;
     for (let t = 0; t < 3; t++) col[t] = col[t] * (1 - ash * .045) + ash * .045 * 70;
     if (b === B.ROCK) col = z > 14 ? [236, 240, 244] : z > 11 ? [170, 164, 158] : [128, 120, 112];
     const [x, y] = P(i, j, z), zs = HT(i, j + 1), ze = HT(i + 1, j);
@@ -5929,23 +5929,24 @@ function wmBuild() {
     box(i0 + wd / 2 - 1.5, j0 + dp / 2 - 1.5, 3, 3, 12, "#9a8a78", "#6e6254", "#574d42");
     for (const [ti, tj] of [[i0, j0], [i0 + wd - 1.4, j0], [i0, j0 + dp - 1.4], [i0 + wd - 1.4, j0 + dp - 1.4]]) box(ti, tj, 1.4, 1.4, 9, "#b0a08c", "#7a6e5e", "#5f5547"); };
   for (const [nm, pi, pj, kind] of wmPlaces()) { if (kind !== "town") continue;
-    if (nm === "Emberwatch") town(1, 3, 11, 24, [150, 140, 128], [150, 70, 50], 22); else if (nm === "Thorne's Hold") town(50, 19, 19, 10, [110, 84, 56], [120, 86, 56], 8); else if (nm === "Mirewatch Landing") town(74, 10, 13, 11, [120, 96, 70], [100, 80, 60], 8);
-    else { box(pi - 2, pj - 2, 4, 4, 5, "#b09a78", "#7a6a50", "#5f523e"); box(pi, pj, 2, 2, 8, "#c0a888", "#84705a", "#6a5846"); } }
+    const G = (i, j) => WARP.F(i, j), q = G(pi, pj);   // towns keep their size, so a town is just moved to where it now stands
+    if (nm === "Emberwatch") { const t = G(1, 3); town(t[0], t[1], 11, 24, [150, 140, 128], [150, 70, 50], 22); } else if (nm === "Thorne's Hold") { const t = G(50, 19); town(t[0], t[1], 19, 10, [110, 84, 56], [120, 86, 56], 8); } else if (nm === "Mirewatch Landing") { const t = G(74, 10); town(t[0], t[1], 13, 11, [120, 96, 70], [100, 80, 60], 8); }
+    else { box(q[0] - 2, q[1] - 2, 4, 4, 5, "#b09a78", "#7a6a50", "#5f523e"); box(q[0], q[1], 2, 2, 8, "#c0a888", "#84705a", "#6a5846"); } }
   // crop to the land
   let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
   for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) if (land(i, j)) { const [x, y] = P(i, j, 20); x0 = Math.min(x0, x - a * 2); x1 = Math.max(x1, x + a * 2); y0 = Math.min(y0, y - 30); y1 = Math.max(y1, y + a * 3 + 12); }
   x0 = Math.max(0, Math.floor(x0 - 30)); y0 = Math.max(0, Math.floor(y0 - 20)); x1 = Math.min(cw, Math.ceil(x1 + 30)); y1 = Math.min(chh, Math.ceil(y1 + 30));
-  const c = mkCanvas(x1 - x0, y1 - y0); c.getContext("2d").drawImage(c0, x0, y0, x1 - x0, y1 - y0, 0, 0, x1 - x0, y1 - y0);
-  WM.a = a; WM.ox = ox - x0; WM.oy = oy - y0; WM.bw = c.width; WM.bh = c.height; WM.cx = WM.bw / 2; WM.cy = WM.bh / 2;
+  const c = mkCanvas(Math.ceil((x1 - x0) * S0), Math.ceil((y1 - y0) * S0)); c.getContext("2d").drawImage(c0, x0 * S0, y0 * S0, (x1 - x0) * S0, (y1 - y0) * S0, 0, 0, c.width, c.height);
+  WM.a = a * S0; WM.ox = (ox - x0) * S0; WM.oy = (oy - y0) * S0; WM.cellOf = null; WM.bw = c.width; WM.bh = c.height; WM.cx = WM.bw / 2; WM.cy = WM.bh / 2;
   WM.base = c;
   const groups = {}; const keep = area;
-  for (let i = 1; i < w; i += 2) for (let j = 1; j < h; j += 2) { const b = bio[i] && bio[i][j]; if (b === undefined || b === B.VOID || b === B.ROCK) continue; const s = toScreen(i, j), z = zoneOf(s.x, s.y); if (!z) continue; const k = z[0]; (groups[k] = groups[k] || { n: k, lv: z[1], pts: [] }).pts.push([i, j]); }
+  for (let i = 1; i < DW; i += 2) for (let j = 1; j < DH; j += 2) { const b = dbio[i] && dbio[i][j]; if (b === undefined || b === B.VOID || b === B.ROCK) continue; const s = toScreen(i, j), z = zoneOf(s.x, s.y); if (!z) continue; const k = z[0]; (groups[k] = groups[k] || { n: k, lv: z[1], pts: [] }).pts.push([i, j]); }
   WM.labels = Object.values(groups).filter(G => G.pts.length > 6).map(G => { let si = 0, sj = 0; for (const p of G.pts) { si += p[0]; sj += p[1]; } si /= G.pts.length; sj /= G.pts.length; let best = G.pts[0], bd = 1e9; for (const p of G.pts) { const d = (p[0] - si) ** 2 + (p[1] - sj) ** 2; if (d < bd) { bd = d; best = p; } } return { n: G.n, lv: G.lv, i: best[0], j: best[1], cnt: G.pts.length }; });
 }
 function wmView() { const cv = $("wmc"), w = cv.clientWidth, h = cv.clientHeight, bw = WM.bw || 1000, bh = WM.bh || 500, k0 = Math.min((w - 30) / bw, (h - 20) / bh), k = k0 * WM.z, a = WM.a || 6, ox = WM.ox || 0, oy = WM.oy || 0;
   // S: tile (i, j) and height z -> screen. B: screen -> position on the baked picture. T: screen -> tile (on the ground).
-  return { w, h, k, bw, bh, S: (i, j, z = 0) => [w / 2 + (ox + (i - j) * a - WM.cx) * k, h / 2 + (oy + (i + j) * a / 2 - z - WM.cy) * k], B: (x, y) => [(x - w / 2) / k + WM.cx, (y - h / 2) / k + WM.cy], T: (x, y) => { const bx = (x - w / 2) / k + WM.cx, by = (y - h / 2) / k + WM.cy, u = (bx - ox) / a, v = 2 * (by - oy) / a; return [(u + v) / 2, (v - u) / 2]; } }; }
-function wmCenterOn(i, j) { if (!WM.base) wmBuild(); WM.cx = WM.ox + (i - j) * WM.a; WM.cy = WM.oy + (i + j) * WM.a / 2; }
+  return { w, h, k, bw, bh, S: (i, j, z = 0) => { const f = WARP.F(i, j); i = f[0]; j = f[1]; return [w / 2 + (ox + (i - j) * a - WM.cx) * k, h / 2 + (oy + (i + j) * a / 2 - z * a / 6 - WM.cy) * k]; }, R: (i, j) => [w / 2 + (ox + (i - j) * a - WM.cx) * k, h / 2 + (oy + (i + j) * a / 2 - WM.cy) * k], B: (x, y) => [(x - w / 2) / k + WM.cx, (y - h / 2) / k + WM.cy], T: (x, y) => { const bx = (x - w / 2) / k + WM.cx, by = (y - h / 2) / k + WM.cy, u = (bx - ox) / a, v = 2 * (by - oy) / a; const f = WARP.Fi((u + v) / 2, (v - u) / 2); return [f[0], f[1]]; } }; }
+function wmCenterOn(i, j) { if (!WM.base) wmBuild(); { const f = WARP.F(i, j); i = f[0]; j = f[1]; } WM.cx = WM.ox + (i - j) * WM.a; WM.cy = WM.oy + (i + j) * WM.a / 2; }
 function wmClamp() { const V = wmView(), hw = V.w / 2 / V.k, hh = V.h / 2 / V.k; WM.cx = hw * 2 >= V.bw ? V.bw / 2 : Math.max(hw, Math.min(V.bw - hw, WM.cx)); WM.cy = hh * 2 >= V.bh ? V.bh / 2 : Math.max(hh, Math.min(V.bh - hh, WM.cy)); }
 function wmPlaces() {
   const out = [["Emberwatch", 6.5, 15.5, "town"], ["Thorne's Hold", 60, 24, "town"], ["Mirewatch Landing", 80, 16, "town"]].concat(FROST_HUBS.map(h => [h.name, h.i, h.j, "town"]));
@@ -5964,8 +5965,8 @@ function drawWorldMap() {
   g.textAlign = "center"; const lz = Math.max(10, Math.min(18, 9 + V.k * 1.2));
   const drawn = []; for (const L of WM.labels.slice().sort((a, b) => b.cnt - a.cnt)) { if (/Safe/.test(L.lv)) continue; if (L.cnt < 40 && WM.z < 1.8) continue; const [x, y] = V.S(L.i, L.j, 8); if (x < -80 || x > W + 80 || y < -20 || y > H + 20) continue; const safe = false; g.font = `700 ${lz}px Georgia, serif`; const wd = g.measureText(L.n.replace(/^(Hollow Marshes|Frostveil) · /, "")).width / 2 + 4, bx = [x - wd, y - lz, x + wd, y + lz + 4]; if (drawn.some(r => bx[0] < r[2] && bx[2] > r[0] && bx[1] < r[3] && bx[3] > r[1])) continue; drawn.push(bx); g.lineWidth = 4; g.strokeStyle = "rgba(255,246,222,.85)"; g.fillStyle = safe ? "#6a2a0c" : "#2c1a0a"; const nm = L.n.replace(/^(Hollow Marshes|Frostveil) · /, ""); g.strokeText(nm, x, y); g.fillText(nm, x, y); g.font = `${Math.max(9, lz - 3)}px sans-serif`; g.fillStyle = "#4a2c10"; g.lineWidth = 3; g.strokeText(L.lv, x, y + lz); g.fillText(L.lv, x, y + lz); }
   // fog of war
-  if (WM.fog && WM.cells) { const fc = WM.fogC || (WM.fogC = mkCanvas(FOGW, FOGH)), fg = fc.getContext("2d"), id = fg.createImageData(FOGW, FOGH); for (let k = 0; k < WM.cells.length; k++) { id.data[k * 4] = 12; id.data[k * 4 + 1] = 8; id.data[k * 4 + 2] = 4; id.data[k * 4 + 3] = WM.cells[k] ? 0 : 205; } fg.putImageData(id, 0, 0); { const tc = WM.tmp || (WM.tmp = document.createElement("canvas")); if (tc.width !== cv.width || tc.height !== cv.height) { tc.width = cv.width; tc.height = cv.height; } const tg = tc.getContext("2d"); tg.setTransform(1, 0, 0, 1, 0, 0); tg.globalCompositeOperation = "source-over"; tg.clearRect(0, 0, tc.width, tc.height); tg.setTransform(DPR, 0, 0, DPR, 0, 0);
-      const o = V.S(0, 0, 0), u = WM.a * V.k; tg.save(); tg.transform(u, u / 2, -u, u / 2, o[0], o[1]); tg.imageSmoothingEnabled = true; tg.drawImage(fc, 0, 0, FOGW * FOGC, FOGH * FOGC); tg.restore();
+  if (WM.fog && WM.cells) { const fc = WM.fogC || (WM.fogC = mkCanvas(GW, GH)), fg = fc.getContext("2d"); if (WM.fogV !== fogVer) { WM.fogV = fogVer; if (!WM.cellOf) { WM.cellOf = new Int16Array(GW * GH); for (let I = 0; I < GW; I++) for (let J = 0; J < GH; J++) { const f = WARP.Fi(I + .5, J + .5), ci = Math.floor(f[0] / FOGC), cj = Math.floor(f[1] / FOGC); WM.cellOf[I * GH + J] = ci < 0 || cj < 0 || ci >= FOGW || cj >= FOGH ? -1 : cj * FOGW + ci; } } const id = fg.createImageData(GW, GH); for (let k = 0; k < WM.cellOf.length; k++) { const c = WM.cellOf[k], I = (k / GH) | 0, J = k % GH, q = (J * GW + I) * 4; id.data[q] = 12; id.data[q + 1] = 8; id.data[q + 2] = 4; id.data[q + 3] = c >= 0 && WM.cells[c] ? 0 : 205; } fg.putImageData(id, 0, 0); } { const tc = WM.tmp || (WM.tmp = document.createElement("canvas")); if (tc.width !== cv.width || tc.height !== cv.height) { tc.width = cv.width; tc.height = cv.height; } const tg = tc.getContext("2d"); tg.setTransform(1, 0, 0, 1, 0, 0); tg.globalCompositeOperation = "source-over"; tg.clearRect(0, 0, tc.width, tc.height); tg.setTransform(DPR, 0, 0, DPR, 0, 0);
+      const o = V.R(0, 0), u = WM.a * V.k; tg.save(); tg.transform(u, u / 2, -u, u / 2, o[0], o[1]); tg.imageSmoothingEnabled = true; tg.drawImage(fc, 0, 0, GW, GH); tg.restore();
       tg.globalCompositeOperation = "destination-in"; { const bo = V.B(0, 0); tg.drawImage(WM.base, -bo[0] * V.k, -bo[1] * V.k, V.bw * V.k, V.bh * V.k); } tg.globalCompositeOperation = "source-over";
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(tc, 0, 0); g.restore(); } }
   // places
