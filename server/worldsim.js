@@ -4,8 +4,27 @@
 // Map walls, spawn points and monster stats live in worlddata.json (made by tools/extract-world.js from the game).
 const DATA = require("./worlddata.json");
 const HW = 64, HH = 32, MAP_W = DATA.W, MAP_H = DATA.H;
-const toScreen = (i, j) => ({ x: (i - j) * HW, y: (i + j) * HH });
-const toTile = (x, y) => { const a = x / HW, b = y / HH; return { i: (a + b) / 2, j: (b - a) / 2 }; };
+// the open world is 2.2x larger than its design (same warp as the game client: towns keep their size, the land between stretches)
+const WARP_K = 2.2;
+const WARP = (() => {
+  const k = WARP_K, DMAX = 4.5;
+  const rects = [[0, 29, 2, 48], [32, 41, 33, 37], [43, 53, 35, 45], [44, 68, 3, 13], [49, 71, 18, 31], [73, 89, 10, 22], [92, 100, 26, 34], [104, 113, 15, 23], [114, 122, 32, 40],
+    [136, 147, 10, 22], [145, 171, 11, 37], [236, 244, 14, 24], [155, 170, 110, 128], [188, 208, 88, 108], [216, 236, 67, 87], [212, 232, 109, 129], [242, 274, 17, 49], [276, 294, 110, 136]];
+  const gap = (A, B) => Math.max(B[0] - A[1], A[0] - B[1], B[2] - A[3], A[2] - B[3], 0);
+  const R = rects.map(r => r.slice()); let ch = true;
+  while (ch) { ch = false; for (let a = 0; a < R.length && !ch; a++) for (let b = a + 1; b < R.length; b++) if (gap(R[a], R[b]) < 2) { const A = R[a], B = R[b]; R[a] = [Math.min(A[0], B[0]), Math.max(A[1], B[1]), Math.min(A[2], B[2]), Math.max(A[3], B[3])]; R.splice(b, 1); ch = true; break; } }
+  const towns = R.map((r, a) => { let g = 1e9; R.forEach((o, b) => { if (a !== b) g = Math.min(g, gap(r, o)); }); const D = Math.max(1, Math.min(DMAX, g / 2 - .01)), ci = (r[0] + r[1]) / 2, cj = (r[2] + r[3]) / 2; return { ci, cj, ai: (r[1] - r[0]) / 2, aj: (r[3] - r[2]) / 2, D, ki: ci * k, kj: cj * k }; });
+  const sm = (e, D) => { const t = e <= 0 ? 0 : e >= D ? 1 : e / D; return 1 + (k - 1) * t * t * (3 - 2 * t); };
+  const F = (i, j) => { for (const T of towns) { const e = Math.max(Math.abs(i - T.ci) - T.ai, Math.abs(j - T.cj) - T.aj); if (e < T.D) { const s = sm(e, T.D); return [T.ki + (i - T.ci) * s, T.kj + (j - T.cj) * s]; } } return [i * k, j * k]; };
+  const Fi = (I, J) => { for (const T of towns) { const oi = I - T.ki, oj = J - T.kj; if (Math.max(Math.abs(oi) / k - T.ai, Math.abs(oj) / k - T.aj) < T.D) { let lo = 1 / k, hi = 1; for (let n = 0; n < 24; n++) { const m = (lo + hi) / 2; if (m * sm(Math.max(Math.abs(m * oi) - T.ai, Math.abs(m * oj) - T.aj), T.D) < 1) lo = m; else hi = m; } const m = (lo + hi) / 2; return [T.ci + m * oi, T.cj + m * oj, 1]; } } return [I / k, J / k, 0]; };
+  const det = (i, j) => { const a = F(i, j), b = F(i + 1, j), c = F(i, j + 1); return Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])); };
+  return { k, towns, F, Fi, det };
+})();
+let warpOn = true;
+const rawScreen = (i, j) => ({ x: (i - j) * HW, y: (i + j) * HH });
+const rawTile = (x, y) => { const a = x / HW, b = y / HH; return { i: (a + b) / 2, j: (b - a) / 2 }; };
+const toScreen = (i, j) => { if (warpOn) { const f = WARP.F(i, j); i = f[0]; j = f[1]; } return { x: (i - j) * HW, y: (i + j) * HH }; };
+const toTile = (x, y) => { const a = x / HW, b = y / HH, I = (a + b) / 2, J = (b - a) / 2; if (!warpOn) return { i: I, j: J }; const f = WARP.Fi(I, J); return { i: f[0], j: f[1] }; };
 const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, (by - ay) * 2);
 const rr = (a, b) => a + Math.random() * (b - a), ri = (a, b) => Math.floor(rr(a, b + 1));
 function stepv(dx, dy, amt) { const mx = dx, my = dy * 2, l = Math.hypot(mx, my); if (l < 1e-4) return { x: 0, y: 0 }; return { x: mx / l * amt, y: my / l * amt / 2 }; }

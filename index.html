@@ -2262,8 +2262,46 @@ const EPILOGUE = "Act I is complete. East of Thorne's Hold the road runs out int
 const TW = 128, TH = 64, HW = 64, HH = 32;
 let MAP_W = 300, MAP_H = 140; const WORLD_W0 = 140, WORLD_H0 = 56; const SPAWN_TILE = [6.2, 16.6];
 let area = "world", areaEnemies = { world: [], cellars: [] }, fade = null, instance = null, pendingInst = null;   // current area: "world" or "cellars"
-const toScreen = (i, j) => ({ x: (i - j) * HW, y: (i + j) * HH });
-const toTile = (x, y) => { const a = x / HW, b = y / HH; return { i: (a + b) / 2, j: (b - a) / 2 }; };
+// ---------------------------------------------------------------- the world warp
+// The open world is drawn 2.2x larger than it is designed. Towns and camps keep their size (a rigid rectangle with a short ramp
+// around it); everything between them is stretched. All game logic still speaks "design tiles"; only toScreen/toTile know about it.
+const WARP_K = 2.2;
+const WARP = (() => {
+  const k = WARP_K, DMAX = 4.5;
+  const rects = [[0, 29, 2, 48], [32, 41, 33, 37], [43, 53, 35, 45], [44, 68, 3, 13], [49, 71, 18, 31], [73, 89, 10, 22], [92, 100, 26, 34], [104, 113, 15, 23], [114, 122, 32, 40],
+    [136, 147, 10, 22], [145, 171, 11, 37], [236, 244, 14, 24], [155, 170, 110, 128], [188, 208, 88, 108], [216, 236, 67, 87], [212, 232, 109, 129], [242, 274, 17, 49], [276, 294, 110, 136]];
+  const gap = (A, B) => Math.max(B[0] - A[1], A[0] - B[1], B[2] - A[3], A[2] - B[3], 0);
+  const R = rects.map(r => r.slice()); let ch = true;
+  while (ch) { ch = false; for (let a = 0; a < R.length && !ch; a++) for (let b = a + 1; b < R.length; b++) if (gap(R[a], R[b]) < 2) { const A = R[a], B = R[b]; R[a] = [Math.min(A[0], B[0]), Math.max(A[1], B[1]), Math.min(A[2], B[2]), Math.max(A[3], B[3])]; R.splice(b, 1); ch = true; break; } }
+  const towns = R.map((r, a) => { let g = 1e9; R.forEach((o, b) => { if (a !== b) g = Math.min(g, gap(r, o)); }); const D = Math.max(1, Math.min(DMAX, g / 2 - .01)), ci = (r[0] + r[1]) / 2, cj = (r[2] + r[3]) / 2; return { ci, cj, ai: (r[1] - r[0]) / 2, aj: (r[3] - r[2]) / 2, D, ki: ci * k, kj: cj * k }; });
+  const sm = (e, D) => { const t = e <= 0 ? 0 : e >= D ? 1 : e / D; return 1 + (k - 1) * t * t * (3 - 2 * t); };
+  const F = (i, j) => { for (const T of towns) { const e = Math.max(Math.abs(i - T.ci) - T.ai, Math.abs(j - T.cj) - T.aj); if (e < T.D) { const s = sm(e, T.D); return [T.ki + (i - T.ci) * s, T.kj + (j - T.cj) * s]; } } return [i * k, j * k]; };
+  const Fi = (I, J) => { for (const T of towns) { const oi = I - T.ki, oj = J - T.kj; if (Math.max(Math.abs(oi) / k - T.ai, Math.abs(oj) / k - T.aj) < T.D) { let lo = 1 / k, hi = 1; for (let n = 0; n < 24; n++) { const m = (lo + hi) / 2; if (m * sm(Math.max(Math.abs(m * oi) - T.ai, Math.abs(m * oj) - T.aj), T.D) < 1) lo = m; else hi = m; } const m = (lo + hi) / 2; return [T.ci + m * oi, T.cj + m * oj, 1]; } } return [I / k, J / k, 0]; };
+  const det = (i, j) => { const a = F(i, j), b = F(i + 1, j), c = F(i, j + 1); return Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])); };
+  return { k, towns, F, Fi, det };
+})();
+let warpOn = true;
+const wReps = (R, i, j) => Math.floor(WARP.det(i + .5, j + .5) + R());   // how many scatter props a design tile gets, so stretched ground stays as full as before
+const rawScreen = (i, j) => ({ x: (i - j) * HW, y: (i + j) * HH });
+const rawTile = (x, y) => { const a = x / HW, b = y / HH; return { i: (a + b) / 2, j: (b - a) / 2 }; };
+const toScreen = (i, j) => { if (warpOn) { const f = WARP.F(i, j); i = f[0]; j = f[1]; } return { x: (i - j) * HW, y: (i + j) * HH }; };
+const toTile = (x, y) => { const a = x / HW, b = y / HH, I = (a + b) / 2, J = (b - a) / 2; if (!warpOn) return { i: I, j: J }; const f = WARP.Fi(I, J); return { i: f[0], j: f[1] }; };
+// the ground is a finer grid than the design map: every design tile becomes about 2.2 x 2.2 grid tiles away from towns
+let gbiome = [], gash = [], GW = 300, GH = 140;
+function buildGrid() {
+  let mx = 0, my = 0; for (let t = 0; t <= 140; t++) { for (const f of [WARP.F(MAP_W, t), WARP.F(t * MAP_W / 140, MAP_H), WARP.F(MAP_W, MAP_H)]) { mx = Math.max(mx, f[0]); my = Math.max(my, f[1]); } }
+  GW = Math.ceil(mx) + 3; GH = Math.ceil(my) + 3; gbiome = []; gash = [];
+  const h = (a, b, c) => { let t = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) >>> 0; t = Math.imul(t ^ t >>> 13, 1274126177) >>> 0; return ((t ^ t >>> 16) >>> 0) / 4294967296; };
+  for (let I = 0; I < GW; I++) {
+    gbiome[I] = new Uint8Array(GH); gash[I] = new Uint8Array(GH);
+    for (let J = 0; J < GH; J++) {
+      const f = WARP.Fi(I + .5, J + .5); let pi = f[0], pj = f[1];
+      if (!f[2]) { pi += (h(I, J, 1) - .5) * .7; pj += (h(I, J, 2) - .5) * .7; }
+      const ii = Math.floor(pi), jj = Math.floor(pj), col = ii >= 0 && jj >= 0 && ii < MAP_W && jj < MAP_H;
+      gbiome[I][J] = col ? biome[ii][jj] : B.ROCK; gash[I][J] = col ? ashLv[ii][jj] : 0;
+    }
+  }
+}
 const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, (by - ay) * 2);
 function step(dx, dy, amt) { const mx = dx, my = dy * 2, l = Math.hypot(mx, my); if (l < 1e-4) return { x: 0, y: 0 }; return { x: mx / l * amt, y: my / l * amt / 2 }; }
 function clampToMap(p) { const t = toTile(p.x, p.y); t.i = Math.max(1.2, Math.min(MAP_W - 1.2, t.i)); t.j = Math.max(1.2, Math.min(MAP_H - 1.2, t.j)); const s = toScreen(t.i, t.j); p.x = s.x; p.y = s.y; }
@@ -2570,6 +2608,7 @@ function detailImage(b, v) {
   return detailCache[key] = c;
 }
 const DETAIL_P = { [B.GRASS]: .34, [B.FIELD]: .26, [B.FOREST]: .4, [B.MIRE]: .36, [B.DIRT]: .3, [B.ROAD]: .16, [B.SCORCH]: .3, [B.SNOW]: .3, [B.SNOWPATH]: .13, [B.STONE]: .1, [B.PLAZA]: .08 };
+const gB = () => warpOn ? gbiome : biome;
 function groundPolish(i, j, b, s, ctx) {
   if (b !== B.WATER && b !== B.ICE && b !== B.ROCK && b !== B.STONE && b !== B.WOOD && b !== B.VOID) {
     const n = Math.sin(i * .17 + Math.cos(j * .11) * 2) + Math.cos(j * .21 - i * .07 + 1) + Math.sin((i + j) * .09) * .8 + Math.sin(i * .43) * Math.cos(j * .39) * .5, a = Math.min(.14, Math.abs(n) * .05);
@@ -2577,24 +2616,24 @@ function groundPolish(i, j, b, s, ctx) {
   }
   const h = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) >>> 0, p = DETAIL_P[b];
   if (p && (h % 1000) / 1000 < p) { const v = (h >>> 10) % 6, ox = ((h >>> 4) % 50) - 25, oy = ((h >>> 14) % 22) - 11, img = detailImage(b, v); ctx.drawImage(img, s.x + ox - 28, s.y + oy - 20); }
-  for (let d = 0; d < 4; d++) { const a = d < 2 ? (d ? -1 : 1) : 0, c2 = d < 2 ? 0 : (d === 2 ? 1 : -1), nb = biome[i + a] && biome[i + a][j + c2]; if (nb === undefined || nb === b || b === B.WATER || nb === B.ROCK || nb === B.VOID) continue; ctx.drawImage(edgeImage(nb, d, h & 1), s.x - HW - 1, s.y - HH - 1); }
+  for (let d = 0; d < 4; d++) { const a = d < 2 ? (d ? -1 : 1) : 0, c2 = d < 2 ? 0 : (d === 2 ? 1 : -1), nb = gB()[i + a] && gB()[i + a][j + c2]; if (nb === undefined || nb === b || b === B.WATER || nb === B.ROCK || nb === B.VOID) continue; ctx.drawImage(edgeImage(nb, d, h & 1), s.x - HW - 1, s.y - HH - 1); }
 }
 
 // ---------------------------------------------------------------- ground chunks: the whole ground is pre-drawn in big blocks, so each frame is only a few images
 const CH = 12, chunkCache = new Map(); let chunkClock = 0;
 function buildChunk(ci, cj) {
-  const i0 = ci * CH, j0 = cj * CH, i1 = Math.min(MAP_W, i0 + CH), j1 = Math.min(MAP_H, j0 + CH), ox = (i0 - (j0 + CH - 1)) * HW - HW - 4, oy = (i0 + j0) * HH - 4;
+  const i0 = ci * CH, j0 = cj * CH, i1 = Math.min(GW, i0 + CH), j1 = Math.min(GH, j0 + CH), ox = (i0 - (j0 + CH - 1)) * HW - HW - 4, oy = (i0 + j0) * HH - 4;
   const cv = mkCanvas(CH * TW + 8, CH * TH + 8), g = cv.getContext("2d");
-  const smooth = (i, j) => { let t = 0, n = 0; for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) { const r = ashLv[i + a] && ashLv[i + a][j + c]; if (r !== undefined) { t += r; n++; } } return n ? t / n : 0; };
+  const smooth = (i, j) => { let t = 0, n = 0; for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) { const r = gash[i + a] && gash[i + a][j + c]; if (r !== undefined) { t += r; n++; } } return n ? t / n : 0; };
   for (let i = i0; i < i1; i++) for (let j = j0; j < j1; j++) {
-    const b = biome[i][j], s = toScreen(i + .5, j + .5), lx = s.x - ox, ly = s.y - oy;
+    const b = gbiome[i][j], s = rawScreen(i + .5, j + .5), lx = s.x - ox, ly = s.y - oy;
     g.fillStyle = rgb(BIOME_COL[b]); g.beginPath(); g.moveTo(lx, ly - HH - 2); g.lineTo(lx + HW + 3, ly); g.lineTo(lx, ly + HH + 2); g.lineTo(lx - HW - 3, ly); g.fill();
     g.drawImage(tileImage(b, 0, (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) >>> 7 & 0), lx - HW - 6, ly - HH - 4);
     if (b !== B.WATER && b !== B.ICE && b !== B.ROCK && b !== B.SNOW && b !== B.SNOWPATH) { const a = smooth(i, j) * .12; if (a > .01) { g.fillStyle = `rgba(143,138,132,${a})`; g.beginPath(); g.moveTo(lx, ly - HH - 1); g.lineTo(lx + HW + 2, ly); g.lineTo(lx, ly + HH + 1); g.lineTo(lx - HW - 2, ly); g.fill(); } }
   }
   for (let i = i0; i < i1; i++) for (let j = j0; j < j1; j++) {
-    const b = biome[i][j], s = toScreen(i + .5, j + .5), p = { x: s.x - ox, y: s.y - oy }; let edge = false;
-    for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nb = biome[i + a] && biome[i + a][j + c]; if (nb !== undefined && nb !== b) edge = true; }
+    const b = gbiome[i][j], s = rawScreen(i + .5, j + .5), p = { x: s.x - ox, y: s.y - oy }; let edge = false;
+    for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nb = gbiome[i + a] && gbiome[i + a][j + c]; if (nb !== undefined && nb !== b) edge = true; }
     if (edge) { const img = blendImage(b, 0); g.drawImage(img, p.x - img.width / 2, p.y - img.height / 2); }
     groundPolish(i, j, b, p, g);
   }
@@ -2612,7 +2651,7 @@ function drawGroundChunks(iMin, iMax, jMin, jMax, x0, y0, x1, y1) {
   const c0 = Math.floor(iMin / CH), c1 = Math.floor(iMax / CH), d0 = Math.floor(jMin / CH), d1 = Math.floor(jMax / CH);
   for (let ci = c0; ci <= c1; ci++) for (let cj = d0; cj <= d1; cj++) { const e = getChunk(ci, cj, true); if (e.ox > x1 || e.ox + e.cv.width < x0 || e.oy > y1 || e.oy + e.cv.height < y0) continue; ctx.drawImage(e.cv, e.ox, e.oy); }
   // quietly prepare the next block over, one per frame
-  for (let ci = c0 - 1; ci <= c1 + 1; ci++) for (let cj = d0 - 1; cj <= d1 + 1; cj++) { if (ci < 0 || cj < 0 || ci * CH >= MAP_W || cj * CH >= MAP_H || chunkCache.has(ci + "," + cj)) continue; getChunk(ci, cj, true); return; }
+  for (let ci = c0 - 1; ci <= c1 + 1; ci++) for (let cj = d0 - 1; cj <= d1 + 1; cj++) { if (ci < 0 || cj < 0 || ci * CH >= GW || cj * CH >= GH || chunkCache.has(ci + "," + cj)) continue; getChunk(ci, cj, true); return; }
 }
 
 // =====================================================================
@@ -3110,7 +3149,7 @@ function towerSetup(i, j) { return () => { cyl(i, j, 0, .95, 3.2, SAND, { stone:
 function build(take) {
   for (let i = 0; i < 14; i++) for (let j = 3; j < 29; j++) take(i, j);
   // water of the whole map blocks walking
-  for (let i = 0; i < MAP_W; i++) for (let j = 0; j < MAP_H; j++) if (biome[i][j] === B.WATER) blk(i + .5, j + .5, 70);
+  for (let i = 0; i < GW; i++) for (let j = 0; j < GH; j++) if (gbiome[i][j] === B.WATER) { const q = rawScreen(i + .5, j + .5); addBlocker(q.x, q.y, 70); }
   // ground
   { const g = sprite("g", 1, 13, 11, 13, 0, groundSetup, { l: 20, r: 20, t: 20, b: 20 }); const s = toScreen(g.ci, g.cj); decals.push({ type: "img", x: s.x, y: s.y, img: g.c, ax: g.ax, ay: g.ay, cw: g.c.width, ch: g.c.height }); }
   // raised ward
@@ -3218,6 +3257,7 @@ function buildWorld() {
   // --- scatter per zone
   for (let i = 1; i < WORLD_W0 - 1; i++) for (let j = 1; j < WORLD_H0 - 1; j++) {
     if (!free(i, j)) continue;
+    for (let rep = wReps(R, i, j); rep > 0; rep--) {
     const ci = i + .2 + R() * .6, cj = j + .2 + R() * .6, ash = ashLv[i][j];
     const edge = j < 3 || j > WORLD_H0 - 4 || i < 2 || i > WORLD_W0 - 3;
     const nearRoad = Math.abs(j - 15.5) < 2.2;
@@ -3233,6 +3273,7 @@ function buildWorld() {
       take(i, j); continue; }
     if (j < 14) { if (nearSpawn(i, j, 2)) continue; if (r < .07) addProp(ci, cj, deadTreeImg(ri(0, 3)), 18); else if (r < .1) addProp(ci, cj, rockImg(ri(0, 2)), 22); take(i, j); continue; }
     if (j > 17) { const inHold = i >= 50 && i <= 69 && j >= 19 && j <= 29; if (inHold) continue; if (r < .05) addProp(ci, cj, deadTreeImg(ri(0, 3)), 18); else if (r < .08) addProp(ci, cj, rockImg(ri(0, 2)), 22); take(i, j); }
+    }
   }
   // --- Kindled Camp: tents around fires, a burning sigil
   for (const [ci, cj, n] of [[51, 8, 6], [61, 7, 7]]) {
@@ -4277,8 +4318,8 @@ const DUNGEONS = {
 const DGS = ["cellars", "library", "oath"], okDg = d => DGS.includes(d) ? d : "cellars", dgStairs = dg => dg === "library" ? AREAS.world.stairs2 : dg === "oath" ? AREAS.world.stairs3 : AREAS.world.stairs;
 const dgKey = (dg, k) => dg === "library" ? "lib_" + k : dg === "oath" ? "oath_" + k : k;
 function snapshotArea(extra) { return Object.assign({ biome, ashLv, props, blockers, decals, W: MAP_W, H: MAP_H, fire: fireList, mini: miniBase }, extra); }
-function newAreaArrays() { biome = []; ashLv = []; props = []; blockers = new Map(); decals = []; fireList = []; miniBase = null; }
-function useArea(n) { const A = AREAS[n]; biome = A.biome; ashLv = A.ashLv; props = A.props; blockers = A.blockers; decals = A.decals; MAP_W = A.W; MAP_H = A.H; fireList = A.fire; miniBase = A.mini; }
+function newAreaArrays() { warpOn = false; biome = []; ashLv = []; props = []; blockers = new Map(); decals = []; fireList = []; miniBase = null; }
+function useArea(n) { const A = AREAS[n]; warpOn = n === "world"; biome = A.biome; ashLv = A.ashLv; props = A.props; blockers = A.blockers; decals = A.decals; MAP_W = A.W; MAP_H = A.H; fireList = A.fire; miniBase = A.mini; }
 function instScale(I) {
   const DD = DIFF[I.diff], n = MP.party ? Math.max(1, MP.party.members.length) : 1;
   return { hm: (I.mode === "bots" ? (I.dg === "oath" ? 2.6 : 1.6) : I.mode === "party" ? .75 + .2125 * (n - 1) : .75) * DD.hp, dm: (I.mode === "bots" ? (I.dg === "oath" ? 1.4 : 1.1) : I.mode === "party" ? .85 + .0625 * (n - 1) : .85) * DD.dmg };
@@ -4573,16 +4614,19 @@ function buildFrost() {
   const ring = (ci, cj, r, n, fn) => { for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + .4; fn(ci + Math.cos(a) * r, cj + Math.sin(a) * r * .9, k); } };
   const tile = (i, j) => biome[Math.floor(i)] && biome[Math.floor(i)][Math.floor(j)];
   // --- rock walls: a shell of blockers around every rock tile that touches open ground, with peaks standing on top
-  const dw = Array.from({ length: MAP_W }, () => new Int8Array(MAP_H).fill(9));
-  const rockRegion = (i, j) => i >= FROST_I0 || j >= WORLD_H0 - 1;
-  for (let i = 0; i < MAP_W; i++) for (let j = 0; j < MAP_H; j++) if (biome[i][j] !== B.ROCK && rockRegion(i, j)) dw[i][j] = 0;
-  for (let pass = 1; pass <= 3; pass++) for (let i = 1; i < MAP_W - 1; i++) for (let j = 1; j < MAP_H - 1; j++) if (biome[i][j] === B.ROCK && dw[i][j] === 9) { if (dw[i - 1][j] === pass - 1 || dw[i + 1][j] === pass - 1 || dw[i][j - 1] === pass - 1 || dw[i][j + 1] === pass - 1) dw[i][j] = pass; }
-  for (let i = 0; i < MAP_W; i++) for (let j = 0; j < MAP_H; j++) {
-    if (biome[i][j] !== B.ROCK || !rockRegion(i, j)) continue;
-    let edge = false; for (let a = -1; a <= 1 && !edge; a++) for (let b = -1; b <= 1; b++) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H && biome[x][y] !== B.ROCK) { edge = true; break; } }
-    if (edge) { const q = toScreen(i + .5, j + .5); addBlocker(q.x, q.y, 74); }
-    const d = dw[i][j], r = R(); if (j >= WORLD_H0 + 2 && i < FROST_I0 - 3 && d > 1) continue;
-    if ((d === 1 && r < .62) || (d === 2 && r < .38) || (d === 3 && r < .14) || (d === 9 && r < .004)) addProp(i + .2 + R() * .6, j + .2 + R() * .6, peakImg(ri(0, 5)), 0);
+  // (done on the fine ground grid, so the cliffs follow the stretched rock exactly)
+  const dw = Array.from({ length: GW }, () => new Int8Array(GH).fill(9));
+  const dsg = (I, J) => WARP.Fi(I + .5, J + .5);
+  const rockRegion = (I, J) => { const f = dsg(I, J); return f[0] >= FROST_I0 || f[1] >= WORLD_H0 - 1; };
+  const RR = Array.from({ length: GW }, (_, I) => new Uint8Array(GH));
+  for (let I = 0; I < GW; I++) for (let J = 0; J < GH; J++) { RR[I][J] = rockRegion(I, J) ? 1 : 0; if (gbiome[I][J] !== B.ROCK && RR[I][J]) dw[I][J] = 0; }
+  for (let pass = 1; pass <= 3; pass++) for (let i = 1; i < GW - 1; i++) for (let j = 1; j < GH - 1; j++) if (gbiome[i][j] === B.ROCK && dw[i][j] === 9) { if (dw[i - 1][j] === pass - 1 || dw[i + 1][j] === pass - 1 || dw[i][j - 1] === pass - 1 || dw[i][j + 1] === pass - 1) dw[i][j] = pass; }
+  for (let i = 0; i < GW; i++) for (let j = 0; j < GH; j++) {
+    if (gbiome[i][j] !== B.ROCK || !RR[i][j]) continue;
+    let edge = false; for (let a = -1; a <= 1 && !edge; a++) for (let b = -1; b <= 1; b++) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < GW && y < GH && gbiome[x][y] !== B.ROCK) { edge = true; break; } }
+    if (edge) { const q = rawScreen(i + .5, j + .5); addBlocker(q.x, q.y, 74); }
+    const d = dw[i][j], r = R(); if (d > 1) { const f = dsg(i, j); if (f[1] >= WORLD_H0 + 2 && f[0] < FROST_I0 - 3) continue; }
+    if ((d === 1 && r < .62) || (d === 2 && r < .38) || (d === 3 && r < .14) || (d === 9 && r < .004)) { const q = rawScreen(i + .2 + R() * .6, j + .2 + R() * .6); const pr = peakImg(ri(0, 5)); props.push({ x: q.x, y: q.y, img: pr.c, ax: pr.ax, ay: pr.ay }); }
   }
   // --- the Rimegate
   tower(141.4, 12.6, true); tower(141.4, 19.2, true); brazier(143.4, 14.2); brazier(143.4, 17.6);
@@ -4632,11 +4676,13 @@ function buildFrost() {
   const nearSpawn = (i, j) => SPAWNS.some(s => s.tile[0] >= FROST_I0 && Math.hypot(s.tile[0] - i, s.tile[1] - j) < 2.6);
   for (let i = FROST_I0 + 1; i < MAP_W - 1; i++) for (let j = 2; j < MAP_H - 1; j++) {
     const b = biome[i][j]; if (b === B.ROCK || b === B.SNOWPATH || taken.has(key(i, j))) continue;
+    for (let rep = wReps(R, i, j); rep > 0; rep--) {
     const r = R(), ci = i + .2 + R() * .6, cj = j + .2 + R() * .6;
     if (b === B.ICE) { if (r < .011) addProp(ci, cj, iceSpireImg(ri(0, 2)), 20); continue; }
     if (K[i][j] >= 2) continue;
     const dens = nearSpawn(i, j) ? .07 : (K[i][j] === 1 ? .14 : .30 + (nz(i, j) > 0 ? .1 : -.05));
     if (r < dens) addProp(ci, cj, snowPineImg(ri(0, 2)), 26); else if (r < dens + .03) addProp(ci, cj, snowRockImg(ri(0, 2)), 22); else if (r < dens + .036 && b === B.SNOW) addProp(ci, cj, iceSpireImg(ri(0, 2)), 18);
+    }
   }
 }
 const FROST_RESPAWN = FROST_HUBS.filter(h => h.ri);
@@ -4678,8 +4724,8 @@ function buildDecor() {
   };
   const setFor = (b, i) => b === B.FOREST || (b === B.GRASS && i < 44 && i > 28) ? sets.forest : (b === B.GRASS || b === B.FIELD) ? sets.meadow : (b === B.DIRT || b === B.SCORCH) ? sets.waste : b === B.MIRE ? sets.marsh : b === B.SNOW ? sets.snow : null;
   for (let i = 13; i < MAP_W - 2; i++) for (let j = 2; j < MAP_H - 2; j++) {
-    const b = biome[i][j], set = setFor(b, i); if (!set || R() > .028) continue;
-    const spread = 2.2 + R() * 1.6;
+    const b = biome[i][j], set = setFor(b, i), dt = WARP.det(i + .5, j + .5); if (!set || R() > .028 * dt) continue;
+    const spread = (2.2 + R() * 1.6) / Math.sqrt(dt);
     for (let g = 1; g < set.length; g++) { const [fn, variants, n] = set[g]; const cnt = Math.round(n * (.5 + R())); for (let k = 0; k < cnt; k++) { const a = R() * 6.28, d = R() * spread, ci = i + .5 + Math.cos(a) * d, cj = j + .5 + Math.sin(a) * d * .9; if (okTile(ci, cj, set[0])) addProp(ci, cj, fn(ri(0, variants - 1)), 0); } }
     if (R() < .06 && (b === B.DIRT || b === B.MIRE || b === B.SCORCH)) { const ci = i + .5, cj = j + .5; if (okTile(ci, cj, set[0])) addProp(ci, cj, cartImg(), 0); }
   }
@@ -6219,9 +6265,9 @@ function draw() {
   const vw = W / zoom, vh = H / zoom, x0 = cam.x - vw / 2, y0 = cam.y - vh / 2, x1 = x0 + vw, y1 = y0 + vh;
 
   // ground: visible tile range
-  const corners = [toTile(x0, y0), toTile(x1, y0), toTile(x0, y1), toTile(x1, y1)];
-  const iMin = Math.max(0, Math.floor(Math.min(...corners.map(c => c.i))) - 1), iMax = Math.min(MAP_W - 1, Math.ceil(Math.max(...corners.map(c => c.i))) + 1);
-  const jMin = Math.max(0, Math.floor(Math.min(...corners.map(c => c.j))) - 1), jMax = Math.min(MAP_H - 1, Math.ceil(Math.max(...corners.map(c => c.j))) + 1);
+  const corners = [rawTile(x0, y0), rawTile(x1, y0), rawTile(x0, y1), rawTile(x1, y1)], gw = warpOn ? GW : MAP_W, gh = warpOn ? GH : MAP_H;
+  const iMin = Math.max(0, Math.floor(Math.min(...corners.map(c => c.i))) - 1), iMax = Math.min(gw - 1, Math.ceil(Math.max(...corners.map(c => c.i))) + 1);
+  const jMin = Math.max(0, Math.floor(Math.min(...corners.map(c => c.j))) - 1), jMax = Math.min(gh - 1, Math.ceil(Math.max(...corners.map(c => c.j))) + 1);
   const useChunks = area === "world"; if (useChunks) drawGroundChunks(iMin, iMax, jMin, jMax, x0, y0, x1, y1);
   if (!useChunks) for (let i = iMin; i <= iMax; i++) for (let j = jMin; j <= jMax; j++) {
     const s = toScreen(i + .5, j + .5); if (s.x < x0 - TW || s.x > x1 + TW || s.y < y0 - TH || s.y > y1 + TH) continue;
@@ -6656,9 +6702,10 @@ function drawEffect(f) {
 // ---------------------------------------------------------------- minimap
 let miniBase = null;
 function buildMinimap() {
-  const big = MAP_W + MAP_H > 210, sc = big ? 12 / (2 * HW) : 400 / ((MAP_W + MAP_H) * HW), off = MAP_H * HW;
-  const c = big ? mkCanvas((MAP_W + MAP_H) * HW * sc + 4, (MAP_W + MAP_H) * HH * sc + 8) : mkCanvas(400, 208), g = c.getContext("2d");
-  for (let i = 0; i < MAP_W; i++) for (let j = 0; j < MAP_H; j++) { const s = toScreen(i, j), col = mix(BIOME_COL[biome[i][j]], ASH, ashLv[i][j] * .1); g.fillStyle = rgb(mix(col, [255, 255, 255], .12)); g.beginPath(); const x = (s.x + off) * sc, y = s.y * sc + 2; g.moveTo(x, y); g.lineTo(x + HW * sc, y + HH * sc); g.lineTo(x, y + TH * sc); g.lineTo(x - HW * sc, y + HH * sc); g.fill(); }
+  const gw = warpOn ? GW : MAP_W, gh = warpOn ? GH : MAP_H, gb = warpOn ? gbiome : biome, ga = warpOn ? gash : ashLv;
+  const big = gw + gh > 210, sc = big ? (warpOn ? 6 : 12) / (2 * HW) : 400 / ((gw + gh) * HW), off = gh * HW;
+  const c = big ? mkCanvas((gw + gh) * HW * sc + 4, (gw + gh) * HH * sc + 8) : mkCanvas(400, 208), g = c.getContext("2d");
+  for (let i = 0; i < gw; i++) for (let j = 0; j < gh; j++) { const s = rawScreen(i, j), col = mix(BIOME_COL[gb[i][j]], ASH, ga[i][j] * .1); g.fillStyle = rgb(mix(col, [255, 255, 255], .12)); g.beginPath(); const x = (s.x + off) * sc, y = s.y * sc + 2; g.moveTo(x, y); g.lineTo(x + HW * sc, y + HH * sc); g.lineTo(x, y + TH * sc); g.lineTo(x - HW * sc, y + HH * sc); g.fill(); }
   g.fillStyle = "rgba(20,15,12,.55)"; for (const p of props) if (p.ay > 120 && !p.cull) g.fillRect((p.x + off) * sc - 1.5, p.y * sc + .5, 3, 3);
   miniBase = { c, sc, off, big };
 }
@@ -8019,7 +8066,7 @@ function drawRemote(o) {
 }
 
 window.__ashen = { MP, mpParty, toggleParty, mpApply, mpPeers, mpChat, get player() { return player; }, get enemies() { return enemies; }, get quest() { return quest; }, set quest(v) { quest = v; }, get area() { return area; }, AREAS, maren, start, toScreen, keys, mouse, cam, interact, nearby, hurtEnemy, switchArea, curQuest, castSlot, BARS, allAbil, get instance() { return instance; }, DIFF, completeDungeon, showClear, teleportOut, vendorStock, buyItem, openVendor, isBerserker, openShrine, enterInstance, defaultRole, botsNeeded, partyList, cycleTarget, makeItem, giveItem, equipItem, unequip, sellItem, RAR, rollDrop, recalc: recalcTalents, toggleInv, renderInv, itemTipHTML, get target() { return target; }, set target(v) { target = v; }, get groundFx() { return groundFx; }, TALENTS, rankUp, pointsFree, spentIn, mainSpec, mod, toggleTalents, resetTalents, cc: () => cc, buildLook };
-resize(); buildBiomes(); buildWorld(); buildFrost(); buildDecor();
+resize(); buildBiomes(); buildGrid(); buildWorld(); buildFrost(); buildDecor();
 fireList = props.filter(p => p.fire);
 for (const id in NPCS) { const N = NPCS[id], q = toScreen(N.tile[0], N.tile[1]); N.x = q.x; N.y = q.y; N.t = 0; }
 { const s = toScreen(9.0, 16.9); maren.x = s.x; maren.y = s.y; const v = toScreen(10.3, 17.3); vendor.x = v.x; vendor.y = v.y; }
