@@ -5456,9 +5456,9 @@ function buildFrost() {
     addProp(221.6, 80.4, logsImg(), 16); addProp(231, 80.6, crateImg(0), 16); addProp(231.8, 81, crateImg(1), 12); brazier(223.4, 75.2); brazier(228.8, 79);
     addProp(219.6, 77, bannerImg(), 8); label(ci, 72.4, "Glasmere Landing"); clear(ci, cj, 10); }
   // --- Stormhollow Hold: the clans' stronghold, a palisade with a gate wherever a road comes in
-  { const ci = 258, cj = 33, i0 = 246, i1 = 270, j0 = 21, j1 = 45, near = (i, j) => K[Math.floor(i)] && K[Math.floor(i)][Math.floor(j)] === 2 && biome[Math.floor(i)][Math.floor(j)] === B.SNOWPATH;
-    for (let i = i0; i <= i1; i++) for (const j of [j0, j1]) { if (tile(i, j) === B.ROCK || near(i, j) || near(i, j + (j === j0 ? 1 : -1))) continue; addProp(i + .5, j + .5, palisadeImg(0), 0); blk(i + .5, j + .5, 46); }
-    for (let j = j0; j <= j1; j++) for (const i of [i0, i1]) { if (tile(i, j) === B.ROCK || near(i, j) || near(i + (i === i0 ? 1 : -1), j)) continue; addProp(i + .5, j + .5, palisadeImg(1), 0); blk(i + .5, j + .5, 46); }
+  { const ci = 258, cj = 33, i0 = 246, i1 = 270, j0 = 21, j1 = 45, near = (i, j) => { const x = i + .5, y = j + .5; for (const E of FROST_EDGES) { if (!E.road) continue; for (let n = 0; n < E.pts.length - 1; n++) { const [x0, y0] = E.pts[n], [x1, y1] = E.pts[n + 1], dx = x1 - x0, dy = y1 - y0, t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy))); if (Math.hypot(x - x0 - dx * t, y - y0 - dy * t) < 2.3) return true; } } return false; };   // the palisade opens wherever a road comes through
+    for (let i = i0; i <= i1; i++) for (const j of [j0, j1]) { if (tile(i, j) === B.ROCK || near(i, j)) continue; addProp(i + .5, j + .5, palisadeImg(0), 0); blk(i + .5, j + .5, 46); }
+    for (let j = j0; j <= j1; j++) for (const i of [i0, i1]) { if (tile(i, j) === B.ROCK || near(i, j)) continue; addProp(i + .5, j + .5, palisadeImg(1), 0); blk(i + .5, j + .5, 46); }
     hut(264, 26, 1); hut(269, 29, 2); hut(262.4, 40, 3); hut(268, 44, 4); addProp(260, 23.2, houseImg(7, 1.5, 1.1, 70), 0); for (const [di, dj] of [[-1.2, -.8], [1.2, -.8], [-1.2, .8], [1.2, .8], [0, 0], [0, -.8], [0, .8]]) blk(260 + di, 23.2 + dj, 56);
     fire(259.6, 35, 1.2); for (const [i, j] of [[254.6, 30], [262.6, 30.4], [254.6, 36.4], [262.6, 36.4]]) brazier(i, j);
     ring(259, 28, 3.4, 6, (i, j, k) => addProp(i, j, oathStoneImg(k % 3), 14));
