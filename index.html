@@ -3570,7 +3570,7 @@ function drawHumanoid(ctx, x, y, look, st) {
   cel2(ctx, L.armor ? L.armor : L.tunic, C, c => limb2(c, ex, ey, hx0, hy0, 5.4, 5), { cx: ex, w: 5, flat: true });
   const drawOffhand = () => {
   if (L.shield) { ctx.save(); ctx.translate(front ? -12 : 10, -27); const SS = L.shr != null ? ARM.shield(+L.shr, +L.shv) : null; if (SS) { ctx.drawImage(SS, -15.6, -18.2, 31.2, 33.8); } else { cel2(ctx, L.shieldCol || L.armor || "#8b919a", C, c => { c.moveTo(-9, -11); c.quadraticCurveTo(0, -14, 9, -11); c.lineTo(9, 1); c.quadraticCurveTo(7, 9, 0, 13); c.quadraticCurveTo(-7, 9, -9, 1); c.closePath(); }, { cx: 0, w: 18, lw: 2 }); ctx.strokeStyle = C(L.trim || "#c9a24c"); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, 11); ctx.moveTo(-7, -2); ctx.lineTo(7, -2); ctx.stroke(); ctx.fillStyle = C(L.trim || "#c9a24c", .1); ctx.beginPath(); ctx.arc(0, -2, 2.4, 0, 7); ctx.fill(); ctx.stroke();  } ctx.restore(); }
-  if (L.off) { const o = L.off; ctx.save(); ctx.translate(hx0, hy0); { const wa2 = atk >= 0 ? swing2(atk, -2.3) + .2 : -2.3; ctx.rotate(wa2); weapon2(ctx, o.type, o, C, st, atk, true, wa2); } ctx.restore(); }
+  if (L.off) { const o = L.off; ctx.save(); ctx.translate(hx0, hy0); { const wa2 = atk >= 0 ? swing2(atk, -2.0) + .2 : -1.9; ctx.rotate(wa2); ctx.scale(1, -1); weapon2(ctx, o.type, o, C, st, atk, true, wa2); } ctx.restore(); }
   };
   if (!front) drawOffhand();
   // torso
