@@ -41,12 +41,15 @@ function resolve(e) {
   clampToMap(e);
 }
 
+// roads, plazas, snow paths and boardwalks: monsters never spawn or wander onto them (map in worlddata.json as 'pt')
+const onPath = p => { if (!DATA.pt) return false; const t = toTile(p.x, p.y), r = DATA.pt[Math.floor(t.i)]; return !!r && r[Math.floor(t.j)] === '1'; };
 function create(host) {
   // host: { players(): [{id,x,y,dead}], sendTo(id,topic,data), sendAll(topic,data) }
   const enemies = new Map(); let nid = 1; const timers = [];
   function make(gi, pos, lv) {
     const g = DATA.sp[gi], d = DATA.types[g.type], lvl = lv || ri(g.lv[0], g.lv[1]), a = rr(0, 7), dd = rr(0, g.r);
-    const h = pos ? { x: pos.x, y: pos.y } : toScreen(g.tile[0] + Math.cos(a) * dd, g.tile[1] + Math.sin(a) * dd), gr = 1 + .25 * (lvl - 1), hp = d.hp * gr * 1.7875;
+    let h = pos ? { x: pos.x, y: pos.y } : toScreen(g.tile[0] + Math.cos(a) * dd, g.tile[1] + Math.sin(a) * dd); if (!pos) for (let k = 0; k < 14 && onPath(h); k++) { const a2 = rr(0, 7), d2 = rr(0, g.r + k * .25); h = toScreen(g.tile[0] + Math.cos(a2) * d2, g.tile[1] + Math.sin(a2) * d2); }
+    const gr = 1 + .25 * (lvl - 1), hp = d.hp * gr * 1.7875;
     const e = { id: "s" + (nid++), gi, g, type: g.type, d, level: lvl, maxHp: hp, hp, damage: d.damage * (1 + .15 * (lvl - 1)), speed: d.speed, radius: d.radius, boss: d.boss, aggro: d.aggro, leash: 620,
       home: { x: h.x, y: h.y }, x: h.x, y: h.y, state: "idle", wx: h.x, wy: h.y, wt: rr(0, 3), fx: Math.random() < .5 ? -1 : 1, atkT: -1, atkTimer: 0, dead: 0, slam: 6, tele: 0, vic: null };
     enemies.set(e.id, e); return e;
@@ -111,7 +114,7 @@ function create(host) {
     const pl = all.filter(v => !safeAt(v.x, v.y)), p = pick(e, pl), ok = !!p, d = ok ? dist(e.x, e.y, p.x, p.y) : 1e9;
     const moveTo = (tx, ty, spd) => { const dd = dist(e.x, e.y, tx, ty); if (dd < 2) return; const s = stepv(tx - e.x, ty - e.y, Math.min(dd, spd * dt)); e.x += s.x; e.y += s.y; e.fx = s.x >= 0 ? 1 : -1; };
     if (e.state === "idle") {
-      e.wt -= dt; if (e.wt <= 0) { const t = toTile(e.home.x, e.home.y), s = toScreen(t.i + rr(-1.2, 1.2), t.j + rr(-1.2, 1.2)); e.wx = s.x; e.wy = s.y; e.wt = rr(2, 5); }
+      e.wt -= dt; if (e.wt <= 0) { const t = toTile(e.home.x, e.home.y); let s = null; for (let k = 0; k < 5; k++) { s = toScreen(t.i + rr(-1.2, 1.2), t.j + rr(-1.2, 1.2)); if (!onPath(s)) break; } e.wx = s.x; e.wy = s.y; e.wt = rr(2, 5); }
       moveTo(e.wx, e.wy, e.speed * .35); resolve(e);
       if (ok && d < e.aggro) { e.state = "chase"; if (e.d.trick === "bell") for (const o of enemies.values()) if (o !== e && !o.dead && o.state === "idle" && dist(e.x, e.y, o.x, o.y) < 330) o.state = "chase"; }
     } else if (e.state === "chase") {

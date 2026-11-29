@@ -4646,9 +4646,11 @@ function makeEnemy(type, lvl, home) {
     fx: rnd() < .5 ? -1 : 1, fy: 1, walk: rr(0, 6), moving: false, atkT: -1, atkTimer: 0, flash: 0, dead: 0, t: rr(0, 9), slam: 6, tele: 0 };
 }
 
+// roads, plazas, snow paths and boardwalks: monsters should never stand on them
+const onPathTile = (i, j) => { if (area !== "world") return false; const c = biome[Math.floor(i)]; if (!c) return false; const b = c[Math.floor(j)]; return b === B.ROAD || b === B.PLAZA || b === B.SNOWPATH || b === B.WOOD; };
 function spawnFrom(group) {
-  const lvl = ri(group.lv[0], group.lv[1]), a = rr(0, 7), d = rr(0, group.r);
-  const s = toScreen(group.tile[0] + Math.cos(a) * d, group.tile[1] + Math.sin(a) * d);
+  const lvl = ri(group.lv[0], group.lv[1]); let s = null;
+  for (let k = 0; k < 14; k++) { const a = rr(0, 7), d = rr(0, group.r + k * .25), ti = group.tile[0] + Math.cos(a) * d, tj = group.tile[1] + Math.sin(a) * d; s = toScreen(ti, tj); if (group.area && group.area !== "world" || !onPathTile(ti, tj)) break; }
   const e = makeEnemy(group.type, lvl, s); e.group = group;
   if (group.mini) { applyMini(e, group.mini); const M = MINIS[group.mini]; e.maxHp *= M.hp; e.hp = e.maxHp; e.damage *= M.dmg; e.xp = Math.round(e.xp * 3); }
   const A = group.area || "world"; (A === area ? enemies : areaEnemies[A]).push(e);
@@ -5085,6 +5087,8 @@ function switchArea(name, ti, tj) {
 }
 
 // ---------------------------------------------------------------- vendor: Quartermaster Brannoch
+const HUBV = [];   // outfitters standing in the far hubs (potions and enchanting), filled in at start-up
+let curVendor = null;
 const vendor = { x: 0, y: 0, t: 0, look: { skin: "#c89c78", tunic: "#6a4a2a", trim: "#d0a24c", pants: "#3b2f24", boots: "#2a1f18", helm: "none", eyes: "#3a2a1a", hair: { style: 1, color: "#8a5a2b" }, beard: { style: 3, color: "#8a5a2b" }, mark: 0, cape: "#4a3220" } };
 let VSTOCK = null;
 function vendorStock() {
@@ -5092,7 +5096,7 @@ function vendorStock() {
     VSTOCK = [F("offhand", "Warrior", "shield", "Basic Shield", { hp: 14, dr: .01 }, 25), F("weapon", "Warrior", "sword", "Basic Sword", { attack: 3 }, 20), F("weapon", "Ranger", "bow", "Basic Bow", { attack: 3 }, 20), F("weapon", "Mage", "staff", "Basic Staff", { attack: 3 }, 20), F("weapon", "Priest", "staff", "Basic Scepter", { attack: 3 }, 20), F("weapon", "Necromancer", "scythe", "Basic Scythe", { attack: 3 }, 20)]; }
   return VSTOCK;
 }
-function openVendor() { if (!player) return; vTab = "shop"; $("vTip").textContent = "Right-click items in your bags (press I) to sell them while you are in the village."; closeTalents(); closeInv(); closeShrine(); renderVendor(); $("vendor").hidden = false; }
+function openVendor(v) { if (!player) return; curVendor = v || vendor; const rem = curVendor !== vendor; $("vendor").querySelector(".tl-title").textContent = curVendor.name || "Quartermaster Brannoch"; $("vendor").querySelector(".tl-free").innerHTML = (rem ? "Potions and enchanting" : "Basic gear for new adventurers") + ' · <span id="vGold">0</span> gold'; vTab = "shop"; $("vTip").textContent = "Right-click items in your bags (press I) to sell them while you are in the village."; closeTalents(); closeInv(); closeShrine(); renderVendor(); $("vendor").hidden = false; }
 function closeVendor() { $("vendor").hidden = true; $("itip").hidden = true; }
 let vTab = "shop";
 const enchItems = () => { const p = player, o = []; for (const sl of Object.keys(p.equip || {})) { const it = p.equip[sl]; if (it) o.push({ it, src: "e:" + sl }); } p.bag.forEach((it, i) => o.push({ it, src: "b:" + i })); return o.filter(x => !x.it.set && Object.keys(AFF).some(k => x.it.st && x.it.st[k] != null)); };
@@ -5116,7 +5120,7 @@ function doEnchant(src) {
 function renderVendor() {
   $("vtShop").classList.toggle("on", vTab === "shop"); $("vtEnch").classList.toggle("on", vTab === "ench"); if (vTab === "ench") { renderEnchant(); return; }
   const p = player; $("vGold").textContent = p.gold;
-  const rows = vendorStock().map((v, i) => { const usable = !v.it.cls || v.it.cls === p.cls; return `<div class="vrow${usable ? "" : " off"}" data-i="${i}"><div class="cell has r0"><canvas width="64" height="64"></canvas></div><div class="vt"><b>${v.it.name}</b><span>${kindText(v.it)}${usable ? "" : " · " + v.it.cls + " only"}</span></div><span class="vp">${v.price}<i class="coin"></i></span><button class="go" data-buy="${i}" ${usable && p.gold >= v.price ? "" : "disabled"}>Buy</button></div>`; });
+  const rows = (curVendor && curVendor !== vendor ? [] : vendorStock()).map((v, i) => { const usable = !v.it.cls || v.it.cls === p.cls; return `<div class="vrow${usable ? "" : " off"}" data-i="${i}"><div class="cell has r0"><canvas width="64" height="64"></canvas></div><div class="vt"><b>${v.it.name}</b><span>${kindText(v.it)}${usable ? "" : " · " + v.it.cls + " only"}</span></div><span class="vp">${v.price}<i class="coin"></i></span><button class="go" data-buy="${i}" ${usable && p.gold >= v.price ? "" : "disabled"}>Buy</button></div>`; });
   rows.push(`<div class="vrow"><div class="cell has r0"><canvas width="64" height="64" data-pot="1"></canvas></div><div class="vt"><b>Health Potion</b><span>Restores 40% of your health</span></div><span class="vp">${potionPrice()}<i class="coin"></i></span><button class="go" data-buy="pot" ${p.gold >= potionPrice() ? "" : "disabled"}>Buy</button></div>`);
   $("vList").innerHTML = rows.join("");
   $("vList").querySelectorAll(".vrow").forEach((r, i) => { const cv = r.querySelector("canvas"); if (cv.dataset.pot) paintAbility80(cv); else paintCell(cv, vendorStock()[i].it); });
@@ -6764,7 +6768,7 @@ function nearby() {
   if (area === "world") { for (const k in EVENTS) { const E = EVENTS[k], bq = toScreen(E.i, E.j); if (dist(player.x, player.y, bq.x, bq.y) < 150) return { kind: "event", key: k, text: E.obj }; }
     for (const g of WORLDQ.gather) if (!g.taken && !(g.low && reachHigh()) && dist(player.x, player.y, g.x, g.y) < 110) return { kind: "gather", g, text: `Gather ${g.item}` }; }
   if (area === "world" && inFrost(toTile(player.x, player.y))) for (const h of FROST_HUBS) { const q = toScreen(h.i, h.j + .3); if (dist(player.x, player.y, q.x, q.y) < 150) return { kind: "bind", h, text: player.home === h.id ? `Hearthstone bound here · ${h.name}` : `Bind your Hearthstone · ${h.name}` }; }
-  if (area === "world" && dist(player.x, player.y, vendor.x, vendor.y) < 150) return { kind: "vendor", text: "Browse wares · Quartermaster Brannoch" };
+  if (area === "world") for (const v of [vendor].concat(HUBV)) if (dist(player.x, player.y, v.x, v.y) < 150) return { kind: "vendor", v, text: "Browse wares · " + (v.name || "Quartermaster Brannoch") };
   const sh = AREAS[area] && AREAS[area].shrine; if (sh && dist(player.x, player.y, sh.x, sh.y) < 120) return { kind: "shrine", text: "Use the Dungeon Shrine · Old Watchtower Cellars" };
   const sh2 = AREAS[area] && AREAS[area].shrine2; if (sh2 && dist(player.x, player.y, sh2.x, sh2.y) < 120) return { kind: "shrine", dg: "library", text: "Use the Ferry Waystone · The Drowned Library" };
   const sh5 = AREAS[area] && AREAS[area].shrine5; if (sh5 && dist(player.x, player.y, sh5.x, sh5.y) < 120) return { kind: "shrine", dg: "undercroft", text: "Open the Undercroft Door · The Stormhollow Undercroft" };
@@ -6781,7 +6785,7 @@ function interact() {
   if (talkOpen) { talkAction(); return; }
   const n = nearby(); if (!n) { const c = nearestCorpse(130); if (c) openLoot(c); return; }
   if (n.kind === "lever") { instance.lev[n.k] = true; log("You haul the lever down. Somewhere, a chain rattles.", "quest"); shake = Math.max(shake, 4); }
-  else if (n.kind === "bind") { if (player.home === n.h.id) log(`Your hearthstone is already bound to ${n.h.name}.`, "quest"); else { player.home = n.h.id; log(`Your hearthstone is now bound to ${n.h.name}.`, "quest"); save(); } } else if (n.kind === "board") openBoard(); else if (n.kind === "maren") openTalk(); else if (n.kind === "shrine") openShrine(n.dg); else if (n.kind === "vendor") openVendor(); else if (n.kind === "innkeeper") openInnTalk(); else if (n.kind === "event") { if (MP.room) MP.room.emit("bell", { dm: "world", key: n.key }).catch(() => {}); else log("Nothing answers. You need to be connected to the realm.", "quest"); } else if (n.kind === "gather") gatherTake(n.g); else if (n.kind === "npc") openSideTalk(n.id); else goTo(n.st);
+  else if (n.kind === "bind") { if (player.home === n.h.id) log(`Your hearthstone is already bound to ${n.h.name}.`, "quest"); else { player.home = n.h.id; log(`Your hearthstone is now bound to ${n.h.name}.`, "quest"); save(); } } else if (n.kind === "board") openBoard(); else if (n.kind === "maren") openTalk(); else if (n.kind === "shrine") openShrine(n.dg); else if (n.kind === "vendor") openVendor(n.v); else if (n.kind === "innkeeper") openInnTalk(); else if (n.kind === "event") { if (MP.room) MP.room.emit("bell", { dm: "world", key: n.key }).catch(() => {}); else log("Nothing answers. You need to be connected to the realm.", "quest"); } else if (n.kind === "gather") gatherTake(n.g); else if (n.kind === "npc") openSideTalk(n.id); else goTo(n.st);
 }
 
 // ---------------------------------------------------------------- collision
@@ -7543,7 +7547,7 @@ function enemyUpdate(e, dt) {
   if (e.slow > 0) { e.slow -= dt; if (e.slow <= 0) e.slowAmt = 0; }
   const moveTo = (tx, ty, spd) => { if (e.slow > 0) spd *= 1 - (e.slowAmt || .5); const dd = dist(e.x, e.y, tx, ty); if (dd < 2) return; const st = step(tx - e.x, ty - e.y, Math.min(dd, spd * dt)); e.x += st.x; e.y += st.y; e.fx = st.x >= 0 ? 1 : -1; e.fy = st.y; e.moving = true; e.walk += dt * 10 * spd / 140; };
   if (e.state === "idle") {
-    e.wt -= dt; if (e.wt <= 0) { const t = toTile(e.home.x, e.home.y), s = toScreen(t.i + rr(-1.2, 1.2), t.j + rr(-1.2, 1.2)); e.wx = s.x; e.wy = s.y; e.wt = rr(2, 5); }
+    e.wt -= dt; if (e.wt <= 0) { const t = toTile(e.home.x, e.home.y); let s = null; for (let k = 0; k < 5; k++) { const wi = t.i + rr(-1.2, 1.2), wj = t.j + rr(-1.2, 1.2); s = toScreen(wi, wj); if (!onPathTile(wi, wj)) break; } e.wx = s.x; e.wy = s.y; e.wt = rr(2, 5); }
     moveTo(e.wx, e.wy, e.speed * .35); resolve(e);
     if (ok && d < e.aggro && (!inDg() || lineClear(e.x, e.y, p.x, p.y))) { e.state = "chase"; if (e.type === "garrick") log("Garrick Thorne: “Emberwatch sends a child? Burn.”", "bad"); }
   } else if (e.state === "chase") {
@@ -7800,7 +7804,7 @@ function curState() {
   if (corpseAt(wx, wy)) return "loot";
   for (const o of enemies) if (!o.dead && dist(wx, wy, o.x, o.y - 22) < (o.radius || 18) + 26) return "attack";
   const near = (o, r) => o && dist(wx, wy, o.x, o.y - 26) < (r || 46);
-  if (area === "world") { if (near(maren) || near(vendor)) return "talk"; for (const id in NPCS) { const N = NPCS[id]; if (N.actOnly && quest.i < QUESTS.length) continue; if (near(N)) return "talk"; } }
+  if (area === "world") { if (near(maren) || near(vendor) || HUBV.some(near)) return "talk"; for (const id in NPCS) { const N = NPCS[id]; if (N.actOnly && quest.i < QUESTS.length) continue; if (near(N)) return "talk"; } }
   if (area === "inn" && near(innk)) return "talk";
   if (area === "cellars") for (const g of CELLAR_GATES) if (!gateOpen(g.id)) { const q = toScreen(g.i, g.j); if (dist(wx, wy, q.x, q.y - 20) < 64) return "blocked"; }
   return "aim";
@@ -8190,7 +8194,7 @@ function draw() {
   for (const pr of projectiles) list.push({ y: pr.y, k: 3, o: pr });
   if (area === "inn") list.push({ y: innk.y, k: 9, o: innk });
   for (const d of decals) if (d.type === "label") list.push({ y: 1e9, k: 10, o: d });
-  if (area === "world") { list.push({ y: maren.y, k: 4, o: maren }); list.push({ y: vendor.y, k: 7, o: vendor }); for (const id in NPCS) { if (NPCS[id].actOnly && quest.i < QUESTS.length || NPCS[id].hide) continue; list.push({ y: NPCS[id].y, k: 8, o: NPCS[id], id }); } }
+  if (area === "world") { list.push({ y: maren.y, k: 4, o: maren }); list.push({ y: vendor.y, k: 7, o: vendor }); for (const v of HUBV) list.push({ y: v.y, k: 7, o: v }); for (const id in NPCS) { if (NPCS[id].actOnly && quest.i < QUESTS.length || NPCS[id].hide) continue; list.push({ y: NPCS[id].y, k: 8, o: NPCS[id], id }); } }
   if (area === "world") { for (const g of WORLDQ.gather) if (!g.taken && !(g.low && reachHigh())) list.push({ y: g.y, k: 18, o: g }); for (const e of WORLDQ.explore) list.push({ y: e.y, k: 19, o: e }); for (const e of ESCS) list.push({ y: e.y, k: 8, o: e, id: e.npcId }); }
   if (area === "world") TL.list(list);
   if (instance) for (const b of instance.bots) list.push({ y: b.y, k: 6, o: b });
@@ -8215,7 +8219,7 @@ function draw() {
     else if (it.k === 8) { drawBody(ctx, o.x, o.y, o.look, { fx: -1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1.04, t: gameT }); nameplate(o.x, o.y - 76, o.name, "#9fd0ff", null); const mk = npcMarker(it.id); if (mk) drawMarkerChar(o.x, o.y - 100, mk[0], mk[1]); }
     else if (it.k === 7) { ctx.fillStyle = "rgba(10,6,3,.3)"; ctx.fillRect(o.x + 20, o.y - 4, 46, 6); ctx.fillStyle = "#5a3d22"; ctx.fillRect(o.x + 22, o.y - 20, 42, 18); ctx.fillStyle = "#8a6238"; ctx.fillRect(o.x + 20, o.y - 26, 46, 7);
       for (const [dx, c] of [[28, "#c0392b"], [38, "#3b6aa8"], [48, "#d8b04a"], [58, "#6a9a48"]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(o.x + dx, o.y - 30, 4, 0, 7); ctx.fill(); }
-      drawBody(ctx, o.x, o.y, o.look, { fx: 1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1.02, t: gameT }); nameplate(o.x, o.y - 80, "Quartermaster Brannoch", "#ffd36b", null); }
+      drawBody(ctx, o.x, o.y, o.look, { fx: 1, fy: 1, walk: 0, moving: false, atk: -1, flash: 0, dead: 0, scale: 1.02, t: gameT }); nameplate(o.x, o.y - 80, o.name || "Quartermaster Brannoch", "#ffd36b", null); }
     else if (it.k === 11) drawRemote(it.o);
     else if (it.k === 12) drawMinion(o);
     else if (it.k === 18) drawGatherNode(o);
@@ -8651,7 +8655,7 @@ function updateHud() {
     if (talkOpen && (p.dead || (area !== "world" && area !== "inn") || !talkAt || dist(p.x, p.y, talkAt.x, talkAt.y) > 240)) closeTalk(); sideTracker(); }
   { const z = zoneOf(p.x, p.y), t = toTile(p.x, p.y); set("mmZone", z[0]); set("mmCoord", `${(t.i / MAP_W * 100).toFixed(1)}, ${(t.j / MAP_H * 100).toFixed(1)}` + (MP.room ? ` · ● ${MP.online} online` : "")); }
   { const l = hsLeft(), e = $("hsCd"), t = l > 0 ? fmtTime(l) : ""; if (e.textContent !== t) e.textContent = t; $("hsBtn").classList.toggle("cd", l > 0); $("pf").classList.toggle("poisoned", !!p.poison); const c = $("cast"); c.hidden = !p.hs; if (p.hs) $("castFill").style.width = Math.min(100, p.hs.t / HS_CAST * 100) + "%"; }
-  updateBuffs(p); updateTarget(p, set); updateParty(); if (!$("vendor").hidden && (p.dead || area !== "world" || dist(p.x, p.y, vendor.x, vendor.y) > 280)) closeVendor(); $("leaveBtn").hidden = !(instance && instance.stats && instance.stats.done && inDg() && !p.dead && !fade); if (!$("shrine").hidden && (p.dead || area !== "world" || !nearShrine(p))) closeShrine();
+  updateBuffs(p); updateTarget(p, set); updateParty(); if (!$("vendor").hidden && (p.dead || area !== "world" || dist(p.x, p.y, (curVendor || vendor).x, (curVendor || vendor).y) > 280)) closeVendor(); $("leaveBtn").hidden = !(instance && instance.stats && instance.stats.done && inDg() && !p.dead && !fade); if (!$("shrine").hidden && (p.dead || area !== "world" || !nearShrine(p))) closeShrine();
   $("death").hidden = !p.dead;
 }
 let tfKey = null, buffSig = "";
@@ -10054,6 +10058,16 @@ resize(); buildBiomes(); buildGrid(); buildWorld(); buildFrost(); buildDecor();
 fireList = props.filter(p => p.fire);
 for (const id in NPCS) { const N = NPCS[id], q = toScreen(N.tile[0], N.tile[1]); N.x = q.x; N.y = q.y; N.t = 0; }
 { const s = toScreen(9.0, 16.9); maren.x = s.x; maren.y = s.y; const v = toScreen(8.9, 18.1); vendor.x = v.x; vendor.y = v.y; }
+{ // an outfitter in every far hub: first free open spot near the hub's heart
+  const hubs = [{ name: "Thorne's Hold Outfitter", i: 80.5, j: 16 }].concat(MARSH_HUBS.map(h => ({ name: h.name + " Outfitter", i: h.i, j: h.j })), FROST_HUBS.map(h => ({ name: h.name + " Outfitter", i: h.i, j: h.j })));
+  const taken = [maren, vendor].concat(Object.values(NPCS));
+  for (const h of hubs) { let best = null;
+    for (let r = 2; r <= 9 && !best; r += .5) for (let a = 0; a < 12 && !best; a++) { const ang = a * .52 + .4, q = toScreen(h.i + Math.cos(ang) * r, h.j + Math.sin(ang) * r), t = toTile(q.x, q.y);
+      if (blockedAt(q.x, q.y) || blockedAt(q.x + 40, q.y) || blockedAt(q.x - 40, q.y) || blockedAt(q.x, q.y + 30) || blockedAt(q.x, q.y - 30)) continue;
+      const bi = Math.floor(t.i), bj = Math.floor(t.j); if (!biome[bi] || [B.WATER, B.ROCK, B.ICE, B.VOID].includes(biome[bi][bj])) continue;
+      if (taken.some(o => o && dist(q.x, q.y, o.x, o.y) < 200)) continue; best = q; }
+    if (best) { const v = { x: best.x, y: best.y, t: 0, look: vendor.look, name: h.name }; HUBV.push(v); taken.push(v); } }
+}
 buildMinimap();
 for (const q of SIDE) if (q.reward && q.reward.xp) q.reward.xp = Math.round(q.reward.xp * xpTune(q.req, "quest"));
 for (const q of SIDE.concat(QUESTS)) if (q.reward && q.reward.gold) q.reward.gold = goldAmt(q.reward.gold);
