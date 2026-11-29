@@ -4661,8 +4661,8 @@ function makePlayer(cls, save, app) {
 }
 
 let EID = 0, mpMyId = null;
-function marshDmg(h) { if (area !== "world" || !h || !isFinite(h.x)) return 1; const t = toTile(h.x, h.y); return t.i >= 72 && !inFrost(t) ? 1.25 : 1; }   // Hollow Marshes hit 25% harder
-function marshHp(h) { return marshDmg(h) > 1 ? 1.3 : 1; }   // Hollow Marshes monsters have 30% more health
+function marshDmg(h) { if (area !== "world" || !h || !isFinite(h.x)) return 1; const t = toTile(h.x, h.y); return t.i >= 72 && t.i < REACH_I0 ? 1.25 : 1; }   // Hollow Marshes and Frostveil (levels 10-30) hit 25% harder
+function marshHp(h) { return marshDmg(h) > 1 ? 1.3 : 1; }   // Hollow Marshes and Frostveil monsters have 30% more health
 function makeEnemy(type, lvl, home) {
   const d = ENEMIES[type], g = 1 + .25 * (lvl - 1);
   return { id: (mpMyId || "l") + (++EID), type, d, level: lvl, name: d.name, maxHp: d.hp * g * 1.7875 * marshHp(home), hp: d.hp * g * 1.7875 * marshHp(home), damage: d.damage * (1 + .15 * (lvl - 1)) * 1.15 * marshDmg(home), speed: d.speed, xp: Math.max(1, Math.floor(d.xp * (1 + .3 * (lvl - 1)) * xpTune(lvl, "kill"))),
