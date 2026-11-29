@@ -2398,23 +2398,23 @@ SETS.nec = { cls: "Necromancer", name: "Pactbound Cerements", col: "#1e1832", tr
   bon: [[2, { minionHp: .15, dmg: .08 }, "Skeletons have 15% more health. +8% damage."], [4, { minionCap: 1, minionDmg: .25, dr: .05 }, "Command one extra skeleton. Skeletons hit 25% harder. Take 5% less damage."], [5, { minionBlast: .6, minionHaste: .2, cdr: .12 }, "Fallen skeletons burst for 60% of their damage and skeletons attack 20% faster. Abilities recharge 12% faster."]] };
 // ---- raid sets 3: dropped in Leviathan's Maw (level 38-40)
 Object.assign(SETS, {
-  mtw: { dg: 3, rar: 4, req: 38, cls: "Warrior", name: "Tidebreaker Warplate", col: "#1c4a58", hc: "#2a6270", cape: "#0e3440", trim: "#8affea", glow: "#5ae8d0", types: { head: "horned", chest: "plate", legs: "plate", boots: "plate", cloak: "cloak" },
+  mtw: { dg: 3, rar: 4, req: 38, cls: "Warrior", name: "Tidebreaker Warplate", col: "#5a4220", hc: "#7a5a2a", cape: "#2a1c0c", trim: "#e8c070", glow: "#5cffa0", types: { head: "plate", chest: "plate", legs: "plate", boots: "plate", cloak: "cloak" },
     names: T5("Tidebreaker Greathelm", "Tidebreaker Cuirass", "Tidebreaker Greaves", "Tidebreaker Sabatons", "Tidebreaker Warcloak"),
     lore: "Sea-green plate cast from the anchors of the Admiral's fleet. It has never rusted, and it has never stayed dry.",
     bon: [[2, { hpPct: .12, dr: .05 }, "+12% maximum health and 5% less damage taken."], [4, { dr: .09, dmg: .1, slowHit: .3 }, "Take 9% less damage and deal 10% more. Your hits have a 30% chance to slow the enemy for 3 sec."], [5, { wwTwice: 1, cdr: .22 }, "Whirlwind strikes twice and recharges 22% faster."]] },
-  mtm: { dg: 3, rar: 4, req: 38, cls: "Mage", name: "Abyssal Tidecaller Regalia", col: "#0e2a48", hc: "#0a1e36", cape: "#12406a", trim: "#7ae0ff", glow: "#4ac8ff", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
+  mtm: { dg: 3, rar: 4, req: 38, cls: "Mage", name: "Abyssal Tidecaller Regalia", col: "#2a0e3a", hc: "#1c0a2a", cape: "#4a1260", trim: "#ffa0e8", glow: "#ff4fd0", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
     names: T5("Abyssal Tidecaller Cowl", "Abyssal Tidecaller Robes", "Abyssal Tidecaller Leggings", "Abyssal Tidecaller Slippers", "Abyssal Tidecaller Mantle"),
     lore: "Deep-water blue, woven from the Reef Choir's last song. The hem moves with a tide that is not there.",
     bon: [[2, { dmg: .1, crit: .06 }, "+10% damage and +6% critical strike chance."], [4, { burn: .45, splash: .3, ign: .2 }, "Bolts burn for 45% of their damage and splash 30%. Your hits also ignite enemies."], [5, { multibolt: 1, critDmg: .35 }, "Each cast fires two extra bolts. Critical hits deal 35% more."]] },
-  mtr: { dg: 3, rar: 4, req: 38, cls: "Ranger", name: "Reefstalker Garb", col: "#1e4a4a", hc: "#163838", cape: "#1a4a48", trim: "#b8ffd8", glow: "#6affc0", types: { head: "hood", chest: "leather", legs: "leather", boots: "leather", cloak: "cloak" },
+  mtr: { dg: 3, rar: 4, req: 38, cls: "Ranger", name: "Reefstalker Garb", col: "#3a1616", hc: "#2a0e0e", cape: "#4a1c1c", trim: "#ff9a8a", glow: "#ff5a4a", types: { head: "hood", chest: "leather", legs: "leather", boots: "leather", cloak: "cloak" },
     names: T5("Reefstalker Hood", "Reefstalker Jerkin", "Reefstalker Leggings", "Reefstalker Treads", "Reefstalker Mantle"),
     lore: "Sharkskin and coral thread. It is very quiet, and the things in the water have learned to be quieter.",
     bon: [[2, { crit: .07, speed: .06 }, "+7% critical strike chance and 6% movement speed."], [4, { dmg: .12, haste: .1, range: .15, slowHit: .3 }, "+12% damage, 10% faster attacks and arrows fly 15% further. Hits have a 30% chance to slow."], [5, { arrows: 2, pierce: 1, critDmg: .3 }, "Volley fires 2 extra arrows, arrows pierce one more enemy, and critical hits deal 30% more."]] },
-  mtp: { dg: 3, rar: 4, req: 38, cls: "Priest", name: "Lamplit Stair Vestments", col: "#e8f0f0", hc: "#a8bcc0", cape: "#c8dce0", trim: "#ffe27a", glow: "#fff2b0", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
+  mtp: { dg: 3, rar: 4, req: 38, cls: "Priest", name: "Lamplit Stair Vestments", col: "#e8e4dc", hc: "#f4f0ea", cape: "#c8383a", trim: "#ffe9a0", glow: "#fffbe0", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
     names: T5("Lamplit Mitre", "Lamplit Vestments", "Lamplit Leggings", "Lamplit Sandals", "Lamplit Wingcloak"),
     lore: "Pale linen, hemmed in lamp-gold. Every thread was blessed on the Stair while the water rose around it.",
     bon: [[2, { healPow: .14, hpPct: .07 }, "Healing is 14% stronger and +7% maximum health."], [4, { cdr: .14, scd: .1, leech: .05, dmg: .08, tideWard: .14 }, "Abilities recharge 14% faster. Heal for 5% of damage dealt, deal 8% more, and Holy Light leaves a ward absorbing 14% of your maximum health."], [5, { mendBlast: 3, mendShield: .22, haste: .1 }, "Holy Light also bursts outward for 3x your attack and reduces damage taken. Cast 10% faster."]] },
-  mtn: { dg: 3, rar: 4, req: 38, cls: "Necromancer", name: "Drownedking's Shroud", col: "#0e1e2a", hc: "#0a1620", cape: "#12303e", trim: "#9fe8ff", glow: "#5ad0ff", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
+  mtn: { dg: 3, rar: 4, req: 38, cls: "Necromancer", name: "Drownedking's Shroud", col: "#0e1a24", hc: "#0a141c", cape: "#162a38", trim: "#c9a23a", glow: "#4affd8", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
     names: T5("Drownedking's Cowl", "Drownedking's Shroud", "Drownedking's Leggings", "Drownedking's Wraps", "Drownedking's Pall"),
     lore: "Sodden black cloth with a crown of barnacles. The dead of the Reef follow whoever wears it, and they do not tire.",
     bon: [[2, { minionHp: .18, dmg: .08 }, "Skeletons have 18% more health. +8% damage."], [4, { minionCap: 1, minionDmg: .3, dr: .06 }, "Command one extra skeleton. Skeletons hit 30% harder. Take 6% less damage."], [5, { minionBlast: .7, minionHaste: .22, cdr: .14 }, "Fallen skeletons burst for 70% of their damage and skeletons attack 22% faster. Abilities recharge 14% faster."]] },
@@ -2552,105 +2552,106 @@ function drawTierFx(ctx, L, front, st, sw, layer) {
 }
 // ---- Leviathan's Maw set art: sea-themed back / body / head pieces for the five Maw sets
 function drawMawFx(ctx, L, front, st, sw, layer) {
-  const V = L.sv, id = V.id, S = tierSet(V), t = st.t || 0, gl = S.glow, tr = S.trim, ra = a => rgbaOf(gl, a), OL = "rgba(8,14,18,.92)", f = sw * 2, full = V.n >= 5;
+  const V = L.sv, id = V.id, S = tierSet(V), t = st.t || 0, gl = S.glow, tr = S.trim, ra = a => rgbaOf(gl, a), OL = "rgba(8,10,14,.92)", f = sw * 2, full = V.n >= 5;
   const add = fn => { ctx.save(); ctx.globalCompositeOperation = "lighter"; fn(); ctx.restore(); };
   const poly = (pts, fill, stroke, lw) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
+  const disc = (x, y, r, fill, stroke, lw) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
   const orb = (x, y, r, a) => add(() => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, ra(a)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); });
-  const flame = (x, y, w, h, a) => add(() => { const g = ctx.createLinearGradient(0, y, 0, y - h); g.addColorStop(0, "rgba(255,250,215," + a + ")"); g.addColorStop(.5, ra(a * .8)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x - w * .6, y - h * .5, x, y - h); ctx.quadraticCurveTo(x + w * .6, y - h * .5, x + w, y); ctx.closePath(); ctx.fill(); });
-  const wave = (x0, x1, y, amp, a, lw) => add(() => { ctx.strokeStyle = ra(a); ctx.lineWidth = lw || 1.3; ctx.beginPath(); for (let k = 0; k <= 8; k++) { const x = x0 + (x1 - x0) * k / 8; ctx.lineTo(x, y + Math.sin(t * 3 + k * 1.2) * amp); } ctx.stroke(); });
+  const beam = (x, y, ang, len, w, a) => add(() => { const g = ctx.createLinearGradient(x, y, x + Math.cos(ang) * len, y + Math.sin(ang) * len); g.addColorStop(0, ra(a)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ang - w) * len, y + Math.sin(ang - w) * len); ctx.lineTo(x + Math.cos(ang + w) * len, y + Math.sin(ang + w) * len); ctx.closePath(); ctx.fill(); });
+  const strand = (x0, y0, x1, y1, bow, col, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2 + bow, (y0 + y1) / 2, x1, y1); ctx.stroke(); };
   if (layer === "back") {
-    if (full) add(() => { const pu = .5 + .3 * Math.sin(t * 3); ctx.strokeStyle = ra(.35 + .25 * pu); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -1, 21, 7, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = ra(.2); ctx.beginPath(); ctx.ellipse(0, -1, 29, 10, 0, 0, 7); ctx.stroke();
-      for (let k = 0; k < 5; k++) { const ph = (t * .45 + k / 5) % 1, x = Math.sin(k * 2.3) * 16; ctx.strokeStyle = ra((1 - ph) * .7); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, -4 - ph * 56, 1.6 + k % 2, 0, 7); ctx.stroke(); } });
+    if (full) add(() => { for (let k = 0; k < 3; k++) { const ph = (t * .5 + k / 3) % 1; ctx.strokeStyle = ra((1 - ph) * .6); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(0, -1, 10 + ph * 24, 3.5 + ph * 9, 0, 0, 7); ctx.stroke(); }
+      for (let k = 0; k < 5; k++) { const ph = (t * .4 + k / 5) % 1, x = Math.sin(k * 2.3 + t * .7) * 15; ctx.strokeStyle = ra((1 - ph) * .75); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, -4 - ph * 58, 1.5 + k % 2, 0, 7); ctx.stroke(); } });
     if (!V.cloak) return;
-    if (id === "mtw") { // tattered sail-cloak, anchor chains and a fin crest
-      poly([[-10, -40], [10, -40], [16 + f, -2], [11 + f, -9], [7 + f, 2], [2 + f, -8], [-3 + f, 3], [-8 + f, -8], [-13 + f, 1], [-16 + f, -5]], "#0d3a46", OL);
-      poly([[-5, -38], [5, -38], [8 + f, -8], [-8 + f, -8]], "rgba(60,150,150,.5)");
-      add(() => { ctx.strokeStyle = ra(.9); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-15 + f, -5); for (let k = 0; k < 7; k++) ctx.lineTo(-15 + k * 5 + f, -5 + (k % 2 ? -4 : 1)); ctx.stroke(); });
-      for (const k of [-1, 1]) { ctx.save(); ctx.scale(k, 1); poly([[7, -42], [22, -60], [19, -46], [29, -52], [21, -36], [31, -30], [13, -28]], "rgba(70,190,180,.6)", "rgba(190,255,245,.95)", 1.2); ctx.restore(); }
-      wave(-12 + f, 12 + f, -14, 1.6, .5); orb(0, -30, 30, .25); }
-    else if (id === "mtm") { // rippling tide-cloak with trailing glowing tentacles
-      poly([[-9, -40], [9, -40], [14 + f, -4], [-14 + f, -4]], "#0f3558", OL);
-      for (let k = 0; k < 6; k++) { const x = -12 + k * 4.8, sway = Math.sin(t * 3 + k * 1.3) * 2.5 + f * .8; ctx.strokeStyle = k % 2 ? "rgba(90,200,255,.9)" : "rgba(160,235,255,.9)"; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, -6); ctx.quadraticCurveTo(x + sway, 4, x + sway * 1.6, 10 + (k % 3) * 2); ctx.stroke(); }
-      wave(-11 + f, 11 + f, -22, 2, .6); wave(-12 + f, 12 + f, -32, 1.6, .45);
-      for (const k of [-1, 1]) { ctx.save(); ctx.scale(k, 1); add(() => { ctx.strokeStyle = ra(.7); ctx.lineWidth = 1.3; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(9, -40, 6 + i * 3.6, -1.9, .2); ctx.stroke(); } }); ctx.restore(); }
-      orb(0, -34, 36, .3); }
-    else if (id === "mtr") { // sharkskin cloak with a dorsal fin ridge
-      poly([[-10, -40], [10, -40], [15 + f, -4], [10 + f, -8], [6 + f, 0], [0 + f, -7], [-6 + f, 0], [-10 + f, -8], [-15 + f, -4]], "#1d4a48", OL);
-      ctx.fillStyle = "#2f7a72"; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-8 + k * 5, -38 + k * 2); ctx.lineTo(-5 + k * 5 + f * .4, -30 + k * 6); ctx.lineTo(-2 + k * 5, -38 + k * 2); ctx.fill(); }
-      poly([[-1, -40], [-5, -62], [1, -50], [5, -58], [3, -40]], "#2c8078", OL);
-      add(() => { ctx.strokeStyle = ra(.75); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-14 + f, -5); for (let k = 0; k < 6; k++) ctx.lineTo(-14 + k * 5.6 + f, -5 + (k % 2 ? -4 : 1)); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-5, -61); ctx.lineTo(-1, -49); ctx.lineTo(4, -57); ctx.stroke(); }); }
-    else if (id === "mtp") { // wings of lamplight
-      const fl = Math.sin(t * 2.2) * 2 + (st.moving ? sw * 2.5 : 0);
-      for (const k of [-1, 1]) { ctx.save(); ctx.scale(k, 1);
-        for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? "rgba(255,250,225,.92)" : "rgba(255,226,140,.92)"; ctx.strokeStyle = "rgba(190,140,40,.9)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(5, -41 + i * 1.5); ctx.quadraticCurveTo(20 + i * 5, -70 + i * 7 - fl, 36 + i * 3, -58 + i * 10 - fl); ctx.quadraticCurveTo(22 + i * 3, -44 + i * 6, 5, -37 + i * 1.5); ctx.fill(); ctx.stroke(); }
-        add(() => { for (let i = 0; i < 3; i++) { const x = 20 + i * 8, y = -52 + i * 6 - fl; ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 7); ctx.fill(); } });
-        ctx.restore(); }
-      add(() => { const g = ctx.createRadialGradient(0, -36, 2, 0, -36, 46); g.addColorStop(0, ra(.45)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -36, 46, 0, 7); ctx.fill(); }); }
-    else if (id === "mtn") { // drowned pall: black tatters, barnacles, drifting ghost-bubbles
-      poly([[-10, -40], [10, -40], [16 + f, -2], [11 + f, -8], [7 + f, 4], [2 + f, -9], [-3 + f, 5], [-8 + f, -8], [-13 + f, 3], [-16 + f, -4]], "#0a1620", OL);
-      poly([[-5, -38], [5, -38], [9 + f, -8], [-9 + f, -8]], "rgba(30,90,110,.5)");
-      ctx.fillStyle = "#a8b8b4"; for (const [x, y] of [[-8, -30], [6, -24], [-3, -16], [9, -12], [-9, -10]]) { ctx.beginPath(); ctx.arc(x + f * .6, y, 1.6, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(x + 2 + f * .6, y + 1, 1.1, 0, 7); ctx.fill(); }
-      add(() => { for (let k = 0; k < 6; k++) { const ph = (t * .5 + k / 6) % 1, x = Math.sin(k * 2.1 + t) * 14 + f; ctx.fillStyle = ra((1 - ph) * .8); ctx.beginPath(); ctx.arc(x, -4 - ph * 48, 1.5, 0, 7); ctx.fill(); } ctx.strokeStyle = ra(.7); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-15 + f, -4); for (let k = 0; k < 7; k++) ctx.lineTo(-15 + k * 5 + f, -4 + (k % 2 ? -4 : 2)); ctx.stroke(); });
-      for (const k of [-1, 1]) { ctx.save(); ctx.scale(k, 1); ctx.strokeStyle = "#cdd8d0"; ctx.lineCap = "round"; for (let i = 0; i < 3; i++) { ctx.lineWidth = 2.4 - i * .4; ctx.beginPath(); ctx.moveTo(4, -40 + i * 3); ctx.quadraticCurveTo(17 + i * 4, -62 + i * 4, 14 + i * 5, -50 + i * 6); ctx.stroke(); } ctx.restore(); } }
+    if (id === "mtw") { // a huge anchor strapped across the back, chain swinging from it
+      ctx.save(); ctx.rotate(-.5); ctx.lineCap = "round"; ctx.strokeStyle = OL; ctx.lineWidth = 6.4; ctx.beginPath(); ctx.moveTo(0, -66); ctx.lineTo(0, -16); ctx.moveTo(-8, -58); ctx.lineTo(8, -58); ctx.moveTo(-13, -26); ctx.quadraticCurveTo(0, -8, 13, -26); ctx.stroke();
+      ctx.strokeStyle = "#9a7a3a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -66); ctx.lineTo(0, -16); ctx.moveTo(-8, -58); ctx.lineTo(8, -58); ctx.moveTo(-13, -26); ctx.quadraticCurveTo(0, -8, 13, -26); ctx.stroke();
+      ctx.strokeStyle = "#d8b060"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-.8, -64); ctx.lineTo(-.8, -18); ctx.stroke(); disc(0, -68, 3, null, "#9a7a3a", 2);
+      add(() => { ctx.strokeStyle = ra(.7); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-13, -26); ctx.quadraticCurveTo(0, -8, 13, -26); ctx.stroke(); }); ctx.restore();
+      ctx.fillStyle = "#6a5a2a"; ctx.strokeStyle = OL; ctx.lineWidth = 1; for (let k = 0; k < 5; k++) { const x = 10 + f * (.2 + k * .1) + Math.sin(t * 3 + k) * .8, y = -34 + k * 6; ctx.beginPath(); ctx.ellipse(x, y, 2.6, 1.8, k % 2 ? 1.2 : 0, 0, 7); ctx.fill(); ctx.stroke(); } }
+    else if (id === "mtm") { // streaming bioluminescent tentacle-ribbons from the shoulders
+      for (let k = 0; k < 7; k++) { const sx = -10 + k * 3.3, sway = Math.sin(t * 2.4 + k * .9) * 3 + f * .9; strand(sx, -40, sx + sway * 1.5, 6 + (k % 3) * 3, sway * .6, k % 2 ? "rgba(220,80,200,.95)" : "rgba(255,150,230,.95)", 2.4 - (k % 2) * .5); }
+      add(() => { for (let k = 0; k < 7; k++) { const sway = Math.sin(t * 2.4 + k * .9) * 3 + f * .9; for (let d = 1; d < 4; d++) { const yy = -40 + d * 12, xx = -10 + k * 3.3 + sway * 1.5 * d / 4; ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(xx, yy, 1.1, 0, 7); ctx.fill(); } } });
+      orb(0, -30, 30, .2); }
+    else if (id === "mtr") { // harpoon bundle on the back, coiled line and a draped net
+      ctx.lineCap = "round"; for (const [a, l] of [[-.5, 46], [-.25, 52], [.05, 48], [.3, 44]]) { ctx.save(); ctx.translate(-2 + a * 14, -22); ctx.rotate(a); ctx.strokeStyle = "#3a2c22"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(0, -l); ctx.stroke(); poly([[0, -l - 7], [-3.2, -l + 1], [0, -l - 1], [3.2, -l + 1]], "#cfd6d8", OL, .8); ctx.restore(); }
+      ctx.strokeStyle = "rgba(210,190,150,.75)"; ctx.lineWidth = .9; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-12 + k * 6, -40); ctx.quadraticCurveTo(-8 + k * 6 + f, -24, -14 + k * 6 + f, -6); ctx.stroke(); } for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(-13 + f * .3, -34 + k * 10); ctx.lineTo(12 + f * .6, -32 + k * 10); ctx.stroke(); }
+      add(() => { for (const [x, y] of [[-12, -22], [11, -30], [-9, -8]]) { ctx.fillStyle = ra(.85); ctx.beginPath(); ctx.arc(x + f * .6, y, 2, 0, 7); ctx.fill(); } }); }
+    else if (id === "mtp") { // lighthouse beams sweeping behind, and a hanging lantern
+      const sweep = Math.sin(t * 1.3) * .35;
+      beam(0, -48, -2.4 + sweep, 58, .26, .5); beam(0, -48, -.74 - sweep, 58, .26, .5);
+      for (const k of [-1, 1]) { ctx.fillStyle = k > 0 ? "#f4f0ea" : "#c8383a"; poly([[k * 6, -40], [k * 14, -40], [k * 13 + f * .4, -8], [k * 7 + f * .4, -8]], k > 0 ? "#f4f0ea" : "#b43030", OL, 1);
+        ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(k * 7, -32); ctx.lineTo(k * 13, -28); ctx.moveTo(k * 7, -22); ctx.lineTo(k * 12.5, -18); ctx.stroke(); }
+      orb(0, -46, 20, .4); }
+    else if (id === "mtn") { // torn ghost-ship sail with glowing rents and rope rigging
+      poly([[-3, -66], [16 + f * .3, -56], [20 + f, -6], [8 + f, -12], [2 + f, 0], [-6 + f, -10], [-14 + f, -4], [-12, -50]], "#1a2630", OL);
+      ctx.strokeStyle = "#5a4a38"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-3, -68); ctx.lineTo(-3, -4); ctx.stroke(); ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(-3, -66); ctx.lineTo(18 + f, -8); ctx.moveTo(-3, -66); ctx.lineTo(-14 + f, -6); ctx.stroke();
+      add(() => { ctx.fillStyle = ra(.5); for (const [x, y, r] of [[6, -40, 3.2], [10, -22, 2.4], [-5, -26, 2.6]]) { ctx.beginPath(); ctx.ellipse(x + f * .3, y, r, r * 1.5, .5, 0, 7); ctx.fill(); } ctx.strokeStyle = ra(.8); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-14 + f, -4); for (let k = 0; k < 6; k++) ctx.lineTo(-14 + k * 6.4 + f, -4 + (k % 2 ? -5 : 2)); ctx.stroke(); });
+      add(() => { for (let k = 0; k < 5; k++) { const ph = (t * .5 + k / 5) % 1, x = Math.sin(k * 2.1 + t) * 13 + f; ctx.fillStyle = ra((1 - ph) * .8); ctx.beginPath(); ctx.arc(x, -4 - ph * 50, 1.4, 0, 7); ctx.fill(); } }); }
     return;
   }
   if (layer === "body") {
     if (V.legs || V.boots) add(() => { for (const k of [-1, 1]) { const off = k * sw * 6; if (V.legs) { ctx.fillStyle = ra(.85); ctx.beginPath(); ctx.arc(k * 3.8 + off * .5, -12, 1.6, 0, 7); ctx.fill(); } if (V.boots) { ctx.fillStyle = ra(.7); ctx.beginPath(); ctx.arc(k * 3.8 + off, -1, 2.2, 0, 7); ctx.fill(); } } });
     if (V.chest) {
-      if (id === "mtw") { for (const k of [-1, 1]) { // anchor-fluke pauldrons with coral spikes
-        ctx.fillStyle = "#1c4a58"; ctx.strokeStyle = tr; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(k * 12, -39, 8, 5.5, k * .35, 0, 7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#2a6270"; ctx.beginPath(); ctx.ellipse(k * 13, -42, 6, 3.6, k * .35, 0, 7); ctx.fill(); ctx.stroke();
-        for (let i = 0; i < 3; i++) poly([[k * (9 + i * 3.6), -44 - i * .5], [k * (14 + i * 4.5), -58 - i * 3], [k * (13.5 + i * 3.6), -43]], i % 2 ? "#e8fff6" : "#8affea", OL, .9); }
-        poly([[-6, -38], [6, -38], [4, -29], [0, -26], [-4, -29]], "#16384a", tr, 1.1);
-        add(() => { ctx.strokeStyle = ra(.95); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -37); ctx.lineTo(0, -24); ctx.moveTo(-4, -34); ctx.lineTo(4, -34); ctx.arc(0, -23, 4, 0, 3.14, false); ctx.stroke(); }); orb(0, -30, 9, .6); }
-      else if (id === "mtm") { for (const k of [-1, 1]) { // nautilus-shell shoulders with floating droplets
-        ctx.fillStyle = "#e8d8c0"; ctx.strokeStyle = "rgba(60,40,30,.8)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(k * 12, -39, 6.5, 0, 7); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = "rgba(180,120,90,.9)"; ctx.beginPath(); ctx.arc(k * 12, -39, 4, 0, 5); ctx.stroke(); ctx.beginPath(); ctx.arc(k * 12, -39, 1.8, 0, 5); ctx.stroke();
-        add(() => { for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.1 + k, x = k * 12 + Math.cos(a) * 9, y = -46 + Math.sin(a) * 4 - i * 2; ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(x, y, 1.5, 0, 7); ctx.fill(); } }); }
-        ctx.fillStyle = "#e6f6ff"; ctx.strokeStyle = tr; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, -30, 3.2, 0, 7); ctx.fill(); ctx.stroke(); orb(0, -30, 10, .85);
-        wave(-8, 8, -24, 1.2, .7); wave(-8, 8, -20, 1.2, .5); }
-      else if (id === "mtr") { for (const k of [-1, 1]) { // shark-tooth shoulder guards
-        ctx.fillStyle = "#26605c"; ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(k * 12, -39, 7.5, 5, k * .3, 0, 7); ctx.fill(); ctx.stroke();
-        for (let i = 0; i < 4; i++) poly([[k * (8 + i * 3.4), -41 - i * .6], [k * (11 + i * 3.4), -52 - i * 2], [k * (12 + i * 3.4), -41]], "#f0fff4", OL, .8); }
-        ctx.strokeStyle = "#7acf9a"; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-8, -38); ctx.quadraticCurveTo(0, -26, 8, -22); ctx.stroke();
-        for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-3 + i * 4, -30 + i * 3); ctx.lineTo(-1 + i * 4, -26 + i * 3); ctx.stroke(); }
-        orb(0, -31, 7, .6); }
-      else if (id === "mtp") { for (const k of [-1, 1]) { // lantern pauldrons
-        ctx.fillStyle = "#cfd8d4"; ctx.strokeStyle = "rgba(90,70,20,.95)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(k * 8, -36); ctx.lineTo(k * 17, -36); ctx.lineTo(k * 16, -43); ctx.lineTo(k * 9, -43); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "rgba(255,230,140,.95)"; ctx.fillRect(k > 0 ? 10 : -16, -42, 6, 5);
-        flame(k * 13, -37, 2.2, 7 + Math.sin(t * 8 + k) * 1.8, .95);
-        ctx.strokeStyle = "#d9b24a"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(k * 13, -43); ctx.lineTo(k * 13, -48); ctx.stroke(); ctx.beginPath(); ctx.arc(k * 13, -50, 2, 0, 7); ctx.stroke(); }
-        ctx.fillStyle = "#e9c25a"; ctx.strokeStyle = "rgba(120,80,10,.9)"; ctx.lineWidth = 1; ctx.fillRect(-2, -37, 4, 17); ctx.strokeRect(-2, -37, 4, 17); ctx.fillRect(-6, -34, 12, 3.4); ctx.strokeRect(-6, -34, 12, 3.4);
-        orb(0, -30, 9, .7); }
-      else if (id === "mtn") { for (const k of [-1, 1]) { // barnacle-crusted shoulders with ghost-light
-        ctx.fillStyle = "#14242e"; ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(k * 12, -39, 7.5, 5, k * .3, 0, 7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#b8c4bc"; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(k * (8 + i * 3), -42 + (i % 2) * 2.4, 1.7, 0, 7); ctx.fill(); }
-        flame(k * 12, -44, 3, 9 + Math.sin(t * 7 + k) * 2.4, .85); }
-        ctx.strokeStyle = "#cdd8d0"; ctx.lineCap = "round"; for (let i = 0; i < 3; i++) { ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -35 + i * 4); ctx.quadraticCurveTo(-8, -35 + i * 4.2, -9 + i, -31 + i * 4.2); ctx.moveTo(0, -35 + i * 4); ctx.quadraticCurveTo(8, -35 + i * 4.2, 9 - i, -31 + i * 4.2); ctx.stroke(); }
-        ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(0, -37); ctx.lineTo(0, -21); ctx.stroke(); orb(0, -29, 8, .85); }
+      if (id === "mtw") { for (const k of [-1, 1]) { // round riveted brass domes
+        disc(k * 12, -38, 7.5, "#7a5a2a", OL, 1.2); disc(k * 12, -39, 5.2, "#9a7a3a", "#d8b060", 1);
+        ctx.fillStyle = "#e8c878"; for (let i = 0; i < 4; i++) { const a = i * 1.57 + .8; ctx.beginPath(); ctx.arc(k * 12 + Math.cos(a) * 6.3, -38 + Math.sin(a) * 6.3, .9, 0, 7); ctx.fill(); }
+        ctx.fillStyle = "#4a8a6a"; ctx.beginPath(); ctx.arc(k * 15, -35, 1.6, 0, 7); ctx.arc(k * 9, -43, 1.2, 0, 7); ctx.fill(); }
+        disc(0, -29, 7, "#6a4a22", OL, 1.2); disc(0, -29, 5, "#16262a", "#e8c070", 1.4); add(() => { ctx.fillStyle = ra(.7); ctx.beginPath(); ctx.arc(0, -29, 4, 0, 7); ctx.fill(); ctx.strokeStyle = ra(.9); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-2, -31); ctx.lineTo(2, -27); ctx.moveTo(2, -31); ctx.lineTo(-2, -27); ctx.stroke(); });
+        ctx.strokeStyle = "#9a7a3a"; ctx.lineWidth = 1.6; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.ellipse(-6 + i * 3, -36 + Math.abs(i - 2) * -.8 + 1.6 * Math.abs(i - 2), 1.6, 1, 0, 0, 7); ctx.stroke(); } }
+      else if (id === "mtm") { // bell collar and glowing spots
+        poly([[-11, -40], [-7, -45], [0, -47], [7, -45], [11, -40], [8, -36], [4, -39], [0, -36], [-4, -39], [-8, -36]], "rgba(120,40,140,.85)", "rgba(255,150,230,.95)", 1.1);
+        add(() => { for (const [x, y, r] of [[-5, -30, 1.8], [4, -27, 2.2], [-2, -22, 1.5], [6, -19, 1.4], [-6, -16, 1.6], [0, -12, 1.8]]) { const p = .6 + .4 * Math.sin(t * 3 + x); ctx.fillStyle = ra(.9 * p); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } });
+        for (const k of [-1, 1]) { disc(k * 12, -38, 5, "rgba(255,170,240,.4)", "rgba(255,190,240,.9)", 1); add(() => { ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(k * 12, -38, 1.8, 0, 7); ctx.fill(); }); } orb(0, -28, 9, .5); }
+      else if (id === "mtr") { // single scale-plate pauldron, net crossbelt with glowing buoys
+        ctx.fillStyle = "#3a1c1c"; ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(-12, -39, 9, 6, -.3, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#a83a3a"; for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { ctx.beginPath(); ctx.arc(-17 + i * 4.6, -41 + j * 4.2, 2.6, 3.14, 6.28); ctx.fill(); }
+        ctx.strokeStyle = "rgba(220,200,160,.85)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(-9, -40); ctx.lineTo(9, -20); ctx.moveTo(-5, -41); ctx.lineTo(10, -25); ctx.moveTo(-9, -36); ctx.lineTo(5, -20); ctx.stroke();
+        add(() => { for (const [x, y] of [[-3, -34], [3, -29], [8, -23]]) { ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(x, y, 1.9, 0, 7); ctx.fill(); } });
+        ctx.fillStyle = "#5a2a2a"; ctx.beginPath(); ctx.ellipse(12, -38, 5, 3.4, .3, 0, 7); ctx.fill(); ctx.stroke(); }
+      else if (id === "mtp") { // striped capelet and a hanging lantern
+        ctx.fillStyle = "#f4f0ea"; ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-13, -39); ctx.quadraticCurveTo(0, -48, 13, -39); ctx.lineTo(11, -33); ctx.quadraticCurveTo(0, -38, -11, -33); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#c8383a"; for (const x of [-9, -3, 3, 9]) { ctx.beginPath(); ctx.moveTo(x - 1.6, -43 + Math.abs(x) * .15); ctx.lineTo(x + 1.6, -43 + Math.abs(x) * .15); ctx.lineTo(x + 1.2, -35); ctx.lineTo(x - 1.2, -35); ctx.fill(); }
+        ctx.strokeStyle = "#8a6a2a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-8, -37); ctx.quadraticCurveTo(0, -28, 8, -37); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, -29); ctx.stroke();
+        ctx.fillStyle = "#6a5a3a"; ctx.fillRect(-3.4, -29, 6.8, 1.4); ctx.fillRect(-3.4, -20.4, 6.8, 1.4); ctx.fillStyle = "rgba(255,255,230,.9)"; ctx.fillRect(-2.6, -27.6, 5.2, 7.2);
+        add(() => { const g = ctx.createRadialGradient(0, -24, 0, 0, -24, 12); g.addColorStop(0, ra(.9)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -24, 12, 0, 7); ctx.fill(); }); }
+      else if (id === "mtn") { // ragged captain's coat: gold epaulettes, crossed chains, skull button
+        for (const k of [-1, 1]) { ctx.fillStyle = "#14202a"; ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(k * 12, -39, 7, 4.6, k * .3, 0, 7); ctx.fill(); ctx.stroke(); ctx.strokeStyle = "#c9a23a"; ctx.lineWidth = 1.6; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(k * (8 + i * 2.4), -42); ctx.lineTo(k * (8.6 + i * 2.4), -35.5); ctx.stroke(); }
+          ctx.strokeStyle = "#7a8a86"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(k * 15, -35); ctx.quadraticCurveTo(k * 17, -28, k * 14, -22); ctx.stroke(); }
+        ctx.strokeStyle = "#8a9a96"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-9, -38); ctx.lineTo(8, -20); ctx.moveTo(9, -38); ctx.lineTo(-8, -20); ctx.stroke();
+        add(() => { ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(0, -29, 2.6, 0, 7); ctx.fill(); ctx.strokeStyle = ra(.4); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, -29, 5, 0, 7); ctx.stroke(); });
+        ctx.fillStyle = "#e6ece6"; ctx.beginPath(); ctx.arc(0, -29, 2.2, 0, 7); ctx.fill(); ctx.fillStyle = "#14202a"; ctx.fillRect(-1.3, -29.6, .9, 1); ctx.fillRect(.4, -29.6, .9, 1); }
     }
     return;
   }
   if (V.head) {
-    if (id === "mtw") { for (const x of [-6, -3, 0, 3, 6]) poly([[x - 1.8, -56], [x, -66 - (5 - Math.abs(x)) * 1.5], [x + 1.8, -56]], "#2a6270", OL, 1);
-      poly([[0, -66], [-4, -80], [3, -72], [8, -78], [6, -62]], "#2f7a86", OL, 1);
-      add(() => { if (front) { ctx.fillStyle = ra(1); ctx.fillRect(-6, -50.5, 13, 2.2); } ctx.strokeStyle = ra(.7); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-4, -78); ctx.lineTo(0, -66); ctx.lineTo(6, -76); ctx.stroke(); }); }
-    else if (id === "mtm") { add(() => { ctx.strokeStyle = ra(.9); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.ellipse(0, -66, 12, 3.4, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = ra(.4); ctx.lineWidth = 5; ctx.stroke();
-        for (let k = 0; k < 6; k++) { const a = t * 1.6 + k * 1.047, x = Math.cos(a) * 12, y = -66 + Math.sin(a) * 3.4; ctx.fillStyle = ra(.95); ctx.beginPath(); ctx.arc(x, y - Math.sin(a * 2) * 2, 1.7, 0, 7); ctx.fill(); } });
-      for (const k of [-1, 1]) poly([[k * 4, -58], [k * 8, -72], [k * 6.5, -58]], "#e6f6ff", OL, .9);
-      flame(0, -68, 2.8, 9 + Math.sin(t * 6) * 2, .8); }
-    else if (id === "mtr") { ctx.strokeStyle = "#e8fff0"; ctx.lineCap = "round"; for (const k of [-1, 1]) { ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(k * 4, -57); ctx.quadraticCurveTo(k * 11, -63, k * 9, -76); ctx.stroke(); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(k * 10, -64); ctx.lineTo(k * 16, -68); ctx.moveTo(k * 9.4, -70); ctx.lineTo(k * 14, -76); ctx.stroke(); }
-      poly([[-2, -60], [0, -74], [3, -60]], "#2c8078", OL, 1);
-      add(() => { if (front) { ctx.fillStyle = ra(1); ctx.beginPath(); ctx.arc(-3, -50, 1.7, 0, 7); ctx.arc(4, -50, 1.7, 0, 7); ctx.fill(); } ctx.strokeStyle = ra(.7); ctx.lineWidth = 1; for (const k of [-1, 1]) for (const [x, y] of [[16, -68], [14, -76]]) { ctx.beginPath(); ctx.arc(k * x, y, 1.6, 0, 7); ctx.stroke(); } }); }
-    else if (id === "mtp") { ctx.fillStyle = "#f4efdc"; ctx.strokeStyle = "#c9972a"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-8, -56); ctx.lineTo(0, -80); ctx.lineTo(8, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#ffd24a"; ctx.fillRect(-1, -72, 2, 10); ctx.fillRect(-4, -68, 8, 2);
-      add(() => { ctx.strokeStyle = ra(.95); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -84, 10, 3.2, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = ra(.4); ctx.lineWidth = 5; ctx.stroke(); for (let r = 0; r < 3; r++) { const a = r * 2.1 + t * .6; ctx.fillStyle = ra(.95); ctx.beginPath(); ctx.arc(Math.cos(a) * 10, -84 + Math.sin(a) * 3.2, 1.8, 0, 7); ctx.fill(); } });
-      flame(0, -86, 2.4, 7 + Math.sin(t * 8) * 1.8, .9); }
-    else if (id === "mtn") { for (const [x, h] of [[-6, 7], [-3, 10], [0, 13], [3, 10], [6, 7]]) poly([[x - 1.7, -57], [x, -57 - h], [x + 1.7, -57]], "#b8c4bc", OL, 1);
-      ctx.fillStyle = "#d4dcd2"; for (const [x, y] of [[-8, -58], [8, -58], [0, -71]]) { ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 7); ctx.fill(); }
-      flame(0, -68, 3, 9 + Math.sin(t * 8) * 2.4, .9); add(() => { if (front) { ctx.fillStyle = ra(1); ctx.beginPath(); ctx.arc(3, -50, 1.8, 0, 7); ctx.arc(6.8, -50, 1.8, 0, 7); ctx.fill(); } }); }
+    if (id === "mtw") { // brass diving helm: dome, porthole, lamp
+      disc(0, -57, 10.5, "#7a5a2a", OL, 1.3); disc(0, -58, 8.2, "#9a7a3a", null); ctx.strokeStyle = "#e8c070"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, -58, 10.3, 3.4, 6); ctx.stroke();
+      ctx.fillStyle = "#e8c878"; for (let i = 0; i < 6; i++) { const a = 3.4 + i * .5; ctx.beginPath(); ctx.arc(Math.cos(a) * 9.4, -57 + Math.sin(a) * 9.4, .8, 0, 7); ctx.fill(); }
+      disc(0, -54, 4.6, "#142428", "#e8c070", 1.5); add(() => { if (front) { ctx.fillStyle = ra(.85); ctx.beginPath(); ctx.arc(0, -54, 3.6, 0, 7); ctx.fill(); } ctx.strokeStyle = ra(.5); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, -54, 6.4, 0, 7); ctx.stroke(); });
+      ctx.fillStyle = "#6a4a22"; ctx.fillRect(-2, -72, 4, 4); orb(0, -73, 8, .8); }
+    else if (id === "mtm") { // a floating jellyfish bell over the head, tentacles trailing down
+      const bob = Math.sin(t * 2) * 1.2, by = -72 + bob;
+      ctx.fillStyle = "rgba(200,90,210,.55)"; ctx.strokeStyle = "rgba(255,170,240,.95)"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-13, by + 6); ctx.quadraticCurveTo(-14, by - 12, 0, by - 12); ctx.quadraticCurveTo(14, by - 12, 13, by + 6); for (let i = 0; i < 5; i++) ctx.quadraticCurveTo(13 - i * 5.2 - 2.6, by + 10 + (i % 2) * 1.5, 13 - (i + 1) * 5.2, by + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      for (let k = 0; k < 5; k++) { const x = -10 + k * 5, sw2 = Math.sin(t * 3 + k) * 2; strand(x, by + 7, x + sw2, by + 24 + (k % 2) * 4, sw2 * .5, "rgba(255,160,235,.85)", 1.2); }
+      add(() => { for (const [x, y] of [[-5, -6], [0, -9], [5, -5]]) { ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(x, by + y, 1.5, 0, 7); ctx.fill(); } }); orb(0, by - 2, 14, .5); }
+    else if (id === "mtr") { // hammerhead hood: the head is a wide T with an eye at each end
+      poly([[-19, -62], [-14, -67], [-4, -66], [0, -72], [4, -66], [14, -67], [19, -62], [15, -57], [6, -58], [-6, -58], [-15, -57]], "#4a2020", OL, 1.2);
+      poly([[-17, -62], [-13, -65], [-3, -64.5], [3, -64.5], [13, -65], [17, -62]], "rgba(200,70,70,.6)");
+      for (const k of [-1, 1]) { disc(k * 16, -61.5, 2.4, "#1a0c0c", "#e86a5a", 1); } add(() => { for (const k of [-1, 1]) { ctx.fillStyle = ra(1); ctx.beginPath(); ctx.arc(k * 16, -61.5, 1.6, 0, 7); ctx.fill(); } if (front) { ctx.fillStyle = ra(.9); ctx.beginPath(); ctx.arc(-3, -50, 1.5, 0, 7); ctx.arc(4, -50, 1.5, 0, 7); ctx.fill(); } }); }
+    else if (id === "mtp") { // lighthouse hat: striped tower, lamp room, glowing top
+      poly([[-7, -56], [-4.5, -78], [4.5, -78], [7, -56]], "#f4f0ea", OL, 1.2);
+      ctx.fillStyle = "#c8383a"; poly([[-6.4, -62], [6.4, -62], [5.9, -67], [-5.9, -67]], "#c8383a"); poly([[-5.4, -72], [5.4, -72], [4.9, -76], [-4.9, -76]], "#c8383a");
+      ctx.fillStyle = "#3a3a3a"; ctx.fillRect(-5.4, -81, 10.8, 3); disc(0, -85, 4.6, "rgba(255,255,235,.9)", "#8a6a2a", 1.2); poly([[-6, -89], [0, -94], [6, -89]], "#c8383a", OL, 1);
+      beam(0, -85, -.2 + Math.sin(t * 1.3) * .3, 44, .22, .6); beam(0, -85, 3.34 - Math.sin(t * 1.3) * .3, 44, .22, .6); orb(0, -85, 12, .9); }
+    else if (id === "mtn") { // ghostly captain's tricorn with a glowing skull
+      poly([[-14, -56], [-12, -64], [-6, -68], [0, -72], [6, -68], [12, -64], [14, -56], [8, -59], [0, -61], [-8, -59]], "#101a22", OL, 1.3);
+      ctx.strokeStyle = "#c9a23a"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-13, -57); ctx.lineTo(-7, -61); ctx.lineTo(0, -62.6); ctx.lineTo(7, -61); ctx.lineTo(13, -57); ctx.stroke();
+      ctx.fillStyle = "#e6ece6"; ctx.beginPath(); ctx.arc(0, -66.5, 2.6, 0, 7); ctx.fill(); ctx.fillStyle = "#101a22"; ctx.fillRect(-1.5, -67.2, 1.1, 1.2); ctx.fillRect(.4, -67.2, 1.1, 1.2);
+      ctx.strokeStyle = "#e6ece6"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-4, -63); ctx.lineTo(4, -69); ctx.moveTo(4, -63); ctx.lineTo(-4, -69); ctx.stroke();
+      add(() => { ctx.strokeStyle = ra(.7); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-14, -56); ctx.lineTo(0, -72); ctx.lineTo(14, -56); ctx.stroke(); if (front) { ctx.fillStyle = ra(1); ctx.beginPath(); ctx.arc(3, -50, 1.8, 0, 7); ctx.arc(6.8, -50, 1.8, 0, 7); ctx.fill(); } }); orb(0, -66, 9, .5); }
   }
-  if (full) add(() => { for (let k = 0; k < 6; k++) { const a = t * 1.5 + k * 1.047, r = 17 + Math.sin(t * 2 + k) * 2, x = Math.cos(a) * r, y = -30 + Math.sin(a) * r * .45 - Math.sin(t * 2 + k * 2) * 8; ctx.strokeStyle = ra(.85); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(x, y, 1.9, 0, 7); ctx.stroke(); ctx.fillStyle = ra(.35); ctx.fill(); } });
+  if (full) add(() => { for (let k = 0; k < 6; k++) { const a = t * 1.5 + k * 1.047, r = 17 + Math.sin(t * 2 + k) * 2, x = Math.cos(a) * r, y = -30 + Math.sin(a) * r * .45 - Math.sin(t * 2 + k * 2) * 8; ctx.strokeStyle = ra(.85); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(x, y, 1.9, 0, 7); ctx.stroke(); ctx.fillStyle = ra(.3); ctx.fill(); } });
 }
 function drawTierBoost(ctx, V, S, st, sw) {
   const t = st.t || 0, ra = a => rgbaOf(S.glow, a), my = V.tier === 2; ctx.save(); ctx.globalCompositeOperation = "lighter";
