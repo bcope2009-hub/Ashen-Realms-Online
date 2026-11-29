@@ -4447,13 +4447,14 @@ function newAreaArrays() { warpOn = false; biome = []; ashLv = []; props = []; b
 function useArea(n) { const A = AREAS[n]; warpOn = n === "world"; biome = A.biome; ashLv = A.ashLv; props = A.props; blockers = A.blockers; decals = A.decals; MAP_W = A.W; MAP_H = A.H; fireList = A.fire; miniBase = A.mini; }
 function instScale(I) {
   const DD = DIFF[I.diff], n = MP.party ? Math.max(1, MP.party.members.length) : 1;
-  return { hm: (I.mode === "bots" ? (I.dg === "oath" ? 2.6 : 1.6) : I.mode === "party" ? .75 + .2125 * (n - 1) : .75) * DD.hp, dm: (I.mode === "bots" ? (I.dg === "oath" ? 1.4 : 1.1) : I.mode === "party" ? .85 + .0625 * (n - 1) : .85) * DD.dmg };
+  const TUNE_HP = 1.3, TUNE_DMG = 1.25; // dungeon and raid tuning: +30% enemy health, +25% enemy damage
+  return { hm: TUNE_HP * (I.mode === "bots" ? (I.dg === "oath" ? 2.6 : 1.6) : I.mode === "party" ? .75 + .2125 * (n - 1) : .75) * DD.hp, dm: TUNE_DMG * (I.mode === "bots" ? (I.dg === "oath" ? 1.4 : 1.1) : I.mode === "party" ? .85 + .0625 * (n - 1) : .85) * DD.dmg };
 }
 function spawnInstanceEnemies() {
   const I = instance; if (!I || I.spawned) return; I.spawned = true; const DD = DIFF[I.diff];
   for (const g of (I.dg === "library" ? LIB_SPAWNS : I.dg === "oath" ? OATH_SPAWNS : CELLAR_SPAWNS)) for (let k = 0; k < g.n; k++) spawnFrom(g);
   const { hm, dm } = instScale(I);
-  for (const e of enemies) { e.maxHp *= hm; e.hp = e.maxHp; e.damage *= dm; e.xp = Math.round(e.xp * DD.xp); e.ilvlBonus = DD.ilvl; } I.hm = hm; I.dm = dm;
+  for (const e of enemies) { e.maxHp *= hm * (e.boss ? 1.4 / 1.3 : 1); e.hp = e.maxHp; e.damage *= dm; e.xp = Math.round(e.xp * DD.xp); e.ilvlBonus = DD.ilvl; } I.hm = hm; I.dm = dm;
 }
 function switchArea(name, ti, tj) {
   areaEnemies[area] = enemies; area = name; useArea(name);
