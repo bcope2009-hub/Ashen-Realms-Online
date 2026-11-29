@@ -63,9 +63,9 @@ body { margin: 0; background: var(--soot); color: var(--bone); font-family: var(
 
 /* ---- In-game HUD, World of Warcraft style ---- */
 .uf { width: 290px; padding: 6px 10px 8px 6px; display: flex; gap: 8px; align-items: center; background: linear-gradient(#2a211b, #17120f); border: 2px solid #5a4630; border-radius: 40px 8px 8px 40px; }
-#chill { top: calc(112px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); width: 210px; padding: 5px 8px 7px; font-size: 13px; color: #cfe8f6; pointer-events: none; }
+#chill, #tideHud { top: calc(112px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); width: 210px; padding: 5px 8px 7px; font-size: 13px; color: #cfe8f6; pointer-events: none; }
 #chill i { display: block; margin-top: 3px; height: 6px; border-radius: 3px; background: linear-gradient(90deg,#9fd8ff,#e8f6ff); width: var(--c, 0%); box-shadow: 0 0 6px rgba(150,210,255,.6); }
-#chill.hot { color: #ffb0a0; } #chill.hot i { background: #ff7a5a; }
+#tideHud { color: #bfeee8; } #chill.hot { color: #ffb0a0; } #chill.hot i { background: #ff7a5a; }
 #pf { top: calc(12px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); }
 #tf { top: calc(98px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); }
 .uf .port { position: relative; width: 66px; height: 66px; flex: none; }
@@ -678,7 +678,7 @@ body.touch .lrow { min-height: 52px; padding: 4px 6px; background: #231a14; bord
 #duelBanner { position: fixed; z-index: 35; top: 64px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; padding: 6px 12px; background: rgba(27,21,17,.92); border: 1px solid #c4561a; border-radius: 999px; color: #ffd0a8; font-size: 15px; pointer-events: auto; } #duelBanner b { font-family: var(--display); font-weight: 400; font-size: 18px; color: #ff9a5a; } #duelBanner.big { top: 28%; font-size: 40px; padding: 10px 28px; border-width: 2px; } #duelBanner button { padding: 4px 12px; min-height: 30px; }
 body.touch #pmenu { width: 220px; } body.touch #pmenu button { min-height: 42px; font-size: 15px; } body.touch #duelBanner { top: 44px; }
 body.touch #zone { top: 62px; } body.touch #zone .title { font-size: 20px; }
-body.touch #chill { top: 62px; left: auto; right: 8px; width: 126px; font-size: 11px; }
+body.touch #chill, body.touch #tideHud { top: 62px; left: auto; right: 8px; width: 126px; font-size: 11px; }
 body.touch #touchnote { display: none; }
 body.touch.portrait #rotate { display: grid; position: fixed; inset: 0; z-index: 100; place-items: center; text-align: center; background: #120e0b; color: #ffd88a; font: 22px var(--display); padding: 30px; }
 @media (prefers-reduced-motion: reduce) { #zone.flash .title, #log div { animation: none; } .card { transition: none; } }
@@ -737,7 +737,7 @@ body.touch #mapbox .mm-head, body.touch #mapbox .mm-foot { display: none; }
 body.touch #minimap { border-radius: 9px; }
 body.touch #tracker { position: fixed; left: var(--sl); top: 56px; width: 150px; max-height: none; padding: 0; background: none; border: 0; box-shadow: none; text-shadow: 0 1px 4px #000, 0 0 8px #000; }
 body.touch #tracker .t { font-family: var(--body); font-size: 12px; font-weight: 500; } body.touch #tracker .o { font-size: 10px; color: #cbbfae; } body.touch #tracker .k { font-size: 8px; }
-body.touch #chill { top: 100px; left: var(--sl); right: auto; width: 150px; background: rgba(14,10,8,.65); border-radius: 8px; }
+body.touch #chill, body.touch #tideHud { top: 100px; left: var(--sl); right: auto; width: 150px; background: rgba(14,10,8,.65); border-radius: 8px; }
 body.touch #micro { left: auto; right: var(--sr); top: 90px; bottom: auto; display: block; }
 body.touch #micro .mrow { flex-direction: column; gap: 4px; }
 body.touch .mbtn { width: 38px; height: 38px; border: 1px solid rgba(236,226,208,.22); border-radius: 10px; background: rgba(14,10,8,.72); }
@@ -782,7 +782,7 @@ body:not(.touch) #pf .nm { font-size: 21px; color: #f3d9b0; text-shadow: 0 1px 4
 body:not(.touch) #pf .sub { color: #cbbfae; text-shadow: 0 1px 3px #000; }
 body:not(.touch) #pf .bar.hp { height: 14px; border-radius: 7px; background: rgba(0,0,0,.6); border: 0; }
 body:not(.touch) #pf .bar.hp span { font-size: 10px; }
-body:not(.touch) #chill { top: 100px; left: 20px; background: rgba(14,10,8,.62); border-color: rgba(236,226,208,.14); border-radius: 10px; }
+body:not(.touch) #chill, body:not(.touch) #tideHud { top: 100px; left: 20px; background: rgba(14,10,8,.62); border-color: rgba(236,226,208,.14); border-radius: 10px; }
 body:not(.touch) #tf { top: 78px; left: 50%; transform: translateX(-50%); width: 360px; padding: 9px 14px; background: rgba(14,10,8,.62); border: 1px solid rgba(224,85,74,.45); border-radius: 12px; backdrop-filter: blur(6px); box-shadow: none; flex-direction: row; display: block; }
 body:not(.touch) #tf .port { display: none; }
 body:not(.touch) #tf .body { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: baseline; }
@@ -840,6 +840,7 @@ body:not(.touch) #log { left: 20px; bottom: 20px; background: none; border: 0; b
   <div class="body"><div class="nm" id="uName"></div><div class="sub" id="uLevel"></div><div class="bar hp"><i id="hpFill"></i><span id="hpText"></span></div><div class="spm" id="spm" hidden><span id="spmL"></span><div class="spmb" id="spmB"><i id="spmF"></i></div><span id="spmV"></span></div></div>
 </div>
 <div class="hud panel" id="chill" hidden><span id="chillTxt"></span><i></i></div>
+<div class="hud panel" id="tideHud" hidden><span id="tideTxt"></span></div>
 <div class="hud panel uf hostile" id="tf" hidden>
   <div class="port"><canvas class="pc" id="tfPort" width="132" height="132"></canvas><span class="lvlb" id="tLvl">1</span></div>
   <div class="body"><div class="nm" id="tName"></div><div class="sub" id="tSub"></div><div class="bar hp"><i id="tHpFill"></i><span id="tHpText"></span></div></div>
@@ -1120,6 +1121,14 @@ const EVENTS = {
     waves: [[["snowstalker", 3], ["frostwolf", 2]], [["raider", 3], ["rimebat", 3]], [["raider", 3], ["horncaller", 1], ["snowstalker", 2]]] },
   trial28: { name: "Trial of Oaths", i: 271.4, j: 40.8, r: 260, cd: 90, limit: 300, lv: [28, 29], rewardR: 700, obj: "Light the Trial Brazier",
     waves: [[["oathknight", 2], ["rimeweaver", 1]], [["oathknight", 2], ["icebreaker", 3]], [["oathknight", 3], ["weepingrevenant", 2], ["rimeweaver", 1]]] },
+  surge: { name: "Storm Surge", i: 322, j: 81, r: 260, cd: 300, limit: 260, lv: [31, 32], rewardR: 900, obj: "Raise the Tidegate Floodgate",
+    waves: [[["saltcrawler", 3], ["sailor", 2]], [["sailor", 3], ["tidecaller", 1]], [["sailor", 4], ["tidecaller", 2], ["saltcrawler", 2]]] },
+  gullbell: { name: "Bell of Gullhaven", i: 386, j: 51, r: 260, cd: 360, limit: 300, lv: [36, 37], rewardR: 900, obj: "Ring the Gullhaven Bell",
+    waves: [[["pirate", 3], ["petrel", 3]], [["pirate", 3], ["siren", 1]], [["pirate", 4], ["siren", 2], ["tidecaller", 2]]] },
+  trial30: { name: "Trial of Tides", i: 329, j: 81, r: 260, cd: 90, limit: 300, lv: [30, 31], rewardR: 700, obj: "Light the Trial Brazier",
+    waves: [[["saltcrawler", 3], ["petrel", 2]], [["sailor", 3], ["saltcrawler", 2]], [["sailor", 3], ["tidecaller", 1], ["eel", 2]]] },
+  trial38: { name: "Trial of the Deep", i: 408, j: 91, r: 260, cd: 90, limit: 320, lv: [38, 39], rewardR: 700, obj: "Light the Trial Brazier",
+    waves: [[["sunkenknight", 2], ["siren", 1]], [["sunkenknight", 2], ["colossus", 1]], [["sunkenknight", 3], ["siren", 2], ["tidecaller", 2]]] },
   harvest: { name: "The Harvest Raid", i: 19.5, j: 16.3, r: 260, cd: 300, limit: 260, lv: [2, 3], rewardR: 900, auto: 1200, obj: "Sound the Warning Horn",
     waves: [[["bandit", 3]], [["bandit", 4]], [["bandit", 3], ["banditcaptain", 1]]] }
 };
@@ -1315,6 +1324,116 @@ const RAIDAI = {
     enr: .12, enrLine: "“I will not be set down again!”",
     death: "Kaer lowers his sword. “Oath… kept.” The First Oath unspools into light, and the Hall of the First Oath falls still." },
 };
+// ---------------------------------------------------------------- Drowned Cathedral and Leviathan's Maw: bosses and adds
+Object.assign(ENEMIES, {
+  harrow: {"name": "Sexton Harrow, the Bellringer", "boss": true, "aggro": 420, "hp": 1050, "damage": 26, "speed": 124, "xp": 2200, "radius": 34, "gear": 1.0, "kind": "human", "scale": 1.6, "look": {"skin": "#8fa8a0", "tunic": "#2a3a3a", "trim": "#9ff0e0", "pants": "#1a2828", "boots": "#0e1a1a", "helm": "none", "armor": "#4a5a58", "weapon": "axe", "cape": "#1c2c2c", "eyes": "#8affea", "hair": {"style": 3, "color": "#d8e0d8"}}},
+  ondine: {"name": "Sister Ondine of the Black Font", "boss": true, "trick": "heal", "aggro": 420, "hp": 1150, "damage": 27, "speed": 122, "xp": 2400, "radius": 28, "gear": 1.0, "kind": "human", "scale": 1.5, "look": {"skin": "#b8d0d0", "tunic": "#1a3a4a", "trim": "#c8fff0", "pants": "#10242e", "boots": "#08141a", "helm": "hood", "hood": "#14303c", "weapon": "staff", "robe": true, "cape": "#102a36", "eyes": "#8affea"}},
+  vael: {"name": "Deacon Vael the Unmoored", "boss": true, "trick": "curse", "aggro": 450, "hp": 1300, "damage": 29, "speed": 124, "xp": 2700, "radius": 30, "gear": 1.0, "kind": "human", "scale": 1.55, "look": {"skin": "#9ab4b8", "tunic": "#3a2a4a", "trim": "#d8b0f0", "pants": "#201830", "boots": "#100c1c", "helm": "hood", "hood": "#2a1e3c", "weapon": "staff", "robe": true, "cape": "#2a1e3c", "eyes": "#d8a8ff"}},
+  abbess: {"name": "Abbess Thule, the Tide's Bride", "boss": true, "aggro": 480, "hp": 1900, "damage": 33, "speed": 128, "xp": 4200, "radius": 36, "gear": 1.0, "kind": "human", "scale": 1.8, "look": {"skin": "#c8e8e8", "tunic": "#1a6a7a", "trim": "#f0fffa", "pants": "#0e3a46", "boots": "#08202a", "helm": "none", "hair": {"style": 4, "color": "#8affea"}, "weapon": "staff", "robe": true, "cape": "#14505c", "eyes": "#fff"}},
+  drownedguard: {"name": "Drowned Guard", "raid": true, "hp": 520, "damage": 26, "speed": 118, "xp": 170, "radius": 25, "gear": 0.24, "kind": "human", "scale": 1.25, "look": {"skin": "#7fa0a8", "tunic": "#1c3a48", "trim": "#8afff0", "pants": "#10222c", "boots": "#08141a", "helm": "plate", "armor": "#3a6070", "weapon": "sword", "shield": true, "cape": "#14404a", "eyes": "#6affe0"}},
+  chorister: {"name": "Reef Chorister", "raid": true, "hp": 380, "damage": 27, "speed": 132, "xp": 160, "radius": 19, "gear": 0.22, "kind": "human", "scale": 1.1, "look": {"skin": "#b8d8d8", "tunic": "#1a8a9a", "trim": "#d8fff0", "pants": "#14505c", "boots": "#0a2a30", "helm": "none", "hair": {"style": 4, "color": "#6af0d0"}, "weapon": "dagger", "robe": true, "eyes": "#aaffee"}},
+  reefling: {"name": "Reefling", "raid": true, "hp": 330, "damage": 24, "speed": 150, "xp": 140, "radius": 18, "gear": 0.2, "kind": "spider", "scale": 1.0, "fur": "#4a8a8a"},
+  tideshade: {"name": "Tide Shade", "raid": true, "hp": 400, "damage": 28, "speed": 140, "xp": 170, "radius": 20, "gear": 0.22, "kind": "human", "scale": 1.1, "look": {"skin": "#5a7a90", "tunic": "#0e2a42", "trim": "#7ac8ff", "pants": "#08182a", "boots": "#040c18", "helm": "hood", "hood": "#0a2238", "weapon": "dagger", "robe": true, "eyes": "#7ae0ff"}},
+  cask: {"name": "Warden Cask of the Lower Stair", "raid": true, "hp": 1800, "damage": 28, "speed": 118, "xp": 2800, "radius": 40, "gear": 1.0, "kind": "human", "boss": true, "aggro": 480, "scale": 1.9, "look": {"skin": "#8aa8b0", "tunic": "#1e3a48", "trim": "#ffd070", "pants": "#12242c", "boots": "#0a161c", "helm": "plate", "armor": "#4a7080", "weapon": "sword", "shield": true, "cape": "#6a2a1a", "eyes": "#ffd070"}},
+  lull: {"name": "Mother Lull, Queen of the Reef Choir", "raid": true, "hp": 1950, "damage": 26, "speed": 118, "xp": 3000, "radius": 40, "gear": 1.0, "kind": "human", "boss": true, "aggro": 480, "scale": 1.8, "look": {"skin": "#c8e8e8", "tunic": "#1a9aaa", "trim": "#f0fffa", "pants": "#146a7a", "boots": "#0a3a44", "helm": "none", "hair": {"style": 4, "color": "#6af0d0"}, "weapon": "staff", "robe": true, "cape": "#1a8a9a", "eyes": "#fff"}},
+  gorgul: {"name": "Gorgul Reefhide", "raid": true, "hp": 2200, "damage": 32, "speed": 118, "xp": 3300, "radius": 40, "gear": 1.0, "kind": "golem", "boss": true, "aggro": 480, "scale": 2.6, "fur": "#4a8a98"},
+  davy: {"name": "Captain Davy Blackwater", "raid": true, "hp": 2300, "damage": 30, "speed": 118, "xp": 3500, "radius": 40, "gear": 1.0, "kind": "human", "boss": true, "aggro": 480, "scale": 1.9, "look": {"skin": "#c89a7e", "tunic": "#6a1a1a", "trim": "#f0d070", "pants": "#241a1c", "boots": "#140e10", "helm": "bandana", "bandana": "#8a1a1a", "weapon": "axe", "cape": "#2a1010", "eyes": "#ffb060"}},
+  ossa: {"name": "Ossa, Prime Tidecaller", "raid": true, "hp": 2500, "damage": 27, "speed": 118, "xp": 3800, "radius": 40, "gear": 1.0, "kind": "human", "boss": true, "aggro": 480, "scale": 1.7, "look": {"skin": "#a8c0b8", "tunic": "#0e3a5a", "trim": "#c8fff0", "pants": "#0a2a40", "boots": "#061a28", "helm": "hood", "hood": "#0e3a5a", "weapon": "staff", "robe": true, "cape": "#0a2a40", "eyes": "#8affea"}},
+  bryony: {"name": "Bryony Deepmire, Hag-Mother", "raid": true, "hp": 2700, "damage": 30, "speed": 118, "xp": 4100, "radius": 40, "gear": 1.0, "kind": "human", "boss": true, "aggro": 480, "scale": 1.8, "look": {"skin": "#7a9a68", "tunic": "#2a3a22", "trim": "#a8e878", "pants": "#1a2616", "boots": "#0e140c", "helm": "hood", "hood": "#22301a", "weapon": "staff", "robe": true, "hair": {"style": 3, "color": "#d0d8c0"}, "eyes": "#c8ff6a"}},
+  valenne: {"name": "Admiral Valenne the Unmoored", "raid": true, "hp": 3000, "damage": 34, "speed": 118, "xp": 4500, "radius": 40, "gear": 1.0, "kind": "human", "boss": true, "aggro": 480, "scale": 2.0, "look": {"skin": "#8aa8b0", "tunic": "#14304a", "trim": "#e8f4f4", "pants": "#0c1c2c", "boots": "#060e18", "helm": "plate", "armor": "#6a90a8", "weapon": "sword", "shield": true, "cape": "#14506a", "eyes": "#8affea"}},
+  ythraxis: {"name": "Ythraxis, the Sleeper Beneath", "raid": true, "hp": 4600, "damage": 40, "speed": 118, "xp": 8000, "radius": 56, "gear": 1.0, "kind": "golem", "boss": true, "aggro": 480, "scale": 3.4, "fur": "#1a4a6a"}
+});
+Object.assign(RAIDAI, {
+  cask: { say: "Warden Cask", intro: "“The Lower Stair is closed. The tide keeps its own.”", every: [["pools", 9, { n: 2, r: 95, ci: 0, lin: 4 }]],
+    ph: [[.7, "adds", "drownedguard", 3, "“To me, drowned!”"], [.4, "shield", .1, "“Hold the stair!” A wall of black water closes around him."], [.4, "adds", "drownedguard", 3, null]], enr: .2, enrLine: "“The stair will not fall!”",
+    death: "Cask sinks to his knees. “Relieved… at last.” The Lower Stair opens." },
+  lull: { say: "Mother Lull", intro: "“Sing with us, surface-child. The reef remembers every voice.”", every: [["pools", 7, { n: "p", r: 100, ci: 2, lin: 5 }], ["nova", 16, { r: 290, ci: 2 }]],
+    ph: [[.6, "adds", "chorister", 3, "“The Choir answers.”"], [.3, "shield", .12, "“Hush now.” A shell of coral closes around her."], [.3, "adds", "chorister", 3, null]], enr: .2, enrLine: "“LOUDER!”",
+    death: "The Reef Choir falls silent. Somewhere far below, a much larger voice stirs." },
+  gorgul: { say: "Gorgul", intro: "The reef itself lurches upright, and the barnacles open like eyes.", every: [["pools", 8, { n: 3, r: 105, ci: 0, lin: 6 }], ["leap", 14, {}]],
+    ph: [[.65, "shield", .12, "Gorgul draws the sea around itself like a shell."], [.35, "adds", "reefling", 4, "The reef cracks, and the small things spill out."]], enr: .25, enrLine: "Gorgul howls, a sound like a hull splitting.",
+    death: "Gorgul comes apart in an avalanche of shell and silt." },
+  davy: { say: "Captain Blackwater", intro: "“A dry boarder! Fire the kegs, lads. The drowned have been waiting for company.”", every: [["pools", 8, { n: 3, r: 95, ci: 1, lin: 5 }], ["leap", 15, {}]],
+    ph: [[.65, "adds", "drownedguard", 2, "“All hands to the deck!”"], [.4, "shield", .1, "“Not today!” He braces behind a wall of black powder smoke."], [.35, "adds", "tideshade", 2, null]], enr: .22, enrLine: "“I’LL TAKE THE LOT OF YOU DOWN WITH ME!”",
+    death: "Blackwater laughs as he sinks. “Never was a good drowning… in a good company.”" },
+  ossa: { say: "Ossa", intro: "“The tide is a priest, and I am its sermon.”", every: [["pools", 6, { n: 2, r: 90, ci: 2, lin: 4 }], ["adds", 14, ["tideshade", 2, "“Rise, tide-shades.”"]], ["leap", 20, {}]],
+    ph: [[.5, "shield", .1, "“You cannot drown what is already water.”"], [.25, "adds", "chorister", 3, "“Louder now.”"]], enr: .2, enrLine: "“The sea will have you!”",
+    death: "Ossa dissolves into the water she called. “It is only… water.”" },
+  bryony: { say: "Bryony", intro: "“Every name is a coin, little one. Let me count yours.”", every: [["pools", 7, { n: "p", r: 100, ci: 3, lin: 5 }], ["adds", 14, ["reefling", 3, "“Come, my darlings.”"]]],
+    ph: [[.6, "shield", .12, "“A hag keeps what she is given.”"], [.3, "adds", "tideshade", 3, "“Counting… counting…”"]], enr: .2, enrLine: "“I want ALL your names.”",
+    death: "Bryony shrinks into a heap of wet weed. “Forgot… my own…”" },
+  valenne: { say: "Admiral Valenne", intro: "“I commanded a fleet. I command what is left of it.”", every: [["pools", 8, { n: 3, r: 95, ci: 4, lin: 4 }]],
+    ph: [[.66, "sched", "nova", 14, { r: 300, ci: 2 }, "“Broadside!”"], [.66, "adds", "drownedguard", 3, null], [.4, "shield", .12, "“Strike the colours? Never.”"], [.33, "rage", .7, "“ALL SAILS!” The Admiral tears free of his rotted moorings."], [.33, "sched", "leap", 12, {}, null]],
+    enr: .15, enrLine: "“I was never beaten at sea!”",
+    death: "Valenne lowers his sword. “Fleet… dismissed.” The black flags fall." },
+  ythraxis: { say: "Ythraxis", intro: "The Maw opens. A voice older than Valdren says: “You woke me. Good. I was bored.”", every: [["pools", 7, { n: 3, r: 100, ci: 2, lin: 5 }], ["nova", 18, { r: 300, ci: 2 }]],
+    ph: [[.75, "adds", "reefling", 4, "The Sleeper stirs, and the reef spills out of its jaws."], [.55, "shield", .12, "The sea rises around Ythraxis like a second hide."], [.55, "adds", "tideshade", 3, null], [.35, "sched", "leap", 12, {}, "Ythraxis lunges, and the floor shudders."], [.35, "rage", .7, "“ENOUGH.” The Leviathan opens its eyes, and the Maw goes dark."], [.2, "adds", "chorister", 3, null]],
+    enr: .12, enrLine: "“I will not sleep again!”",
+    death: "Ythraxis exhales, and the tide goes out for the first time in a thousand years. The Maw falls still." }
+});
+const CATHEDRAL_SPAWNS = [
+  { area: "cathedral", type: "sailor", tile: [11, 12.5], r: 1.2, n: 3, lv: [33, 33], respawn: 0 },
+  { area: "cathedral", type: "tidecaller", tile: [20, 9], r: 1.2, n: 2, lv: [33, 33], respawn: 0 },
+  { area: "cathedral", type: "sailor", tile: [20, 16], r: 1.2, n: 3, lv: [33, 33], respawn: 0 },
+  { area: "cathedral", type: "harrow", tile: [24, 12.5], r: 0, n: 1, lv: [33, 33], respawn: 0 },
+  { area: "cathedral", type: "siren", tile: [29, 12.5], r: 0.8, n: 2, lv: [34, 34], respawn: 0 },
+  { area: "cathedral", type: "mireleech", tile: [36, 7], r: 1.5, n: 3, lv: [34, 34], respawn: 0 },
+  { area: "cathedral", type: "mireleech", tile: [36, 18], r: 1.5, n: 3, lv: [34, 34], respawn: 0 },
+  { area: "cathedral", type: "boghag", tile: [40, 12.5], r: 1.5, n: 2, lv: [34, 34], respawn: 0 },
+  { area: "cathedral", type: "ondine", tile: [42, 6], r: 0, n: 1, lv: [34, 34], respawn: 0 },
+  { area: "cathedral", type: "sunkenknight", tile: [47, 12.5], r: 0.8, n: 2, lv: [35, 35], respawn: 0 },
+  { area: "cathedral", type: "sailor", tile: [54, 8], r: 1.5, n: 3, lv: [35, 35], respawn: 0 },
+  { area: "cathedral", type: "tidecaller", tile: [54, 17], r: 1.5, n: 2, lv: [35, 35], respawn: 0 },
+  { area: "cathedral", type: "sunkenknight", tile: [58, 12.5], r: 1.5, n: 2, lv: [35, 35], respawn: 0 },
+  { area: "cathedral", type: "vael", tile: [60, 12.5], r: 0, n: 1, lv: [35, 35], respawn: 0 },
+  { area: "cathedral", type: "siren", tile: [65, 12.5], r: 0.8, n: 2, lv: [36, 36], respawn: 0 },
+  { area: "cathedral", type: "sunkenknight", tile: [71, 8], r: 1.5, n: 2, lv: [36, 36], respawn: 0 },
+  { area: "cathedral", type: "sunkenknight", tile: [71, 17], r: 1.5, n: 2, lv: [36, 36], respawn: 0 },
+  { area: "cathedral", type: "tidecaller", tile: [75, 12.5], r: 1.5, n: 2, lv: [36, 36], respawn: 0 },
+  { area: "cathedral", type: "abbess", tile: [79, 12.5], r: 0, n: 1, lv: [36, 36], respawn: 0 }
+];
+const MAW_SPAWNS = [
+  { area: "maw", type: "drownedguard", tile: [14.5, 17.5], r: 0.6, n: 2, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "drownedguard", tile: [21.0, 13.0], r: 1.2, n: 3, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "reefling", tile: [21.0, 22.0], r: 1.2, n: 3, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "reefling", tile: [26.0, 17.5], r: 1.2, n: 2, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "cask", tile: [30.0, 17.5], r: 0, n: 1, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "chorister", tile: [37.5, 17.5], r: 0.6, n: 2, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "chorister", tile: [44.0, 13.0], r: 1.2, n: 3, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "reefling", tile: [44.0, 22.0], r: 1.2, n: 3, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "reefling", tile: [49.0, 17.5], r: 1.2, n: 2, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "lull", tile: [53.0, 17.5], r: 0, n: 1, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "reefling", tile: [60.5, 17.5], r: 0.6, n: 2, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "reefling", tile: [67.0, 13.0], r: 1.2, n: 3, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "drownedguard", tile: [67.0, 22.0], r: 1.2, n: 3, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "drownedguard", tile: [72.0, 17.5], r: 1.2, n: 2, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "gorgul", tile: [76.0, 17.5], r: 0, n: 1, lv: [38, 38], respawn: 0 },
+  { area: "maw", type: "drownedguard", tile: [83.5, 17.5], r: 0.6, n: 2, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "drownedguard", tile: [90.0, 13.0], r: 1.2, n: 3, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "tideshade", tile: [90.0, 22.0], r: 1.2, n: 3, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "tideshade", tile: [95.0, 17.5], r: 1.2, n: 2, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "davy", tile: [99.0, 17.5], r: 0, n: 1, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "chorister", tile: [106.5, 17.5], r: 0.6, n: 2, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "chorister", tile: [113.0, 13.0], r: 1.2, n: 3, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "tideshade", tile: [113.0, 22.0], r: 1.2, n: 3, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "tideshade", tile: [118.0, 17.5], r: 1.2, n: 2, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "ossa", tile: [122.0, 17.5], r: 0, n: 1, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "reefling", tile: [129.5, 17.5], r: 0.6, n: 2, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "reefling", tile: [136.0, 13.0], r: 1.2, n: 3, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "tideshade", tile: [136.0, 22.0], r: 1.2, n: 3, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "tideshade", tile: [141.0, 17.5], r: 1.2, n: 2, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "bryony", tile: [145.0, 17.5], r: 0, n: 1, lv: [39, 39], respawn: 0 },
+  { area: "maw", type: "drownedguard", tile: [152.5, 17.5], r: 0.6, n: 2, lv: [40, 40], respawn: 0 },
+  { area: "maw", type: "drownedguard", tile: [159.0, 13.0], r: 1.2, n: 3, lv: [40, 40], respawn: 0 },
+  { area: "maw", type: "chorister", tile: [159.0, 22.0], r: 1.2, n: 3, lv: [40, 40], respawn: 0 },
+  { area: "maw", type: "chorister", tile: [164.0, 17.5], r: 1.2, n: 2, lv: [40, 40], respawn: 0 },
+  { area: "maw", type: "valenne", tile: [168.0, 17.5], r: 0, n: 1, lv: [40, 40], respawn: 0 },
+  { area: "maw", type: "tideshade", tile: [175.5, 17.5], r: 0.6, n: 2, lv: [40, 40], respawn: 0 },
+  { area: "maw", type: "tideshade", tile: [182.0, 13.0], r: 1.2, n: 3, lv: [40, 40], respawn: 0 },
+  { area: "maw", type: "drownedguard", tile: [182.0, 22.0], r: 1.2, n: 3, lv: [40, 40], respawn: 0 },
+  { area: "maw", type: "drownedguard", tile: [187.0, 17.5], r: 1.2, n: 2, lv: [40, 40], respawn: 0 },
+  { area: "maw", type: "ythraxis", tile: [194.0, 17.5], r: 0, n: 1, lv: [40, 40], respawn: 0 }
+];
 const LIB_SPAWNS = [
   { area: "library", type: "bat", tile: [20.5, 14.5], r: 2.5, n: 3, lv: [18, 19], respawn: 0 },
   { area: "library", type: "acolyte", tile: [8.0, 13.5], r: 1, n: 2, lv: [18, 18], respawn: 0 },
@@ -2521,7 +2640,7 @@ const EPILOGUE = "Act I is complete. East of Thorne's Hold the road runs out int
 //  Distances are measured "flat": the vertical axis counts double.
 // =====================================================================
 const TW = 128, TH = 64, HW = 64, HH = 32;
-let MAP_W = 300, MAP_H = 140; const WORLD_W0 = 140, WORLD_H0 = 56; const SPAWN_TILE = [6.2, 16.6];
+let MAP_W = 440, MAP_H = 140; const WORLD_W0 = 140, WORLD_H0 = 56; const SPAWN_TILE = [6.2, 16.6];
 let area = "world", areaEnemies = { world: [], cellars: [] }, fade = null, instance = null, pendingInst = null;   // current area: "world" or "cellars"
 // ---------------------------------------------------------------- the world warp
 // The open world is drawn 2.2x larger than it is designed. Towns and camps keep their size (a rigid rectangle with a short ramp
@@ -2530,7 +2649,8 @@ const WARP_K = 2.2;
 const WARP = (() => {
   const k = WARP_K, DMAX = 4.5;
   const rects = [[0, 29, 2, 48], [32, 41, 33, 37], [43, 53, 35, 45], [44, 68, 3, 13], [49, 71, 18, 31], [73, 89, 10, 22], [92, 100, 26, 34], [104, 113, 15, 23], [114, 122, 32, 40],
-    [136, 147, 10, 22], [145, 171, 11, 37], [236, 244, 14, 24], [155, 170, 110, 128], [188, 208, 88, 108], [216, 236, 67, 87], [212, 232, 109, 129], [242, 274, 17, 49], [276, 294, 110, 136]];
+    [136, 147, 10, 22], [145, 171, 11, 37], [236, 244, 14, 24], [155, 170, 110, 128], [188, 208, 88, 108], [216, 236, 67, 87], [212, 232, 109, 129], [242, 274, 17, 49], [276, 294, 110, 136],
+    [309, 323, 85, 99], [331, 345, 55, 69], [349, 363, 97, 111], [373, 387, 33, 47], [391, 405, 75, 89], [411, 429, 109, 127]];
   const gap = (A, B) => Math.max(B[0] - A[1], A[0] - B[1], B[2] - A[3], A[2] - B[3], 0);
   const R = rects.map(r => r.slice()); let ch = true;
   while (ch) { ch = false; for (let a = 0; a < R.length && !ch; a++) for (let b = a + 1; b < R.length; b++) if (gap(R[a], R[b]) < 2) { const A = R[a], B = R[b]; R[a] = [Math.min(A[0], B[0]), Math.max(A[1], B[1]), Math.min(A[2], B[2]), Math.max(A[3], B[3])]; R.splice(b, 1); ch = true; break; } }
@@ -2576,6 +2696,8 @@ function zoneOf(x, y) {
   if (area === "library") return ["The Drowned Library", "Dungeon · Level 18 – 20"];
   if (area === "granary") return ["The Burnt Granary", "Dungeon · Level 5 – 7"];
   if (area === "undercroft") return ["The Stormhollow Undercroft", "Dungeon · Level 24 – 27"];
+  if (area === "cathedral") return ["The Drowned Cathedral", "Dungeon · Level 33 – 36"];
+  if (area === "maw") return ["Leviathan's Maw", "Raid · Level 38 – 40"];
   if (area === "cellars") { const t = toTile(x, y); for (const r of CELLAR_ROOMS) if (t.i >= r[1] && t.i < r[2] + 1 && t.j >= r[3] && t.j < r[4] + 1) return (cellarZ = [r[0], "Old Watchtower Cellars"]); return cellarZ; }
   if (area === "inn") return ["Ember Hearth Inn", "Safe haven"];
   const t = toTile(x, y);
@@ -2618,8 +2740,16 @@ const FROST_HUBS = [
   { id: "storm", name: "Stormhollow Hold", i: 258,   j: 33,   safe: 14, clear: 17, ri: 256.5, rj: 34 },
   { id: "ice",   name: "Iceheart Camp",    i: 222,   j: 119,  safe: 8,  clear: 10, ri: 221, rj: 119.5 },
   { id: "lodge", name: "Whitepine Lodge",  i: 178.5, j: 58,   safe: 5,  clear: 7,  ri: 177, rj: 58.5 },
-  { id: "camp",  name: "Oathlands Camp",   i: 283,   j: 89,   safe: 5,  clear: 7,  ri: 281.5, rj: 89.5 }
+  { id: "camp",  name: "Oathlands Camp",   i: 283,   j: 89,   safe: 5,  clear: 7,  ri: 281.5, rj: 89.5 },
+  // the Sunken Reach (levels 30-40), east of the Oathlands
+  { id: "tide",  name: "Tidegate Landing", i: 316,   j: 92,   safe: 7,  clear: 9,  ri: 314.5, rj: 92.5 },
+  { id: "brine", name: "Brinewatch",       i: 338,   j: 62,   safe: 7,  clear: 9,  ri: 336.5, rj: 62.5 },
+  { id: "mire",  name: "Mirewood Hollow",  i: 356,   j: 104,  safe: 7,  clear: 9,  ri: 354.5, rj: 104.5 },
+  { id: "gull",  name: "Gullhaven",        i: 380,   j: 40,   safe: 8,  clear: 10, ri: 378.5, rj: 40.5 },
+  { id: "lamp",  name: "Lamplit Stair",    i: 398,   j: 82,   safe: 7,  clear: 9,  ri: 396.5, rj: 82.5 },
+  { id: "spire", name: "Tidebreak Spire",  i: 420,   j: 118,  safe: 8,  clear: 10, ri: 418.5, rj: 118.5 }
 ];
+const REACH_I0 = 300;
 const FROST_EDGES = [
   { w: 4.2, road: 1, pts: [[139, 15.8], [148, 17], [158, 24]] },
   { w: 5,   road: 1, pts: [[158, 24], [163, 32], [168, 38], [174, 46], [180, 54]] },
@@ -2634,20 +2764,41 @@ const FROST_EDGES = [
   { w: 4,   road: 0, pts: [[158, 24], [150, 32], [146, 42], [150, 52]] },
   { w: 4,   road: 0, pts: [[176, 72], [166, 78], [158, 86]] },
   { w: 3.5, road: 0, pts: [[214, 92], [222, 100], [228, 108]] },
-  { w: 4,   road: 0, pts: [[246, 46], [256, 56], [264, 62], [262, 70]] }
+  { w: 4,   road: 0, pts: [[246, 46], [256, 56], [264, 62], [262, 70]] },
+  // the Sunken Reach
+  { w: 5,   road: 1, pts: [[283, 89], [292, 89], [300, 91], [308, 92], [316, 92]] },
+  { w: 5,   road: 1, pts: [[316, 92], [322, 82], [328, 72], [334, 66], [338, 62]] },
+  { w: 5,   road: 1, pts: [[316, 92], [326, 98], [336, 102], [346, 104], [356, 104]] },
+  { w: 5,   road: 1, pts: [[338, 62], [346, 56], [356, 50], [368, 44], [380, 40]] },
+  { w: 5,   road: 1, pts: [[356, 104], [366, 98], [376, 92], [388, 86], [398, 82]] },
+  { w: 5,   road: 1, pts: [[380, 40], [384, 52], [390, 64], [394, 74], [398, 82]] },
+  { w: 5,   road: 1, pts: [[398, 82], [404, 94], [410, 104], [416, 112], [420, 118]] },
+  { w: 4,   road: 1, pts: [[356, 104], [358, 114], [360, 124], [362, 130]] },
+  { w: 4,   road: 1, pts: [[420, 118], [424, 124], [428, 130]] },
+  { w: 4,   road: 0, pts: [[338, 62], [330, 52], [322, 44]] },
+  { w: 4,   road: 0, pts: [[380, 40], [390, 28], [402, 22]] },
+  { w: 4,   road: 0, pts: [[398, 82], [410, 74], [420, 66]] },
+  { w: 4,   road: 0, pts: [[356, 104], [346, 114], [338, 124]] },
+  { w: 4,   road: 0, pts: [[420, 118], [432, 108], [434, 98]] },
+  { w: 4,   road: 0, pts: [[316, 92], [310, 104], [306, 114]] }
 ];
 const FROST_ZONES = [
   ["Rimegate Hold", "Level 20 – 21", 152, 22], ["Hollowfir Dell", "Level 20 – 22", 148, 44], ["Whitepine Hollow", "Level 21 – 23", 176, 54],
   ["Ravenmoor Watch", "Level 23 – 25", 192, 94], ["Skald's Fall", "Level 22 – 24", 168, 120], ["Glasmere Reach", "Level 24 – 26", 232, 70],
   ["Northrim Overlook", "Level 25 – 27", 260, 62], ["Frostmaw Pass", "Level 27 – 29", 240, 20], ["Stormhollow", "Level 26 – 28", 262, 34],
-  ["Iceheart Rift", "Level 28 – 30", 230, 122], ["The Oathlands", "Level 28 – 30", 285, 95], ["Frostveil Vale", "Level 22 – 25", 200, 60]
+  ["Iceheart Rift", "Level 28 – 30", 230, 122], ["The Oathlands", "Level 28 – 30", 285, 95], ["Frostveil Vale", "Level 22 – 25", 200, 60],
+  ["Saltreed Flats", "Level 30 – 31", 310, 92], ["Brinewatch Shore", "Level 31 – 33", 334, 60], ["Drowned Marches", "Level 32 – 34", 336, 118],
+  ["Mirewood Hollow", "Level 33 – 35", 354, 104], ["Wreckers' Coast", "Level 35 – 37", 382, 40], ["The Sunken Quarter", "Level 37 – 39", 398, 80],
+  ["Tidebreak Spire", "Level 39 – 40", 420, 116], ["Gullcliff Heights", "Level 36 – 38", 396, 24]
 ];
+const inReach = t => t.i >= REACH_I0;
+const inColdZone = t => inFrost(t) && !inReach(t);
 const inFrost = t => t.i >= FROST_I0 + 1;
 const frostSafe = t => inFrost(t) && FROST_HUBS.some(h => Math.hypot(t.i - h.i, t.j - h.j) < h.safe);
 function frostZone(t) {
   if (FROST_HUBS.some(h => Math.hypot(t.i - h.i, t.j - h.j) < h.safe + 1)) { const h = FROST_HUBS.reduce((a, b) => Math.hypot(t.i - a.i, t.j - a.j) < Math.hypot(t.i - b.i, t.j - b.j) ? a : b); return [h.name, "Safe haven"]; }
   let best = null, bd = 1e9; for (const z of FROST_ZONES) { const d = Math.hypot(t.i - z[2], t.j - z[3]); if (d < bd) { bd = d; best = z; } }
-  return ["Frostveil · " + best[0], best[1]];
+  return [(best[2] >= REACH_I0 ? "The Sunken Reach · " : "Frostveil · ") + best[0], best[1]];
 }
 Object.assign(ENEMIES, {
   frostwolf: { name: "Frost Wolf", chill: 1, hp: 70, damage: 8, speed: 168, xp: 34, radius: 24, gear: 0.06, kind: "wolf", scale: 1.2, fur: "#dbe6ee" },
@@ -2824,12 +2975,17 @@ function buildFrostBiomes() {
   disc(238, 64, 15, B.SNOW, 1); disc(238, 64, 10.5, B.ICE, 2); disc(244, 69, 7, B.ICE, 2); disc(232, 59, 6.5, B.ICE, 2); disc(246, 60, 5, B.ICE, 2);
   // Iceheart Rift: a large shelf of old ice
   disc(234, 126, 9, B.SNOW, 1); disc(236, 125, 6, B.ICE, 2);
+  // the Sunken Reach: drowned lagoons
+  for (const [x, y, r] of [[330, 38, 6], [345, 124, 7], [372, 72, 5], [392, 112, 6], [406, 46, 6], [320, 62, 4.5], [428, 80, 5], [366, 20, 5]]) { disc(x, y, r + 2, B.SNOW, 1); disc(x, y, r, B.WATER, 0); }
+  for (const [x, y, r] of [[322, 44, 6], [402, 22, 6], [420, 66, 6.5], [338, 124, 6.5], [434, 98, 5.5], [306, 114, 5.5], [350, 80, 6], [372, 60, 6], [388, 100, 6.5], [330, 78, 5], [404, 60, 6], [362, 118, 6], [346, 40, 5.5], [366, 82, 5], [412, 96, 5.5]]) disc(x, y, r, B.SNOW, 1);
   FROST_EDGES.forEach((E, n) => walk(E, 1, n * 1.7 + .5));
   // rock outcrops inside the valleys, kept off the roads
   const nz = (i, j) => Math.sin(i * .31 + 1.3) + Math.cos(j * .37) + Math.sin((i + j) * .17 + 2) + Math.cos((i - j) * .23);
   for (let i = FROST_I0 + 1; i < MAP_W - 2; i++) for (let j = 2; j < MAP_H - 2; j++) if (biome[i][j] === B.SNOW && !keep[i][j] && nz(i, j) > 2.2) biome[i][j] = B.ROCK;
   // the old marsh's east edge opens onto the Rimegate corridor
   for (let i = FROST_I0 + 1; i < FROST_I0 + 4; i++) for (let j = 14; j <= 17; j++) { if (biome[i][j] === B.ROCK) biome[i][j] = B.SNOWPATH; keep[i][j] = 2; }
+  // the Reach has no snow: sand and mud, and roads of packed shingle
+  for (let i = REACH_I0; i < MAP_W - 2; i++) for (let j = 2; j < MAP_H - 2; j++) { const b = biome[i][j]; if (b === B.SNOW) biome[i][j] = (i >= 338 && i <= 372 && j >= 84) || (i >= 316 && i <= 346 && j >= 106) ? B.MIRE : B.DIRT; else if (b === B.SNOWPATH) biome[i][j] = B.ROAD; else if (b === B.ICE) biome[i][j] = B.WATER; }
   FROST_KEEP = keep;
 }
 let FROST_KEEP = null;
@@ -3724,6 +3880,8 @@ function buildWorld() {
   addProp(86.2, 13.2, shrineImg(), 26, { glow: true });
   addProp(35.2, 41.8, shrineImg(), 26, { glow: true });
   addProp(264.6, 35.0, shrineImg(), 26, { glow: true });
+  addProp(361, 126, shrineImg(), 26, { glow: true }); addProp(427, 127, shrineImg(), 26, { glow: true });
+  { const q1 = toScreen(361, 126), q2 = toScreen(427, 127); decals.push({ x: q1.x, y: q1.y - 120, type: "label", text: "The Drowned Cathedral" }); decals.push({ x: q2.x, y: q2.y - 120, type: "label", text: "Leviathan's Maw" }); }
   addProp(14.8, 17.2, signImg("Bounty Board", null), 16);
   for (const k of ["trial5", "trial8"]) { const E = EVENTS[k], q = toScreen(E.i, E.j); addProp(E.i, E.j, brazierImg(), 10, { fire: { h: 54, size: .9 } }); decals.push({ x: q.x, y: q.y - 120, type: "label", text: E.name }); }
   for (const [i, j] of [[54.5, 19.6], [58.5, 19.6]]) addProp(i, j, bannerImg(), 8);
@@ -4424,7 +4582,7 @@ const TALENTS = {
       T("wb_voice", "Booming Voice", 3, 2, "Challenging Roar reaches 10% farther and taunts 0.5 sec longer.", { roarUp: 1 }), T("wb_unbr", "Unbreakable", 3, 2, "+3% maximum health.", { hpPct: .03 }),
       AB("wb_ab2", 4, SA.standard), T("wb_retal", "Retribution", 4, 3, "When you block an attack, strike back for 34% damage.", { retal: .34 }),
       T("wb_stal", "Stalwart", 5, 2, "Spec abilities and Shield Wall recharge 8% faster.", { scd: .08 }), T("wb_banner", "Iron Banner", 5, 2, "Rallying Standard lasts 1.5 sec longer and blocks 2.5% more damage.", { ironBanner: 1 }),
-      T("wb_last", "Last Stand", 6, 1, "Once every 90 seconds, a killing blow leaves you at 30% health instead.", { lastStand: 1 })] },
+      T("wb_last", "Last Stand", 6, 1, "Once every 90 seconds, a killing blow leaves you at 30% health instead.", { lastStand: 1 }), "Wade in, plant your feet, and let the sea break on you.", "The deep pushes back. Push harder, and stay standing."] },
     { id: "berserker", name: "Berserker", role: "Damage", color: "#e8643a", blurb: "Build Fury with every hit and cash it in. Shield Slam becomes Execute, a finisher that eats your Fury. Learns Bloodthirst and Berserk.", nodes: [
       T("bz_blows", "Heavy Blows", 0, 3, "+3% damage.", { dmg: .03 }), T("bz_rhythm", "Battle Rhythm", 0, 3, "Attack 3% faster.", { haste: .03 }),
       T("bz_lust", "Bloodlust", 1, 2, "+10% damage while below 50% health.", { lowDmg: .1 }), T("bz_wounds", "Deep Wounds", 1, 2, "Critical hits make the enemy bleed for 15% of the hit over 4 sec.", { deepW: .15 }), AB("bz_ab1", 1, SA.bloodthirst),
@@ -4442,7 +4600,7 @@ const TALENTS = {
       T("b2_torrent", "Torrent", 3, 2, "Crimson Rain lasts 1 sec longer and covers 10% more ground.", { torrent: 1 }), T("b2_hunger", "Blood Hunger", 3, 2, "+4% damage.", { dmg: .04 }),
       AB("b2_ab2", 4, SA.sangnova), T("b2_tap", "Life Tap", 4, 3, "Heal for 2% of the damage you deal.", { leech: .02 }),
       T("b2_master", "Mending Mastery", 5, 2, "Spec abilities recharge 8% faster.", { scd: .08 }), T("b2_resil", "Resilience", 5, 2, "Take 3% less damage.", { dr: .03 }),
-      T("b2_coven", "Heart of the Coven", 6, 1, "Transfusion leaps on to a second hurt ally nearby at half strength.", { coven: 1 })] },
+      T("b2_coven", "Heart of the Coven", 6, 1, "Transfusion leaps on to a second hurt ally nearby at half strength.", { coven: 1 }), "Water carries fire badly. Spend it wisely, and keep moving.", "Pressure is just another word for a challenge. Meet it with your focus."] },
     { id: "pyromancer", name: "Pyromancer", role: "Damage", color: "#ff9a3c", blurb: "A crit-chaser: two critical hits in a row light up Hot Streak for a free, empowered Fireball. Blood Mend becomes Flame Shield. Learns Fireball and Combustion.", nodes: [
       T("py2_mastery", "Fire Mastery", 0, 3, "+4% damage.", { dmg: .04 }), T("py2_heat", "Piercing Heat", 0, 3, "+3% critical strike chance.", { crit: .03 }),
       T("py2_ignite", "Ignite", 1, 2, "Fire bolts burn for 25% of their damage over 3 seconds.", { burn: .25 }), T("py2_explode", "Explosive Bolts", 1, 2, "Bolts splash 20% of their damage to nearby enemies.", { splash: .2 }), AB("py2_ab1", 1, SA.fireball),
@@ -4460,7 +4618,7 @@ const TALENTS = {
       T("h2_hallow", "Hallowed Ground", 3, 2, "Sanctuary covers 15% more ground and slows enemies for longer.", { hallow: .15 }), T("h2_wrath", "Righteous Wrath", 3, 2, "+4% damage.", { dmg: .04 }),
       AB("h2_ab2", 4, SA.sanctuary), T("h2_pure", "Purity", 4, 3, "Heal for 2% of the damage you deal.", { leech: .02 }),
       T("h2_mast", "Prayer Mastery", 5, 2, "Spec abilities recharge 8% faster.", { scd: .08 }), T("h2_res", "Resolve", 5, 2, "Take 3% less damage.", { dr: .03 }),
-      T("h2_angel", "Guardian Angel", 6, 1, "Mending Shield is twice as strong on anyone below 35% health.", { angel: 1 })] },
+      T("h2_angel", "Guardian Angel", 6, 1, "Mending Shield is twice as strong on anyone below 35% health.", { angel: 1 }), "The tide takes and gives. Be the giving part.", "Light carries a long way in dark water. Keep it burning."] },
     { id: "shadoweave", name: "Shadoweave", role: "Damage", color: "#a56bff", blurb: "Build Insanity with shadow spells until you burst into Voidform. Your bolts turn to shadow and Holy Light becomes Mind Blast. Learns Shadow Word: Pain and Void Eruption.", nodes: [
       T("sh2_mast", "Shadow Mastery", 0, 3, "+4% damage.", { dmg: .04 }), T("sh2_mind", "Piercing Mind", 0, 3, "+3% critical strike chance.", { crit: .03 }),
       T("sh2_vamp", "Vampiric Embrace", 1, 2, "Heal for 1.5% of the damage you deal.", { leech: .015 }), T("sh2_split", "Shadowburst", 1, 2, "Bolts splash 20% of their damage to nearby enemies.", { splash: .2 }), AB("sh2_ab1", 1, SA.swpain),
@@ -4478,7 +4636,7 @@ const TALENTS = {
       T("sm2_fury", "Rattling Fury", 3, 2, "Skeletons attack 8% faster.", { minionHaste: .08 }), T("sm2_oss", "Ossuary Legion", 3, 1, "Legion counts up to 7 skeletons instead of 5.", { legionCap: 2 }),
       AB("sm2_ab2", 4, SA.command), T("sm2_blast", "Bone Burst", 4, 3, "Skeletons explode when they fall, hitting nearby enemies for 40% of their damage.", { minionBlast: .4 }),
       T("sm2_res", "Resolve of the Dead", 5, 2, "Take 3% less damage.", { dr: .03 }), T("sm2_quick", "Grim Efficiency", 5, 2, "Spec spells and Sacrifice recharge 10% faster.", { scd: .1 }),
-      T("sm2_lord", "Lord of the Dead", 6, 1, "You can command 2 more skeletons, and all skeletons deal 15% more damage.", { minionCap: 2, minionDmg: .15 })] },
+      T("sm2_lord", "Lord of the Dead", 6, 1, "You can command 2 more skeletons, and all skeletons deal 15% more damage.", { minionCap: 2, minionDmg: .15 }), "The drowned are already dead. Make them yours.", "The deep keeps its dead well. Show it who commands them."] },
     { id: "decay", name: "Decay", role: "Damage", color: "#a8e04a", blurb: "Rot, plague and slow death. Rotting enemies take more damage from you (Blight) and their rot jumps on when they die. Raise Skeleton becomes Wither. Learns Corruption and Plague Cloud.", nodes: [
       T("dc2_rot", "Rot", 0, 3, "Decay deals 10% more damage.", { decayPow: .1 }), T("dc2_gaze", "Withering Gaze", 0, 3, "+3% critical strike chance.", { crit: .03 }),
       T("dc2_long", "Lingering Rot", 1, 2, "Decay lasts 20% longer.", { decayDur: .2 }), T("dc2_haste", "Swift Reaping", 1, 2, "Attack 5% faster.", { haste: .05 }), AB("dc2_ab1", 1, SA.corrupt),
@@ -4496,7 +4654,7 @@ const TALENTS = {
       T("de2_unshaken", "Unshaken", 3, 2, "You can move for 1 more second before losing Focus.", { unshaken: 1 }), T("de2_kill", "Kill Shot", 3, 1, "Aimed Shot deals double damage to enemies below 30% health.", { killShot: 1 }),
       AB("de2_ab2", 4, SA.mark), T("de2_deadly", "Deadly Aim", 4, 3, "+3% critical strike chance.", { crit: .03 }),
       T("de2_marks", "Marksman", 5, 2, "Critical hits deal 20% more damage.", { critDmg: .2 }), T("de2_focus", "Focus Mastery", 5, 2, "Spec spells and Piercing Arrow recharge 10% faster.", { scd: .1 }),
-      T("de2_pierce", "Piercing Shot", 6, 1, "Your arrows pierce up to two extra enemies.", { pierce: 2 })] },
+      T("de2_pierce", "Piercing Shot", 6, 1, "Your arrows pierce up to two extra enemies.", { pierce: 2 }), "Pick your footing, then your target. The sand shifts.", "Down here nothing sees you coming. Make it that way."] },
     { id: "windrunner", name: "Windrunner", role: "Skirmisher", color: "#5ad0c8", blurb: "Never stand still: moving builds Momentum for more damage and speed. Hamstring Shot becomes Tumble Shot. Learns Explosive Trap and Tailwind.", nodes: [
       T("wr2_fleet", "Fleet Foot", 0, 3, "Move 3% faster.", { speed: .03 }), T("wr2_hands", "Quick Hands", 0, 3, "Fire 3% faster.", { haste: .03 }),
       T("wr2_quiver", "Deeper Quiver", 1, 2, "Volley fires 1 extra arrow.", { arrows: 1 }), T("wr2_evade", "Evasion", 1, 2, "4% chance to dodge an attack completely.", { block: .04 }), AB("wr2_ab1", 1, SA.trap),
@@ -4745,41 +4903,43 @@ function drawPreviews(t) {
 
 // ---------------------------------------------------------------- areas: the open world and the cellars
 const AREAS = {};
-function inDg() { return area === "cellars" || area === "library" || area === "oath" || area === "granary" || area === "undercroft"; }
+function inDg() { return area === "cellars" || area === "library" || area === "oath" || area === "granary" || area === "undercroft" || area === "cathedral" || area === "maw"; }
 const DUNGEONS = {
   cellars: { name: "Old Watchtower Cellars", sub: "Old Watchtower Cellars · Levels 6–10 · Five-player instance · About 5 minutes", max: 5, rec: 6, short: "the cellars", entry: "stairs" },
   library: { name: "The Drowned Library", sub: "The Drowned Library · Levels 18–20 · Five-player instance", max: 5, rec: 18, short: "the library", entry: "stairs2" },
   granary: { name: "The Burnt Granary", sub: "The Burnt Granary · Levels 5–7 · Three-player instance · Three bosses", max: 3, rec: 5, short: "the granary", entry: "stairs4" },
   undercroft: { name: "The Stormhollow Undercroft", sub: "The Stormhollow Undercroft · Levels 24–27 · Five-player instance · Three bosses", max: 5, rec: 24, short: "the undercroft", entry: "stairs5" },
+  cathedral: { name: "The Drowned Cathedral", sub: "The Drowned Cathedral · Levels 33–36 · Five-player instance · Four bosses", max: 5, rec: 33, short: "the cathedral", entry: "stairs6" },
+  maw: { name: "Leviathan's Maw", sub: "Leviathan's Maw · Level 40 raid · Ten players · Eight bosses", max: 10, rec: 38, short: "Leviathan's Maw", entry: "stairs7" },
   oath: { name: "Hall of the First Oath", sub: "Hall of the First Oath · Level 30 mini-raid · Ten players · Five bosses · Tier sets", max: 10, rec: 28, short: "the Hall of the First Oath", entry: "stairs3" }
 };
-const DGS = ["cellars", "library", "oath"], okDg = d => DGS.includes(d) || d === "granary" || d === "undercroft" ? d : "cellars", dgStairs = dg => dg === "undercroft" ? AREAS.world.stairs5 : dg === "granary" ? AREAS.world.stairs4 : dg === "library" ? AREAS.world.stairs2 : dg === "oath" ? AREAS.world.stairs3 : AREAS.world.stairs;
-const dgKey = (dg, k) => dg === "undercroft" ? "uc_" + k : dg === "granary" ? "gr_" + k : dg === "library" ? "lib_" + k : dg === "oath" ? "oath_" + k : k;
+const DGS = ["cellars", "library", "oath"], okDg = d => DGS.includes(d) || d === "granary" || d === "undercroft" || d === "cathedral" || d === "maw" ? d : "cellars", dgStairs = dg => dg === "maw" ? AREAS.world.stairs7 : dg === "cathedral" ? AREAS.world.stairs6 : dg === "undercroft" ? AREAS.world.stairs5 : dg === "granary" ? AREAS.world.stairs4 : dg === "library" ? AREAS.world.stairs2 : dg === "oath" ? AREAS.world.stairs3 : AREAS.world.stairs;
+const dgKey = (dg, k) => dg === "maw" ? "mw_" + k : dg === "cathedral" ? "ca_" + k : dg === "undercroft" ? "uc_" + k : dg === "granary" ? "gr_" + k : dg === "library" ? "lib_" + k : dg === "oath" ? "oath_" + k : k;
 function snapshotArea(extra) { return Object.assign({ biome, ashLv, props, blockers, decals, W: MAP_W, H: MAP_H, fire: fireList, mini: miniBase }, extra); }
 function newAreaArrays() { warpOn = false; biome = []; ashLv = []; props = []; blockers = new Map(); decals = []; fireList = []; miniBase = null; }
 function useArea(n) { const A = AREAS[n]; warpOn = n === "world"; biome = A.biome; ashLv = A.ashLv; props = A.props; blockers = A.blockers; decals = A.decals; MAP_W = A.W; MAP_H = A.H; fireList = A.fire; miniBase = A.mini; }
 function instScale(I) {
   const DD = DIFF[I.diff], n = MP.party ? Math.max(1, MP.party.members.length) : 1;
   const TUNE_HP = 1.3, TUNE_DMG = 1.25; // dungeon and raid tuning: +30% enemy health, +25% enemy damage
-  return { hm: TUNE_HP * (I.mode === "bots" ? (I.dg === "oath" ? 2.6 : I.dg === "granary" ? 1.2 : 1.6) : I.mode === "party" ? .75 + .2125 * (n - 1) : .75) * DD.hp, dm: TUNE_DMG * (I.mode === "bots" ? (I.dg === "oath" ? 1.4 : I.dg === "granary" ? 1.0 : 1.1) : I.mode === "party" ? .85 + .0625 * (n - 1) : .85) * DD.dmg };
+  return { hm: TUNE_HP * (I.mode === "bots" ? ((I.dg === "oath" || I.dg === "maw") ? 2.6 : I.dg === "granary" ? 1.2 : 1.6) : I.mode === "party" ? .75 + .2125 * (n - 1) : .75) * DD.hp, dm: TUNE_DMG * (I.mode === "bots" ? ((I.dg === "oath" || I.dg === "maw") ? 1.4 : I.dg === "granary" ? 1.0 : 1.1) : I.mode === "party" ? .85 + .0625 * (n - 1) : .85) * DD.dmg };
 }
 function spawnInstanceEnemies() {
   const I = instance; if (!I || I.spawned) return; I.spawned = true; const DD = DIFF[I.diff];
-  for (const g of (I.dg === "undercroft" ? UNDERCROFT_SPAWNS : I.dg === "granary" ? GRANARY_SPAWNS : I.dg === "library" ? LIB_SPAWNS : I.dg === "oath" ? OATH_SPAWNS : CELLAR_SPAWNS)) for (let k = 0; k < g.n; k++) spawnFrom(g);
+  for (const g of (I.dg === "maw" ? MAW_SPAWNS : I.dg === "cathedral" ? CATHEDRAL_SPAWNS : I.dg === "undercroft" ? UNDERCROFT_SPAWNS : I.dg === "granary" ? GRANARY_SPAWNS : I.dg === "library" ? LIB_SPAWNS : I.dg === "oath" ? OATH_SPAWNS : CELLAR_SPAWNS)) for (let k = 0; k < g.n; k++) spawnFrom(g);
   const { hm, dm } = instScale(I);
   for (const e of enemies) { e.maxHp *= hm * (e.boss ? 1.4 / 1.3 : 1); e.hp = e.maxHp; e.damage *= dm; e.xp = Math.round(e.xp * DD.xp); e.ilvlBonus = DD.ilvl; } I.hm = hm; I.dm = dm;
 }
 function switchArea(name, ti, tj) {
   areaEnemies[area] = enemies; area = name; useArea(name);
   projectiles = []; loots = []; effects = []; particles = []; floaters = []; target = null; groundFx = []; bossFx = [];
-  if (name === "cellars" || name === "library" || name === "oath" || name === "granary" || name === "undercroft") {
+  if (name === "cellars" || name === "library" || name === "oath" || name === "granary" || name === "undercroft" || name === "cathedral" || name === "maw") {
     const pi = pendingInst || { mode: "solo", role: defaultRole(player), diff: "normal" }; pendingInst = null;
     instance = { mode: pi.mode, role: pi.role, bots: [], dg: name, z: pi.z || null, owner: !!pi.owner, spawned: false, go: {}, lev: [false, false], hint: {} };
     areaEnemies[name] = []; enemies = areaEnemies[name];
     instance.diff = pi.diff || "normal"; if (pi.mode === "party" && pi.z) MP.lastRun = { z: pi.z, dg: name, diff: instance.diff, t: Date.now() }; instance.stats = { t: 0, kills: 0, deaths: 0, gold: 0, items: [], done: false };
     if (pi.mode !== "party" || pi.owner) spawnInstanceEnemies();   // party members who join later wait for the leader's monsters
     if (pi.mode === "party" && pi.owner) setTimeout(() => { if (instance && instance.owner && MP.room && MP.room.send) MP.room.send({ t: "party", op: "enter", dg: instance.dg, diff: instance.diff, z: instance.z }); }, 600);
-    log(name === "undercroft" ? "You descend beneath Stormhollow. The ice here is old, and it is listening." : name === "granary" ? "You push through the scorched doors of the Burnt Granary. Ash drifts like snow, and something is still baking." : name === "oath" ? "The Oath-Seal breaks. Cold air rolls out of the Hall of the First Oath, and somewhere deep inside, a choir begins to sing." : name === "library" ? "You wade into the Drowned Library. Ink and black water, and somewhere a page turning." : "You descend into the Old Watchtower Cellars. Torchlight, and the smell of old smoke.", "lore");
+    log(name === "maw" ? "You step into the Maw. The water is warm, and something very large is breathing." : name === "cathedral" ? "You push open the Cathedral doors. Black water to the ankle, and a single bell tolling far above." : name === "undercroft" ? "You descend beneath Stormhollow. The ice here is old, and it is listening." : name === "granary" ? "You push through the scorched doors of the Burnt Granary. Ash drifts like snow, and something is still baking." : name === "oath" ? "The Oath-Seal breaks. Cold air rolls out of the Hall of the First Oath, and somewhere deep inside, a choir begins to sing." : name === "library" ? "You wade into the Drowned Library. Ink and black water, and somewhere a page turning." : "You descend into the Old Watchtower Cellars. Torchlight, and the smell of old smoke.", "lore");
   } else { instance = null; enemies = areaEnemies[name] || (areaEnemies[name] = []); }
   const s = toScreen(ti, tj); player.x = s.x; player.y = s.y; cam.x = s.x; cam.y = s.y - 40; lastZone = "";
   if (instance && instance.mode === "bots") spawnBots(ti, tj);
@@ -4842,13 +5002,13 @@ function showClear() {
   $("clear").hidden = false;
 }
 function closeClear() { $("clear").hidden = true; }
-function teleportOut() { closeClear(); if (instance && area === "undercroft") goTo({ to: "world", ti: 264.6, tj: 36.6 }); else if (instance && area === "granary") goTo({ to: "world", ti: 35.2, tj: 40.4 }); else if (instance && area === "library") goTo({ to: "world", ti: 85.0, tj: 14.8 }); else if (instance && area === "oath") goTo({ to: "world", ti: 284, tj: 129 }); else if (instance && area === "cellars") goTo({ to: "world", ti: 61.9, tj: 22.8 }); }
+function teleportOut() { closeClear(); if (instance && area === "maw") goTo({ to: "world", ti: 427, tj: 128.6 }); else if (instance && area === "cathedral") goTo({ to: "world", ti: 361, tj: 127.6 }); else if (instance && area === "undercroft") goTo({ to: "world", ti: 264.6, tj: 36.6 }); else if (instance && area === "granary") goTo({ to: "world", ti: 35.2, tj: 40.4 }); else if (instance && area === "library") goTo({ to: "world", ti: 85.0, tj: 14.8 }); else if (instance && area === "oath") goTo({ to: "world", ti: 284, tj: 129 }); else if (instance && area === "cellars") goTo({ to: "world", ti: 61.9, tj: 22.8 }); }
 function wireClear() { $("clrTp").addEventListener("click", teleportOut); $("clrStay").addEventListener("click", closeClear); $("leaveBtn").addEventListener("click", teleportOut); }
 
 // ---------------------------------------------------------------- dungeon shrine + instances + bot party
 const ROLES = { tank: ["Tank", "#6aa0e8", "T"], healer: ["Healer", "#6ddc7a", "H"], dps: ["Damage", "#e8643a", "D"] };
 function defaultRole(p) { const sp = mainSpec(p); return sp && sp.role === "Tank" ? "tank" : sp && sp.role === "Healer" ? "healer" : "dps"; }
-function botsNeeded(role, dg) { const need = dg === "oath" ? { tank: 2, healer: 2, dps: 6 } : dg === "granary" ? { tank: 1, healer: 1, dps: 1 } : { tank: 1, healer: 1, dps: 3 }; need[role]--; const l = []; for (const r of ["tank", "healer", "dps"]) for (let k = 0; k < need[r]; k++) l.push(r); return l; }
+function botsNeeded(role, dg) { const need = (dg === "oath" || dg === "maw") ? { tank: 2, healer: 2, dps: 6 } : dg === "granary" ? { tank: 1, healer: 1, dps: 1 } : { tank: 1, healer: 1, dps: 3 }; need[role]--; const l = []; for (const r of ["tank", "healer", "dps"]) for (let k = 0; k < need[r]; k++) l.push(r); return l; }
 const BOT_TPL = { tank: { cls: "Warrior", outfit: 0 }, healer: [{ cls: "Mage", outfit: 1 }, { cls: "Priest", outfit: 7 }], dps: [{ cls: "Ranger", outfit: 2, ranged: 1 }, { cls: "Mage", outfit: 4, ranged: 1 }, { cls: "Warrior", outfit: 5 }, { cls: "Ranger", outfit: 2, ranged: 1 }, { cls: "Priest", outfit: 7, ranged: 1 }, { cls: "Mage", outfit: 4, ranged: 1 }] };
 function makeBot(role, tpl, p, used) {
   const L = p.level, d = CLASSES[tpl.cls], gm = 1.25;
@@ -4909,7 +5069,7 @@ function updateParty() {
   bots.forEach((b, i) => { const r = box.children[i]; if (!r) return; r.classList.toggle("dead", !!b.dead); r.querySelector("i").style.transform = `scaleX(${Math.max(0, b.hp / b.maxHp)})`; });
 }
 let shrineRole = null, shrineDiff = "normal", shrineDg = "cellars";
-const nearShrine = p => { const W = AREAS.world; if (!W) return false; const sh = shrineDg === "undercroft" ? W.shrine5 : shrineDg === "granary" ? W.shrine4 : shrineDg === "library" ? W.shrine2 : shrineDg === "oath" ? W.shrine3 : W.shrine; return sh && dist(p.x, p.y, sh.x, sh.y) < 320; };
+const nearShrine = p => { const W = AREAS.world; if (!W) return false; const sh = shrineDg === "maw" ? W.shrine7 : shrineDg === "cathedral" ? W.shrine6 : shrineDg === "undercroft" ? W.shrine5 : shrineDg === "granary" ? W.shrine4 : shrineDg === "library" ? W.shrine2 : shrineDg === "oath" ? W.shrine3 : W.shrine; return sh && dist(p.x, p.y, sh.x, sh.y) < 320; };
 function openShrine(dg) { if (!player) return; shrineDg = dg || "cellars"; $("shSub").textContent = DUNGEONS[shrineDg].sub; closeTalents(); closeInv(); closeVendor(); if (!shrineRole) shrineRole = defaultRole(player); if (!diffOpen(player, shrineDiff)) shrineDiff = "normal"; renderShrine(); $("shrine").hidden = false; }
 function closeShrine() { $("shrine").hidden = true; }
 function renderShrine() {
@@ -5084,7 +5244,7 @@ function buildFrost() {
     let edge = false; for (let a = -1; a <= 1 && !edge; a++) for (let b = -1; b <= 1; b++) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < GW && y < GH && gbiome[x][y] !== B.ROCK) { edge = true; break; } }
     if (edge) { const q = rawScreen(i + .5, j + .5); addBlocker(q.x, q.y, 74); }
     const d = dw[i][j], r = R(); if (d > 1) { const f = dsg(i, j); if (f[1] >= WORLD_H0 + 2 && f[0] < FROST_I0 - 3) continue; }
-    if ((d === 1 && r < .62) || (d === 2 && r < .38) || (d === 3 && r < .14) || (d === 9 && r < .004)) { const q = rawScreen(i + .2 + R() * .6, j + .2 + R() * .6); const pr = peakImg(ri(0, 5)); props.push({ x: q.x, y: q.y, img: pr.c, ax: pr.ax, ay: pr.ay }); }
+    if ((d === 1 && r < .62) || (d === 2 && r < .38) || (d === 3 && r < .14) || (d === 9 && r < .004)) { const q = rawScreen(i + .2 + R() * .6, j + .2 + R() * .6); const pr = dsg(i, j)[0] >= REACH_I0 ? rockImg(ri(0, 2)) : peakImg(ri(0, 5)); props.push({ x: q.x, y: q.y, img: pr.c, ax: pr.ax, ay: pr.ay }); }
   }
   // --- the Rimegate
   tower(141.4, 12.6, true); tower(141.4, 19.2, true); brazier(143.4, 14.2); brazier(143.4, 17.6);
@@ -5123,11 +5283,23 @@ function buildFrost() {
   // --- Whitepine Lodge and Oathlands Camp (new outposts)
   { const ci = 178.5, cj = 58; fire(ci, cj + .3, 1); ring(ci, cj, 4.6, 3, (i, j, k) => addProp(i, j, tentImg(k % 3), 40)); addProp(175.2, 60.2, logsImg(), 16); addProp(182, 60, crateImg(0), 16); brazier(176.4, 56.4); brazier(180.8, 56.2); label(ci, 53.4, "Whitepine Lodge"); clear(ci, cj, 7); }
   { const ci = 283, cj = 89; fire(ci, cj + .3, 1); ring(ci, cj, 4.6, 3, (i, j, k) => addProp(i, j, tentImg(k % 3), 40)); addProp(279.6, 91.2, logsImg(), 16); addProp(286.4, 91, crateImg(1), 16); brazier(280.8, 87); brazier(285.4, 86.6); addProp(282.2, 85.6, bannerImg(), 8); label(ci, 84.4, "Oathlands Camp"); clear(ci, cj, 7); }
+  // --- the Sunken Reach hubs: lantern-lit harbours and camps
+  for (const h of FROST_HUBS) if (h.i >= REACH_I0) {
+    const ci = h.i, cj = h.j, big = h.safe >= 8, tents = h.id === "tide" || h.id === "mire";
+    fire(ci, cj + .3, 1.1); for (const [di, dj] of [[-3.4, -2.2], [3.4, -2.2], [-3.4, 2.6], [3.4, 2.6]]) brazier(ci + di, cj + dj);
+    if (tents) ring(ci, cj, 5.4, 4, (i, j, k) => addProp(i, j, tentImg(k % 3), 40));
+    else { hut(ci - 5.2, cj - 3.6, 1); hut(ci + 5.2, cj - 3.6, 2); hut(ci - 5.2, cj + 3.8, 3); if (big) hut(ci + 5.2, cj + 3.8, 4); }
+    addProp(ci + 2.4, cj + 4.2, crateImg(0), 16); addProp(ci + 3.2, cj + 4.6, crateImg(1), 12); addProp(ci - 3.6, cj + 4.4, logsImg(), 16);
+    addProp(ci - 7, cj, bannerImg(), 8); addProp(ci + 7, cj, bannerImg(), 8);
+    label(ci, cj - 6.2, h.name); clear(ci, cj, h.clear);
+  }
   for (const B of BOARDS.slice(1)) addProp(B.i, B.j, signImg("Bounty Board", null), 16);
-  for (const k of ["trial20", "trial28"]) { const E = EVENTS[k]; fire(E.i, E.j, 1.3); brazier(E.i - 1.1, E.j + .8); brazier(E.i + 1.1, E.j + .8); label(E.i, E.j, E.name); }
+  for (const k of ["trial20", "trial28", "trial30", "trial38"]) { const E = EVENTS[k]; fire(E.i, E.j, 1.3); brazier(E.i - 1.1, E.j + .8); brazier(E.i + 1.1, E.j + .8); label(E.i, E.j, E.name); }
   // --- event sites: the Rimegate Horn and the Stormhollow Beacon
   addProp(145, 16.8, hornImg(), 14); label(145, 16.8, "Rimegate Horn");
   fire(248, 48.5, 1.7); brazier(246.8, 47.5); brazier(249.2, 49.5); label(248, 48.5, "Stormhollow Beacon");
+  { const E = EVENTS.surge; fire(E.i, E.j, 1.6); brazier(E.i - 1.2, E.j + .8); brazier(E.i + 1.2, E.j + .8); label(E.i, E.j, "Tidegate Floodgate"); }
+  { const E = EVENTS.gullbell; addProp(E.i, E.j, bellImg(), 30); brazier(E.i - 1.4, E.j + .8); brazier(E.i + 1.4, E.j + .8); label(E.i, E.j, "Bell of Gullhaven"); }
   // --- Hall of the First Oath: a ring of oath-stones and a sealed gate
   { const ci = 284, cj = 124; ring(ci, cj - 1, 6.4, 9, (i, j, k) => addProp(i, j, oathStoneImg(k % 3), 16)); addProp(ci - 3, cj + 3.4, pillarImg(1), 20); addProp(ci + 3, cj + 3.4, pillarImg(0), 20); addProp(ci, cj + 3.6, bannerImg(), 8);
     addProp(ci + .6, cj - 2.6, shrineImg(), 26, { glow: true });
@@ -5146,20 +5318,22 @@ function buildFrost() {
     const r = R(), ci = i + .2 + R() * .6, cj = j + .2 + R() * .6;
     if (b === B.ICE) { if (r < .011) addProp(ci, cj, iceSpireImg(ri(0, 2)), 20); continue; }
     if (K[i][j] >= 2) continue;
+    if (i >= REACH_I0) { const wn = biome[i + 1][j] === B.WATER || biome[i - 1][j] === B.WATER || biome[i][j + 1] === B.WATER || biome[i][j - 1] === B.WATER; if (b === B.WATER || nearSpawn(i, j)) continue;
+      if (r < (wn ? .4 : .05)) addProp(ci, cj, reedImg(ri(0, 2)), 0); else if (r < (wn ? .43 : .13)) addProp(ci, cj, deadTreeImg(ri(0, 3)), 18); else if (r < .17) addProp(ci, cj, rockImg(ri(0, 2)), 22); else if (r < .2 && b === B.MIRE) addProp(ci, cj, mushroomImg(ri(0, 2)), 0); continue; }
     const dens = nearSpawn(i, j) ? .07 : (K[i][j] === 1 ? .14 : .30 + (nz(i, j) > 0 ? .1 : -.05));
     if (r < dens) addProp(ci, cj, snowPineImg(ri(0, 2)), 26); else if (r < dens + .03) addProp(ci, cj, snowRockImg(ri(0, 2)), 22); else if (r < dens + .036 && b === B.SNOW) addProp(ci, cj, iceSpireImg(ri(0, 2)), 18);
     }
   }
 }
 const FROST_RESPAWN = FROST_HUBS.filter(h => h.ri);
-function respawnTile() { if (area === "undercroft") return [264.6, 36.6, "Stormhollow Hold"]; if (area === "oath") return [284, 129.5, "the Hall of the First Oath"]; const t = toTile(player.x, player.y); if (area === "world" && inFrost(t)) { let b = null, bd = 1e9; for (const h of FROST_RESPAWN) { const d = Math.hypot(h.i - t.i, h.j - t.j); if (d < bd) { bd = d; b = h; } } if (b) return [b.ri, b.rj, b.name]; } return [SPAWN_TILE[0], SPAWN_TILE[1], "Emberwatch"]; }
+function respawnTile() { if (area === "maw") return [418.5, 119.5, "Tidebreak Spire"]; if (area === "cathedral") return [354.5, 105.5, "Mirewood Hollow"]; if (area === "undercroft") return [264.6, 36.6, "Stormhollow Hold"]; if (area === "oath") return [284, 129.5, "the Hall of the First Oath"]; const t = toTile(player.x, player.y); if (area === "world" && inFrost(t)) { let b = null, bd = 1e9; for (const h of FROST_RESPAWN) { const d = Math.hypot(h.i - t.i, h.j - t.j); if (d < bd) { bd = d; b = h; } } if (b) return [b.ri, b.rj, b.name]; } return [SPAWN_TILE[0], SPAWN_TILE[1], "Emberwatch"]; }
 
 // ---------------------------------------------------------------- Frostveil: the Whiteout (a blizzard every seven minutes)
 const WO = { period: 420, warn: 25, rise: 10, hold: 60, fade: 20 };
 function whiteBase() { const t = (Date.now() / 1000) % WO.period, s0 = 275; if (t < s0) return 0; const a = t - s0;
   if (a < WO.warn) return .25 * a / WO.warn; if (a < WO.warn + WO.rise) return .25 + .75 * (a - WO.warn) / WO.rise;
   if (a < WO.warn + WO.rise + WO.hold) return 1; const f = a - WO.warn - WO.rise - WO.hold; return f < WO.fade ? 1 - f / WO.fade : 0; }
-function whiteAmt() { if (!player || area !== "world" || !inFrost(toTile(player.x, player.y))) return 0; return whiteBase(); }
+function whiteAmt() { if (!player || area !== "world" || !inColdZone(toTile(player.x, player.y))) return 0; return whiteBase(); }
 let whiteStage = 0;
 function whiteTick() {
   const w = whiteAmt();
@@ -5184,7 +5358,7 @@ function chillVic(v) { if (v === player && !v.dead && !isSafe(v.x, v.y)) { v.col
 let coldSig = "";
 function coldTick(dt) {
   const p = player; if (!p) return; if (p.cold == null) p.cold = 0;
-  const frost = area === "world" && inFrost(toTile(p.x, p.y));
+  const frost = area === "world" && inColdZone(toTile(p.x, p.y));
   if (p.dead || !frost) p.cold = Math.max(0, p.cold - 14 * dt); else if (warmAt(p.x, p.y)) p.cold = Math.max(0, p.cold - 9 * dt); else p.cold = Math.min(100, p.cold + .9 * dt);
   if (p.cold >= 100 && !p.dead) { p.coldAcc = (p.coldAcc || 0) + dt; if (p.coldAcc >= 1) { p.coldAcc -= 1; hurtPlayer(p, Math.max(1, Math.round(p.maxHp * .02))); floatText(p.x, p.y - 60, "Frostbite", "#bfe6ff"); } } else p.coldAcc = 0;
   const v = Math.round(p.cold), sig = v + ":" + (p.cold >= 100 ? 1 : 0), el = $("chill"); if (sig === coldSig) return; coldSig = sig;
@@ -5611,6 +5785,41 @@ function buildUndercroft() {
   decals.push({ ...toScreen(3.6, 12.5), type: "stairs", up: true });
 }
 
+
+// ---------------------------------------------------------------- the Drowned Cathedral (dungeon) and Leviathan's Maw (raid)
+function dgHalls(W, H, rooms, pillars, seed) {
+  const R = mulberry(seed), solid = Array.from({ length: W }, () => Array(H).fill(true)), floor = {};
+  for (const [i0, i1, j0, j1, fl] of rooms) for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { solid[i][j] = false; floor[i + "," + j] = fl; }
+  for (const [i, j] of pillars) solid[i][j] = true;
+  for (let i = 0; i < W; i++) { biome[i] = []; ashLv[i] = []; for (let j = 0; j < H; j++) { biome[i][j] = solid[i][j] ? B.VOID : floor[i + "," + j]; ashLv[i][j] = 0; } }
+  const nearFloor = (i, j) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < W && y < H && !solid[x][y]) return true; } return false; };
+  for (let i = 0; i < W; i++) for (let j = 0; j < H; j++) if (solid[i][j] && nearFloor(i, j)) { addProp(i + .5, j + .5, wallImg((i * 3 + j * 5) % 3)); const s = toScreen(i + .5, j + .5); addBlocker(s.x, s.y, 34); }
+  const brazier = (i, j) => addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } });
+  for (const [i0, i1, j0, j1] of rooms) if (i1 - i0 >= 6) { brazier(i0 + .8, j0 + .8); brazier(i1 + .2, j1 + .2); brazier(i0 + .8, j1 + .2); brazier(i1 + .2, j0 + .8); }
+  return R;
+}
+const CA_W = 86, CA_H = 26;
+function buildCathedral() {
+  const rooms = [[2, 8, 9, 16, B.STONE], [9, 13, 12, 13, B.STONE], [14, 26, 5, 20, B.WOOD], [27, 31, 12, 13, B.STONE], [32, 44, 3, 22, B.STONE], [45, 49, 12, 13, B.STONE], [50, 62, 5, 20, B.WOOD], [63, 67, 12, 13, B.STONE], [68, 83, 4, 21, B.STONE]];
+  const pillars = [[17, 8], [17, 17], [21, 8], [21, 17], [35, 6], [35, 19], [39, 6], [39, 19], [42, 12], [42, 13], [53, 8], [53, 17], [57, 8], [57, 17], [72, 7], [72, 18], [76, 7], [76, 18], [80, 10], [80, 15]];
+  const R = dgHalls(CA_W, CA_H, rooms, pillars, 4411);
+  for (const [i, j] of [[16, 5.6], [24, 5.6], [16, 19.4], [24, 19.4], [34, 3.6], [42, 3.6], [34, 21.4], [42, 21.4]]) addProp(i, j, gravestoneImg ? gravestoneImg(Math.floor(R() * 2)) : rockImg(0), 14);
+  for (let k = 0; k < 6; k++) addProp(3 + R() * 4, 10 + R() * 5, crateImg(k % 2), 12);
+  for (const i of [52, 55, 58, 61]) { addProp(i, 6.4, bannerImg(), 8); addProp(i, 18.6, bannerImg(), 8); }
+  addProp(77, 12.5, bellImg(), 30);
+  decals.push({ ...toScreen(76, 12.5), type: "sigil" }); decals.push({ ...toScreen(3.6, 12.5), type: "stairs", up: true });
+}
+const MW_W = 204, MW_H = 34;
+const MW_X = k => 12 + k * 23;
+function buildMaw() {
+  const rooms = [[2, 11, 13, 21, B.STONE]], pillars = [];
+  for (let k = 0; k < 8; k++) { const c0 = MW_X(k); rooms.push([c0, c0 + 5, 17, 18, B.STONE]); const a1 = k === 7 ? c0 + 26 : c0 + 22, j0 = k === 7 ? 6 : 9, j1 = k === 7 ? 29 : 26; rooms.push([c0 + 6, a1, j0, j1, k % 3 === 2 ? B.ICE : B.STONE]);
+    const mx = c0 + 14; for (const [di, dj] of [[-4, -4], [-4, 4], [4, -4], [4, 4]]) pillars.push([mx + di, 17.5 + dj | 0]); }
+  const R = dgHalls(MW_W, MW_H, rooms, pillars, 5522);
+  for (let k = 0; k < 8; k++) { const c0 = MW_X(k); for (const i of [c0 + 9, c0 + 15, c0 + 20]) { addProp(i, 10.4, bannerImg(), 8); addProp(i, 25.6, bannerImg(), 8); } for (let n = 0; n < 4; n++) addProp(c0 + 8 + R() * 12, 11 + R() * 14, rockImg(Math.floor(R() * 3)), 18); }
+  for (let k = 0; k < 5; k++) addProp(3 + R() * 6, 14 + R() * 6, crateImg(k % 2), 12);
+  decals.push({ ...toScreen(MW_X(7) + 16, 17.5), type: "sigil" }); decals.push({ ...toScreen(3.6, 17), type: "stairs", up: true });
+}
 const OATH_W = 212, OATH_H = 38;
 function buildOath() {
   const R = mulberry(311);
@@ -6021,7 +6230,208 @@ SIDE.push(
   { id: "vigdis4", npc: "vigdis", title: "The Road to the Hall", kind: "explore", sites: [[284, 118]], goal: 1, req: 30, what: "Hall approached", reward: { xp: 6150, gold: 820, potions: 2, gear: {slot: "head", rar: 4, ilvl: 33, name: "Oathwarden's {n}"} },
     offer: "The Hall of the First Oath lies south of here, sealed. Walk to its gate and see how thick the ice has grown.", active: "Walk to the gate of the Hall of the First Oath.", done: "The seal is still holding. For now. When you are ready, you will need a company of ten." }
 );
-{ const grp = ["eydis", "ulla", "dagny", "yrsa", "fenrik", "sigrun", "thorvald", "maja", "vigdis"];
+
+// ---------------------------------------------------------------- the Sunken Reach (levels 30-40): monsters
+Object.assign(ENEMIES, {
+  saltcrawler: { name: "Saltcrawler", hp: 360, damage: 21, speed: 126, xp: 150, radius: 26, gear: 0.18, kind: "spider", scale: 1.35, fur: "#b86a4a" },
+  petrel: { name: "Gale Petrel", hp: 190, damage: 17, speed: 196, xp: 110, radius: 16, gear: 0.1, kind: "bat", fur: "#d8dde2" },
+  sailor: { name: "Drowned Sailor", hp: 400, damage: 22, speed: 118, xp: 160, radius: 22, gear: 0.2, kind: "human", scale: 1.1,
+            look: { skin: "#8fa8a0", tunic: "#2a4a52", trim: "#7ad0c0", pants: "#1c3038", boots: "#10201e", helm: "bandana", bandana: "#2a5a5a", weapon: "sword", cape: "#1c3a3a" } },
+  eel: { name: "Deepmaw Eel", trick: "ambush", hp: 330, damage: 25, speed: 182, xp: 170, radius: 22, gear: 0.18, kind: "wolf", scale: 1.25, fur: "#3a6a70", aggro: 200 },
+  tidecaller: { name: "Tidecaller", trick: "heal", hp: 340, damage: 18, speed: 118, xp: 180, radius: 18, gear: 0.2, kind: "human",
+            look: { skin: "#a8c0b8", tunic: "#1e5a6a", trim: "#9ff0e0", pants: "#143a48", boots: "#0e2630", helm: "hood", hood: "#18506a", weapon: "dagger", robe: true, cape: "#18506a" } },
+  mireleech: { name: "Mireleech", poison: 1, trick: "leech", hp: 420, damage: 22, speed: 130, xp: 190, radius: 24, gear: 0.2, kind: "spider", scale: 1.2, fur: "#4a5a30" },
+  boghag: { name: "Bog Hag", poison: 1, trick: "curse", hp: 460, damage: 24, speed: 120, xp: 220, radius: 22, gear: 0.22, kind: "human", scale: 1.1,
+            look: { skin: "#7a9a68", tunic: "#3a3a28", trim: "#a8c878", pants: "#262618", boots: "#161610", helm: "hood", hood: "#2c3a22", weapon: "dagger", robe: true, hair: { style: 3, color: "#c8d0b8" }, eyes: "#c8ff6a" } },
+  pirate: { name: "Wrecker Pirate", trick: "fuse", hp: 520, damage: 27, speed: 140, xp: 240, radius: 21, gear: 0.22, kind: "human", scale: 1.1,
+            look: { skin: "#c89a7e", tunic: "#7a2a2a", trim: "#e8c860", pants: "#2a2024", boots: "#1a1412", helm: "bandana", bandana: "#a82a2a", weapon: "axe", cape: "#3a1a1a" } },
+  siren: { name: "Siren of the Reach", trick: "curse", hp: 480, damage: 26, speed: 128, xp: 260, radius: 20, gear: 0.24, kind: "human",
+            look: { skin: "#b8d8d8", tunic: "#2a8a9a", trim: "#d8fff0", pants: "#1a5a6a", boots: "#10343c", helm: "none", hair: { style: 4, color: "#4ac8b8" }, weapon: "dagger", robe: true, eyes: "#8affea" } },
+  sunkenknight: { name: "Sunken Knight", hp: 700, damage: 31, speed: 110, xp: 300, radius: 27, gear: 0.26, kind: "human", scale: 1.32,
+            look: { skin: "#8aa8b0", tunic: "#1e3a48", trim: "#c8e8e8", pants: "#14242c", boots: "#0c161c", helm: "plate", armor: "#5a8090", weapon: "sword", shield: true, cape: "#14404a" } },
+  colossus: { name: "Barnacle Colossus", hp: 1100, damage: 36, speed: 92, xp: 420, radius: 36, gear: 0.3, kind: "golem", scale: 1.95, fur: "#6a8a90" }
+});
+Object.assign(ENEMIES, {
+  grum: {"name": "Shellback Grum", "rare": 1, "boss": true, "aggro": 420, "hp": 936, "damage": 26, "speed": 130, "xp": 825, "radius": 30, "gear": 1.0, "kind": "spider", "scale": 1.9, "fur": "#d08a5a"},
+  maggie: {"name": "Wet Maggie", "rare": 1, "boss": true, "aggro": 420, "hp": 1196, "damage": 30, "speed": 130, "xp": 1210, "radius": 30, "gear": 1.0, "kind": "human", "scale": 1.5, "trick": "curse", "poison": 1},
+  leechmother: {"name": "The Leechmother", "rare": 1, "boss": true, "aggro": 420, "hp": 1092, "damage": 27, "speed": 130, "xp": 1045, "radius": 30, "gear": 1.0, "kind": "spider", "scale": 1.9, "fur": "#6a7a30"},
+  redtom: {"name": "Captain Red Tom", "rare": 1, "boss": true, "aggro": 420, "hp": 1352, "damage": 33, "speed": 130, "xp": 1320, "radius": 30, "gear": 1.0, "kind": "human", "scale": 1.55, "trick": "fuse", "look": {"skin": "#c89a7e", "tunic": "#9a2a2a", "trim": "#f0d070", "pants": "#2a2024", "boots": "#1a1412", "helm": "bandana", "bandana": "#c82a2a", "weapon": "axe", "cape": "#4a1a1a"}},
+  skree: {"name": "Skree, Gale-Queen", "rare": 1, "boss": true, "aggro": 420, "hp": 494, "damage": 21, "speed": 200, "xp": 605, "radius": 30, "gear": 1.0, "kind": "bat", "scale": 2.0, "fur": "#f0f4f8"},
+  aldous: {"name": "Sir Aldous Drown", "rare": 1, "boss": true, "aggro": 420, "hp": 1820, "damage": 38, "speed": 130, "xp": 1650, "radius": 30, "gear": 1.0, "kind": "human", "scale": 1.7, "look": {"skin": "#8aa8b0", "tunic": "#1e3a48", "trim": "#e8f4f4", "pants": "#14242c", "boots": "#0c161c", "helm": "plate", "armor": "#7aa0b0", "weapon": "sword", "shield": true, "cape": "#1a5a66", "eyes": "#8affea"}},
+  harboureater: {"name": "The Harbour-Eater", "rare": 1, "boss": true, "aggro": 420, "hp": 2860, "damage": 45, "speed": 130, "xp": 2310, "radius": 44, "gear": 1.0, "kind": "golem", "scale": 2.4, "fur": "#8aa8a0"},
+  lorelai: {"name": "Lorelai of the Terraces", "rare": 1, "boss": true, "aggro": 420, "hp": 1248, "damage": 32, "speed": 130, "xp": 1430, "radius": 30, "gear": 1.0, "kind": "human", "scale": 1.55, "trick": "curse", "look": {"skin": "#c8e8e8", "tunic": "#1a9aaa", "trim": "#f0fffa", "pants": "#1a6a7a", "boots": "#10343c", "helm": "none", "hair": {"style": 4, "color": "#8affea"}, "weapon": "dagger", "robe": true, "eyes": "#fff"}},
+  nerrow: {"name": "Nerrow the Deep-Caller", "rare": 1, "boss": true, "aggro": 420, "hp": 884, "damage": 22, "speed": 130, "xp": 990, "radius": 30, "gear": 1.0, "kind": "human", "scale": 1.6, "trick": "heal", "look": {"skin": "#a8c0b8", "tunic": "#0e3a5a", "trim": "#c8fff0", "pants": "#0a2a40", "boots": "#061a28", "helm": "hood", "hood": "#0e3a5a", "weapon": "dagger", "robe": true, "cape": "#0a2a40", "eyes": "#8affea"}}
+});
+SPAWNS.push(
+  { type: "grum", tile: [328, 75], r: 0, n: 1, lv: [31, 31], respawn: 540 },
+  { type: "maggie", tile: [364, 121], r: 0, n: 1, lv: [35, 35], respawn: 540 },
+  { type: "leechmother", tile: [342, 107], r: 0, n: 1, lv: [34, 34], respawn: 540 },
+  { type: "redtom", tile: [390, 63], r: 0, n: 1, lv: [36, 36], respawn: 540 },
+  { type: "skree", tile: [393, 25], r: 0, n: 1, lv: [37, 37], respawn: 540 },
+  { type: "aldous", tile: [412, 102], r: 0, n: 1, lv: [38, 38], respawn: 540 },
+  { type: "harboureater", tile: [386, 63], r: 0, n: 1, lv: [39, 39], respawn: 540 },
+  { type: "lorelai", tile: [409, 96], r: 0, n: 1, lv: [39, 39], respawn: 540 },
+  { type: "nerrow", tile: [400, 94], r: 0, n: 1, lv: [40, 40], respawn: 540 },
+  { type: "pirate", tile: [398, 24], r: 1.5, n: 3, lv: [36, 37], respawn: 90 },
+  { type: "sailor", tile: [332, 106], r: 1.5, n: 3, lv: [32, 34], respawn: 90 },
+  { type: "pirate", tile: [405, 20], r: 1.5, n: 2, lv: [36, 38], respawn: 90 },
+  { type: "siren", tile: [431, 101], r: 1.5, n: 3, lv: [39, 40], respawn: 90 },
+  { type: "colossus", tile: [422, 65], r: 0.8, n: 1, lv: [39, 39], respawn: 150 },
+  { type: "mireleech", tile: [335, 122], r: 1.5, n: 3, lv: [32, 32], respawn: 90 },
+  { type: "sailor", tile: [339, 119], r: 1.5, n: 4, lv: [32, 32], respawn: 90 },
+  { type: "petrel", tile: [303, 88], r: 1.5, n: 3, lv: [31, 31], respawn: 90 },
+  { type: "mireleech", tile: [359, 122], r: 1.5, n: 5, lv: [33, 35], respawn: 90 },
+  { type: "siren", tile: [418, 62], r: 1.5, n: 2, lv: [37, 38], respawn: 90 },
+  { type: "saltcrawler", tile: [304, 117], r: 1.5, n: 5, lv: [30, 30], respawn: 90 },
+  { type: "sailor", tile: [402, 100], r: 1.5, n: 4, lv: [38, 38], respawn: 90 },
+  { type: "boghag", tile: [342, 126], r: 1.5, n: 3, lv: [33, 33], respawn: 90 },
+  { type: "colossus", tile: [420, 69], r: 0.8, n: 1, lv: [38, 38], respawn: 150 },
+  { type: "sailor", tile: [303, 94], r: 1.5, n: 4, lv: [31, 31], respawn: 90 },
+  { type: "tidecaller", tile: [327, 69], r: 1.5, n: 3, lv: [32, 33], respawn: 90 },
+  { type: "petrel", tile: [396, 29], r: 1.5, n: 5, lv: [38, 38], respawn: 90 },
+  { type: "eel", tile: [323, 40], r: 1.5, n: 3, lv: [33, 33], respawn: 90 },
+  { type: "saltcrawler", tile: [309, 113], r: 1.5, n: 5, lv: [31, 31], respawn: 90 },
+  { type: "mireleech", tile: [338, 127], r: 1.5, n: 4, lv: [33, 34], respawn: 90 },
+  { type: "saltcrawler", tile: [367, 42], r: 1.5, n: 5, lv: [35, 35], respawn: 90 },
+  { type: "colossus", tile: [411, 76], r: 0.8, n: 1, lv: [39, 39], respawn: 150 },
+  { type: "mireleech", tile: [340, 102], r: 1.5, n: 4, lv: [33, 35], respawn: 90 },
+  { type: "sailor", tile: [376, 86], r: 1.5, n: 4, lv: [38, 38], respawn: 90 },
+  { type: "colossus", tile: [432, 113], r: 0.8, n: 1, lv: [40, 40], respawn: 150 },
+  { type: "siren", tile: [430, 97], r: 1.5, n: 2, lv: [40, 40], respawn: 90 },
+  { type: "sailor", tile: [342, 122], r: 1.5, n: 3, lv: [33, 33], respawn: 90 },
+  { type: "saltcrawler", tile: [328, 96], r: 1.5, n: 5, lv: [30, 31], respawn: 90 },
+  { type: "sunkenknight", tile: [412, 72], r: 1.5, n: 3, lv: [38, 39], respawn: 90 },
+  { type: "boghag", tile: [365, 130], r: 1.5, n: 3, lv: [34, 34], respawn: 90 },
+  { type: "tidecaller", tile: [431, 128], r: 1.5, n: 5, lv: [39, 39], respawn: 90 },
+  { type: "siren", tile: [381, 93], r: 1.5, n: 3, lv: [37, 38], respawn: 90 },
+  { type: "sailor", tile: [334, 126], r: 1.5, n: 5, lv: [34, 34], respawn: 90 },
+  { type: "colossus", tile: [434, 94], r: 0.8, n: 2, lv: [40, 40], respawn: 150 },
+  { type: "eel", tile: [375, 93], r: 1.5, n: 4, lv: [34, 35], respawn: 90 },
+  { type: "eel", tile: [345, 117], r: 1.5, n: 3, lv: [32, 34], respawn: 90 },
+  { type: "tidecaller", tile: [326, 43], r: 1.5, n: 4, lv: [31, 33], respawn: 90 },
+  { type: "sailor", tile: [390, 69], r: 1.5, n: 4, lv: [37, 38], respawn: 90 },
+  { type: "boghag", tile: [329, 103], r: 1.5, n: 3, lv: [33, 33], respawn: 90 },
+  { type: "colossus", tile: [408, 72], r: 0.8, n: 2, lv: [39, 39], respawn: 150 },
+  { type: "pirate", tile: [387, 28], r: 1.5, n: 3, lv: [38, 38], respawn: 90 },
+  { type: "pirate", tile: [404, 24], r: 1.5, n: 3, lv: [37, 38], respawn: 90 },
+  { type: "sailor", tile: [308, 102], r: 1.5, n: 3, lv: [30, 30], respawn: 90 },
+  { type: "eel", tile: [370, 94], r: 1.5, n: 3, lv: [33, 35], respawn: 90 },
+  { type: "mireleech", tile: [373, 89], r: 1.5, n: 5, lv: [34, 35], respawn: 90 },
+  { type: "tidecaller", tile: [435, 104], r: 1.5, n: 4, lv: [39, 40], respawn: 90 },
+  { type: "saltcrawler", tile: [325, 100], r: 1.5, n: 5, lv: [30, 31], respawn: 90 },
+  { type: "saltcrawler", tile: [319, 42], r: 1.5, n: 4, lv: [31, 32], respawn: 90 },
+  { type: "mireleech", tile: [336, 99], r: 1.5, n: 5, lv: [35, 35], respawn: 90 },
+  { type: "pirate", tile: [399, 20], r: 1.5, n: 3, lv: [36, 36], respawn: 90 },
+  { type: "mireleech", tile: [366, 93], r: 1.5, n: 4, lv: [34, 35], respawn: 90 },
+  { type: "sunkenknight", tile: [424, 69], r: 1.5, n: 2, lv: [38, 39], respawn: 90 },
+  { type: "tidecaller", tile: [319, 47], r: 1.5, n: 4, lv: [31, 33], respawn: 90 },
+  { type: "eel", tile: [337, 108], r: 1.5, n: 4, lv: [32, 33], respawn: 90 },
+  { type: "tidecaller", tile: [363, 114], r: 1.5, n: 3, lv: [33, 33], respawn: 90 },
+  { type: "siren", tile: [428, 131], r: 1.5, n: 3, lv: [39, 39], respawn: 90 },
+  { type: "pirate", tile: [390, 32], r: 1.5, n: 2, lv: [37, 38], respawn: 90 },
+  { type: "sunkenknight", tile: [409, 108], r: 1.5, n: 2, lv: [39, 40], respawn: 90 },
+  { type: "colossus", tile: [415, 106], r: 0.8, n: 2, lv: [39, 39], respawn: 150 },
+  { type: "tidecaller", tile: [358, 50], r: 1.5, n: 5, lv: [32, 32], respawn: 90 },
+  { type: "saltcrawler", tile: [306, 107], r: 1.5, n: 4, lv: [30, 30], respawn: 90 },
+  { type: "saltcrawler", tile: [333, 76], r: 1.5, n: 5, lv: [32, 32], respawn: 90 },
+  { type: "eel", tile: [361, 131], r: 1.5, n: 3, lv: [33, 35], respawn: 90 },
+  { type: "siren", tile: [415, 65], r: 1.5, n: 3, lv: [39, 39], respawn: 90 },
+  { type: "saltcrawler", tile: [308, 117], r: 1.5, n: 4, lv: [30, 30], respawn: 90 },
+  { type: "sailor", tile: [323, 75], r: 1.5, n: 5, lv: [31, 32], respawn: 90 },
+  { type: "colossus", tile: [405, 97], r: 0.8, n: 2, lv: [38, 39], respawn: 150 }
+);
+Object.assign(AMBUSH, {
+  reachA1: { i: 322, j: 83, type: "pirate", n: 3, lv: [34, 38] },
+  reachA2: { i: 329, j: 74, type: "eel", n: 3, lv: [34, 38] },
+  reachB1: { i: 341, j: 69, type: "pirate", n: 3, lv: [34, 38] },
+  reachB2: { i: 353, j: 97, type: "eel", n: 3, lv: [34, 38] },
+  reachC1: { i: 385, j: 53, type: "sailor", n: 3, lv: [34, 38] },
+  reachC2: { i: 391, j: 65, type: "sailor", n: 3, lv: [34, 38] },
+  reachD1: { i: 405, j: 93, type: "eel", n: 3, lv: [34, 38] },
+  reachD2: { i: 411, j: 104, type: "pirate", n: 3, lv: [34, 38] }
+});
+Object.assign(NPCS, {
+  corvin: { name: "Harbourmaster Corvin", tile: [313.6, 93.8], look: FLOOK({"skin": "#c8946e", "tunic": "#2a4a58", "trim": "#d8c070", "pants": "#1e2a30", "boots": "#14181c", "armor": "#6a8a96", "weapon": "sword", "cape": "#1e3a48", "hair": {"style": 2, "color": "#8a8a8a"}}) },
+  nell: { name: "Ferrywoman Nell", tile: [318.6, 93.6], look: FLOOK({"skin": "#d8a888", "tunic": "#4a6a5a", "trim": "#e8d8a0", "pants": "#2a3a30", "boots": "#1a2218", "weapon": "dagger", "cape": "#3a5a4a", "hair": {"style": 4, "color": "#5a3a28"}}) },
+  voss: { name: "Tidemaster Voss", tile: [316.4, 88.8], look: FLOOK({"skin": "#b8886a", "tunic": "#1e5a6a", "trim": "#9ff0e0", "pants": "#143a48", "boots": "#0e2630", "armor": "#4a7a8a", "weapon": "sword", "cape": "#14404a", "hair": {"style": 1, "color": "#d0d8d8"}}) },
+  brynn: { name: "Wardress Brynn", tile: [335.6, 63.8], look: FLOOK({"skin": "#c8946e", "tunic": "#4a5a6a", "trim": "#dfe9f0", "pants": "#2a343c", "boots": "#1a2026", "armor": "#7a8a96", "weapon": "axe", "cape": "#6a7a88", "hair": {"style": 2, "color": "#3a2a20"}}) },
+  tamsin: { name: "Net-mender Tamsin", tile: [340.6, 63.6], look: FLOOK({"skin": "#e0b898", "tunic": "#6a5a3a", "trim": "#d8b84a", "pants": "#3a3024", "boots": "#2a2018", "cape": "#5a4a2a", "hair": {"style": 4, "color": "#a87a50"}}) },
+  oswin: { name: "Hermit Oswin", tile: [353.6, 105.8], look: FLOOK({"skin": "#b8886a", "tunic": "#4a4a30", "trim": "#a8c878", "pants": "#2a2a1c", "boots": "#181810", "weapon": "dagger", "cape": "#3a3a24", "hair": {"style": 3, "color": "#c8c8b8"}}) },
+  peg: { name: "Old Peg", tile: [358.6, 105.6], look: FLOOK({"skin": "#c8a080", "tunic": "#5a3a4a", "trim": "#e8c0a8", "pants": "#3a2a30", "boots": "#201418", "cape": "#4a2a38", "hair": {"style": 3, "color": "#9a9a9a"}}) },
+  cato: { name: "Lamplighter Cato", tile: [377.6, 42.0], look: FLOOK({"skin": "#c8946e", "tunic": "#6a4a2a", "trim": "#f0c860", "pants": "#2e2418", "boots": "#1c140c", "weapon": "dagger", "cape": "#5a3a1c", "hair": {"style": 2, "color": "#4a3a2a"}}) },
+  hale: { name: "Captain Hale", tile: [382.8, 41.6], look: FLOOK({"skin": "#b8886a", "tunic": "#2a3a5a", "trim": "#d8c070", "pants": "#1c2438", "boots": "#10161e", "armor": "#6a7a90", "weapon": "sword", "cape": "#1c2a48", "hair": {"style": 1, "color": "#7a5a3a"}}) },
+  orla: { name: "Sister Orla", tile: [395.6, 83.8], look: FLOOK({"skin": "#d8b898", "tunic": "#e0e4e8", "trim": "#9ff0e0", "pants": "#9aa8b0", "boots": "#6a7880", "robe": true, "helm": "hood", "hood": "#c8d4dc", "weapon": "staff", "cape": "#a8b8c4"}) },
+  quill: { name: "Diver Quill", tile: [400.6, 83.6], look: FLOOK({"skin": "#c8946e", "tunic": "#2a6a7a", "trim": "#d8fff0", "pants": "#1c3a44", "boots": "#10242a", "cape": "#1a4a58", "hair": {"style": 4, "color": "#2a2a2a"}}) },
+  ysmay: { name: "Warden Ysmay", tile: [417.4, 119.8], look: FLOOK({"skin": "#b8886a", "tunic": "#2a4a58", "trim": "#c8e8e8", "pants": "#162830", "boots": "#0c161c", "armor": "#5a8090", "weapon": "sword", "shield": true, "cape": "#14404a", "hair": {"style": 2, "color": "#c0c8c8"}}) },
+  thane: { name: "Keeper Thane", tile: [422.8, 119.6], look: FLOOK({"skin": "#c8946e", "tunic": "#3a2a50", "trim": "#c8b0f0", "pants": "#241a34", "boots": "#140e1c", "robe": true, "helm": "hood", "hood": "#32244a", "weapon": "staff", "cape": "#2a1e40"}) }
+});
+SIDE.push(
+  {"id": "corvin1", "npc": "corvin", "title": "Landfall", "kind": "kill", "goal": 8, "req": 30, "type": "saltcrawler", "what": "Saltcrawlers cleared", "reward": {"xp": 5800, "gold": 900, "potions": 1}, "offer": "So you came across the Oathlands on foot, and the ferry is not even running. Welcome to the Sunken Reach. The ice melted here first and the sea came in behind it. Crabs the size of ploughs now walk the quay. Clear eight of them off the flats.", "active": "Saltcrawlers on the flats around Tidegate. Eight of them.", "done": "Eight shells for the pile. The dockhands will cheer, and then they will ask for more."},
+  {"id": "corvin2", "npc": "corvin", "title": "Tarred Rope", "kind": "gather", "goal": 5, "req": 30, "item": "Tarred Rope", "nodes": [[310.0, 106.0], [306.0, 91.0], [330.0, 79.0], [324.0, 96.0], [331.0, 99.0]], "low": 1, "after": "corvin1", "lockText": "Clear the flats before you start wading around out there.", "what": "Tarred Rope salvaged", "reward": {"xp": 5800, "gold": 900, "potions": 1}, "offer": "Every rope in this harbour has rotted. The old coils are lying on the sandbars, and the tide hides them for most of the day. Salvage five when the water is low.", "active": "Tarred Rope on the sandbars near Tidegate. Five coils.", "done": "Still stinking of pitch. Good. Now the boats can be tied up again."},
+  {"id": "corvin3", "npc": "corvin", "title": "Gull Pests", "kind": "kill", "goal": 10, "req": 31, "type": "petrel", "what": "Gale Petrels driven off", "reward": {"xp": 6230, "gold": 955, "potions": 1}, "offer": "Not gulls. Petrels, with wings like sails and tempers to match. They dive on the lamplighters and the ferry crews. Drive ten of them off the coast road.", "active": "Gale Petrels along the coast road. Ten of them.", "done": "The sky is quieter. I did not know I missed quiet."},
+  {"id": "corvin4", "npc": "corvin", "title": "Dead Men's Purses", "kind": "item", "goal": 6, "req": 32, "type": "sailor", "item": "Drowned Sailor's Purse", "what": "Drowned Sailor's Purses taken", "reward": {"xp": 6660, "gold": 1010, "potions": 1, "gear": {"slot": "cloak", "rar": 3, "ilvl": 35, "name": "Harbourmaster's {n}"}}, "offer": "The drowned sailors still carry their pay. A dead man cannot spend it and we cannot afford to be sentimental. Bring me six purses and the harbour has a month of wages.", "active": "Drowned Sailor's Purses, from the drowned crews. Six of them.", "done": "Waterlogged and cold, and worth more than they look. Thank you."},
+  {"id": "corvin5", "npc": "corvin", "title": "Word to Brinewatch", "kind": "explore", "goal": 3, "req": 32, "sites": [[321.0, 85.0], [327.0, 77.0], [333.0, 69.0]], "what": "Waystones checked", "reward": {"xp": 6660, "gold": 1010, "potions": 1}, "offer": "The road to Brinewatch has three waystones. If they are down, the ferry crews lose the road at high tide. Walk it and check them.", "active": "Check the three waystones on the road to Brinewatch.", "done": "All standing. Brinewatch will be glad of it, and so am I.", "dest": null},
+  {"id": "nell1", "npc": "nell", "title": "Wet Work", "kind": "kill", "goal": 8, "req": 30, "type": "sailor", "what": "Drowned Sailors put to rest", "reward": {"xp": 5800, "gold": 900, "potions": 1}, "offer": "I ferried half those men. Now they walk up out of the surf and look for the boat. Put eight of them to rest and do not let them see my face.", "active": "Drowned Sailors at the water's edge. Eight of them.", "done": "They went down quietly. That is more than they deserved, and more than I hoped."},
+  {"id": "nell2", "npc": "nell", "title": "Lost Cargo", "kind": "gather", "goal": 5, "req": 31, "item": "Sealed Crate", "nodes": [[317.0, 84.0], [305.0, 111.0], [322.0, 80.0], [327.0, 73.0], [310.0, 98.0]], "low": 1, "what": "Sealed Crates salvaged", "reward": {"xp": 6230, "gold": 955, "potions": 1}, "offer": "My last run went down off the sandbars, a cargo of sealed crates. They show only at low tide, and only for a while. Pull five of them out.", "active": "Sealed Crates on the sandbars. Five of them, at low tide.", "done": "Still sealed. I will not ask what is inside. Thank you."},
+  {"id": "nell3", "npc": "nell", "title": "The Brinewatch Run", "kind": "escort", "goal": 1, "req": 32, "dest": [338.5, 63.5], "amb": ["reachA1", "reachA2"], "what": "Nell escorted to Brinewatch", "reward": {"xp": 6660, "gold": 1010, "potions": 1, "gear": {"slot": "boots", "rar": 3, "ilvl": 35, "name": "Ferrywoman's {n}"}}, "offer": "I have a cargo for Brinewatch and no crew left. Walk beside me up the coast. If anything comes out of the water, keep it off my back.", "active": "Escort Nell to Brinewatch.", "done": "Brinewatch, in one piece. I owe you a drink and a favour."},
+  {"id": "nell4", "npc": "nell", "title": "Eel Season", "kind": "kill", "goal": 8, "req": 33, "type": "eel", "what": "Deepmaw Eels slain", "reward": {"xp": 7090, "gold": 1065, "potions": 1}, "offer": "They wait in the shallows, still as drift-wood, and take whoever wades in. Kill eight of them and the ferry crews might wade again.", "active": "Deepmaw Eels in the shallows. Eight of them.", "done": "Eight less to find my ankles. I will sleep better."},
+  {"id": "brynn1", "npc": "brynn", "title": "Watch the Water", "kind": "explore", "goal": 3, "req": 31, "sites": [[331.0, 54.0], [327.0, 50.0]], "what": "Watch-posts checked", "reward": {"xp": 6230, "gold": 955, "potions": 1}, "offer": "Brinewatch keeps its eyes on the sea, and the sea has been keeping quiet. Check the three watch-posts along the shore and tell me what you find.", "active": "Check the three watch-posts along the Brinewatch shore.", "done": "Empty, all three. Footprints leading into the water. That is what I feared."},
+  {"id": "brynn2", "npc": "brynn", "title": "Crab Cull", "kind": "kill", "goal": 10, "req": 32, "type": "saltcrawler", "what": "Saltcrawlers slain", "reward": {"xp": 6660, "gold": 1010, "potions": 1}, "offer": "They have taken the shingle beach and now they are working on the wall. Ten crabs, and ask no questions about the taste.", "active": "Saltcrawlers on the Brinewatch shore. Ten of them.", "done": "The wall holds. For another week, at least."},
+  {"id": "brynn3", "npc": "brynn", "title": "Callers of the Tide", "kind": "kill", "goal": 6, "req": 32, "type": "tidecaller", "what": "Tidecallers silenced", "reward": {"xp": 6660, "gold": 1010, "potions": 1}, "offer": "The drowned have priests. Tidecallers stand behind them and sing, and the wounded rise on their feet again. Silence six.", "active": "Tidecallers among the drowned. Six of them.", "done": "The singing stopped. The silence is better than I expected."},
+  {"id": "brynn4", "npc": "brynn", "title": "Shell Plate", "kind": "item", "goal": 6, "req": 33, "type": "saltcrawler", "item": "Saltcrawler Shell", "what": "Saltcrawler Shells taken", "reward": {"xp": 7090, "gold": 1065, "potions": 1}, "offer": "Saltcrawler shell turns a blade better than iron and weighs half as much. Bring me six good ones and the watch will wear them.", "active": "Saltcrawler Shells, from the crabs on the shore. Six of them.", "done": "Thick as a roof tile and half the weight. The watch will be pleased."},
+  {"id": "brynn5", "npc": "brynn", "title": "Light the Lamps", "kind": "explore", "goal": 4, "req": 34, "sites": [], "what": "Beacon lamps relit", "reward": {"xp": 7520, "gold": 1120, "potions": 1, "gear": {"slot": "head", "rar": 3, "ilvl": 37, "name": "Lamplighter's {n}"}}, "offer": "There are four old beacon lamps along the Brinewatch cliffs. When they burn, the ferries can find the harbour. Relight them, and do it quickly, before the tide turns.", "active": "Relight the four beacon lamps along the cliffs.", "done": "The shore has light again. The ferries will find us."},
+  {"id": "tamsin1", "npc": "tamsin", "title": "Torn Nets", "kind": "gather", "goal": 5, "req": 31, "item": "Salt-rotted Net", "nodes": [[354.0, 48.0], [343.0, 55.0], [323.0, 46.0], [353.0, 54.0], [348.0, 56.0]], "low": 1, "what": "Salt-rotted Nets gathered", "reward": {"xp": 6230, "gold": 955, "potions": 1}, "offer": "The nets tore in the last surge. What is left is lying across the flats, and I can mend most of it. Collect five pieces while the tide is out.", "active": "Salt-rotted Nets on the flats. Five pieces, at low tide.", "done": "Torn, salt-eaten and perfectly mendable. You have saved a season."},
+  {"id": "tamsin2", "npc": "tamsin", "title": "Eels in the Weir", "kind": "kill", "goal": 10, "req": 32, "type": "eel", "what": "Deepmaw Eels slain", "reward": {"xp": 6660, "gold": 1010, "potions": 1}, "offer": "My fish traps are full of eels. Big ones, with the teeth to match. Kill ten and I will give you the traps.", "active": "Deepmaw Eels around the weirs. Ten of them.", "done": "The weir is clean. The fish can come back to it."},
+  {"id": "tamsin3", "npc": "tamsin", "title": "Drowned Crews", "kind": "kill", "goal": 10, "req": 33, "type": "sailor", "what": "Drowned Sailors put to rest", "reward": {"xp": 7090, "gold": 1065, "potions": 1}, "offer": "Whole crews are walking up the beach. I know their faces. Please. Ten of them, quickly, and kindly.", "active": "Drowned Sailors on the beach. Ten of them.", "done": "Thank you. I will say their names tonight."},
+  {"id": "tamsin4", "npc": "tamsin", "title": "Net to the Marches", "kind": "escort", "goal": 1, "req": 34, "dest": [356.5, 105.5], "amb": ["reachB1", "reachB2"], "what": "Tamsin escorted to Mirewood Hollow", "reward": {"xp": 7520, "gold": 1120, "potions": 1}, "offer": "My sister keeps a smokehouse at Mirewood Hollow, and she has no nets. I will walk the shore road if you walk with me.", "active": "Escort Tamsin to Mirewood Hollow.", "done": "My sister's smoke is rising. I did not think I would see it again."},
+  {"id": "oswin1", "npc": "oswin", "title": "Bog Moss", "kind": "gather", "goal": 5, "req": 33, "item": "Bog Moss", "nodes": [[364.0, 122.0], [348.0, 108.0], [342.0, 107.0], [367.0, 97.0], [336.0, 104.0]], "what": "Bog Moss gathered", "reward": {"xp": 7090, "gold": 1065, "potions": 1}, "offer": "I am old and the marsh is not kind to old men. Pull five clumps of bog moss from the hollows. It stops bleeding and quiets a fever.", "active": "Bog Moss in the Mirewood hollows. Five clumps.", "done": "Green and stinking. The best kind. Thank you."},
+  {"id": "oswin2", "npc": "oswin", "title": "Leeches", "kind": "kill", "goal": 10, "req": 33, "type": "mireleech", "what": "Mireleeches slain", "reward": {"xp": 7090, "gold": 1065, "potions": 1}, "offer": "The leeches here are the size of dogs. They are why I live on stilts. Cut ten of them out of the water.", "active": "Mireleeches in the marsh. Ten of them.", "done": "Ten fewer. I counted them from my window, and it was a pleasure."},
+  {"id": "oswin3", "npc": "oswin", "title": "The Hag's Boon", "kind": "kill", "goal": 6, "req": 34, "type": "boghag", "what": "Bog Hags slain", "reward": {"xp": 7520, "gold": 1120, "potions": 1}, "offer": "Bog Hags have taken over the old causeway. They bargain, and the price is always your name. Kill six before they finish counting.", "active": "Bog Hags on the causeway. Six of them.", "done": "Their cackling stopped. I still hear it in the walls."},
+  {"id": "oswin4", "npc": "oswin", "title": "Hag-stones", "kind": "item", "goal": 6, "req": 35, "type": "boghag", "item": "Hag-stone", "what": "Hag-stones taken", "reward": {"xp": 7950, "gold": 1175, "potions": 1}, "offer": "A hag-stone is a pebble with a hole in it, and a promise worn smooth. I want six, for study. Do not look through them.", "active": "Hag-stones, from the Bog Hags. Six of them.", "done": "Cold, and just a little heavier than a pebble should be. Do not tell anyone I asked."},
+  {"id": "oswin5", "npc": "oswin", "title": "Bog Lights", "kind": "explore", "goal": 4, "req": 35, "sites": [[373.0, 97.0], [346.0, 103.0], [367.0, 102.0], [344.0, 113.0]], "what": "Bog lights followed", "reward": {"xp": 7950, "gold": 1175, "potions": 1}, "offer": "There are lights out on the marsh that are not lanterns. Follow four of them and see where they lead. Do not step off the path.", "active": "Follow the four bog lights out on the marsh.", "done": "Dead men's lamps, then. Thank you for going. I would not have."},
+  {"id": "peg1", "npc": "peg", "title": "Marsh Tea", "kind": "gather", "goal": 6, "req": 34, "item": "Mirebloom", "nodes": [[356.0, 116.0], [349.0, 114.0], [361.0, 118.0], [362.0, 96.0], [369.0, 90.0], [366.0, 117.0]], "what": "Mirebloom gathered", "reward": {"xp": 7520, "gold": 1120, "potions": 1}, "offer": "Mirebloom grows in the black pools and nowhere else. Bring me six, and I will make the only tea that works on a drowned man's cough.", "active": "Mirebloom from the Mirewood pools. Six of them.", "done": "Pale and sweet. The kettle is already on."},
+  {"id": "peg2", "npc": "peg", "title": "Leech Glands", "kind": "item", "goal": 6, "req": 34, "type": "mireleech", "item": "Leech Gland", "what": "Leech Glands taken", "reward": {"xp": 7520, "gold": 1120, "potions": 1}, "offer": "A leech's gland draws poison like a sponge. Bring me six and I will brew an antidote worth its weight in silver.", "active": "Leech Glands, from the Mireleeches. Six of them.", "done": "Wet, awful, and exactly what I needed. You have my thanks."},
+  {"id": "peg3", "npc": "peg", "title": "The Drowned Cathedral", "kind": "raid", "goal": 1, "req": 34, "type": "cathedral", "after": "peg2", "lockText": "Come back when you have the glands, and we will talk about the Cathedral.", "what": "Clear the Drowned Cathedral", "reward": {"xp": 9024, "gold": 1120, "potions": 2, "gear": {"slot": "chest", "rar": 4, "ilvl": 37, "name": "Cathedral {n}"}}, "offer": "South of the hollow stands the Drowned Cathedral. Its bell still rings at night, and the dead answer it. Take a company of four and put out whatever lives under the water.", "active": "Clear the Drowned Cathedral, south of Mirewood Hollow.", "done": "The bell is silent for the first time in years. I will light a candle in the dark tonight."},
+  {"id": "cato1", "npc": "cato", "title": "Dark Harbour", "kind": "explore", "goal": 4, "req": 35, "sites": [[382.0, 32.0], [376.0, 47.0], [391.0, 27.0], [385.0, 49.0]], "what": "Harbour lamps relit", "reward": {"xp": 7950, "gold": 1175, "potions": 1}, "offer": "Gullhaven used to be the brightest harbour on the coast. Now the lamps are dead and every captain is lost. Relight the four lamps on the quay.", "active": "Relight the four lamps on the Gullhaven quay.", "done": "The harbour is lit. It looks like a place a ship might come to."},
+  {"id": "cato2", "npc": "cato", "title": "Wreckers", "kind": "kill", "goal": 8, "req": 35, "type": "pirate", "what": "Wrecker Pirates slain", "reward": {"xp": 7950, "gold": 1175, "potions": 1}, "offer": "The wreckers put false lights on the cliffs and wait for the ships to founder. They have not stopped, even now. Eight of them, and then no more false lights.", "active": "Wrecker Pirates along the coast. Eight of them.", "done": "The false lights are out. The real ones can burn now."},
+  {"id": "cato3", "npc": "cato", "title": "Powder Kegs", "kind": "item", "goal": 6, "req": 36, "type": "pirate", "item": "Powder Keg", "what": "Powder Kegs taken", "reward": {"xp": 8380, "gold": 1230, "potions": 1}, "offer": "The wreckers keep their powder in oiled kegs, and we would like it for the harbour guns. Take six from them, and do not drop any.", "active": "Powder Kegs, from the Wrecker Pirates. Six of them.", "done": "Dry, and every one intact. You carry more care than I expected."},
+  {"id": "cato4", "npc": "cato", "title": "Petrel Storm", "kind": "kill", "goal": 12, "req": 36, "type": "petrel", "what": "Gale Petrels driven off", "reward": {"xp": 8380, "gold": 1230, "potions": 1}, "offer": "A flock the size of a storm cloud has taken the cliffs above the harbour. Drive off twelve and the rest will scatter.", "active": "Gale Petrels over the cliffs. Twelve of them.", "done": "The sky above the harbour is empty. It is almost eerie."},
+  {"id": "hale1", "npc": "hale", "title": "Salvage Rights", "kind": "gather", "goal": 5, "req": 35, "item": "Wreck Timber", "nodes": [[387.0, 59.0], [361.0, 46.0], [387.0, 35.0], [367.0, 48.0], [372.0, 41.0]], "low": 1, "what": "Wreck Timber salvaged", "reward": {"xp": 7950, "gold": 1175, "potions": 1}, "offer": "Every wreck on this coast is mine by right of the harbour. I need five good planks of wreck timber, hauled up at low tide.", "active": "Wreck Timber on the Wreckers' Coast. Five planks, at low tide.", "done": "Black oak, sound as a drum. I will build something with it."},
+  {"id": "hale2", "npc": "hale", "title": "The Captain's Map", "kind": "item", "goal": 5, "req": 36, "type": "pirate", "item": "Torn Map", "what": "Torn Map pieces taken", "reward": {"xp": 8380, "gold": 1230, "potions": 1}, "offer": "The wrecker captain keeps a chart of every hidden rock on the coast. It is torn in pieces and every pirate carries one. Bring me five.", "active": "Torn Map pieces, from the Wrecker Pirates. Five of them.", "done": "Half a coast, and half a mind. I can piece it together."},
+  {"id": "hale3", "npc": "hale", "title": "Run the Coast", "kind": "escort", "goal": 1, "req": 37, "dest": [398.5, 83.5], "amb": ["reachC1", "reachC2"], "what": "Hale escorted to Lamplit Stair", "reward": {"xp": 8810, "gold": 1285, "potions": 1, "gear": {"slot": "legs", "rar": 3, "ilvl": 40, "name": "Captain's {n}"}}, "offer": "I must reach the Lamplit Stair before the tide and the pirates make a grave of me. Walk with me, and keep the long knives off my back.", "active": "Escort Captain Hale to Lamplit Stair.", "done": "Safe, and early. You are good luck, whatever else you are."},
+  {"id": "hale4", "npc": "hale", "title": "Cliff Sirens", "kind": "kill", "goal": 8, "req": 37, "type": "siren", "what": "Sirens of the Reach silenced", "reward": {"xp": 8810, "gold": 1285, "potions": 1}, "offer": "Sirens sing from the Gullcliff heights, and my crews walk off the cliff to answer them. Eight of them, and bring me the silence.", "active": "Sirens on the Gullcliff heights. Eight of them.", "done": "No more singing. I wish I could say the same for the dreams."},
+  {"id": "orla1", "npc": "orla", "title": "The Sunken Quarter", "kind": "kill", "goal": 8, "req": 37, "type": "sunkenknight", "what": "Sunken Knights laid to rest", "reward": {"xp": 8810, "gold": 1285, "potions": 1}, "offer": "Below the Stair lies what the sea took of the old city, and the knights who guarded it still keep their posts. Lay eight of them to rest, gently if you can.", "active": "Sunken Knights at the foot of the Stair. Eight of them.", "done": "They kept their post to the end. Let them rest now."},
+  {"id": "orla2", "npc": "orla", "title": "Prayers for the Drowned", "kind": "gather", "goal": 5, "req": 37, "item": "Drowned Prayer Slate", "nodes": [[380.0, 89.0], [402.0, 94.0], [407.0, 76.0], [407.0, 102.0], [415.0, 69.0]], "low": 1, "what": "Prayer Slates salvaged", "reward": {"xp": 8810, "gold": 1285, "potions": 1}, "offer": "The drowned left prayers carved in slate, and the tide hides them. I want to read them all before the water takes them back. Five, at low tide.", "active": "Prayer Slates in the Sunken Quarter. Five of them, at low tide.", "done": "Names and wishes. All of them wanted the same thing: to be dry."},
+  {"id": "orla3", "npc": "orla", "title": "Siren Song", "kind": "kill", "goal": 8, "req": 38, "type": "siren", "what": "Sirens silenced", "reward": {"xp": 9240, "gold": 1340, "potions": 1}, "offer": "The sirens sing from the old terraces, and my novices go out to them in the night. Eight of them. Do not listen.", "active": "Sirens on the old terraces. Eight of them.", "done": "The nights are quiet. My novices are grateful and I am too."},
+  {"id": "orla4", "npc": "orla", "title": "Cold Lanterns", "kind": "explore", "goal": 4, "req": 38, "sites": [[387.0, 66.0], [387.0, 90.0], [391.0, 87.0], [392.0, 64.0]], "what": "Stair lanterns relit", "reward": {"xp": 9240, "gold": 1340, "potions": 1, "gear": {"slot": "shoulder", "rar": 3, "ilvl": 41, "name": "Stairwarden's {n}"}}, "offer": "The Lamplit Stair is lit by four old lanterns, and every one is dead. Relight them and the drowned will lose their way to us.", "active": "Relight the four lanterns on the Lamplit Stair.", "done": "They burn. Look at them. The Stair is a stair again."},
+  {"id": "quill1", "npc": "quill", "title": "Down the Stair", "kind": "kill", "goal": 10, "req": 38, "type": "sunkenknight", "what": "Sunken Knights laid to rest", "reward": {"xp": 9240, "gold": 1340, "potions": 1}, "offer": "I dive for the old city. I would dive for it more if the knights down there would stay down. Ten of them, please.", "active": "Sunken Knights in the Sunken Quarter. Ten of them.", "done": "Ten fewer. I can breathe now."},
+  {"id": "quill2", "npc": "quill", "title": "Barnacle Giants", "kind": "kill", "goal": 4, "req": 38, "type": "colossus", "what": "Barnacle Colossi felled", "reward": {"xp": 9240, "gold": 1340, "potions": 1}, "offer": "They are not monsters, they are reefs that learned to walk. Four of them stand between me and the deep stair. Bring them down.", "active": "Barnacle Colossi in the Sunken Quarter. Four of them.", "done": "Four reefs, and not a scratch on my shells. You are very good."},
+  {"id": "quill3", "npc": "quill", "title": "Black Pearls", "kind": "gather", "goal": 5, "req": 39, "item": "Black Pearl", "nodes": [[394.0, 71.0], [390.0, 74.0], [406.0, 89.0], [412.0, 92.0], [409.0, 96.0]], "low": 1, "what": "Black Pearls dived for", "reward": {"xp": 9670, "gold": 1395, "potions": 1}, "offer": "A black pearl is worth a harbour, and they lie in the shallows of the drowned square. Five of them, and only at low tide.", "active": "Black Pearls in the shallows of the drowned square. Five of them.", "done": "Black as the inside of a bell. I will not ask what you want for them."},
+  {"id": "quill4", "npc": "quill", "title": "The Diver's Walk", "kind": "escort", "goal": 1, "req": 39, "dest": [420.5, 119.5], "amb": ["reachD1", "reachD2"], "what": "Quill escorted to Tidebreak Spire", "reward": {"xp": 10637, "gold": 1395, "potions": 1, "gear": {"slot": "weapon", "rar": 4, "ilvl": 42, "name": "Diver's {n}"}}, "offer": "The Spire keeps the only chart of the deep stair. I need to read it. The road is long, and the drowned like the road. Walk with me.", "active": "Escort Quill to Tidebreak Spire.", "done": "The Spire stands, and so do we. I could not have walked it alone."},
+  {"id": "ysmay1", "npc": "ysmay", "title": "The Spire Road", "kind": "kill", "goal": 10, "req": 39, "type": "sunkenknight", "what": "Sunken Knights laid to rest", "reward": {"xp": 9670, "gold": 1395, "potions": 1}, "offer": "I am Warden of the Spire. For thirty years my knights have held the stair, and for thirty years the sea has sent more. Ten of them, if you please.", "active": "Sunken Knights on the Spire road. Ten of them.", "done": "The road is open. It will not stay that way, but today it is."},
+  {"id": "ysmay2", "npc": "ysmay", "title": "The Tide-Priests", "kind": "kill", "goal": 8, "req": 39, "type": "tidecaller", "what": "Tidecallers silenced", "reward": {"xp": 9670, "gold": 1395, "potions": 1}, "offer": "Tidecallers have taken the lower terraces and their song is raising whole crews. Eight of them, and the song ends.", "active": "Tidecallers on the lower terraces. Eight of them.", "done": "The terraces are silent. I can hear the sea, and it sounds almost kind."},
+  {"id": "ysmay3", "npc": "ysmay", "title": "Colossus Hunt", "kind": "kill", "goal": 5, "req": 40, "type": "colossus", "what": "Barnacle Colossi felled", "reward": {"xp": 11110, "gold": 1450, "potions": 1, "gear": {"slot": "chest", "rar": 4, "ilvl": 43, "name": "Spirewarden {n}"}}, "offer": "Five colossi have come up the Spire road, hauling the sea behind them. Fell them, and I can keep my wall a little longer.", "active": "Barnacle Colossi on the Spire road. Five of them.", "done": "The colossi fell, and the wall stands. That is a good day's work."},
+  {"id": "ysmay4", "npc": "ysmay", "title": "The Maw Below", "kind": "explore", "goal": 3, "req": 40, "sites": [[413.0, 110.0], [429.0, 108.0], [434.0, 98.0]], "what": "Maw approaches scouted", "reward": {"xp": 10100, "gold": 1450, "potions": 1}, "offer": "The Leviathan's Maw lies below the Spire. Before you go down, I need the approaches scouted: three points along the lower road.", "active": "Scout the three approaches to Leviathan's Maw.", "done": "Three open, and one watched. Good. We know what we face."},
+  {"id": "thane1", "npc": "thane", "title": "The Last Lights", "kind": "explore", "goal": 4, "req": 39, "sites": [[435.0, 109.0], [412.0, 103.0], [415.0, 97.0], [421.0, 126.0]], "what": "Spire lights relit", "reward": {"xp": 9670, "gold": 1395, "potions": 1}, "offer": "The Spire used to burn like a second sun. Four lights remain unlit, and the sea is hungry for them. Relight them.", "active": "Relight the four lights around the Tidebreak Spire.", "done": "The Spire is bright again. Even the water seems to notice."},
+  {"id": "thane2", "npc": "thane", "title": "The Last Siren", "kind": "kill", "goal": 8, "req": 40, "type": "siren", "what": "Sirens silenced", "reward": {"xp": 10100, "gold": 1450, "potions": 1}, "offer": "The sirens are the Leviathan's choir. Eight of them, and the Maw will have no song to sleep to.", "active": "Sirens around the Spire. Eight of them.", "done": "The choir is thin. When the Leviathan wakes, it will wake in silence."},
+  {"id": "thane3", "npc": "thane", "title": "Leviathan's Maw", "kind": "raid", "goal": 1, "req": 40, "type": "maw", "after": "thane2", "lockText": "Silence the sirens first, and I will tell you where to find the Maw.", "what": "Clear Leviathan's Maw", "reward": {"xp": 15150, "gold": 1450, "potions": 3, "gear": {"slot": "weapon", "rar": 4, "ilvl": 43, "name": "Leviathan's {n}"}}, "offer": "What woke under the Reach is older than Valdren, and older than the Oath. It lies in the Maw below the Spire and it is waking. Take a company of ten, and put it back to sleep.", "active": "Clear Leviathan's Maw, below Tidebreak Spire.", "done": "It sleeps. The tide is only a tide again. Valdren's old coast is yours, and the Reach thanks you."}
+);
+SIDE.push(
+  {"id": "surgeq", "npc": "corvin", "title": "Storm Surge", "kind": "defend", "goal": 1, "req": 31, "event": "surge", "what": "Storm Surge repelled", "reward": {"xp": 6230, "gold": 955, "potions": 2, "gear": {"slot": "chest", "rar": 3, "ilvl": 34, "name": "Floodwarden's {n}"}}, "offer": "A surge is coming. The old floodgate at the landing is the only thing between the sea and the town. Raise it, and hold it against whatever the water brings.", "active": "Raise the Tidegate Floodgate, south-east of the landing, and survive the waves.", "done": "The gate held. The water went back where it came from. We will remember this."},
+  {"id": "corvin6", "npc": "corvin", "title": "Old Shellback", "kind": "kill", "goal": 1, "req": 33, "type": "grum", "what": "Shellback Grum slain", "reward": {"xp": 8153, "gold": 1065, "potions": 1}, "offer": "One crab has outlived all the others. Shellback Grum, as big as a barge. Every harbour ledger has his name in it, and nobody has put him down yet.", "active": "Shellback Grum, on the flats near Tidegate.", "done": "The old tyrant is shell and soup. The harbour is yours."},
+  {"id": "peg4", "npc": "peg", "title": "Wet Maggie", "kind": "kill", "goal": 1, "req": 35, "type": "maggie", "what": "Wet Maggie slain", "reward": {"xp": 9142, "gold": 1175, "potions": 1}, "offer": "Maggie was a washerwoman once. Now she rules the causeway and she has a taste for names. Take her down, and the hags will scatter.", "active": "Wet Maggie, on the Mirewood causeway.", "done": "She laughed at the end. I hope I do not have to hear it twice."},
+  {"id": "oswin6", "npc": "oswin", "title": "The Leechmother", "kind": "kill", "goal": 1, "req": 34, "type": "leechmother", "what": "The Leechmother slain", "reward": {"xp": 8648, "gold": 1120, "potions": 1}, "offer": "Every leech in these waters came from one mother. She lies in the drowned marches. Cut her out, and the rest will starve.", "active": "The Leechmother, in the Drowned Marches.", "done": "The water runs clearer already. Thank you."},
+  {"id": "cato5", "npc": "cato", "title": "Captain Red Tom", "kind": "kill", "goal": 1, "req": 36, "type": "redtom", "what": "Captain Red Tom slain", "reward": {"xp": 9637, "gold": 1230, "potions": 1}, "offer": "Red Tom put the false lights on the cliffs. Every ship that foundered here, he stood and watched. He still stands there. Make him sit down.", "active": "Captain Red Tom, on the Wreckers' Coast.", "done": "Red Tom is down. The cliffs are dark and honest again."},
+  {"id": "hale5", "npc": "hale", "title": "Queen of the Gale", "kind": "kill", "goal": 1, "req": 37, "type": "skree", "what": "Skree, Gale-Queen slain", "reward": {"xp": 10131, "gold": 1285, "potions": 1}, "offer": "The petrels have a queen. Skree, with a wingspan wider than my longboat. She leads every storm along the cliffs. Bring her down.", "active": "Skree, Gale-Queen, on the Gullcliff heights.", "done": "No more gales out of nothing. I could kiss you, and I will not."},
+  {"id": "quill5", "npc": "quill", "title": "The Drowned Captain", "kind": "kill", "goal": 1, "req": 38, "type": "aldous", "what": "Sir Aldous Drown slain", "reward": {"xp": 10626, "gold": 1340, "potions": 1}, "offer": "Down in the drowned square there is a knight who still gives the order to charge. Sir Aldous Drown. Finish what he started.", "active": "Sir Aldous Drown, in the Sunken Quarter.", "done": "He fell with his sword raised. I saluted him, and I am not ashamed."},
+  {"id": "orla5", "npc": "orla", "title": "The Harbour-Eater", "kind": "kill", "goal": 1, "req": 39, "type": "harboureater", "what": "The Harbour-Eater felled", "reward": {"xp": 11120, "gold": 1395, "potions": 1}, "offer": "The biggest reef that ever learned to walk stands at the mouth of the Sunken Quarter. The Harbour-Eater. It has crushed three of my novices. Please.", "active": "The Harbour-Eater, near the Sunken Quarter.", "done": "The reef lies where it fell. The sea is quiet again."},
+  {"id": "ysmay5", "npc": "ysmay", "title": "The Deep-Caller", "kind": "kill", "goal": 1, "req": 40, "type": "nerrow", "what": "Nerrow the Deep-Caller slain", "reward": {"xp": 11615, "gold": 1450, "potions": 1}, "offer": "Nerrow sings the Leviathan's lullaby from the foot of the Spire. If he is silenced, the sleeper will wake slowly. If not, quickly.", "active": "Nerrow the Deep-Caller, at the foot of the Spire.", "done": "The singing has stopped. The sleeper stirs, but slowly."},
+  {"id": "thane4", "npc": "thane", "title": "Lorelai of the Terraces", "kind": "kill", "goal": 1, "req": 40, "type": "lorelai", "what": "Lorelai of the Terraces slain", "reward": {"xp": 12120, "gold": 1450, "potions": 2, "col": ["pet", "leel"]}, "offer": "The loveliest voice in the Reach belongs to Lorelai. She sings sailors off the Spire stair. Silence her, and the Lantern Eels may come back to the light.", "active": "Lorelai of the Terraces, on the old terraces.", "done": "Silence. And look: the first lantern has come back to the water."},
+  {"id": "gullbellq", "npc": "cato", "title": "The Bell of Gullhaven", "kind": "defend", "goal": 1, "req": 36, "event": "gullbell", "what": "Gullhaven Bell rung", "reward": {"xp": 8380, "gold": 1230, "potions": 2, "gear": {"slot": "legs", "rar": 3, "ilvl": 39, "name": "Bellwarden's {n}"}}, "offer": "The harbour bell has not rung in ten years because no one dares. If it rings, everything on the coast with a grudge will come for it. Ring it, and hold the quay.", "active": "Ring the Gullhaven Bell on the quay and survive the waves.", "done": "The bell rings. It carried for miles, and so did the cheering. Well done."},
+  {"id": "trial5", "npc": "voss", "title": "Trial of Tides", "kind": "defend", "goal": 1, "req": 30, "event": "trial30", "trial": 5, "what": "Trial of Tides passed", "reward": {"xp": 5800, "gold": 900, "potions": 2, "gear": {"slot": "cloak", "rar": 3, "ilvl": 33, "name": "Tidewalker {n}"}}, "offer": "Every new arrival to the Reach walks the Trial of Tides before they take a post. {C} The brazier lies south-east of the landing. Light it and break every wave.", "active": "Light the Trial Brazier near Tidegate Landing and survive the waves.", "done": "You stood in the surf and the surf did not move you. You are Tidewalker now."},
+  {"id": "trial6", "npc": "voss", "title": "Trial of the Deep", "kind": "defend", "goal": 1, "req": 38, "event": "trial38", "trial": 6, "after": "trial5", "lockText": "Pass the Trial of Tides first. The Deep is a longer road.", "what": "Trial of the Deep passed", "reward": {"xp": 9240, "gold": 1340, "potions": 2, "gear": {"slot": "weapon", "rar": 4, "ilvl": 41, "name": "Deepdelver {n}"}}, "offer": "The Trial of the Deep is for the ones who mean to go down to the Maw. {C} The brazier burns by the Lamplit Stair. Light it and break every wave.", "active": "Light the Trial Brazier near the Lamplit Stair and survive the waves.", "done": "You went down to the deep and came back up with your own breath. You are Deepdelver."}
+);
+{ const grp = ["eydis", "ulla", "dagny", "yrsa", "fenrik", "sigrun", "thorvald", "maja", "vigdis", "corvin", "nell", "brynn", "tamsin", "oswin", "peg", "cato", "hale", "orla", "quill", "ysmay", "thane", "voss"];
   for (const n of grp) { const idx = [], qs = []; SIDE.forEach((q, i) => { if (q.npc === n) { idx.push(i); qs.push(q); } }); qs.sort((a, b) => a.req - b.req); idx.forEach((i, k) => { SIDE[i] = qs[k]; }); } }
 SIDE.push(
   { id: "trial3", npc: "eydis", title: "Trial of Frost", kind: "defend", event: "trial20", trial: 3, goal: 1, req: 20, what: "Trial of Frost passed", reward: { xp: 2900, gold: 450, potions: 2, gear: { slot: "cloak", rar: 3, ilvl: 23, name: "Frostwalker {n}" } },
@@ -6053,7 +6463,7 @@ const TRIAL_FLAV = {
   Ranger: ["Pick your ground, pick your shots, and never be where they expect.", "Thin them from afar and move before they close.", "The snow shows every step. Make yours count.", "An oath is a long shot. Take it, and hold the line."],
   Necromancer: ["Let the dead do the dying. Spend your minions, not yourself.", "Raise what falls, and turn the battlefield against them.", "The cold keeps the dead well. Make use of it.", "The oath-dead will answer to you or not at all. Show them which."]
 };
-const TRIAL_TITLE = ["Ashbound", "Emberforged", "Frostwalker", "Oathkeeper"];
+const TRIAL_TITLE = ["Ashbound", "Emberforged", "Frostwalker", "Oathkeeper", "Tidewalker", "Deepdelver"];
 function sideRewardText(r) { const parts = [`${r.xp} XP`, `${r.gold} gold`]; if (r.potions) parts.push(`${r.potions} Health Potion${r.potions > 1 ? "s" : ""}`); if (r.gear) parts.push(`${r.gear.name.replace("{n}", r.gear.slot === "weapon" ? "Weapon" : "Armor")} (${RAR[r.gear.rar].n})`); if (r.col) parts.push((r.col[0] === "mount" ? "Mount: " : "Companion: ") + (COL_MOUNTS.concat(COL_PETS).find(x => x.id === r.col[1]) || {}).name); return "Reward: " + parts.join(" · "); }
 let talkNpc = null, talkAt = null;
 function openSideTalk(npcId) {
@@ -6095,7 +6505,7 @@ function sideTracker() {
 let quest = { i: 0, state: "offer", n: 0 }, talkOpen = false;   // state: offer -> active -> ready -> (next quest) ... done
 const curQuest = () => QUESTS[quest.i];
 // ---------------------------------------------------------------- bounty board (daily jobs near the Emberwatch gate)
-const BOARDS = [{ i: 14.8, j: 17.2 }, { i: 159.6, j: 20.8 }, { i: 261, j: 37.6 }];
+const BOARDS = [{ i: 14.8, j: 17.2 }, { i: 159.6, j: 20.8 }, { i: 261, j: 37.6 }, { i: 338.5, j: 58.2 }, { i: 380.5, j: 36.2 }];
 function boardPool(L, rare) {
   for (let w = 2; w <= 14; w += 3) {
     const seen = new Map();
@@ -6105,7 +6515,7 @@ function boardPool(L, rare) {
   return [];
 }
 function boardNew(day) {
-  const p = player, L = Math.max(1, Math.min(p.level, 30)), R = mulberry(day * 7919 + L * 31 + 5);
+  const p = player, L = Math.max(1, Math.min(p.level, 40)), R = mulberry(day * 7919 + L * 31 + 5);
   const pick2 = a => a[Math.floor(R() * a.length)];
   const pool = boardPool(L, false), jobs = [];
   const a = pick2(pool); jobs.push({ type: a, goal: ri(6, 9), rare: false });
@@ -6191,12 +6601,14 @@ function nearby() {
   { const D = AREAS[area] && AREAS[area].doors; if (D) for (const d of D) if (dist(player.x, player.y, d.x, d.y) < 120) return { kind: "stairs", st: d, text: d.label }; }
   if (area === "world") for (const id in NPCS) { const N = NPCS[id]; if (N.actOnly && quest.i < QUESTS.length || N.hide) continue; if (dist(player.x, player.y, N.x, N.y) < 140) return { kind: "npc", id, text: `Speak with ${N.name}` }; }
   if (area === "world") { for (const k in EVENTS) { const E = EVENTS[k], bq = toScreen(E.i, E.j); if (dist(player.x, player.y, bq.x, bq.y) < 150) return { kind: "event", key: k, text: E.obj }; }
-    for (const g of WORLDQ.gather) if (!g.taken && dist(player.x, player.y, g.x, g.y) < 110) return { kind: "gather", g, text: `Gather ${g.item}` }; }
+    for (const g of WORLDQ.gather) if (!g.taken && !(g.low && reachHigh()) && dist(player.x, player.y, g.x, g.y) < 110) return { kind: "gather", g, text: `Gather ${g.item}` }; }
   if (area === "world" && inFrost(toTile(player.x, player.y))) for (const h of FROST_HUBS) { const q = toScreen(h.i, h.j + .3); if (dist(player.x, player.y, q.x, q.y) < 150) return { kind: "bind", h, text: player.home === h.id ? `Hearthstone bound here · ${h.name}` : `Bind your Hearthstone · ${h.name}` }; }
   if (area === "world" && dist(player.x, player.y, vendor.x, vendor.y) < 150) return { kind: "vendor", text: "Browse wares · Quartermaster Brannoch" };
   const sh = AREAS[area] && AREAS[area].shrine; if (sh && dist(player.x, player.y, sh.x, sh.y) < 120) return { kind: "shrine", text: "Use the Dungeon Shrine · Old Watchtower Cellars" };
   const sh2 = AREAS[area] && AREAS[area].shrine2; if (sh2 && dist(player.x, player.y, sh2.x, sh2.y) < 120) return { kind: "shrine", dg: "library", text: "Use the Ferry Waystone · The Drowned Library" };
   const sh5 = AREAS[area] && AREAS[area].shrine5; if (sh5 && dist(player.x, player.y, sh5.x, sh5.y) < 120) return { kind: "shrine", dg: "undercroft", text: "Open the Undercroft Door · The Stormhollow Undercroft" };
+  const sh6 = AREAS[area] && AREAS[area].shrine6; if (sh6 && dist(player.x, player.y, sh6.x, sh6.y) < 120) return { kind: "shrine", dg: "cathedral", text: "Open the Cathedral Doors · The Drowned Cathedral" };
+  const sh7 = AREAS[area] && AREAS[area].shrine7; if (sh7 && dist(player.x, player.y, sh7.x, sh7.y) < 120) return { kind: "shrine", dg: "maw", text: "Enter the Maw · Leviathan's Maw" };
   const sh4 = AREAS[area] && AREAS[area].shrine4; if (sh4 && dist(player.x, player.y, sh4.x, sh4.y) < 120) return { kind: "shrine", dg: "granary", text: "Open the Granary Doors · The Burnt Granary" };
   const sh3 = AREAS[area] && AREAS[area].shrine3; if (sh3 && dist(player.x, player.y, sh3.x, sh3.y) < 120) return { kind: "shrine", dg: "oath", text: "Break the Oath-Seal · Hall of the First Oath" };
   if (area === "cellars" && instance && instance.lev) for (let k = 0; k < CELLAR_LEVERS.length; k++) { if (instance.lev[k]) continue; const q = toScreen(CELLAR_LEVERS[k][0], CELLAR_LEVERS[k][1]); if (dist(player.x, player.y, q.x, q.y) < 120) return { kind: "lever", k, text: "Pull the lever" }; }
@@ -6253,17 +6665,18 @@ function killEnemy(e, by) {
   const g = e.group; if (g && g.respawn) timers.push({ t: g.respawn, fn: () => spawnFrom(g) });
 }
 function killRewards(e) {
-  const kxp = Math.max(1, Math.round(Math.max(1, Math.round(e.xp * KILL_XP)) * .8)); { const tb = inReeds(e.x, e.y) && tideNow() ? 1.5 : 1; player.gainXp(Math.max(1, Math.round(e.xp * KILL_XP * tb))); log(`Defeated ${e.name} <span style="color:var(--rune)">+${Math.round(kxp * tb)} XP</span>`); }
-  if (e.boss) { if (e.type === "garrick") log("Garrick Thorne falls. A Kindled flame is branded into his armour…", "lore"); else if (e.raid) log(RAIDAI[e.type].death, "lore"); else if (area === "undercroft") log(e.type === "ormstorm" ? "Orm Stormcaller goes quiet. The storm that lived under Stormhollow breaks, and the ice begins to settle." : `${e.name} falls. The way deeper opens.`, "lore"); else if (area === "granary") log(e.type === "hollowbaker" ? "The Hollow Baker crumbles into cold ash. The ovens go dark, one by one." : `${e.name} falls. The way deeper opens.`, "lore"); else if (e.d.rare) log(`${e.name} falls. The marsh goes quiet for a while.`, "lore"); else log("The Border-Warden of Valdren sinks at last. The road to the Drowned Library is open…", "lore"); shake = 14; }
+  const kxp = Math.max(1, Math.round(Math.max(1, Math.round(e.xp * KILL_XP)) * .8)); { const tb = (inReeds(e.x, e.y) && tideNow() || reachHigh() && inShallows(e.x, e.y)) ? 1.5 : 1; player.gainXp(Math.max(1, Math.round(e.xp * KILL_XP * tb))); log(`Defeated ${e.name} <span style="color:var(--rune)">+${Math.round(kxp * tb)} XP</span>`); }
+  if (e.boss) { if (e.type === "garrick") log("Garrick Thorne falls. A Kindled flame is branded into his armour…", "lore"); else if (e.raid) log(RAIDAI[e.type].death, "lore"); else if (area === "cathedral") log(e.type === "abbess" ? "Abbess Thule folds into the water like a sigh. The bell stops, and the Cathedral begins to drain." : `${e.name} falls. The way deeper opens.`, "lore"); else if (area === "undercroft") log(e.type === "ormstorm" ? "Orm Stormcaller goes quiet. The storm that lived under Stormhollow breaks, and the ice begins to settle." : `${e.name} falls. The way deeper opens.`, "lore"); else if (area === "granary") log(e.type === "hollowbaker" ? "The Hollow Baker crumbles into cold ash. The ovens go dark, one by one." : `${e.name} falls. The way deeper opens.`, "lore"); else if (e.d.rare) log(`${e.name} falls. The marsh goes quiet for a while.`, "lore"); else log("The Border-Warden of Valdren sinks at last. The road to the Drowned Library is open…", "lore"); shake = 14; }
   if (e.d.rare) { player.rk = player.rk || {}; player.rk[e.type] = 1; }
   questKill(e);
   if (e.type === "archivist") log("The Archivist comes apart into loose pages. A voice in your mind, old and tired: “You read it. Now you know.”", "lore");
   dropLoot(e);
-  if (instance && instance.stats) { instance.stats.kills++; if (e.boss && inDg() && (area !== "oath" || e.type === "kaer") && (area !== "granary" || e.type === "hollowbaker") && (area !== "undercroft" || e.type === "ormstorm")) completeDungeon(); }
+  if (instance && instance.stats) { instance.stats.kills++; if (e.boss && inDg() && (area !== "oath" || e.type === "kaer") && (area !== "granary" || e.type === "hollowbaker") && (area !== "undercroft" || e.type === "ormstorm") && (area !== "cathedral" || e.type === "abbess") && (area !== "maw" || e.type === "ythraxis")) completeDungeon(); }
 }
 function dropLoot(e) {
   if (player && player.col) { if (area === "world" && !e.boss && ["wolf", "direwolf", "boar", "bear", "mirewolf", "frostwolf", "bat", "spider"].includes(e.type) && rnd() < .012) colGrant("pet", "raven"); if (e.type === "garrick" && instance && instance.diff !== "normal" && rnd() < .04) colGrant("mount", "charger");
     if (["hushmaw", "rimetusk", "hjalmar", "watchman", "brak", "hjorl", "weepingking", "garmund", "rimefang"].includes(e.type) && !player.col.pets.fox && rnd() < (e.type === "rimefang" ? .1 : .12)) { colGrant("pet", "fox"); colBanner(`<small>Rare companion</small><b>Snowdrift Fox</b><span>pads out of the snow and follows you home.</span>`); }
+    if (["grum", "maggie", "leechmother", "redtom", "skree", "aldous", "harboureater", "lorelai", "nerrow"].includes(e.type) && !player.col.pets.leel && rnd() < .12) { colGrant("pet", "leel"); colBanner(`<small>Rare companion</small><b>Lantern Eel</b><span>glides up out of the dark water, lamp lit.</span>`); }
     if (e.type === "scarecrowmarrow" && rnd() < .15) { colGrant("pet", "pip"); colBanner(`<small>Rare companion</small><b>Pip the Scarecrow</b><span>was tucked inside the scarecrow!</span>`); }
     if (e.type === "kaer" && !player.col.mounts.frost && rnd() < .01) { colGrant("mount", "frost"); colBanner(`<small>Legendary mount</small><b>Rimewing, the Frost Wyrm</b><span>has answered your call!</span>`); burst(player.x, player.y, 40, 40, [200, 245, 255], 220, 1.2, 3); if (MP.room && MP.party) MP.room.emit("pchat", { n: String(player.name || "Wanderer").slice(0, 16), t: "✦ Rimewing, the Frost Wyrm, has answered my call! ✦" }).catch(() => {}); } }
   const items = [], toss = (kind, value) => items.push({ kind, value });
@@ -7079,7 +7492,7 @@ function wmCenterOn(i, j) { if (!WM.base) wmBuild(); { const f = WARP.F(i, j); i
 function wmClamp() { const V = wmView(), hw = V.w / 2 / V.k, hh = V.h / 2 / V.k; WM.cx = hw * 2 >= V.bw ? V.bw / 2 : Math.max(hw, Math.min(V.bw - hw, WM.cx)); WM.cy = hh * 2 >= V.bh ? V.bh / 2 : Math.max(hh, Math.min(V.bh - hh, WM.cy)); }
 function wmPlaces() {
   const out = [["Emberwatch", 6.5, 15.5, "town"], ["Thorne's Hold", 60, 24, "town"], ["Mirewatch Landing", 80, 16, "town"]].concat(MARSH_HUBS.map(h => [h.name, h.i, h.j, "town"]), FROST_HUBS.map(h => [h.name, h.i, h.j, "town"]));
-  const W = AREAS.world; for (const [st, nm] of [[W.stairs, "Old Watchtower Cellars"], [W.stairs2, "The Drowned Library"], [W.stairs3, "Hall of the First Oath"], [W.stairs4, "The Burnt Granary"], [W.stairs5, "The Stormhollow Undercroft"]]) if (st) { const t = toTile(st.x, st.y); out.push([nm, t.i, t.j, "dungeon"]); }
+  const W = AREAS.world; for (const [st, nm] of [[W.stairs, "Old Watchtower Cellars"], [W.stairs2, "The Drowned Library"], [W.stairs3, "Hall of the First Oath"], [W.stairs4, "The Burnt Granary"], [W.stairs5, "The Stormhollow Undercroft"], [W.stairs6, "The Drowned Cathedral"], [W.stairs7, "Leviathan's Maw"]]) if (st) { const t = toTile(st.x, st.y); out.push([nm, t.i, t.j, "dungeon"]); }
   return out;
 }
 function drawWorldMap() {
@@ -7241,6 +7654,7 @@ canvas.addEventListener("contextmenu", e => { e.preventDefault(); const pr = typ
 const COL_ART = {"pup":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\"><ellipse cx=\"50\" cy=\"62\" rx=\"30\" ry=\"6\" fill=\"#000\" opacity=\".3\"/><ellipse cx=\"46\" cy=\"44\" rx=\"22\" ry=\"13\" fill=\"#7a4a2a\"/><circle cx=\"68\" cy=\"34\" r=\"11\" fill=\"#8a5a34\"/><path d=\"M62 26 L64 14 L70 24Z M72 24 L78 14 L78 28Z\" fill=\"#6a3a1a\"/><circle cx=\"72\" cy=\"33\" r=\"2\" fill=\"#111\"/><circle cx=\"78\" cy=\"38\" r=\"2.5\" fill=\"#222\"/><path d=\"M26 40 Q14 28 18 20 Q26 30 30 36Z\" fill=\"#ff7a2a\"/><path d=\"M26 40 Q18 32 20 26 Q24 32 28 36Z\" fill=\"#ffc04a\"/><rect x=\"34\" y=\"52\" width=\"6\" height=\"10\" rx=\"2\" fill=\"#6a3a1a\"/><rect x=\"54\" y=\"52\" width=\"6\" height=\"10\" rx=\"2\" fill=\"#6a3a1a\"/></svg>","raven":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\"><ellipse cx=\"50\" cy=\"62\" rx=\"30\" ry=\"6\" fill=\"#000\" opacity=\".3\"/><ellipse cx=\"48\" cy=\"40\" rx=\"20\" ry=\"14\" fill=\"#2a2a34\"/><circle cx=\"68\" cy=\"28\" r=\"9\" fill=\"#33333f\"/><path d=\"M75 27 L88 31 L75 33Z\" fill=\"#c9a24a\"/><circle cx=\"70\" cy=\"26\" r=\"2\" fill=\"#ffb04a\"/><path d=\"M30 38 L8 30 L12 46 L30 46Z\" fill=\"#1c1c24\"/><path d=\"M44 36 Q54 22 62 34Z\" fill=\"#3c3c4a\"/><rect x=\"44\" y=\"52\" width=\"3\" height=\"10\" fill=\"#c9a24a\"/><rect x=\"54\" y=\"52\" width=\"3\" height=\"10\" fill=\"#c9a24a\"/></svg>","rat":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\"><ellipse cx=\"50\" cy=\"62\" rx=\"30\" ry=\"6\" fill=\"#000\" opacity=\".3\"/><ellipse cx=\"46\" cy=\"46\" rx=\"22\" ry=\"11\" fill=\"#8a7a6a\"/><circle cx=\"70\" cy=\"42\" r=\"9\" fill=\"#9a8a7a\"/><circle cx=\"66\" cy=\"34\" r=\"5\" fill=\"#d8a8a0\"/><path d=\"M76 42 L88 44 L76 46Z\" fill=\"#b8a898\"/><circle cx=\"72\" cy=\"40\" r=\"1.8\" fill=\"#111\"/><path d=\"M24 48 Q8 52 6 38\" stroke=\"#c89890\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"38\" y=\"53\" width=\"5\" height=\"9\" rx=\"2\" fill=\"#6a5a4a\"/><rect x=\"54\" y=\"53\" width=\"5\" height=\"9\" rx=\"2\" fill=\"#6a5a4a\"/></svg>","wisp":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\"><ellipse cx=\"50\" cy=\"62\" rx=\"16\" ry=\"4\" fill=\"#000\" opacity=\".25\"/><path d=\"M50 8 C62 24 70 30 66 44 C64 54 56 58 50 58 C42 58 34 54 34 44 C32 30 44 24 50 8Z\" fill=\"#ff7a2a\" opacity=\".85\"/><path d=\"M50 24 C57 34 60 40 57 48 C55 52 52 53 50 53 C46 53 43 51 43 46 C43 40 47 34 50 24Z\" fill=\"#ffd88a\"/><circle cx=\"45\" cy=\"42\" r=\"2\" fill=\"#3a1a08\"/><circle cx=\"55\" cy=\"42\" r=\"2\" fill=\"#3a1a08\"/></svg>","horse":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 -16 140 116\"><ellipse cx=\"68\" cy=\"94\" rx=\"52\" ry=\"5\" fill=\"#000\" opacity=\".3\"/><defs><linearGradient id=\"hb\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b0703a\"/><stop offset=\".55\" stop-color=\"#7a4620\"/><stop offset=\"1\" stop-color=\"#4a2610\"/></linearGradient><linearGradient id=\"hm\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2a1608\"/><stop offset=\"1\" stop-color=\"#4a2a12\"/></linearGradient></defs><path d=\"M80 62 L87 62 L88 78 L86 90 L80 90 L81 78Z\" fill=\"#4a2610\"/><path d=\"M41 58 C48 62 52 66 50 76 L48 84 L50 90 L44 90 L43 82 C41 74 37 68 41 58Z\" fill=\"#4a2610\"/><rect x=\"79\" y=\"89\" width=\"9\" height=\"5\" rx=\"1.5\" fill=\"#15100a\"/><rect x=\"43\" y=\"89\" width=\"9\" height=\"5\" rx=\"1.5\" fill=\"#15100a\"/><path d=\"M10 52 C2 58 4 72 12 84 C8 72 10 62 18 56Z\" fill=\"url(#hm)\"/><path d=\"M14 52 C6 60 8 74 18 86 C14 74 14 64 22 56Z\" fill=\"#2a1608\" opacity=\".8\"/><path d=\"M30 48 C34 36 52 34 66 36 C76 37 84 34 90 26 L100 12 C104 8 110 8 113 11 L118 20 C124 26 128 34 126 40 C124 44 118 44 116 41 L108 36 C104 42 100 48 98 56 C96 64 90 70 82 70 L52 70 C40 70 30 64 28 56Z\" fill=\"url(#hb)\" stroke=\"#2a1408\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><ellipse cx=\"82\" cy=\"52\" rx=\"10\" ry=\"12\" fill=\"#c98a4c\" opacity=\".35\"/><ellipse cx=\"40\" cy=\"52\" rx=\"11\" ry=\"10\" fill=\"#c98a4c\" opacity=\".3\"/><path d=\"M34 66 C46 72 70 72 84 68\" stroke=\"#2a1408\" stroke-width=\"3\" fill=\"none\" opacity=\".35\"/><path d=\"M88 62 L96 60 L97 74 L95 90 L88 90 L89 76Z\" fill=\"#7a4620\" stroke=\"#2a1408\" stroke-width=\"1.2\"/><path d=\"M30 54 C28 66 34 72 36 78 L34 90 L40 90 L44 80 C46 72 46 62 44 56Z\" fill=\"#7a4620\" stroke=\"#2a1408\" stroke-width=\"1.2\"/><rect x=\"87\" y=\"84\" width=\"10\" height=\"5\" fill=\"#f0e4cc\"/><rect x=\"33\" y=\"84\" width=\"9\" height=\"5\" fill=\"#f0e4cc\"/><rect x=\"87\" y=\"89\" width=\"10\" height=\"5\" rx=\"1.5\" fill=\"#15100a\"/><rect x=\"33\" y=\"89\" width=\"9\" height=\"5\" rx=\"1.5\" fill=\"#15100a\"/><path d=\"M100 12 C94 14 88 22 86 30 C90 26 96 20 100 16 C96 22 92 30 90 36 C96 28 102 20 104 14Z\" fill=\"url(#hm)\" stroke=\"#1a0c04\" stroke-width=\"1\"/><path d=\"M104 8 L106 -2 L111 9Z\" fill=\"#6a3a18\" stroke=\"#2a1408\" stroke-width=\"1\"/><path d=\"M112 14 C118 22 124 32 124 38\" stroke=\"#f2e8d4\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\" opacity=\".9\"/><ellipse cx=\"124\" cy=\"38\" rx=\"2.6\" ry=\"1.8\" fill=\"#1a0c04\"/><circle cx=\"113\" cy=\"20\" r=\"2.4\" fill=\"#1a0c04\"/><circle cx=\"112.3\" cy=\"19.2\" r=\".8\" fill=\"#fff\"/><path d=\"M104 12 L111 22 L118 30 L123 32\" stroke=\"#3a2210\" stroke-width=\"2\" fill=\"none\"/><path d=\"M108 36 L118 38\" stroke=\"#3a2210\" stroke-width=\"2\"/><circle cx=\"111\" cy=\"22\" r=\"1.8\" fill=\"#e0b04a\"/><path d=\"M110 40 Q96 50 80 52\" stroke=\"#8a2a1a\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M46 34 C56 32 70 34 76 40 L74 52 C66 56 54 56 46 52Z\" fill=\"#a8382a\" stroke=\"#4a1410\" stroke-width=\"1.4\"/><path d=\"M50 40 H72 M50 46 H72\" stroke=\"#e0b04a\" stroke-width=\"1.2\"/><path d=\"M50 26 C58 22 70 24 76 32 L72 36 C64 32 56 32 50 36Z\" fill=\"#6a3c1c\" stroke=\"#2a1408\" stroke-width=\"1.4\"/><path d=\"M48 28 C46 24 52 22 54 26Z\" fill=\"#4a2810\"/><path d=\"M62 52 C64 58 66 64 62 70\" stroke=\"#4a2810\" stroke-width=\"2.4\" fill=\"none\"/><ellipse cx=\"62\" cy=\"71\" rx=\"3.4\" ry=\"2.6\" fill=\"#c8a040\" stroke=\"#4a3010\" stroke-width=\"1\"/></svg>","stag":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 -16 140 116\"><ellipse cx=\"68\" cy=\"94\" rx=\"52\" ry=\"5\" fill=\"#000\" opacity=\".3\"/><defs><linearGradient id=\"sb\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#9a948a\"/><stop offset=\".6\" stop-color=\"#6a645c\"/><stop offset=\"1\" stop-color=\"#3a362f\"/></linearGradient><linearGradient id=\"sa\" x1=\"0\" y1=\"1\" x2=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"#ff7a2a\"/><stop offset=\"1\" stop-color=\"#ffd88a\"/></linearGradient></defs><path d=\"M78 62 L84 62 L85 78 L83 90 L78 90 L79 78Z\" fill=\"#3a362f\"/><path d=\"M42 58 C48 62 52 66 50 76 L48 84 L50 90 L44 90 L43 82 C41 74 37 68 42 58Z\" fill=\"#3a362f\"/><rect x=\"77\" y=\"89\" width=\"8\" height=\"5\" rx=\"1.5\" fill=\"#15110c\"/><rect x=\"43\" y=\"89\" width=\"8\" height=\"5\" rx=\"1.5\" fill=\"#15110c\"/><path d=\"M30 52 C32 40 50 36 64 38 C74 39 80 34 86 26 L96 14 C100 10 106 11 108 15 L114 24 C118 30 116 38 112 40 L104 38 C100 44 96 50 94 58 C92 66 88 70 80 70 L52 70 C40 70 30 64 28 56Z\" fill=\"url(#sb)\" stroke=\"#201c16\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M92 40 C98 46 98 56 92 62 C96 58 100 50 94 40Z M88 44 C94 50 92 58 86 64\" fill=\"#d8d2c4\" opacity=\".7\"/><path d=\"M34 56 C46 60 56 52 66 58 M40 46 C50 48 58 44 70 48\" stroke=\"#ff7a2a\" stroke-width=\"1.6\" fill=\"none\" opacity=\".85\" stroke-linecap=\"round\"/><path d=\"M34 66 C46 72 70 72 82 68\" stroke=\"#201c16\" stroke-width=\"3\" fill=\"none\" opacity=\".35\"/><path d=\"M80 62 L88 60 L89 74 L87 90 L80 90 L81 76Z\" fill=\"#6a645c\" stroke=\"#201c16\" stroke-width=\"1.2\"/><path d=\"M30 54 C28 66 34 72 36 78 L34 90 L40 90 L44 80 C46 72 46 62 44 56Z\" fill=\"#6a645c\" stroke=\"#201c16\" stroke-width=\"1.2\"/><rect x=\"79\" y=\"89\" width=\"9\" height=\"5\" rx=\"1.5\" fill=\"#15110c\"/><rect x=\"33\" y=\"89\" width=\"9\" height=\"5\" rx=\"1.5\" fill=\"#15110c\"/><path d=\"M28 50 C20 50 16 44 18 38 C22 42 26 44 30 44Z\" fill=\"url(#sa)\"/><path d=\"M96 14 C92 18 88 24 86 32 C90 28 94 24 98 18Z\" fill=\"url(#sa)\" opacity=\".9\"/><path d=\"M104 12 C104 6 100 2 96 1 M104 10 C108 6 114 6 118 8\" stroke=\"#2a221a\" stroke-width=\"2\" fill=\"none\"/><path d=\"M104 12 C102 4 98 -2 92 -6 M100 3 C94 4 90 2 86 -2 M103 6 C108 0 114 -2 120 0 M110 0 C112 -6 118 -10 124 -10 M114 -2 C120 -2 126 0 130 4 M99 8 C92 10 88 8 84 4\" stroke=\"#3a2a1c\" stroke-width=\"3.4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M104 12 C102 4 98 -2 92 -6 M100 3 C94 4 90 2 86 -2 M103 6 C108 0 114 -2 120 0 M110 0 C112 -6 118 -10 124 -10 M114 -2 C120 -2 126 0 130 4\" stroke=\"#ff9a3c\" stroke-width=\"1.4\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"92\" cy=\"-6\" r=\"2\" fill=\"#ffd88a\"/><circle cx=\"124\" cy=\"-10\" r=\"2\" fill=\"#ffd88a\"/><circle cx=\"130\" cy=\"4\" r=\"2\" fill=\"#ffd88a\"/><ellipse cx=\"113\" cy=\"36\" rx=\"3\" ry=\"2\" fill=\"#15110c\"/><circle cx=\"107\" cy=\"22\" r=\"2.6\" fill=\"#ff9a3c\"/><circle cx=\"107\" cy=\"22\" r=\"1\" fill=\"#fff4cf\"/><path d=\"M96 22 L106 20 M108 36 L114 34\" stroke=\"#d8d2c4\" stroke-width=\"1.4\"/><path d=\"M46 36 C56 34 70 36 76 42 L74 54 C66 58 54 58 46 54Z\" fill=\"#3a2418\" stroke=\"#15100a\" stroke-width=\"1.4\"/><path d=\"M46 46 H76\" stroke=\"#ff9a3c\" stroke-width=\"2.2\"/><path d=\"M50 30 C58 26 70 28 76 34 L72 38 C64 34 56 34 50 38Z\" fill=\"#2a1c14\" stroke=\"#15100a\" stroke-width=\"1.4\"/><circle cx=\"62\" cy=\"33\" r=\"2\" fill=\"#ff9a3c\"/><path d=\"M62 54 C64 60 66 64 62 70\" stroke=\"#2a1c14\" stroke-width=\"2.4\" fill=\"none\"/></svg>","charger":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 -16 140 116\"><ellipse cx=\"68\" cy=\"94\" rx=\"52\" ry=\"5\" fill=\"#000\" opacity=\".3\"/><defs><linearGradient id=\"cb\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4a4e58\"/><stop offset=\".6\" stop-color=\"#2a2d34\"/><stop offset=\"1\" stop-color=\"#14151a\"/></linearGradient><linearGradient id=\"cp\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#d0d4dc\"/><stop offset=\"1\" stop-color=\"#6a6f7a\"/></linearGradient></defs><path d=\"M78 62 L85 62 L86 78 L84 90 L78 90 L79 78Z\" fill=\"#14151a\"/><path d=\"M42 58 C48 62 52 66 50 76 L48 84 L50 90 L44 90 L43 82 C41 74 37 68 42 58Z\" fill=\"#14151a\"/><rect x=\"77\" y=\"89\" width=\"9\" height=\"5\" rx=\"1.5\" fill=\"#0a0a0c\"/><rect x=\"43\" y=\"89\" width=\"9\" height=\"5\" rx=\"1.5\" fill=\"#0a0a0c\"/><path d=\"M30 52 C20 54 12 62 14 78 C18 66 24 60 32 58Z\" fill=\"#ff7a2a\"/><path d=\"M30 54 C22 58 18 66 20 78 C22 68 26 62 32 60Z\" fill=\"#ffc04a\"/><path d=\"M30 48 C34 36 52 34 66 36 C76 37 84 34 90 26 L100 12 C104 8 110 8 113 11 L118 20 C124 26 128 34 126 40 C124 44 118 44 116 41 L108 36 C104 42 100 48 98 56 C96 64 90 70 82 70 L52 70 C40 70 30 64 28 56Z\" fill=\"url(#cb)\" stroke=\"#08080a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M96 56 C98 64 94 72 86 72 L80 70 C86 66 90 60 90 52Z\" fill=\"url(#cp)\" stroke=\"#2a2d34\" stroke-width=\"1.4\"/><path d=\"M92 56 H98 M90 62 H96\" stroke=\"#ff9a3c\" stroke-width=\"1.6\"/><path d=\"M78 62 L88 60 L89 74 L87 90 L80 90 L81 76Z\" fill=\"#2a2d34\" stroke=\"#08080a\" stroke-width=\"1.2\"/><path d=\"M30 54 C28 66 34 72 36 78 L34 90 L40 90 L44 80 C46 72 46 62 44 56Z\" fill=\"#2a2d34\" stroke=\"#08080a\" stroke-width=\"1.2\"/><rect x=\"79\" y=\"76\" width=\"10\" height=\"7\" rx=\"2\" fill=\"url(#cp)\" stroke=\"#2a2d34\"/><rect x=\"33\" y=\"76\" width=\"9\" height=\"7\" rx=\"2\" fill=\"url(#cp)\" stroke=\"#2a2d34\"/><rect x=\"79\" y=\"89\" width=\"9\" height=\"5\" rx=\"1.5\" fill=\"#0a0a0c\"/><rect x=\"33\" y=\"89\" width=\"9\" height=\"5\" rx=\"1.5\" fill=\"#0a0a0c\"/><path d=\"M44 40 C52 36 72 38 78 46 L74 70 L84 72 L74 78 L50 76 L40 70Z\" fill=\"#7a1a14\" stroke=\"#2a0806\" stroke-width=\"1.4\"/><path d=\"M46 52 H78 M50 60 H80\" stroke=\"#e0b04a\" stroke-width=\"1.6\"/><path d=\"M44 72 L50 78 L56 72 L62 78 L68 72 L74 78\" stroke=\"#e0b04a\" stroke-width=\"1.4\" fill=\"none\"/><circle cx=\"62\" cy=\"58\" r=\"5\" fill=\"#e0b04a\" stroke=\"#4a3010\" stroke-width=\"1.2\"/><path d=\"M60 58 H64 M62 55 V61\" stroke=\"#7a1a14\" stroke-width=\"1.4\"/><path d=\"M50 28 C58 24 70 26 76 32 L72 38 C64 34 56 34 50 38Z\" fill=\"#14151a\" stroke=\"#08080a\" stroke-width=\"1.4\"/><path d=\"M96 14 L100 14 L92 28 L88 28Z M90 18 L96 20 L88 34 L84 32Z M84 26 L90 28 L82 40 L78 38Z\" fill=\"url(#cp)\" stroke=\"#2a2d34\" stroke-width=\"1\"/><path d=\"M104 8 L106 -2 L111 9Z\" fill=\"#2a2d34\"/><path d=\"M108 12 L122 28 L124 36 C122 40 118 40 116 38 L106 30Z\" fill=\"url(#cp)\" stroke=\"#2a2d34\" stroke-width=\"1.4\"/><path d=\"M110 14 L126 8 L112 22Z\" fill=\"#c9ced6\" stroke=\"#2a2d34\" stroke-width=\"1\"/><circle cx=\"112\" cy=\"22\" r=\"2.6\" fill=\"#ff4a2a\"/><circle cx=\"112\" cy=\"22\" r=\"1\" fill=\"#fff\"/><path d=\"M114 28 L120 34\" stroke=\"#2a2d34\" stroke-width=\"1.4\"/><path d=\"M108 38 Q94 48 80 50\" stroke=\"#c9a24a\" stroke-width=\"1.6\" fill=\"none\"/></svg>","drake":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-14 -26 206 152\"><ellipse cx=\"86\" cy=\"108\" rx=\"62\" ry=\"5\" fill=\"#000\" opacity=\".35\"></ellipse><defs><linearGradient id=\"g3\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4a464c\"></stop><stop offset=\".6\" stop-color=\"#26232a\"></stop><stop offset=\"1\" stop-color=\"#0e0c10\"></stop></linearGradient></defs><path d=\"M84,56 L-6,-12 Q8.4 5.200000000000001 4,18 Q18 26.000000000000004 18,40 Q30 39.6 34,52 Q42.800000000000004 46 50,56 L84,56Z\" fill=\"#3a1a1a\" stroke=\"#1a0804\" stroke-width=\"1.6\" stroke-linejoin=\"round\"></path><path d=\"M84,56 L46,14 M46,14 L-6,-12 M46,14 L4,18 M46,14 L18,40 M46,14 L34,52 M46,14 L50,56\" stroke=\"#8a8490\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"></path><path d=\"M46,14 L-6,-12 M46,14 L4,18 M46,14 L18,40 M46,14 L34,52 M46,14 L50,56\" stroke=\"#ff5a1a\" stroke-width=\"1\" fill=\"none\" opacity=\".8\"></path><circle cx=\"46\" cy=\"14\" r=\"2.6\" fill=\"#8a8490\"></circle><path d=\"M-6,-12 l-4.16 -2.08\" stroke=\"#8a8490\" stroke-width=\"2.6\" stroke-linecap=\"round\"></path><path d=\"M4,18 l-3.36 0.32\" stroke=\"#8a8490\" stroke-width=\"2.6\" stroke-linecap=\"round\"></path><path d=\"M18,40 l-2.24 2.08\" stroke=\"#8a8490\" stroke-width=\"2.6\" stroke-linecap=\"round\"></path><path d=\"M34,52 l-0.96 3.04\" stroke=\"#8a8490\" stroke-width=\"2.6\" stroke-linecap=\"round\"></path><path d=\"M50,56 l0.32 3.36\" stroke=\"#8a8490\" stroke-width=\"2.6\" stroke-linecap=\"round\"></path><path d=\"M98,52 L48,-24 Q58 -8.8 60,0 Q67.60000000000001 10.400000000000002 72,24 Q78 26.400000000000002 86,40 Q88.4 36 98,48 L98,52Z\" fill=\"#4a1a18\" stroke=\"#1a0804\" stroke-width=\"1.6\" stroke-linejoin=\"round\"></path><path d=\"M98,52 L74,4 M74,4 L48,-24 M74,4 L60,0 M74,4 L72,24 M74,4 L86,40 M74,4 L98,48\" stroke=\"#a8a2ac\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"></path><path d=\"M74,4 L48,-24 M74,4 L60,0 M74,4 L72,24 M74,4 L86,40 M74,4 L98,48\" stroke=\"#ff5a1a\" stroke-width=\"1\" fill=\"none\" opacity=\".8\"></path><circle cx=\"74\" cy=\"4\" r=\"2.6\" fill=\"#a8a2ac\"></circle><path d=\"M48,-24 l-2.08 -2.24\" stroke=\"#a8a2ac\" stroke-width=\"2.6\" stroke-linecap=\"round\"></path><path d=\"M60,0 l-1.12 -0.32\" stroke=\"#a8a2ac\" stroke-width=\"2.6\" stroke-linecap=\"round\"></path><path d=\"M72,24 l-0.16 1.6\" stroke=\"#a8a2ac\" stroke-width=\"2.6\" stroke-linecap=\"round\"></path><path d=\"M86,40 l0.96 2.88\" stroke=\"#a8a2ac\" stroke-width=\"2.6\" stroke-linecap=\"round\"></path><path d=\"M98,48 l1.92 3.52\" stroke=\"#a8a2ac\" stroke-width=\"2.6\" stroke-linecap=\"round\"></path><path d=\"M84 80 L96 80 L96 96 L104 104 L86 104Z\" fill=\"#0e0c10\"></path><path d=\"M44 76 L58 78 L56 92 L62 104 L42 104Z\" fill=\"#0e0c10\"></path><path d=\"M50 70 C30 74 16 88 4 92 C0 94 2 98 8 98 C22 98 34 94 48 84Z\" fill=\"url(#g3)\" stroke=\"#1a0804\" stroke-width=\"1.5\"></path><path d=\"M-2 90 L-12 84 L-8 98 L2 100 L10 96 L8 88Z\" fill=\"#0e0c10\" stroke=\"#1a0804\" stroke-width=\"1.4\"></path><path d=\"M-12 84 L-18 80 M-8 98 L-14 102 M-2 90 L-4 82\" stroke=\"#ff7a2a\" stroke-width=\"3\" stroke-linecap=\"round\"></path><path d=\"M42 76 C40 58 60 50 80 54 C94 56 100 50 106 42 C112 34 112 22 118 16 C122 10 132 8 142 12 L158 18 C164 22 160 28 154 28 L140 28 C136 32 134 38 132 44 C130 56 126 70 116 80 L58 88 C46 88 42 82 42 76Z\" fill=\"url(#g3)\" stroke=\"#1a0804\" stroke-width=\"1.7\" stroke-linejoin=\"round\"></path><path d=\"M112 80 C122 70 128 58 130 46 C130 60 124 76 112 86 L58 88 C48 88 44 84 44 82 L100 84 C108 84 110 82 112 80Z\" fill=\"#6a5a48\" stroke=\"#6a4a1a\" stroke-width=\"1\"></path><path d=\"M58 84 V88 M68 84 V88 M78 84 V88 M88 84 V88 M98 84 V88\" stroke=\"#6a4a1a\"></path><path d=\"M50 66 q5 -5 10 0 q5 -5 10 0 q5 -5 10 0 q5 -5 10 0 q5 -5 10 0 M56 74 q5 -5 10 0 q5 -5 10 0 q5 -5 10 0 q5 -5 10 0 M62 80 q5 -5 10 0 q5 -5 10 0\" stroke=\"#08060a\" stroke-width=\"1.3\" fill=\"none\" opacity=\".55\"></path><path d=\"M48 70 L62 62 L66 72 L52 78Z M66 56 L84 54 L86 66 L70 68Z M90 54 L104 52 L102 66 L92 66Z M74 74 L96 72 L98 82 L78 84Z\" fill=\"#3a363e\" stroke=\"#08060a\" stroke-width=\"1.3\"></path><path d=\"M52 68 L58 74 M70 60 L78 64 L80 60 M92 58 L98 62 M80 78 L90 78\" stroke=\"#ff5a1a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"></path><path d=\"M56 52 L60 42 L65 52Z\" fill=\"#3a363e\" stroke=\"#08060a\" stroke-width=\"1\"></path><path d=\"M68 50 L72 37 L77 50Z\" fill=\"#3a363e\" stroke=\"#08060a\" stroke-width=\"1\"></path><path d=\"M80 50 L84 36 L89 50Z\" fill=\"#3a363e\" stroke=\"#08060a\" stroke-width=\"1\"></path><path d=\"M92 48 L96 34 L101 48Z\" fill=\"#3a363e\" stroke=\"#08060a\" stroke-width=\"1\"></path><path d=\"M100 40 L104 28 L109 40Z\" fill=\"#3a363e\" stroke=\"#08060a\" stroke-width=\"1\"></path><path d=\"M106 30 L110 19 L115 30Z\" fill=\"#3a363e\" stroke=\"#08060a\" stroke-width=\"1\"></path><path d=\"M110 20 L114 10 L119 20Z\" fill=\"#3a363e\" stroke=\"#08060a\" stroke-width=\"1\"></path><path d=\"M96 80 L110 80 L112 94 L120 104 L98 104 L98 92Z\" fill=\"#0e0c10\" stroke=\"#1a0804\" stroke-width=\"1.4\"></path><path d=\"M54 76 L72 78 L70 92 L76 104 L52 104 L56 90Z\" fill=\"#26232a\" stroke=\"#1a0804\" stroke-width=\"1.4\"></path><path d=\"M100 104 L98 110 M107 104 L107 110 M114 104 L116 110 M56 104 L54 110 M63 104 L63 110 M70 104 L72 110\" stroke=\"#d8d0c0\" stroke-width=\"2.8\" stroke-linecap=\"round\"></path><path d=\"M62 54 C72 50 90 52 96 58 L94 66 C86 62 74 62 64 66Z\" fill=\"#3a2418\" stroke=\"#15100a\" stroke-width=\"1.4\"></path><path d=\"M66 59 H92\" stroke=\"#e0b04a\" stroke-width=\"1.6\"></path><path d=\"M80 64 C82 72 82 78 78 84\" stroke=\"#3a2418\" stroke-width=\"2.6\" fill=\"none\"></path><ellipse cx=\"78\" cy=\"85\" rx=\"3.4\" ry=\"2.6\" fill=\"#c8a040\" stroke=\"#4a3010\"></ellipse><path d=\"M120 14 C110 6 98 8 94 18 C104 12 112 14 116 20Z M128 12 C126 -2 116 -12 104 -12 C116 -6 120 2 122 14Z\" fill=\"#8a8490\" stroke=\"#08060a\" stroke-width=\"1.3\"></path><path d=\"M118 28 L124 22 L126 30Z M110 38 L118 30 L120 40Z\" fill=\"#3a363e\" stroke=\"#08060a\"></path><path d=\"M126 14 L140 18 L138 14\" stroke=\"#08060a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M132 14 L136 22\" stroke=\"#ff5a1a\" stroke-width=\"1.4\"></path><circle cx=\"139\" cy=\"20\" r=\"3.6\" fill=\"#ff5a1a\"></circle><ellipse cx=\"139\" cy=\"20\" rx=\"1.1\" ry=\"3\" fill=\"#ffe49a\"></ellipse><path d=\"M142 28 l1.7 5 l1.7 -5\" fill=\"#d8d0c0\" stroke=\"#4a3a2a\" stroke-width=\".6\"></path><path d=\"M145.4 28 l1.7 5 l1.7 -5\" fill=\"#d8d0c0\" stroke=\"#4a3a2a\" stroke-width=\".6\"></path><path d=\"M148.8 28 l1.7 5 l1.7 -5\" fill=\"#d8d0c0\" stroke=\"#4a3a2a\" stroke-width=\".6\"></path><path d=\"M152.2 28 l1.7 5 l1.7 -5\" fill=\"#d8d0c0\" stroke=\"#4a3a2a\" stroke-width=\".6\"></path><path d=\"M155.6 28 l1.7 5 l1.7 -5\" fill=\"#d8d0c0\" stroke=\"#4a3a2a\" stroke-width=\".6\"></path><path d=\"M158 20 C164 20 168 16 170 10 C168 18 166 24 160 26Z\" fill=\"#ff7a2a\"></path></svg>"};
 COL_ART.lantern = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 70"><ellipse cx="50" cy="65" rx="17" ry="3.5" fill="#000" opacity=".28"/><path d="M50 7v4" stroke="#6a4416" stroke-width="2"/><circle cx="50" cy="4.5" r="2.6" fill="none" stroke="#8a8f94" stroke-width="1.8"/><path d="M42 11h16l4 6H38z" fill="#4a4f55" stroke="#22262a" stroke-width="1.4" stroke-linejoin="round"/><rect x="37" y="17" width="26" height="3.5" fill="#33383d" stroke="#22262a" stroke-width="1.2"/><path d="M39 20.5c-2 12-2 24 0 33h22c2-9 2-21 0-33" fill="#ffd27a" fill-opacity=".32" stroke="#4a4f55" stroke-width="1.5"/><path d="M45 20.5v33M50 20.5v33M55 20.5v33" stroke="#4a4f55" stroke-width="1" opacity=".7"/><rect x="37" y="53" width="26" height="4.5" fill="#33383d" stroke="#22262a" stroke-width="1.2"/><path d="M44 26h12c1.5 4 1 9-2 12v4h-8v-4c-3-3-3.500-8-2-12z" fill="#efe8d2" stroke="#6a5a3a" stroke-width="1.1" stroke-linejoin="round"/><circle cx="47" cy="32" r="2.7" fill="#16201f"/><circle cx="53" cy="32" r="2.7" fill="#16201f"/><circle cx="47" cy="32" r="1.2" fill="#ffb04a"/><circle cx="53" cy="32" r="1.2" fill="#ffb04a"/><path d="M50 35l-1.200 2.500h2.400z" fill="#16201f"/><path d="M47 42h6" stroke="#6a5a3a" stroke-width=".8"/><path d="M48 52c-1.500-3 1-5 0-8 3 1.500 4 5 2.500 8z" fill="#ff8a2a"/></svg>';
 COL_ART.pip = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 70"><ellipse cx="50" cy="64" rx="15" ry="3.5" fill="#000" opacity=".28"/><path d="M42 40h16l2 20h-20z" fill="#7a5a2a" stroke="#3a2a14" stroke-width="1.2"/><path d="M36 42l-10 5M64 42l10 5" stroke="#8a6a30" stroke-width="3.5" stroke-linecap="round"/><path d="M24 46l-4 4M26 49l-5 1M76 46l4 4M74 49l5 1" stroke="#d8b84a" stroke-width="1.6" stroke-linecap="round"/><circle cx="50" cy="30" r="11" fill="#d8bc78" stroke="#3a2a14" stroke-width="1.4"/><path d="M36 25c2-9 26-9 28 0z" fill="#6a4a22" stroke="#3a2a14" stroke-width="1.2"/><path d="M33 26h34" stroke="#3a2a14" stroke-width="2" stroke-linecap="round"/><circle cx="45.500" cy="30" r="1.700" fill="#2a1a0a"/><circle cx="54.500" cy="30" r="1.700" fill="#2a1a0a"/><path d="M45 36q5 3 10 0" stroke="#2a1a0a" stroke-width="1.300" fill="none" stroke-linecap="round"/><path d="M47 18l3 5 3-5" stroke="#9a7a3a" stroke-width="1.200" fill="none"/><path d="M44 48l12 8M56 48l-12 8" stroke="#a8884a" stroke-width="1" opacity=".7"/></svg>';
+COL_ART.leel = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 70"><ellipse cx="50" cy="64" rx="26" ry="3.5" fill="#000" opacity=".28"/><path d="M16 46c8-18 22-12 30-2s20 14 32-2c4-6 6-14 2-22 8 8 8 22 0 30-14 18-30 8-38-2s-14-4-20 2z" fill="#2a8a98" stroke="#0a2a32" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 38c8 6 14 14 24 16" fill="none" stroke="#7affea" stroke-width="2" opacity=".6"/><path d="M20 43c-6-8-4-20 4-24" fill="none" stroke="#0a2a32" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="14" r="8" fill="#ffe27a" opacity=".35"/><circle cx="22" cy="14" r="4.5" fill="#fff2b0" stroke="#7a5a10" stroke-width="1.5"/><circle cx="20" cy="46" r="2.2" fill="#fff"/></svg>';
 COL_ART.fox = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 70"><ellipse cx="50" cy="64" rx="19" ry="3.5" fill="#000" opacity=".28"/><path d="M66 54c14 0 24-10 20-25-2 9-9 13-19 13z" fill="#eef5fb" stroke="#6a86a0" stroke-width="1.6" stroke-linejoin="round"/><path d="M84 31c2-4 3-7 1-10" fill="none" stroke="#9fd8ff" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="52" cy="48" rx="19" ry="13" fill="#f2f8fc" stroke="#6a86a0" stroke-width="1.6"/><rect x="38" y="54" width="6" height="10" rx="3" fill="#dfeaf3" stroke="#6a86a0" stroke-width="1.4"/><rect x="58" y="54" width="6" height="10" rx="3" fill="#dfeaf3" stroke="#6a86a0" stroke-width="1.4"/><path d="M29 26l-3-13 11 6z" fill="#f2f8fc" stroke="#6a86a0" stroke-width="1.5" stroke-linejoin="round"/><path d="M46 24l5-12-13 5z" fill="#f2f8fc" stroke="#6a86a0" stroke-width="1.5" stroke-linejoin="round"/><path d="M30 22l-1-5 4 3z" fill="#9fb4c6"/><circle cx="39" cy="34" r="12" fill="#f2f8fc" stroke="#6a86a0" stroke-width="1.6"/><path d="M27 38c4 6 20 6 24 0-3 8-21 8-24 0z" fill="#dfeaf3"/><ellipse cx="34" cy="33" rx="1.8" ry="2.4" fill="#16304c"/><ellipse cx="44" cy="33" rx="1.8" ry="2.4" fill="#16304c"/><path d="M37 39h4l-2 2.6z" fill="#16304c"/></svg>';
 const COL_PETS = [
   { id: "pup", name: "Ember Pup", rar: "Common", how: "Reward from Captain Maren's early quests." },
@@ -7249,6 +7663,7 @@ const COL_PETS = [
   { id: "lantern", name: "Lantern Skull", rar: "Epic", how: "A rare reward from the Bells of Valdren event in the Sunken Cloisters." },
   { id: "pip", name: "Pip the Scarecrow", rar: "Rare", how: "A rare reward from the Harvest Raid at Ashfield Farms, or from Scarecrow Marrow." },
   { id: "fox", name: "Snowdrift Fox", rar: "Rare", how: "A rare reward from Frostveil rares, the Siege of the Rimegate, and Rimefang the Alpha." },
+  { id: "leel", name: "Lantern Eel", rar: "Epic", how: "A rare drop from Sunken Reach rares, and the reward for the Siren of the Terraces." },
   { id: "wisp", name: "Cinder Wisp", rar: "Epic", how: "A secret. The braziers of Emberwatch remember those who pass them all." }
 ];
 const COL_MOUNTS = [
@@ -7443,6 +7858,10 @@ const TITLES = [
   { id: "tr1", t: "Ashbound", c: "#ffb060", how: "Pass the Trial of Ash (level 5, Veteran Harn).", ok: p => p.trials && p.trials.t1 },
   { id: "tr2", t: "Emberforged", c: "#ff7a3a", how: "Pass the Trial of Embers (level 8, Veteran Harn).", ok: p => p.trials && p.trials.t2 },
   { id: "tr3", t: "Frostwalker", c: "#8fd0ff", how: "Pass the Trial of Frost (level 20, Trial-Warden Eydis).", ok: p => p.trials && p.trials.t3 },
+  { id: "tr5", t: "Tidewalker", c: "#7affea", how: "Pass the Trial of Tides (level 30, Tidemaster Voss).", ok: p => p.trials && p.trials.t5 },
+  { id: "tr6", t: "Deepdelver", c: "#4ac0ff", how: "Pass the Trial of the Deep (level 38, Tidemaster Voss).", ok: p => p.trials && p.trials.t6 },
+  { id: "dg6", t: "Bellsilencer", c: "#8affea", how: "Clear the Drowned Cathedral (level 33–36, Old Peg in Mirewood Hollow).", ok: p => p.cleared && p.cleared.ca_normal },
+  { id: "dg7", t: "Leviathan-Slayer", c: "#4ac0ff", how: "Clear Leviathan's Maw (level 40 raid, Keeper Thane at Tidebreak Spire).", ok: p => p.cleared && p.cleared.mw_normal },
   { id: "tr4", t: "Oathkeeper", c: "#d8e8f4", how: "Pass the Trial of Oaths (level 28, Trial-Warden Eydis).", ok: p => p.trials && p.trials.t4 },
   { id: "gr1", t: "Granary Clearer", c: "#e0c070", how: "Clear the Burnt Granary.", ok: p => p.cleared && p.cleared.gr_normal },
   { id: "bh1", t: "Bounty Hunter", c: "#d8b84a", how: "Claim 25 bounties from the Bounty Board.", ok: p => (p.bountyN | 0) >= 25 },
@@ -7611,7 +8030,7 @@ function draw() {
   if (area === "inn") list.push({ y: innk.y, k: 9, o: innk });
   for (const d of decals) if (d.type === "label") list.push({ y: 1e9, k: 10, o: d });
   if (area === "world") { list.push({ y: maren.y, k: 4, o: maren }); list.push({ y: vendor.y, k: 7, o: vendor }); for (const id in NPCS) { if (NPCS[id].actOnly && quest.i < QUESTS.length || NPCS[id].hide) continue; list.push({ y: NPCS[id].y, k: 8, o: NPCS[id], id }); } }
-  if (area === "world") { for (const g of WORLDQ.gather) if (!g.taken) list.push({ y: g.y, k: 18, o: g }); for (const e of WORLDQ.explore) list.push({ y: e.y, k: 19, o: e }); for (const e of ESCS) list.push({ y: e.y, k: 8, o: e, id: e.npcId }); }
+  if (area === "world") { for (const g of WORLDQ.gather) if (!g.taken && !(g.low && reachHigh())) list.push({ y: g.y, k: 18, o: g }); for (const e of WORLDQ.explore) list.push({ y: e.y, k: 19, o: e }); for (const e of ESCS) list.push({ y: e.y, k: 8, o: e, id: e.npcId }); }
   if (area === "world") TL.list(list);
   if (instance) for (const b of instance.bots) list.push({ y: b.y, k: 6, o: b });
   for (const m of minions) if (vis(m)) list.push({ y: m.y, k: 12, o: m });
@@ -9113,9 +9532,15 @@ function cycleAlly() {
 // The Tide Rises: every 15 minutes the Weeping Reeds flood for 2 minutes (same clock for everyone)
 const tideNow = () => Math.floor(Date.now() / 1000) % 900 < 120;
 const inReeds = (x, y) => { if (area !== "world") return false; const t = toTile(x, y); return t.i >= 90 && t.i < 106 && t.j < 26; };
-const tideHere = () => !!player && tideNow() && inReeds(player.x, player.y);
+const reachHigh = () => Math.floor(Date.now() / 1000) % 600 >= 300;
+const inShallows = (x, y) => { if (area !== "world") return false; const t = toTile(x, y), ci = Math.floor(t.i), cj = Math.floor(t.j); if (ci < REACH_I0 + 2) return false; for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) if (biome[ci + a] && biome[ci + a][cj + c] === B.WATER) return true; return false; };
+const tideHere = () => !!player && (tideNow() && inReeds(player.x, player.y) || reachHigh() && inShallows(player.x, player.y));
 let tideWas = null;
-function tideTick() { const n = tideNow(); if (tideWas !== null && n !== tideWas && player && area === "world") log(n ? "The tide rises over the Weeping Reeds. Water slows you, but everything here is worth more experience." : "The tide recedes from the Weeping Reeds.", n ? "bad" : "lore"); tideWas = n; }
+function tideTick() { const n = tideNow(); if (tideWas !== null && n !== tideWas && player && area === "world") log(n ? "The tide rises over the Weeping Reeds. Water slows you, but everything here is worth more experience." : "The tide recedes from the Weeping Reeds.", n ? "bad" : "lore"); tideWas = n;
+  const inR = !!player && area === "world" && toTile(player.x, player.y).i >= REACH_I0, hi = reachHigh(), el = $("tideHud");
+  if (el) { if (!inR) { el.hidden = true; } else { const sec = Math.floor(Date.now() / 1000) % 600, left = hi ? 600 - sec : 300 - sec; el.hidden = false; const tx = (hi ? "High tide · shallows slow you, drowned are worth more" : "Low tide · wrecks and sandbars are open") + ` · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; if (el.dataset.t !== tx) { el.dataset.t = tx; $("tideTxt").textContent = tx; } } }
+  if (reachWas !== null && hi !== reachWas && inR) log(hi ? "The tide comes in over the Reach. The shallows slow you down, but the drowned are worth more." : "The tide ebbs. Wrecks and sandbars lie open: salvage while it lasts.", hi ? "bad" : "lore"); reachWas = hi; }
+let reachWas = null;
 function mpOnBell(m) {
   const d = m.data; if (!d || !player || area !== "world") return; const key = EVENTS[d.key] ? d.key : "bell", E = EVENTS[key], L = (t, c) => log(t, c || "quest");
   if (d.k === "start") L(key === "bell" ? "The Bell of Valdren tolls. The Drowned stir beneath the Cloisters. Hold the camp: five waves are coming." : `${E.name}: enemies are coming. Hold the line!`, "bad");
@@ -9146,7 +9571,7 @@ function questTick(dt) {
   if (qtT <= 0) {
     qtT = .4; WORLDQ.gather.length = 0; WORLDQ.explore.length = 0; const now = Date.now();
     for (const q of SIDE) { if (sideState(q.id) !== "active") continue;
-      if (q.kind === "gather") q.nodes.forEach((n, k) => { const t = gatherTaken[q.id + ":" + k], pos = toScreen(n[0], n[1]); if (!t || now - t > 120000) WORLDQ.gather.push({ qid: q.id, k, item: q.item, x: pos.x, y: pos.y, taken: false }); });
+      if (q.kind === "gather") q.nodes.forEach((n, k) => { const t = gatherTaken[q.id + ":" + k], pos = toScreen(n[0], n[1]); if (!t || now - t > 120000) WORLDQ.gather.push({ qid: q.id, k, low: q.low, item: q.item, x: pos.x, y: pos.y, taken: false }); });
       if (q.kind === "explore") q.sites.forEach((n, k) => { if (p.side.found[q.id + ":" + k]) return; const pos = toScreen(n[0], n[1]); WORLDQ.explore.push({ qid: q.id, k, x: pos.x, y: pos.y }); });
     }
     for (const e of WORLDQ.explore) if (dist(p.x, p.y, e.x, e.y) < 130) { p.side.found[e.qid + ":" + e.k] = 1; floatText(e.x, e.y - 50, "Discovered", "#ffe08a", true); AUD.pick && AUD.pick(); sideAdd(e.qid, 1); }
@@ -9459,13 +9884,17 @@ fireList = props.filter(p => p.fire);
 for (const id in NPCS) { const N = NPCS[id], q = toScreen(N.tile[0], N.tile[1]); N.x = q.x; N.y = q.y; N.t = 0; }
 { const s = toScreen(9.0, 16.9); maren.x = s.x; maren.y = s.y; const v = toScreen(8.9, 18.1); vendor.x = v.x; vendor.y = v.y; }
 buildMinimap();
-{ const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(5.9, 9.8), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.0, 21.0), shrine2: toScreen(86.2, 13.2), shrine3: toScreen(284.6, 121.4), shrine4: toScreen(35.2, 41.8), shrine5: toScreen(264.6, 35.0), stairs5: { ...toScreen(264.6, 35.0), label: "Enter the Stormhollow Undercroft", to: "undercroft", ti: 5.5, tj: 12.5 }, stairs4: { ...toScreen(35.2, 41.8), label: "Enter the Burnt Granary", to: "granary", ti: 5.5, tj: 12 }, stairs3: { ...toScreen(284.6, 121.4), label: "Enter the Hall of the First Oath", to: "oath", ti: 5.5, tj: 19 }, stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 6 } }); }
+{ const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(5.9, 9.8), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.0, 21.0), shrine2: toScreen(86.2, 13.2), shrine3: toScreen(284.6, 121.4), shrine4: toScreen(35.2, 41.8), shrine5: toScreen(264.6, 35.0), shrine6: toScreen(361, 126), shrine7: toScreen(427, 127), stairs6: { ...toScreen(361, 126), label: "Enter the Drowned Cathedral", to: "cathedral", ti: 5.5, tj: 12.5 }, stairs7: { ...toScreen(427, 127), label: "Enter Leviathan's Maw", to: "maw", ti: 5.5, tj: 17 }, stairs5: { ...toScreen(264.6, 35.0), label: "Enter the Stormhollow Undercroft", to: "undercroft", ti: 5.5, tj: 12.5 }, stairs4: { ...toScreen(35.2, 41.8), label: "Enter the Burnt Granary", to: "granary", ti: 5.5, tj: 12 }, stairs3: { ...toScreen(284.6, 121.4), label: "Enter the Hall of the First Oath", to: "oath", ti: 5.5, tj: 19 }, stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 6 } }); }
 newAreaArrays(); MAP_W = LIB_W; MAP_H = LIB_H; buildLibrary(); fireList = props.filter(p => p.fire); buildMinimap();
 { const ls = toScreen(3.6, 15); AREAS.library = snapshotArea({ stairs: { x: ls.x, y: ls.y, label: "Climb back out of the Drowned Library", to: "world", ti: 85.0, tj: 14.8 } }); }
 newAreaArrays(); MAP_W = GR_W; MAP_H = GR_H; buildGranary(); fireList = props.filter(p => p.fire); buildMinimap();
 { const gs = toScreen(3.6, 11.5); AREAS.granary = snapshotArea({ stairs: { x: gs.x, y: gs.y, label: "Leave the Burnt Granary", to: "world", ti: 35.2, tj: 40.4 } }); }
 newAreaArrays(); MAP_W = UC_W; MAP_H = UC_H; buildUndercroft(); fireList = props.filter(p => p.fire); buildMinimap();
 { const us = toScreen(3.6, 12.5); AREAS.undercroft = snapshotArea({ stairs: { x: us.x, y: us.y, label: "Leave the Stormhollow Undercroft", to: "world", ti: 264.6, tj: 36.6 } }); }
+newAreaArrays(); MAP_W = CA_W; MAP_H = CA_H; buildCathedral(); fireList = props.filter(p => p.fire); buildMinimap();
+{ const cs = toScreen(3.6, 12.5); AREAS.cathedral = snapshotArea({ stairs: { x: cs.x, y: cs.y, label: "Leave the Drowned Cathedral", to: "world", ti: 361, tj: 127.6 } }); }
+newAreaArrays(); MAP_W = MW_W; MAP_H = MW_H; buildMaw(); fireList = props.filter(p => p.fire); buildMinimap();
+{ const ms = toScreen(3.6, 17); AREAS.maw = snapshotArea({ stairs: { x: ms.x, y: ms.y, label: "Leave Leviathan's Maw", to: "world", ti: 427, tj: 128.6 } }); }
 newAreaArrays(); MAP_W = OATH_W; MAP_H = OATH_H; buildOath(); fireList = props.filter(p => p.fire); buildMinimap();
 { const os = toScreen(3.6, 19); AREAS.oath = snapshotArea({ stairs: { x: os.x, y: os.y, label: "Leave the Hall of the First Oath", to: "world", ti: 284, tj: 129 } }); }
 newAreaArrays(); MAP_W = CELLAR_W; MAP_H = CELLAR_H; buildCellars(); fireList = props.filter(p => p.fire); buildMinimap();
