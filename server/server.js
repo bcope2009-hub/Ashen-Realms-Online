@@ -102,7 +102,7 @@ function partyOp(c, room, m) {
     const key = String(m.to); c.inv.delete(key); const l = room.get(key); if (l) note(l, me + " declined your invite.");
   } else if (op === "enter") {
     const p = parties.get(c.party); if (!p || p.leader !== c.id) return;
-    const dg = (["library", "oath"].includes(m.dg) ? m.dg : "cellars"), diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal", z = str(m.z, 24).replace(/[^a-z0-9-]/gi, ""); if (!z) return;
+    const dg = (["library", "oath", "granary"].includes(m.dg) ? m.dg : "cellars"), diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal", z = str(m.z, 24).replace(/[^a-z0-9-]/gi, ""); if (!z) return;
     for (const id of p.members) { if (id === c.id) continue; const o = room.get(id); if (o) send(o, { t: "pdg", from: c.id, n: me, dg, diff, z }); }
   } else if (op === "leave") { leaveParty(c, room); }
   else if (op === "kick") {
@@ -206,7 +206,7 @@ function gfOp(c, room, m) {
   if (m.op !== "join") return;
   if (c.party) return note(c, "Leave your party before using the Group Finder.");
   const role = ["tank", "healer", "dps"].includes(m.role) ? m.role : "dps";
-  const dg = (["library", "oath"].includes(m.dg) ? m.dg : "cellars"), diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal";
+  const dg = (["library", "oath", "granary"].includes(m.dg) ? m.dg : "cellars"), diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal";
   c.gf = { role, dg, diff, since: Date.now() }; send(c, { t: "gfs", q: 1, n: 1, w: 0 });
 }
 function gfTick() {
@@ -216,7 +216,7 @@ function gfTick() {
     for (const c of room.values()) { if (!c.gf) continue; if (c.party || !c.open) { c.gf = null; send(c, { t: "gfs", q: 0 }); continue; } const k = c.gf.dg + "|" + c.gf.diff; if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(c); }
     for (const list of buckets.values()) {
       list.sort((x, y) => x.gf.since - y.gf.since);
-      const SZ = list[0].gf.dg === "oath" ? 10 : 5;
+      const SZ = list[0].gf.dg === "oath" ? 10 : list[0].gf.dg === "granary" ? 3 : 5;
       while (list.length >= 2 && (list.length >= SZ || now - list[0].gf.since >= GF_WAIT)) {
         const pick = []; const take = c => { if (c && !pick.includes(c) && pick.length < SZ) pick.push(c); };
         for (const role of SZ === 10 ? ["tank", "tank", "healer", "healer"] : ["tank", "healer"]) take(list.find(c => c.gf.role === role && !pick.includes(c))); for (const c of list) take(c);
