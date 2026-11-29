@@ -1112,12 +1112,17 @@ const EVENTS = {
     waves: [[["cultist", 3]], [["cultist", 3], ["imp", 2]], [["cultist", 4], ["imp", 3]]] },
   trial8: { name: "Trial of Embers", i: 21.0, j: 23.8, r: 260, cd: 90, limit: 280, lv: [8, 9], rewardR: 700, obj: "Light the Trial Brazier",
     waves: [[["cultist", 4], ["imp", 3]], [["cultist", 4], ["scarecrow", 3]], [["cultist", 4], ["imp", 3], ["warlordguard", 1]]] },
+  siege: { name: "Siege of the Rimegate", i: 145, j: 16.8, r: 260, cd: 300, limit: 260, lv: [21, 22], rewardR: 900, obj: "Sound the Rimegate Horn",
+    waves: [[["raider", 3], ["snowstalker", 2]], [["raider", 3], ["horncaller", 1]], [["raider", 4], ["horncaller", 2], ["rimebrute", 1]]] },
+  beacon: { name: "Stormhollow Beacon", i: 248, j: 48.5, r: 260, cd: 360, limit: 300, lv: [27, 28], rewardR: 900, obj: "Light the Stormhollow Beacon",
+    waves: [[["oathknight", 2], ["rimeweaver", 1]], [["oathknight", 3], ["horncaller", 1]], [["oathknight", 3], ["rimeweaver", 2], ["glaciertroll", 1]]] },
   harvest: { name: "The Harvest Raid", i: 19.5, j: 16.3, r: 260, cd: 300, limit: 260, lv: [2, 3], rewardR: 900, auto: 1200, obj: "Sound the Warning Horn",
     waves: [[["bandit", 3]], [["bandit", 4]], [["bandit", 3], ["banditcaptain", 1]]] }
 };
 const AMBUSH = {
   cart1: { i: 22, j: 21, type: "bandit", n: 2, lv: [2, 2] }, cart2: { i: 22, j: 26.5, type: "bandit", n: 3, lv: [2, 3] },
-  wood1: { i: 36, j: 17.5, type: "thornstalker", n: 2, lv: [4, 5] }, wood2: { i: 39.5, j: 22, type: "thornstalker", n: 3, lv: [5, 5] }
+  wood1: { i: 36, j: 17.5, type: "thornstalker", n: 2, lv: [4, 5] }, wood2: { i: 39.5, j: 22, type: "thornstalker", n: 3, lv: [5, 5] },
+  frost1: { i: 168, j: 38, type: "snowstalker", n: 3, lv: [21, 22] }, frost2: { i: 174.5, j: 47, type: "raider", n: 3, lv: [22, 22] }, frost3: { i: 231, j: 68, type: "icebreaker", n: 3, lv: [26, 26] }
 };
 // Where enemies live, in tile coordinates.
 const SPAWNS = [
@@ -2606,7 +2611,9 @@ const FROST_HUBS = [
   { id: "raven", name: "Ravenmoor Watch",  i: 198,   j: 98,   safe: 8,  clear: 11, ri: 197, rj: 98.5 },
   { id: "land",  name: "Glasmere Landing", i: 226,   j: 77,   safe: 8,  clear: 10, ri: 225, rj: 77.5 },
   { id: "storm", name: "Stormhollow Hold", i: 258,   j: 33,   safe: 14, clear: 17, ri: 256.5, rj: 34 },
-  { id: "ice",   name: "Iceheart Camp",    i: 222,   j: 119,  safe: 8,  clear: 10, ri: 221, rj: 119.5 }
+  { id: "ice",   name: "Iceheart Camp",    i: 222,   j: 119,  safe: 8,  clear: 10, ri: 221, rj: 119.5 },
+  { id: "lodge", name: "Whitepine Lodge",  i: 178.5, j: 58,   safe: 5,  clear: 7,  ri: 177, rj: 58.5 },
+  { id: "camp",  name: "Oathlands Camp",   i: 283,   j: 89,   safe: 5,  clear: 7,  ri: 281.5, rj: 89.5 }
 ];
 const FROST_EDGES = [
   { w: 4.2, road: 1, pts: [[139, 15.8], [148, 17], [158, 24]] },
@@ -2711,7 +2718,7 @@ SPAWNS.push(
   { type: "horncaller", tile: [218, 86], r: 2.5, n: 2, lv: [24, 25], respawn: 30 },
   { type: "icebreaker", tile: [240, 55], r: 2.5, n: 3, lv: [25, 26], respawn: 30 },
   { type: "rimebat", tile: [233, 66], r: 2.5, n: 4, lv: [25, 26], respawn: 30 },
-  { type: "oathknight", tile: [247, 44.5], r: 2.5, n: 2, lv: [26, 27], respawn: 30 },
+  { type: "oathknight", tile: [245, 47], r: 2.5, n: 2, lv: [26, 27], respawn: 30 },
   { type: "horncaller", tile: [245, 49], r: 2.5, n: 2, lv: [26, 26], respawn: 30 },
   { type: "rimeweaver", tile: [243, 51], r: 2.5, n: 2, lv: [26, 26], respawn: 30 },
   { type: "snowstalker", tile: [194, 49], r: 2.5, n: 3, lv: [23, 24], respawn: 30 },
@@ -2730,7 +2737,7 @@ SPAWNS.push(
   { type: "oathknight", tile: [279, 49], r: 2.5, n: 2, lv: [27, 28], respawn: 30 },
   { type: "glaciertroll", tile: [284, 60], r: 1, n: 1, lv: [28, 28], respawn: 120 },
   { type: "oathknight", tile: [284, 72], r: 2.5, n: 2, lv: [28, 29], respawn: 30 },
-  { type: "rimeweaver", tile: [282, 84], r: 2.5, n: 2, lv: [28, 29], respawn: 30 },
+  { type: "rimeweaver", tile: [282, 82.5], r: 2.5, n: 2, lv: [28, 29], respawn: 30 },
   { type: "glaciertroll", tile: [282, 95], r: 1, n: 1, lv: [29, 29], respawn: 120 },
   { type: "oathknight", tile: [288, 105], r: 2.5, n: 3, lv: [29, 30], respawn: 30 },
   { type: "weepingrevenant", tile: [287, 116], r: 2.5, n: 3, lv: [29, 30], respawn: 30 },
@@ -5057,6 +5064,12 @@ function buildFrost() {
   { const ci = 222, cj = 119; fire(ci, cj + .3, 1); ring(ci, cj, 6, 3, (i, j, k) => addProp(i, j, tentImg(k % 3), 40));
     addProp(217.8, 121.4, crateImg(0), 16); addProp(226, 121.6, logsImg(), 16); brazier(218.8, 117.4); brazier(225.4, 117.4);
     label(ci, 114.4, "Iceheart Camp"); clear(ci, cj, 10); }
+  // --- Whitepine Lodge and Oathlands Camp (new outposts)
+  { const ci = 178.5, cj = 58; fire(ci, cj + .3, 1); ring(ci, cj, 4.6, 3, (i, j, k) => addProp(i, j, tentImg(k % 3), 40)); addProp(175.2, 60.2, logsImg(), 16); addProp(182, 60, crateImg(0), 16); brazier(176.4, 56.4); brazier(180.8, 56.2); label(ci, 53.4, "Whitepine Lodge"); clear(ci, cj, 7); }
+  { const ci = 283, cj = 89; fire(ci, cj + .3, 1); ring(ci, cj, 4.6, 3, (i, j, k) => addProp(i, j, tentImg(k % 3), 40)); addProp(279.6, 91.2, logsImg(), 16); addProp(286.4, 91, crateImg(1), 16); brazier(280.8, 87); brazier(285.4, 86.6); addProp(282.2, 85.6, bannerImg(), 8); label(ci, 84.4, "Oathlands Camp"); clear(ci, cj, 7); }
+  // --- event sites: the Rimegate Horn and the Stormhollow Beacon
+  addProp(145, 16.8, hornImg(), 14); label(145, 16.8, "Rimegate Horn");
+  fire(248, 48.5, 1.7); brazier(246.8, 47.5); brazier(249.2, 49.5); label(248, 48.5, "Stormhollow Beacon");
   // --- Hall of the First Oath: a ring of oath-stones and a sealed gate
   { const ci = 284, cj = 124; ring(ci, cj - 1, 6.4, 9, (i, j, k) => addProp(i, j, oathStoneImg(k % 3), 16)); addProp(ci - 3, cj + 3.4, pillarImg(1), 20); addProp(ci + 3, cj + 3.4, pillarImg(0), 20); addProp(ci, cj + 3.6, bannerImg(), 8);
     addProp(ci + .6, cj - 2.6, shrineImg(), 26, { glow: true });
@@ -5752,6 +5765,16 @@ Object.assign(NPCS, {
   bryn: { name: "Chieftain Bryn Stormhollow", tile: [260.4, 25.6], look: FLOOK({ skin: "#d8a888", tunic: "#2f4a6a", trim: "#bfe6ff", pants: "#2c3844", boots: "#1c242c", armor: "#7a92a8", weapon: "axe", cape: "#8ab4d8", eyes: "#4a8ab0", hair: { style: 4, color: "#9ab8d8" } }) },
   eirik: { name: "Rift-watcher Eirik", tile: [220.4, 117.6], look: FLOOK({ skin: "#b88a6a", tunic: "#4a5a60", trim: "#cfe6ee", pants: "#303a40", boots: "#20282c", cape: "#6a8a98", hair: { style: 1, color: "#6a4a2a" }, beard: { style: 1, color: "#6a4a2a" } }) }
 });
+Object.assign(NPCS, {
+  ulla: { name: "Gatekeeper Ulla", tile: [144.2, 14.6], look: FLOOK({ skin: "#d8a888", tunic: "#4a6a86", trim: "#dfe9f0", pants: "#38424a", boots: "#222a30", armor: "#7a8a96", weapon: "axe", cape: "#8aa0b2", hair: { style: 2, color: "#5a4a3a" } }) },
+  dagny: { name: "Quartermaster Dagny", tile: [158.6, 27.2], look: FLOOK({ skin: "#e0b898", tunic: "#6a5a3a", trim: "#d8b84a", pants: "#3a3024", boots: "#2a2018", cape: "#5a4a2a", hair: { style: 4, color: "#c8a060" } }) },
+  yrsa: { name: "Trapper Yrsa", tile: [179.8, 59.6], look: FLOOK({ skin: "#c89c78", tunic: "#3a5a4a", trim: "#cfe0d0", pants: "#2a3a30", boots: "#1c2820", cape: "#2a4a3a", hair: { style: 3, color: "#2a2018" }, beard: null }) },
+  fenrik: { name: "Scout Fenrik", tile: [199.4, 100.6], look: FLOOK({ skin: "#b08a6c", tunic: "#3a4a5a", trim: "#bfe6ff", pants: "#2a3038", boots: "#1c2026", armor: "#6a7a88", weapon: "sword", cape: "#2a3a50", hair: { style: 1, color: "#8a8a8a" }, beard: { style: 2, color: "#8a8a8a" } }) },
+  sigrun: { name: "Net-mender Sigrun", tile: [226.4, 80.4], look: FLOOK({ skin: "#e2b794", tunic: "#5a7a8a", trim: "#e6f6ff", pants: "#34424a", boots: "#222a30", cape: "#4a6a7a", hair: { style: 4, color: "#d8d0b8" } }) },
+  thorvald: { name: "Smith Thorvald", tile: [257.4, 37.4], look: FLOOK({ skin: "#c8946e", tunic: "#5a3a2a", trim: "#c0392b", pants: "#2a2a2e", boots: "#16161a", armor: "#5a5a62", weapon: "axe", cape: "#3a2a22", hair: { style: 2, color: "#7a3a1a" }, beard: { style: 3, color: "#7a3a1a" } }) },
+  maja: { name: "Delver Maja", tile: [222.4, 122.2], look: FLOOK({ skin: "#e0b090", tunic: "#3a5a7a", trim: "#9fdcff", pants: "#26323e", boots: "#16202a", cape: "#2a4a6a", hair: { style: 4, color: "#2a2018" } }) },
+  vigdis: { name: "Lorekeeper Vigdis", tile: [284.4, 90.6], look: FLOOK({ skin: "#b9c0c8", tunic: "#2a3a50", trim: "#d8e8f4", pants: "#1c2634", boots: "#121a24", cape: "#6a1c17", hair: { style: 1, color: "#e8f2f8" }, beard: null }) }
+});
 SIDE.push(
   { id: "isolde1", npc: "isolde", title: "Wolves at the Rimegate", kind: "kill", type: "frostwolf", goal: 10, req: 20, after: "edda5", what: "Frost Wolves slain", reward: { xp: 2600, gold: 420, potions: 2 },
     lockText: "The Rimegate does not open to southerners. Finish your business in the Drowned Library first, and then come and tell me what you found there.",
@@ -5819,6 +5842,82 @@ SIDE.push(
   { id: "orsa4", npc: "orsa", title: "The Ash Stag", kind: "raid", type: "oath", goal: 1, req: 30, after: "orsa3", lockText: "A rider's tale does not end with one horse. Finish what I have asked of you, and come back at level 30.", what: "Clear the Hall of the First Oath on Heroic", reward: { xp: 9000, gold: 2000, potions: 3, col: ["mount", "stag"] },
     offer: "There is an animal older than any of my stock: an ash stag, with antlers that burn like a forge. It follows only those who have broken the Hall of the First Oath. Clear it on Heroic difficulty or higher, and I will show you where it runs.", active: "Clear the Hall of the First Oath on Heroic or Mythic difficulty.", done: "I felt the Hall go quiet from here. The stag has been waiting for you. Treat him well." }
 );
+SIDE.push(
+  { id: "ulla1", npc: "ulla", title: "Gate Duty", kind: "kill", type: "rimebat", goal: 8, req: 19, what: "Rime Bats driven off", reward: { xp: 2500, gold: 400, potions: 1 },
+    offer: "Welcome to the Rimegate, and mind the bats. They nest in the gatehouse beams and the cold has made them bold. Clear eight of them out of the road.", active: "Rime Bats around the Rimegate. Eight of them.", done: "Quiet at last. The watch will sleep tonight, and so will I." },
+  { id: "ulla2", npc: "ulla", title: "Cold Reconnaissance", kind: "explore", sites: [[148, 17], [150, 32], [146, 42]], goal: 3, req: 19, after: "ulla1", lockText: "Clear the bats first, then I will trust you with a longer walk.", what: "Lookouts checked", reward: { xp: 2500, gold: 400, potions: 1 },
+    offer: "Three lookouts on the road south of the gate have gone quiet. Walk to each one and see what is left of them.", active: "Check the three lookouts along the road south of the gate.", done: "Empty, all three. Not a body, only tracks that lead north. Thank you. I will tell Isolde." },
+  { id: "ulla3", npc: "ulla", title: "Beacon Resin", kind: "gather", item: "Pitch Resin", nodes: [[163, 31], [166, 36], [170, 42], [148, 36], [147, 44]], goal: 5, req: 20, what: "Pitch Resin gathered", reward: { xp: 2850, gold: 440, potions: 1 },
+    offer: "Our beacon burns on pine resin, and the frost has cracked the barrels. Dig out five lumps from the trees along the road. Do not lick your fingers.", active: "Pitch Resin, in the pine hollows along the roads. Five of them.", done: "Sticky work, but the beacon will burn tonight. Well done." },
+  { id: "ulla4", npc: "ulla", title: "Siege of the Rimegate", kind: "defend", event: "siege", goal: 1, req: 21, what: "Siege repelled", reward: { xp: 3150, gold: 480, potions: 2, gear: {slot: "chest", rar: 3, ilvl: 24, name: "Gatekeeper's {n}"} },
+    offer: "Raiders have been testing the gate for a week, and tonight I think they mean it. Sound the Rimegate Horn when you are ready, and hold the road with me.", active: "Sound the Rimegate Horn east of the gate and hold the line.", done: "The gate stands. I will not forget who stood in it with me." },
+  { id: "ulla5", npc: "ulla", title: "Wolf Count", kind: "kill", type: "frostwolf", goal: 10, req: 22, what: "Frost Wolves counted", reward: { xp: 3500, gold: 510, potions: 1 },
+    offer: "The pack on the Dell road has doubled. The Hold wants a count, and the quickest count is a short one. Ten, if you please.", active: "Frost Wolves on the roads south of the Rimegate. Ten of them.", done: "Ten. Good. At least the arithmetic is simple." },
+  { id: "dagny1", npc: "dagny", title: "Fur and Flint", kind: "item", type: "snowstalker", item: "Stalker Pelt", goal: 5, req: 19, what: "Stalker Pelts gathered", reward: { xp: 2500, gold: 400, potions: 1 },
+    offer: "The Hold runs low on warm cloaks, and the best pelts come from snow stalkers. Bring me five. Be quick about the skinning; they do not stay dead long on a cold night.", active: "Stalker Pelts from Snow Stalkers. Five of them.", done: "Fine pelts. They will keep half the Hold warm." },
+  { id: "dagny2", npc: "dagny", title: "Snow-blind", kind: "kill", type: "snowstalker", goal: 8, req: 21, what: "Snow Stalkers slain", reward: { xp: 3150, gold: 480, potions: 1 },
+    offer: "The stalkers wait in the white and strike before you see them. Thin them out and my carters will cross the Dell again.", active: "Snow Stalkers in Hollowfir Dell. Eight of them.", done: "The carters are cheering. Mind your pockets, they will want to buy you a drink." },
+  { id: "dagny3", npc: "dagny", title: "Supply Run", kind: "escort", dest: [178.5, 57.5], amb: ["frost1", "frost2"], goal: 1, req: 22, what: "Dagny escorted to Whitepine Lodge", reward: { xp: 3500, gold: 510, potions: 1, gear: {slot: "cloak", rar: 3, ilvl: 25, name: "Dagny's Winter {n}"} },
+    offer: "The Lodge is out of everything. I will carry the stores myself, but not alone. Walk me to Whitepine Lodge and keep the stalkers off my back.", active: "Escort Dagny to Whitepine Lodge, south-east of the Hold.", done: "Here safe and sound, and so are the stores. Thank you." },
+  { id: "dagny4", npc: "dagny", title: "Raider Orders", kind: "item", type: "horncaller", item: "Horn Orders", goal: 4, req: 23, what: "Horn Orders recovered", reward: { xp: 3800, gold: 550, potions: 1 },
+    offer: "The raiders signal with horns, and the callers carry written orders. I want those orders. Four, from the horncallers on the Frostveil road.", active: "Horn Orders from Frostbound Horncallers. Four of them.", done: "Hm. They are planning for the first thaw. We will be ready." },
+  { id: "yrsa1", npc: "yrsa", title: "Traps Along the Road", kind: "gather", item: "Iron Trap", nodes: [[166, 36], [170, 42], [176, 50], [181, 55], [186, 52]], goal: 5, req: 21, what: "Iron Traps gathered", reward: { xp: 3150, gold: 480, potions: 1 },
+    offer: "I ran a trapline along these roads before the raiders came. Half of my traps are still out there, and I would like them back. Five, along the road.", active: "Iron Traps, left along the roads near the Lodge. Five of them.", done: "Rusty but whole. Good as new, once I have shouted at them." },
+  { id: "yrsa2", npc: "yrsa", title: "Rime Bats Everywhere", kind: "kill", type: "rimebat", goal: 10, req: 22, what: "Rime Bats slain", reward: { xp: 3500, gold: 510, potions: 1 },
+    offer: "The bats have found the Lodge chimney and think it is their cave. Ten of them, please, before I lose my temper and my roof.", active: "Rime Bats around the Lodge. Ten of them.", done: "Bats gone. I can hear myself think." },
+  { id: "yrsa3", npc: "yrsa", title: "Weaver's Thread", kind: "item", type: "rimeweaver", item: "Rimeweaver Thread", goal: 5, req: 23, what: "Rimeweaver Thread gathered", reward: { xp: 3800, gold: 550, potions: 1 },
+    offer: "Rimeweavers spin their robes from a thread that does not freeze. If I had five hanks I could make a good tent for the Lodge.", active: "Rimeweaver Thread from Rimeweavers. Five of them.", done: "Strong thread, and warm to the touch. I will make you something yet." },
+  { id: "yrsa4", npc: "yrsa", title: "The Troll in the Pass", kind: "kill", type: "glaciertroll", goal: 1, req: 24, what: "Glacier Troll slain", reward: { xp: 4150, gold: 590, potions: 2, gear: {slot: "head", rar: 4, ilvl: 27, name: "Trapper's {n}"} },
+    offer: "A glacier troll has taken the pass east of the Lodge and eats anything that crosses. It heals as it fights. Bring a friend, or bring a lot of courage.", active: "Slay the Glacier Troll in the pass east of Whitepine Lodge.", done: "You killed it! Sit, sit. The whole Lodge owes you a bowl of stew." },
+  { id: "fenrik1", npc: "fenrik", title: "Cold Watch", kind: "explore", sites: [[186, 88], [192, 94], [206, 96]], goal: 3, req: 22, what: "Watch posts checked", reward: { xp: 3500, gold: 510, potions: 1 },
+    offer: "Ravenmoor keeps three watch posts along the road. Check each one, and light the lamp if it has gone out.", active: "Check the three watch posts on the road toward Ravenmoor.", done: "All three burning. The Watch is in your debt." },
+  { id: "fenrik2", npc: "fenrik", title: "The Weeping Dead", kind: "kill", type: "weepingrevenant", goal: 8, req: 23, what: "Weeping Revenants laid to rest", reward: { xp: 3800, gold: 550, potions: 1 },
+    offer: "The dead of the pass do not rest. They weep, and where they weep the frost follows. Lay eight of them to rest, and be quick about it.", active: "Weeping Revenants on the roads near Ravenmoor. Eight of them.", done: "They fell quietly. I hope that is a good sign." },
+  { id: "fenrik3", npc: "fenrik", title: "Hollow Sentries", kind: "kill", type: "revenant", goal: 8, req: 23, what: "Pass Revenants laid to rest", reward: { xp: 3800, gold: 550, potions: 1 },
+    offer: "The old watchmen walk their rounds and will not stop. Put eight of them down properly, so the post is safe at night.", active: "Pass Revenants around Ravenmoor. Eight of them.", done: "Rest well, old watchmen." },
+  { id: "fenrik4", npc: "fenrik", title: "Weeping Shards", kind: "item", type: "weepingrevenant", item: "Weeping Shard", goal: 5, req: 24, what: "Weeping Shards collected", reward: { xp: 4150, gold: 590, potions: 1 },
+    offer: "A shard of ice falls from every weeper that is put down. Ormund wants them for his wards. Five will do.", active: "Weeping Shards from Weeping Revenants. Five of them.", done: "Ormund will be pleased. The wards will hold another winter." },
+  { id: "fenrik5", npc: "fenrik", title: "Fuse Cutters", kind: "kill", type: "icebreaker", goal: 8, req: 25, what: "Icebreaker Sappers slain", reward: { xp: 4500, gold: 630, potions: 1 },
+    offer: "Icebreakers have been packing the lake ice with powder. One spark and the whole shore goes. Cut down eight before they blow it.", active: "Icebreaker Sappers near the lake road. Eight of them.", done: "No bang. Good. Remind me to buy you something." },
+  { id: "sigrun1", npc: "sigrun", title: "Broken Nets", kind: "gather", item: "Frozen Netting", nodes: [[214, 92], [220, 85], [231, 68], [236, 62], [222, 100]], goal: 5, req: 24, what: "Frozen Netting gathered", reward: { xp: 4150, gold: 590, potions: 1 },
+    offer: "The raiders cut every net on the lake and left them to freeze. If you can pull five of them free, I can mend them by the fire.", active: "Frozen Netting, along the roads near Glasmere. Five of them.", done: "Torn, but whole. I will have them mended by morning." },
+  { id: "sigrun2", npc: "sigrun", title: "The Horn at Night", kind: "kill", type: "horncaller", goal: 6, req: 25, what: "Horncallers silenced", reward: { xp: 4500, gold: 630, potions: 1 },
+    offer: "Every night a horn sounds from the north shore and every night the raiders come. Silence the horncallers, and I may sleep.", active: "Frostbound Horncallers along the roads near Glasmere. Six of them.", done: "The shore is quiet. Thank you." },
+  { id: "sigrun3", npc: "sigrun", title: "Bat Colony", kind: "kill", type: "rimebat", goal: 10, req: 25, what: "Rime Bats cleared", reward: { xp: 4500, gold: 630, potions: 1 },
+    offer: "A colony of bats has settled on the lake road and scares off the traders. Ten of them. I would do it myself, but my knees disagree.", active: "Rime Bats on the Glasmere roads. Ten of them.", done: "Open road. The traders will be back by morning." },
+  { id: "sigrun4", npc: "sigrun", title: "Lights on the Lake", kind: "escort", dest: [235, 62.5], amb: ["frost3"], goal: 1, req: 26, what: "Sigrun escorted to the lakeshore", reward: { xp: 4800, gold: 670, potions: 1, gear: {slot: "boots", rar: 3, ilvl: 29, name: "Sigrun's Lake {n}"} },
+    offer: "The lantern-keepers on the north shore have gone silent. I want to see for myself. Walk me out to the shore and keep the sappers off.", active: "Escort Sigrun to the north lakeshore.", done: "Their lanterns are cold, but the people are fine. Thank you." },
+  { id: "sigrun5", npc: "sigrun", title: "Where the Ice Is Thin", kind: "explore", sites: [[233, 66], [240, 55], [246, 46]], goal: 3, req: 26, what: "Ice marks found", reward: { xp: 4800, gold: 670, potions: 1 },
+    offer: "Someone has been marking the ice with red cord. Find three of the marks and tell me which way they lead.", active: "Find the three red-cord marks on the lake road.", done: "The red cords all lead north. Toward Stormhollow. That is not good news." },
+  { id: "thorv1", npc: "thorvald", title: "Plate for the Forge", kind: "item", type: "oathknight", item: "Oathbreaker Plate", goal: 4, req: 26, what: "Oathbreaker Plate gathered", reward: { xp: 4800, gold: 670, potions: 1 },
+    offer: "The Oathbreaker knights wear the best steel in the north, and the clan smiths will not waste it. Bring me four plates, and I will show you what a forge can do.", active: "Oathbreaker Plate from Oathbreaker Knights. Four of them.", done: "Good steel. Cold, though. It remembers the winter." },
+  { id: "thorv2", npc: "thorvald", title: "Break the Knights", kind: "kill", type: "oathknight", goal: 8, req: 27, what: "Oathbreaker Knights slain", reward: { xp: 5150, gold: 700, potions: 1 },
+    offer: "They stand in their armour and will not move until you strike. Strike them. Eight, and the road to the east is open.", active: "Oathbreaker Knights on the road toward Stormhollow. Eight of them.", done: "They fell like the oaths they broke." },
+  { id: "thorv3", npc: "thorvald", title: "The Stormhollow Beacon", kind: "defend", event: "beacon", goal: 1, req: 27, what: "Beacon held", reward: { xp: 5150, gold: 700, potions: 2, gear: {slot: "chest", rar: 4, ilvl: 30, name: "Stormhollow {n}"} },
+    offer: "If we light the beacon, every clan can see it, and so can every raider. Light it and hold it, and show them who is at Stormhollow.", active: "Light the Stormhollow Beacon south of the hold and hold it against all waves.", done: "It burns, and it will burn all night. Bryn will hear of this." },
+  { id: "thorv4", npc: "thorvald", title: "Weavers of the Rift", kind: "kill", type: "rimeweaver", goal: 8, req: 28, what: "Rimeweavers slain", reward: { xp: 5450, gold: 740, potions: 1 },
+    offer: "Rimeweavers keep the knights standing long after they should fall. Cut the weavers and the knights will break. Eight, near the road.", active: "Rimeweavers on the road toward Stormhollow. Eight of them.", done: "The line is thinner. Good work." },
+  { id: "thorv5", npc: "thorvald", title: "Stonebreaker", kind: "kill", type: "glaciertroll", goal: 2, req: 28, what: "Glacier Trolls slain", reward: { xp: 5450, gold: 740, potions: 2, gear: {slot: "legs", rar: 4, ilvl: 31, name: "Stonebreaker {n}"} },
+    offer: "A pair of trolls took the pass to the east and the clans cannot get their iron through. Break them both.", active: "Glacier Trolls in the passes east of Stormhollow. Two of them.", done: "Two trolls gone and the iron flows again. Take this with my thanks." },
+  { id: "maja1", npc: "maja", title: "Fuse and Frost", kind: "kill", type: "icebreaker", goal: 8, req: 27, what: "Icebreaker Sappers slain", reward: { xp: 5150, gold: 700, potions: 1 },
+    offer: "The Rift is full of sappers and their powder is making the ice sing. Eight of them, before the whole shelf comes down.", active: "Icebreaker Sappers near Iceheart Camp. Eight of them.", done: "The ice has stopped singing. Thank you." },
+  { id: "maja2", npc: "maja", title: "Rift Samples", kind: "gather", item: "Rift Core", nodes: [[214, 112], [226, 122], [234, 126], [218, 114], [207, 107]], goal: 5, req: 27, what: "Rift Cores gathered", reward: { xp: 5150, gold: 700, potions: 1 },
+    offer: "Eirik wants samples from the Rift, but he does not leave his post, so I walk. Five cores from the ice, along the southern road.", active: "Rift Cores, from the ice near Iceheart Camp. Five of them.", done: "Cold to the touch, and humming. Eirik will be delighted." },
+  { id: "maja3", npc: "maja", title: "The Weeping Rift", kind: "kill", type: "weepingrevenant", goal: 8, req: 29, what: "Weeping Revenants laid to rest", reward: { xp: 5800, gold: 780, potions: 1 },
+    offer: "The weepers have found the Rift, and now it weeps with them. Put eight of them down, and it may rest.", active: "Weeping Revenants near Iceheart Camp. Eight of them.", done: "Quiet. Real quiet. I forgot what it sounded like." },
+  { id: "maja4", npc: "maja", title: "Heart of the Rift", kind: "explore", sites: [[234, 126], [236, 125], [230, 122]], goal: 3, req: 28, what: "Rift marks found", reward: { xp: 5450, gold: 740, potions: 1, gear: {slot: "cloak", rar: 4, ilvl: 31, name: "Delver's {n}"} },
+    offer: "There are marks carved into the ice shelf that were not there last winter. Find three of them. Then we will know who is down there.", active: "Find three carved marks on the Iceheart shelf.", done: "Oath-marks. Of course. The Oathless are digging." },
+  { id: "vigdis1", npc: "vigdis", title: "Oathbreakers' Camp", kind: "kill", type: "oathknight", goal: 10, req: 28, what: "Oathbreaker Knights slain", reward: { xp: 5450, gold: 740, potions: 1 },
+    offer: "I keep the old names of the Oathlands, and those who walk it now are the ones who forgot them. Ten knights, if you can, and I will tell you why.", active: "Oathbreaker Knights in the Oathlands. Ten of them.", done: "They were bound once. Not any longer." },
+  { id: "vigdis2", npc: "vigdis", title: "Names on the Stones", kind: "explore", sites: [[283, 78], [285, 100], [290, 110]], goal: 3, req: 29, what: "Oath-stones read", reward: { xp: 5800, gold: 780, potions: 1 },
+    offer: "Three stones carry the names of the Hall's first knights. Read them for me. I cannot walk that far with these bones.", active: "Read the three oath-stones along the Oathlands road.", done: "Those are the names. They match the ones I feared." },
+  { id: "vigdis3", npc: "vigdis", title: "Broken Shields", kind: "item", type: "oathknight", item: "Broken Oath-Shield", goal: 6, req: 29, what: "Broken Oath-Shields gathered", reward: { xp: 5800, gold: 780, potions: 1 },
+    offer: "Each knight carried a shield with a sworn word upon it, and each was broken when the word was. Bring me six shards. I will piece the oath back together.", active: "Broken Oath-Shields from Oathbreaker Knights. Six of them.", done: "The shards fit. Almost." },
+  { id: "vigdis4", npc: "vigdis", title: "The Road to the Hall", kind: "explore", sites: [[284, 118]], goal: 1, req: 30, what: "Hall approached", reward: { xp: 6150, gold: 820, potions: 2, gear: {slot: "head", rar: 4, ilvl: 33, name: "Oathwarden's {n}"} },
+    offer: "The Hall of the First Oath lies south of here, sealed. Walk to its gate and see how thick the ice has grown.", active: "Walk to the gate of the Hall of the First Oath.", done: "The seal is still holding. For now. When you are ready, you will need a company of ten." }
+);
+{ const grp = ["ulla", "dagny", "yrsa", "fenrik", "sigrun", "thorvald", "maja", "vigdis"];
+  for (const n of grp) { const idx = [], qs = []; SIDE.forEach((q, i) => { if (q.npc === n) { idx.push(i); qs.push(q); } }); qs.sort((a, b) => a.req - b.req); idx.forEach((i, k) => { SIDE[i] = qs[k]; }); } }
 const sideOf = id => SIDE.find(q => q.id === id);
 function sideState(id) { const p = player, q = sideOf(id); if (p.side.done[id]) return "done"; if (p.side.rdy[id]) return "ready"; if (p.side.act[id] != null) return "active"; return (p.level < q.req || (q.needAct1 && quest.i < QUESTS.length) || (q.after && !p.side.done[q.after])) ? "locked" : "offer"; }
 function sideCurrent(npcId) { return SIDE.filter(q => q.npc === npcId).find(q => !player.side.done[q.id]) || null; }
@@ -8904,7 +9003,7 @@ function mpOnBell(m) {
   else if (d.k === "fail") L(`${E.name}: the attackers melt away.`, "bad");
   else if (d.k === "win") {
     for (const q of SIDE) if (q.kind === "defend" && q.event === key && sideState(q.id) === "active") sideAdd(q.id, 1);
-    const lv = key === "bell" ? 16 : key === "well" ? 5 : key === "trial5" ? 5 : key === "trial8" ? 8 : 3, bq = toScreen(E.i, E.j + 1.4), it = [{ kind: "gold", value: ri(key === "bell" ? 10 : 3, key === "bell" ? 16 : 7) * player.level }];
+    const lv = EVENTS[key].lv ? EVENTS[key].lv[1] : key === "bell" ? 16 : 3, bq = toScreen(E.i, E.j + 1.4), it = [{ kind: "gold", value: ri(key === "bell" ? 10 : 3, key === "bell" ? 16 : 7) * player.level }];
     L(key === "bell" ? "The last of the Drowned fall. A cache surfaces beside the bell." : `${E.name} is over. A cache is left behind.`, "lvl"); player.gainXp(Math.round((key === "bell" ? 60 : key === "harvest" ? 35 : 25) * player.level));
     const ng = key === "bell" ? 2 : key === "harvest" ? 1 : (rnd() < .5 ? 1 : 0); for (let k = 0; k < ng; k++) it.push({ kind: "gear", value: rollDrop({ level: lv, boss: key !== "well" }) });
     if (key !== "bell" && rnd() < .5) it.push({ kind: "potion", value: 1 });
