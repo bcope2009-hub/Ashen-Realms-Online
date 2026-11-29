@@ -81,7 +81,11 @@ function handleApi(req, res) {
       const u = readToken((req.headers.authorization || "").replace(/^Bearer /, ""));
       if (!u) return json(res, 401, { error: "Please log in again." });
       if (url.pathname === "/api/slots" && req.method === "GET") { const a = await store.get(u); if (!a) return json(res, 401, { error: "Please log in again." }); return json(res, 200, { user: u, slots: cleanSlots(a.slots) || [null, null, null, null, null] }); }
-      if (url.pathname === "/api/slots" && req.method === "PUT") { const b = await body(req), s = cleanSlots(b.slots); if (!s) return json(res, 400, { error: "Bad data." }); await store.setSlots(u, s); return json(res, 200, { ok: true }); }
+      if (url.pathname === "/api/slots" && req.method === "PUT") { const b = await body(req), s = cleanSlots(b.slots); if (!s) return json(res, 400, { error: "Bad data." });
+        // never let an older copy of a hero (a stale tab or device) overwrite a newer one already saved
+        let kept = 0; const cur = await store.get(u), old = cur && Array.isArray(cur.slots) ? cur.slots : [];
+        for (let i = 0; i < MAX_SLOTS; i++) { const a = old[i], n = s[i]; if (a && n && a.cls === n.cls && (a.ts || 0) > (n.ts || 0) + 500) { s[i] = a; kept++; } }
+        await store.setSlots(u, s); return json(res, 200, { ok: true, kept }); }
       return json(res, 404, { error: "Not found." });
     } catch (e) { console.log("api error:", e.message); return json(res, e.message === "too big" ? 413 : 500, { error: e.message === "too big" ? "Too much data." : "Server problem. Try again in a moment." }); }
   })();
