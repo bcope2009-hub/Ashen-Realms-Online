@@ -102,7 +102,7 @@ function partyOp(c, room, m) {
     const key = String(m.to); c.inv.delete(key); const l = room.get(key); if (l) note(l, me + " declined your invite.");
   } else if (op === "enter") {
     const p = parties.get(c.party); if (!p || p.leader !== c.id) return;
-    const dg = (["library", "oath", "granary"].includes(m.dg) ? m.dg : "cellars"), diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal", z = str(m.z, 24).replace(/[^a-z0-9-]/gi, ""); if (!z) return;
+    const dg = (["library", "oath", "granary", "undercroft"].includes(m.dg) ? m.dg : "cellars"), diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal", z = str(m.z, 24).replace(/[^a-z0-9-]/gi, ""); if (!z) return;
     for (const id of p.members) { if (id === c.id) continue; const o = room.get(id); if (o) send(o, { t: "pdg", from: c.id, n: me, dg, diff, z }); }
   } else if (op === "leave") { leaveParty(c, room); }
   else if (op === "kick") {
@@ -206,7 +206,7 @@ function gfOp(c, room, m) {
   if (m.op !== "join") return;
   if (c.party) return note(c, "Leave your party before using the Group Finder.");
   const role = ["tank", "healer", "dps"].includes(m.role) ? m.role : "dps";
-  const dg = (["library", "oath", "granary"].includes(m.dg) ? m.dg : "cellars"), diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal";
+  const dg = (["library", "oath", "granary", "undercroft"].includes(m.dg) ? m.dg : "cellars"), diff = ["normal", "heroic", "mythic"].includes(m.diff) ? m.diff : "normal";
   c.gf = { role, dg, diff, since: Date.now() }; send(c, { t: "gfs", q: 1, n: 1, w: 0 });
 }
 function gfTick() {

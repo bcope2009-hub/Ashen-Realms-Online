@@ -2575,6 +2575,7 @@ function zoneOf(x, y) {
   if (area === "oath") return ["Hall of the First Oath", "Raid · Level 28 – 30"];
   if (area === "library") return ["The Drowned Library", "Dungeon · Level 18 – 20"];
   if (area === "granary") return ["The Burnt Granary", "Dungeon · Level 5 – 7"];
+  if (area === "undercroft") return ["The Stormhollow Undercroft", "Dungeon · Level 24 – 27"];
   if (area === "cellars") { const t = toTile(x, y); for (const r of CELLAR_ROOMS) if (t.i >= r[1] && t.i < r[2] + 1 && t.j >= r[3] && t.j < r[4] + 1) return (cellarZ = [r[0], "Old Watchtower Cellars"]); return cellarZ; }
   if (area === "inn") return ["Ember Hearth Inn", "Safe haven"];
   const t = toTile(x, y);
@@ -2771,6 +2772,34 @@ SPAWNS.push(
   { type: "weepingking", tile: [236, 127], r: 0, n: 1, lv: [29, 29], respawn: 540 },
   { type: "garmund", tile: [286.5, 70], r: 0, n: 1, lv: [29, 29], respawn: 540 }
 );
+
+Object.assign(ENEMIES, {
+  hrafn: { name: "Hrafn the Hollow Jarl", boss: true, chill: 1, aggro: 420, hp: 520, damage: 16, speed: 118, xp: 1000, radius: 34, gear: 1.0, kind: "human", scale: 1.6,
+            look: { skin: "#aebecb", tunic: "#2a3a50", trim: "#d8e8f4", pants: "#1c2634", boots: "#121a24", helm: "plate", armor: "#7a90a6", weapon: "sword", shield: true, cape: "#6a1c17" } },
+  ysolt: { name: "Ysolt the Winterweaver", boss: true, chill: 1, aggro: 420, hp: 560, damage: 16, speed: 124, xp: 1100, radius: 28, gear: 1.0, kind: "human", scale: 1.5,
+            look: { skin: "#cfe6f5", tunic: "#3a6a98", trim: "#f0fbff", pants: "#223a52", boots: "#162636", helm: "hood", hood: "#2a5580", weapon: "dagger", robe: true, cape: "#2a5580" } },
+  ormstorm: { name: "Orm Stormcaller", boss: true, chill: 1, aggro: 450, hp: 800, damage: 19, speed: 126, xp: 1600, radius: 36, gear: 1.0, kind: "human", scale: 1.8,
+            look: { skin: "#b9c9d6", tunic: "#3a4a60", trim: "#bfe6ff", pants: "#26303c", boots: "#1a222c", helm: "horned", armor: "#5a7088", weapon: "axe", cape: "#8ab4d8", eyes: "#6ad0ff" } }
+});
+const UNDERCROFT_SPAWNS = [
+  { area: "undercroft", type: "weepingrevenant", tile: [11, 12.5], r: 1.2, n: 3, lv: [24, 24], respawn: 0 },
+  { area: "undercroft", type: "rimebat",   tile: [6, 10.5],   r: 1.2, n: 3, lv: [24, 24], respawn: 0 },
+  { area: "undercroft", type: "oathknight", tile: [18, 8],    r: 1.5, n: 2, lv: [24, 25], respawn: 0 },
+  { area: "undercroft", type: "oathknight", tile: [18, 17],   r: 1.5, n: 2, lv: [24, 25], respawn: 0 },
+  { area: "undercroft", type: "rimeweaver", tile: [22, 12.5], r: 1.2, n: 2, lv: [25, 25], respawn: 0 },
+  { area: "undercroft", type: "hrafn",     tile: [24, 12.5],  r: 0, n: 1, lv: [25, 25], respawn: 0 },
+  { area: "undercroft", type: "icebreaker", tile: [29, 12.5], r: .8, n: 3, lv: [25, 25], respawn: 0 },
+  { area: "undercroft", type: "snowstalker", tile: [36, 6],   r: 1.5, n: 3, lv: [25, 26], respawn: 0 },
+  { area: "undercroft", type: "snowstalker", tile: [36, 19],  r: 1.5, n: 3, lv: [25, 26], respawn: 0 },
+  { area: "undercroft", type: "weepingrevenant", tile: [40, 12.5], r: 1.5, n: 3, lv: [26, 26], respawn: 0 },
+  { area: "undercroft", type: "rimeweaver", tile: [43, 8],    r: 1.2, n: 2, lv: [26, 26], respawn: 0 },
+  { area: "undercroft", type: "ysolt",     tile: [44, 12.5],  r: 0, n: 1, lv: [26, 26], respawn: 0 },
+  { area: "undercroft", type: "horncaller", tile: [49, 12.5], r: .8, n: 2, lv: [26, 26], respawn: 0 },
+  { area: "undercroft", type: "oathknight", tile: [55, 8],    r: 1.5, n: 2, lv: [26, 27], respawn: 0 },
+  { area: "undercroft", type: "oathknight", tile: [55, 17],   r: 1.5, n: 2, lv: [26, 27], respawn: 0 },
+  { area: "undercroft", type: "rimeweaver", tile: [58, 12.5], r: 1.2, n: 2, lv: [27, 27], respawn: 0 },
+  { area: "undercroft", type: "ormstorm",  tile: [60, 12.5],  r: 0, n: 1, lv: [27, 27], respawn: 0 }
+];
 
 // Terrain: everything beyond the old marshes starts as rock; valleys are carved along the roads and around the hubs.
 function buildFrostBiomes() {
@@ -3694,6 +3723,7 @@ function buildWorld() {
   addProp(60.0, 21.0, shrineImg(), 26, { glow: true });
   addProp(86.2, 13.2, shrineImg(), 26, { glow: true });
   addProp(35.2, 41.8, shrineImg(), 26, { glow: true });
+  addProp(264.6, 35.0, shrineImg(), 26, { glow: true });
   addProp(14.8, 17.2, signImg("Bounty Board", null), 16);
   for (const k of ["trial5", "trial8"]) { const E = EVENTS[k], q = toScreen(E.i, E.j); addProp(E.i, E.j, brazierImg(), 10, { fire: { h: 54, size: .9 } }); decals.push({ x: q.x, y: q.y - 120, type: "label", text: E.name }); }
   for (const [i, j] of [[54.5, 19.6], [58.5, 19.6]]) addProp(i, j, bannerImg(), 8);
@@ -4715,15 +4745,16 @@ function drawPreviews(t) {
 
 // ---------------------------------------------------------------- areas: the open world and the cellars
 const AREAS = {};
-function inDg() { return area === "cellars" || area === "library" || area === "oath" || area === "granary"; }
+function inDg() { return area === "cellars" || area === "library" || area === "oath" || area === "granary" || area === "undercroft"; }
 const DUNGEONS = {
   cellars: { name: "Old Watchtower Cellars", sub: "Old Watchtower Cellars · Levels 6–10 · Five-player instance · About 5 minutes", max: 5, rec: 6, short: "the cellars", entry: "stairs" },
   library: { name: "The Drowned Library", sub: "The Drowned Library · Levels 18–20 · Five-player instance", max: 5, rec: 18, short: "the library", entry: "stairs2" },
   granary: { name: "The Burnt Granary", sub: "The Burnt Granary · Levels 5–7 · Three-player instance · Three bosses", max: 3, rec: 5, short: "the granary", entry: "stairs4" },
+  undercroft: { name: "The Stormhollow Undercroft", sub: "The Stormhollow Undercroft · Levels 24–27 · Five-player instance · Three bosses", max: 5, rec: 24, short: "the undercroft", entry: "stairs5" },
   oath: { name: "Hall of the First Oath", sub: "Hall of the First Oath · Level 30 mini-raid · Ten players · Five bosses · Tier sets", max: 10, rec: 28, short: "the Hall of the First Oath", entry: "stairs3" }
 };
-const DGS = ["cellars", "library", "oath"], okDg = d => DGS.includes(d) || d === "granary" ? d : "cellars", dgStairs = dg => dg === "granary" ? AREAS.world.stairs4 : dg === "library" ? AREAS.world.stairs2 : dg === "oath" ? AREAS.world.stairs3 : AREAS.world.stairs;
-const dgKey = (dg, k) => dg === "granary" ? "gr_" + k : dg === "library" ? "lib_" + k : dg === "oath" ? "oath_" + k : k;
+const DGS = ["cellars", "library", "oath"], okDg = d => DGS.includes(d) || d === "granary" || d === "undercroft" ? d : "cellars", dgStairs = dg => dg === "undercroft" ? AREAS.world.stairs5 : dg === "granary" ? AREAS.world.stairs4 : dg === "library" ? AREAS.world.stairs2 : dg === "oath" ? AREAS.world.stairs3 : AREAS.world.stairs;
+const dgKey = (dg, k) => dg === "undercroft" ? "uc_" + k : dg === "granary" ? "gr_" + k : dg === "library" ? "lib_" + k : dg === "oath" ? "oath_" + k : k;
 function snapshotArea(extra) { return Object.assign({ biome, ashLv, props, blockers, decals, W: MAP_W, H: MAP_H, fire: fireList, mini: miniBase }, extra); }
 function newAreaArrays() { warpOn = false; biome = []; ashLv = []; props = []; blockers = new Map(); decals = []; fireList = []; miniBase = null; }
 function useArea(n) { const A = AREAS[n]; warpOn = n === "world"; biome = A.biome; ashLv = A.ashLv; props = A.props; blockers = A.blockers; decals = A.decals; MAP_W = A.W; MAP_H = A.H; fireList = A.fire; miniBase = A.mini; }
@@ -4734,21 +4765,21 @@ function instScale(I) {
 }
 function spawnInstanceEnemies() {
   const I = instance; if (!I || I.spawned) return; I.spawned = true; const DD = DIFF[I.diff];
-  for (const g of (I.dg === "granary" ? GRANARY_SPAWNS : I.dg === "library" ? LIB_SPAWNS : I.dg === "oath" ? OATH_SPAWNS : CELLAR_SPAWNS)) for (let k = 0; k < g.n; k++) spawnFrom(g);
+  for (const g of (I.dg === "undercroft" ? UNDERCROFT_SPAWNS : I.dg === "granary" ? GRANARY_SPAWNS : I.dg === "library" ? LIB_SPAWNS : I.dg === "oath" ? OATH_SPAWNS : CELLAR_SPAWNS)) for (let k = 0; k < g.n; k++) spawnFrom(g);
   const { hm, dm } = instScale(I);
   for (const e of enemies) { e.maxHp *= hm * (e.boss ? 1.4 / 1.3 : 1); e.hp = e.maxHp; e.damage *= dm; e.xp = Math.round(e.xp * DD.xp); e.ilvlBonus = DD.ilvl; } I.hm = hm; I.dm = dm;
 }
 function switchArea(name, ti, tj) {
   areaEnemies[area] = enemies; area = name; useArea(name);
   projectiles = []; loots = []; effects = []; particles = []; floaters = []; target = null; groundFx = []; bossFx = [];
-  if (name === "cellars" || name === "library" || name === "oath" || name === "granary") {
+  if (name === "cellars" || name === "library" || name === "oath" || name === "granary" || name === "undercroft") {
     const pi = pendingInst || { mode: "solo", role: defaultRole(player), diff: "normal" }; pendingInst = null;
     instance = { mode: pi.mode, role: pi.role, bots: [], dg: name, z: pi.z || null, owner: !!pi.owner, spawned: false, go: {}, lev: [false, false], hint: {} };
     areaEnemies[name] = []; enemies = areaEnemies[name];
     instance.diff = pi.diff || "normal"; if (pi.mode === "party" && pi.z) MP.lastRun = { z: pi.z, dg: name, diff: instance.diff, t: Date.now() }; instance.stats = { t: 0, kills: 0, deaths: 0, gold: 0, items: [], done: false };
     if (pi.mode !== "party" || pi.owner) spawnInstanceEnemies();   // party members who join later wait for the leader's monsters
     if (pi.mode === "party" && pi.owner) setTimeout(() => { if (instance && instance.owner && MP.room && MP.room.send) MP.room.send({ t: "party", op: "enter", dg: instance.dg, diff: instance.diff, z: instance.z }); }, 600);
-    log(name === "granary" ? "You push through the scorched doors of the Burnt Granary. Ash drifts like snow, and something is still baking." : name === "oath" ? "The Oath-Seal breaks. Cold air rolls out of the Hall of the First Oath, and somewhere deep inside, a choir begins to sing." : name === "library" ? "You wade into the Drowned Library. Ink and black water, and somewhere a page turning." : "You descend into the Old Watchtower Cellars. Torchlight, and the smell of old smoke.", "lore");
+    log(name === "undercroft" ? "You descend beneath Stormhollow. The ice here is old, and it is listening." : name === "granary" ? "You push through the scorched doors of the Burnt Granary. Ash drifts like snow, and something is still baking." : name === "oath" ? "The Oath-Seal breaks. Cold air rolls out of the Hall of the First Oath, and somewhere deep inside, a choir begins to sing." : name === "library" ? "You wade into the Drowned Library. Ink and black water, and somewhere a page turning." : "You descend into the Old Watchtower Cellars. Torchlight, and the smell of old smoke.", "lore");
   } else { instance = null; enemies = areaEnemies[name] || (areaEnemies[name] = []); }
   const s = toScreen(ti, tj); player.x = s.x; player.y = s.y; cam.x = s.x; cam.y = s.y - 40; lastZone = "";
   if (instance && instance.mode === "bots") spawnBots(ti, tj);
@@ -4796,7 +4827,7 @@ const fmtTime = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStar
 function completeDungeon() {
   const I = instance, p = player; if (!I || I.stats.done) return; I.stats.done = true; MP.lastRun = null;
   const ck = dgKey(I.dg, I.diff); I.first = !p.cleared[ck]; p.cleared[ck] = true; save();
-  if (p.col) { if (I.dg === "cellars" && rnd() < .05) colGrant("pet", "rat"); if (I.diff === "mythic") { p.col.myth[I.dg] = 1; if (DGS.every(d => p.col.myth[d])) colGrant("mount", "drake"); } if (I.dg === "oath" && I.diff !== "normal") for (const q of SIDE) if (q.kind === "raid" && q.type !== "granary" && sideState(q.id) === "active") sideAdd(q.id, 1); if (I.dg === "granary") for (const q of SIDE) if (q.kind === "raid" && q.type === "granary" && sideState(q.id) === "active") sideAdd(q.id, 1); }
+  if (p.col) { if (I.dg === "cellars" && rnd() < .05) colGrant("pet", "rat"); if (I.diff === "mythic") { p.col.myth[I.dg] = 1; if (DGS.every(d => p.col.myth[d])) colGrant("mount", "drake"); } for (const q of SIDE) if (q.kind === "raid" && q.type === I.dg && (I.dg !== "oath" || I.diff !== "normal") && sideState(q.id) === "active") sideAdd(q.id, 1); }
   log(`Dungeon cleared on ${DIFF[I.diff].n} difficulty!`, "lvl");
   const tryShow = n => { if (instance !== I) return; if (n < 40 && loots.some(l => l.kind === "corpse" && l.boss && l.items.length)) timers.push({ t: 1, fn: () => tryShow(n + 1) }); else showClear(); };
   timers.push({ t: 1.8, fn: () => tryShow(0) });
@@ -4811,7 +4842,7 @@ function showClear() {
   $("clear").hidden = false;
 }
 function closeClear() { $("clear").hidden = true; }
-function teleportOut() { closeClear(); if (instance && area === "granary") goTo({ to: "world", ti: 35.2, tj: 40.4 }); else if (instance && area === "library") goTo({ to: "world", ti: 85.0, tj: 14.8 }); else if (instance && area === "oath") goTo({ to: "world", ti: 284, tj: 129 }); else if (instance && area === "cellars") goTo({ to: "world", ti: 61.9, tj: 22.8 }); }
+function teleportOut() { closeClear(); if (instance && area === "undercroft") goTo({ to: "world", ti: 264.6, tj: 36.6 }); else if (instance && area === "granary") goTo({ to: "world", ti: 35.2, tj: 40.4 }); else if (instance && area === "library") goTo({ to: "world", ti: 85.0, tj: 14.8 }); else if (instance && area === "oath") goTo({ to: "world", ti: 284, tj: 129 }); else if (instance && area === "cellars") goTo({ to: "world", ti: 61.9, tj: 22.8 }); }
 function wireClear() { $("clrTp").addEventListener("click", teleportOut); $("clrStay").addEventListener("click", closeClear); $("leaveBtn").addEventListener("click", teleportOut); }
 
 // ---------------------------------------------------------------- dungeon shrine + instances + bot party
@@ -4878,7 +4909,7 @@ function updateParty() {
   bots.forEach((b, i) => { const r = box.children[i]; if (!r) return; r.classList.toggle("dead", !!b.dead); r.querySelector("i").style.transform = `scaleX(${Math.max(0, b.hp / b.maxHp)})`; });
 }
 let shrineRole = null, shrineDiff = "normal", shrineDg = "cellars";
-const nearShrine = p => { const W = AREAS.world; if (!W) return false; const sh = shrineDg === "granary" ? W.shrine4 : shrineDg === "library" ? W.shrine2 : shrineDg === "oath" ? W.shrine3 : W.shrine; return sh && dist(p.x, p.y, sh.x, sh.y) < 320; };
+const nearShrine = p => { const W = AREAS.world; if (!W) return false; const sh = shrineDg === "undercroft" ? W.shrine5 : shrineDg === "granary" ? W.shrine4 : shrineDg === "library" ? W.shrine2 : shrineDg === "oath" ? W.shrine3 : W.shrine; return sh && dist(p.x, p.y, sh.x, sh.y) < 320; };
 function openShrine(dg) { if (!player) return; shrineDg = dg || "cellars"; $("shSub").textContent = DUNGEONS[shrineDg].sub; closeTalents(); closeInv(); closeVendor(); if (!shrineRole) shrineRole = defaultRole(player); if (!diffOpen(player, shrineDiff)) shrineDiff = "normal"; renderShrine(); $("shrine").hidden = false; }
 function closeShrine() { $("shrine").hidden = true; }
 function renderShrine() {
@@ -5121,7 +5152,7 @@ function buildFrost() {
   }
 }
 const FROST_RESPAWN = FROST_HUBS.filter(h => h.ri);
-function respawnTile() { if (area === "oath") return [284, 129.5, "the Hall of the First Oath"]; const t = toTile(player.x, player.y); if (area === "world" && inFrost(t)) { let b = null, bd = 1e9; for (const h of FROST_RESPAWN) { const d = Math.hypot(h.i - t.i, h.j - t.j); if (d < bd) { bd = d; b = h; } } if (b) return [b.ri, b.rj, b.name]; } return [SPAWN_TILE[0], SPAWN_TILE[1], "Emberwatch"]; }
+function respawnTile() { if (area === "undercroft") return [264.6, 36.6, "Stormhollow Hold"]; if (area === "oath") return [284, 129.5, "the Hall of the First Oath"]; const t = toTile(player.x, player.y); if (area === "world" && inFrost(t)) { let b = null, bd = 1e9; for (const h of FROST_RESPAWN) { const d = Math.hypot(h.i - t.i, h.j - t.j); if (d < bd) { bd = d; b = h; } } if (b) return [b.ri, b.rj, b.name]; } return [SPAWN_TILE[0], SPAWN_TILE[1], "Emberwatch"]; }
 
 // ---------------------------------------------------------------- Frostveil: the Whiteout (a blizzard every seven minutes)
 const WO = { period: 420, warn: 25, rise: 10, hold: 60, fade: 20 };
@@ -5405,7 +5436,7 @@ function hsTick(dt) {
   if (p.dead) { p.hs = null; return; }
   if (p.moving || p.dash) { cancelHearth("Hearthstone interrupted: you moved."); return; }
   p.hs.t += dt;
-  if (p.hs.t >= HS_CAST) { p.hs = null; p.hsReady = Date.now() + HS_CD; save(); log("You return to the Ember Hearth Inn.", "lore"); goTo({ to: "inn", ti: 8.5, tj: 8.8 }); }
+  if (p.hs.t >= HS_CAST) { p.hs = null; p.hsReady = Date.now() + HS_CD; save(); const H = FROST_HUBS.find(h => h.id === p.home); if (H) { log(`You return to ${H.name}.`, "lore"); goTo({ to: "world", ti: H.ri || H.i, tj: H.rj || H.j + 1.6 }); } else { log("You return to the Ember Hearth Inn.", "lore"); goTo({ to: "inn", ti: 8.5, tj: 8.8 }); } }
 }
 function wireHearth() { $("hsBtn").addEventListener("click", startHearth); $("helpBtn").addEventListener("click", toggleHelp); }
 
@@ -5558,6 +5589,26 @@ function buildGranary() {
   for (const i of [48.5, 52, 55.5]) { addProp(i, 4.6, bannerImg(), 8); addProp(i, 18.4, bannerImg(), 8); }
   decals.push({ ...toScreen(54, 11.5), type: "sigil" });
   decals.push({ ...toScreen(3.6, 11.5), type: "stairs", up: true });
+}
+
+const UC_W = 64, UC_H = 26;
+function buildUndercroft() {
+  const R = mulberry(733);
+  const rooms = [[2, 8, 9, 16, B.STONE], [9, 13, 12, 13, B.STONE], [14, 26, 5, 20, B.ICE], [27, 31, 12, 13, B.STONE], [32, 46, 3, 22, B.ICE], [47, 51, 12, 13, B.STONE], [52, 61, 5, 20, B.ICE]];
+  const pillars = [[17, 8], [17, 17], [21, 8], [21, 17], [35, 6], [35, 19], [39, 6], [39, 19], [42, 10], [42, 15], [55, 8], [55, 17], [58, 8], [58, 17]];
+  const solid = Array.from({ length: UC_W }, () => Array(UC_H).fill(true)), floor = {};
+  for (const [i0, i1, j0, j1, fl] of rooms) for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { solid[i][j] = false; floor[i + "," + j] = fl; }
+  for (const [i, j] of pillars) solid[i][j] = true;
+  for (let i = 0; i < UC_W; i++) { biome[i] = []; ashLv[i] = []; for (let j = 0; j < UC_H; j++) { biome[i][j] = solid[i][j] ? B.VOID : floor[i + "," + j]; ashLv[i][j] = 0; } }
+  const nearFloor = (i, j) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < UC_W && y < UC_H && !solid[x][y]) return true; } return false; };
+  for (let i = 0; i < UC_W; i++) for (let j = 0; j < UC_H; j++) if (solid[i][j] && nearFloor(i, j)) { addProp(i + .5, j + .5, wallImg((i * 3 + j * 5) % 3)); const s = toScreen(i + .5, j + .5); addBlocker(s.x, s.y, 34); }
+  const brazier = (i, j) => addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } });
+  for (const [i0, i1, j0, j1] of rooms) if (i1 - i0 >= 6) { brazier(i0 + .8, j0 + .8); brazier(i1 + .2, j1 + .2); brazier(i0 + .8, j1 + .2); brazier(i1 + .2, j0 + .8); }
+  for (const [i, j] of [[16, 5.6], [24, 5.6], [16, 19.4], [24, 19.4], [34, 3.6], [44, 3.6], [34, 21.4], [44, 21.4], [53.5, 5.6], [60, 5.6], [53.5, 19.4], [60, 19.4]]) addProp(i, j, iceSpireImg(Math.floor(R() * 3)), 18);
+  for (let k = 0; k < 5; k++) addProp(3 + R() * 4, 10 + R() * 5, crateImg(k % 2), 12);
+  for (const i of [48.5, 52, 55.5, 59]) { addProp(i, 4.6, bannerImg(), 8); addProp(i, 18.4, bannerImg(), 8); }
+  decals.push({ ...toScreen(60, 12.5), type: "sigil" });
+  decals.push({ ...toScreen(3.6, 12.5), type: "stairs", up: true });
 }
 
 const OATH_W = 212, OATH_H = 38;
@@ -5818,6 +5869,7 @@ Object.assign(NPCS, {
   eirik: { name: "Rift-watcher Eirik", tile: [220.4, 117.6], look: FLOOK({ skin: "#b88a6a", tunic: "#4a5a60", trim: "#cfe6ee", pants: "#303a40", boots: "#20282c", cape: "#6a8a98", hair: { style: 1, color: "#6a4a2a" }, beard: { style: 1, color: "#6a4a2a" } }) }
 });
 Object.assign(NPCS, {
+  hildr: { name: "Barrow-keeper Hildr", tile: [266.4, 37.0], look: FLOOK({ skin: "#c8946e", tunic: "#3a4a60", trim: "#d8e8f4", pants: "#1c2634", boots: "#121a24", armor: "#6a7a88", weapon: "sword", cape: "#2a3a50", hair: { style: 1, color: "#d8d8d8" }, beard: { style: 2, color: "#d8d8d8" } }) },
   eydis: { name: "Trial-Warden Eydis", tile: [156.2, 25.6], look: FLOOK({ skin: "#e0b090", tunic: "#3a5a7a", trim: "#cfe6f5", pants: "#26323e", boots: "#16202a", armor: "#8a9aa6", weapon: "sword", shield: true, cape: "#6a1c17", hair: { style: 2, color: "#a8683a" } }) },
   ulla: { name: "Gatekeeper Ulla", tile: [144.2, 14.6], look: FLOOK({ skin: "#d8a888", tunic: "#4a6a86", trim: "#dfe9f0", pants: "#38424a", boots: "#222a30", armor: "#7a8a96", weapon: "axe", cape: "#8aa0b2", hair: { style: 2, color: "#5a4a3a" } }) },
   dagny: { name: "Quartermaster Dagny", tile: [158.6, 27.2], look: FLOOK({ skin: "#e0b898", tunic: "#6a5a3a", trim: "#d8b84a", pants: "#3a3024", boots: "#2a2018", cape: "#5a4a2a", hair: { style: 4, color: "#c8a060" } }) },
@@ -5976,6 +6028,10 @@ SIDE.push(
     offer: "Every guard of the Hold walks the Trial of Frost before they take a post. {C} The brazier lies south of the Hold on the Dell road. Light it and break every wave.", active: "Light the Trial Brazier south of Rimegate Hold and survive the waves.", done: "You held in the cold. From today you are Frostwalker. The Hold will know it." },
   { id: "trial4", npc: "eydis", title: "Trial of Oaths", kind: "defend", event: "trial28", trial: 4, goal: 1, req: 28, after: "trial3", lockText: "Pass the Trial of Frost first. The Trial of Oaths is a longer road.", what: "Trial of Oaths passed", reward: { xp: 5500, gold: 850, potions: 2, gear: { slot: "weapon", rar: 4, ilvl: 31, name: "Oathkeeper {n}" } },
     offer: "The last trial is held at Stormhollow, where the oaths were first broken. {C} Light the brazier east of the hold, and keep your own oath while the knights come.", active: "Light the Trial Brazier east of Stormhollow Hold and survive three waves of Oathbreakers.", done: "Oathkeeper. A rare word, and you have earned it. Wear it carefully." }
+);
+SIDE.push(
+  { id: "hildr1", npc: "hildr", title: "The Stormhollow Undercroft", kind: "raid", type: "undercroft", goal: 1, req: 24, what: "Clear the Stormhollow Undercroft", reward: { xp: 4200, gold: 650, potions: 2, gear: { slot: "chest", rar: 4, ilvl: 28, name: "Undercroft {n}" } },
+    offer: "Under the hold there is a barrow older than the clans, and it has begun to sing. Orm Stormcaller went down to quiet it and did not come back the same. Take the door by the stones, bring friends or bring companions, and put an end to it.", active: "Clear the Stormhollow Undercroft: three bosses, Orm Stormcaller last.", done: "The singing has stopped. The hold sleeps easier, and so do I." }
 );
 const sideOf = id => SIDE.find(q => q.id === id);
 function sideState(id) { const p = player, q = sideOf(id); if (p.side.done[id]) return "done"; if (p.side.rdy[id]) return "ready"; if (p.side.act[id] != null) return "active"; return (p.level < q.req || (q.needAct1 && quest.i < QUESTS.length) || (q.after && !p.side.done[q.after])) ? "locked" : "offer"; }
@@ -6136,9 +6192,11 @@ function nearby() {
   if (area === "world") for (const id in NPCS) { const N = NPCS[id]; if (N.actOnly && quest.i < QUESTS.length || N.hide) continue; if (dist(player.x, player.y, N.x, N.y) < 140) return { kind: "npc", id, text: `Speak with ${N.name}` }; }
   if (area === "world") { for (const k in EVENTS) { const E = EVENTS[k], bq = toScreen(E.i, E.j); if (dist(player.x, player.y, bq.x, bq.y) < 150) return { kind: "event", key: k, text: E.obj }; }
     for (const g of WORLDQ.gather) if (!g.taken && dist(player.x, player.y, g.x, g.y) < 110) return { kind: "gather", g, text: `Gather ${g.item}` }; }
+  if (area === "world" && inFrost(toTile(player.x, player.y))) for (const h of FROST_HUBS) { const q = toScreen(h.i, h.j + .3); if (dist(player.x, player.y, q.x, q.y) < 150) return { kind: "bind", h, text: player.home === h.id ? `Hearthstone bound here · ${h.name}` : `Bind your Hearthstone · ${h.name}` }; }
   if (area === "world" && dist(player.x, player.y, vendor.x, vendor.y) < 150) return { kind: "vendor", text: "Browse wares · Quartermaster Brannoch" };
   const sh = AREAS[area] && AREAS[area].shrine; if (sh && dist(player.x, player.y, sh.x, sh.y) < 120) return { kind: "shrine", text: "Use the Dungeon Shrine · Old Watchtower Cellars" };
   const sh2 = AREAS[area] && AREAS[area].shrine2; if (sh2 && dist(player.x, player.y, sh2.x, sh2.y) < 120) return { kind: "shrine", dg: "library", text: "Use the Ferry Waystone · The Drowned Library" };
+  const sh5 = AREAS[area] && AREAS[area].shrine5; if (sh5 && dist(player.x, player.y, sh5.x, sh5.y) < 120) return { kind: "shrine", dg: "undercroft", text: "Open the Undercroft Door · The Stormhollow Undercroft" };
   const sh4 = AREAS[area] && AREAS[area].shrine4; if (sh4 && dist(player.x, player.y, sh4.x, sh4.y) < 120) return { kind: "shrine", dg: "granary", text: "Open the Granary Doors · The Burnt Granary" };
   const sh3 = AREAS[area] && AREAS[area].shrine3; if (sh3 && dist(player.x, player.y, sh3.x, sh3.y) < 120) return { kind: "shrine", dg: "oath", text: "Break the Oath-Seal · Hall of the First Oath" };
   if (area === "cellars" && instance && instance.lev) for (let k = 0; k < CELLAR_LEVERS.length; k++) { if (instance.lev[k]) continue; const q = toScreen(CELLAR_LEVERS[k][0], CELLAR_LEVERS[k][1]); if (dist(player.x, player.y, q.x, q.y) < 120) return { kind: "lever", k, text: "Pull the lever" }; }
@@ -6150,7 +6208,7 @@ function interact() {
   if (talkOpen) { talkAction(); return; }
   const n = nearby(); if (!n) { const c = nearestCorpse(130); if (c) openLoot(c); return; }
   if (n.kind === "lever") { instance.lev[n.k] = true; log("You haul the lever down. Somewhere, a chain rattles.", "quest"); shake = Math.max(shake, 4); }
-  else if (n.kind === "board") openBoard(); else if (n.kind === "maren") openTalk(); else if (n.kind === "shrine") openShrine(n.dg); else if (n.kind === "vendor") openVendor(); else if (n.kind === "innkeeper") openInnTalk(); else if (n.kind === "event") { if (MP.room) MP.room.emit("bell", { dm: "world", key: n.key }).catch(() => {}); else log("Nothing answers. You need to be connected to the realm.", "quest"); } else if (n.kind === "gather") gatherTake(n.g); else if (n.kind === "npc") openSideTalk(n.id); else goTo(n.st);
+  else if (n.kind === "bind") { if (player.home === n.h.id) log(`Your hearthstone is already bound to ${n.h.name}.`, "quest"); else { player.home = n.h.id; log(`Your hearthstone is now bound to ${n.h.name}.`, "quest"); save(); } } else if (n.kind === "board") openBoard(); else if (n.kind === "maren") openTalk(); else if (n.kind === "shrine") openShrine(n.dg); else if (n.kind === "vendor") openVendor(); else if (n.kind === "innkeeper") openInnTalk(); else if (n.kind === "event") { if (MP.room) MP.room.emit("bell", { dm: "world", key: n.key }).catch(() => {}); else log("Nothing answers. You need to be connected to the realm.", "quest"); } else if (n.kind === "gather") gatherTake(n.g); else if (n.kind === "npc") openSideTalk(n.id); else goTo(n.st);
 }
 
 // ---------------------------------------------------------------- collision
@@ -6196,12 +6254,12 @@ function killEnemy(e, by) {
 }
 function killRewards(e) {
   const kxp = Math.max(1, Math.round(Math.max(1, Math.round(e.xp * KILL_XP)) * .8)); { const tb = inReeds(e.x, e.y) && tideNow() ? 1.5 : 1; player.gainXp(Math.max(1, Math.round(e.xp * KILL_XP * tb))); log(`Defeated ${e.name} <span style="color:var(--rune)">+${Math.round(kxp * tb)} XP</span>`); }
-  if (e.boss) { if (e.type === "garrick") log("Garrick Thorne falls. A Kindled flame is branded into his armour…", "lore"); else if (e.raid) log(RAIDAI[e.type].death, "lore"); else if (area === "granary") log(e.type === "hollowbaker" ? "The Hollow Baker crumbles into cold ash. The ovens go dark, one by one." : `${e.name} falls. The way deeper opens.`, "lore"); else if (e.d.rare) log(`${e.name} falls. The marsh goes quiet for a while.`, "lore"); else log("The Border-Warden of Valdren sinks at last. The road to the Drowned Library is open…", "lore"); shake = 14; }
+  if (e.boss) { if (e.type === "garrick") log("Garrick Thorne falls. A Kindled flame is branded into his armour…", "lore"); else if (e.raid) log(RAIDAI[e.type].death, "lore"); else if (area === "undercroft") log(e.type === "ormstorm" ? "Orm Stormcaller goes quiet. The storm that lived under Stormhollow breaks, and the ice begins to settle." : `${e.name} falls. The way deeper opens.`, "lore"); else if (area === "granary") log(e.type === "hollowbaker" ? "The Hollow Baker crumbles into cold ash. The ovens go dark, one by one." : `${e.name} falls. The way deeper opens.`, "lore"); else if (e.d.rare) log(`${e.name} falls. The marsh goes quiet for a while.`, "lore"); else log("The Border-Warden of Valdren sinks at last. The road to the Drowned Library is open…", "lore"); shake = 14; }
   if (e.d.rare) { player.rk = player.rk || {}; player.rk[e.type] = 1; }
   questKill(e);
   if (e.type === "archivist") log("The Archivist comes apart into loose pages. A voice in your mind, old and tired: “You read it. Now you know.”", "lore");
   dropLoot(e);
-  if (instance && instance.stats) { instance.stats.kills++; if (e.boss && inDg() && (area !== "oath" || e.type === "kaer") && (area !== "granary" || e.type === "hollowbaker")) completeDungeon(); }
+  if (instance && instance.stats) { instance.stats.kills++; if (e.boss && inDg() && (area !== "oath" || e.type === "kaer") && (area !== "granary" || e.type === "hollowbaker") && (area !== "undercroft" || e.type === "ormstorm")) completeDungeon(); }
 }
 function dropLoot(e) {
   if (player && player.col) { if (area === "world" && !e.boss && ["wolf", "direwolf", "boar", "bear", "mirewolf", "frostwolf", "bat", "spider"].includes(e.type) && rnd() < .012) colGrant("pet", "raven"); if (e.type === "garrick" && instance && instance.diff !== "normal" && rnd() < .04) colGrant("mount", "charger");
@@ -7021,7 +7079,7 @@ function wmCenterOn(i, j) { if (!WM.base) wmBuild(); { const f = WARP.F(i, j); i
 function wmClamp() { const V = wmView(), hw = V.w / 2 / V.k, hh = V.h / 2 / V.k; WM.cx = hw * 2 >= V.bw ? V.bw / 2 : Math.max(hw, Math.min(V.bw - hw, WM.cx)); WM.cy = hh * 2 >= V.bh ? V.bh / 2 : Math.max(hh, Math.min(V.bh - hh, WM.cy)); }
 function wmPlaces() {
   const out = [["Emberwatch", 6.5, 15.5, "town"], ["Thorne's Hold", 60, 24, "town"], ["Mirewatch Landing", 80, 16, "town"]].concat(MARSH_HUBS.map(h => [h.name, h.i, h.j, "town"]), FROST_HUBS.map(h => [h.name, h.i, h.j, "town"]));
-  const W = AREAS.world; for (const [st, nm] of [[W.stairs, "Old Watchtower Cellars"], [W.stairs2, "The Drowned Library"], [W.stairs3, "Hall of the First Oath"], [W.stairs4, "The Burnt Granary"]]) if (st) { const t = toTile(st.x, st.y); out.push([nm, t.i, t.j, "dungeon"]); }
+  const W = AREAS.world; for (const [st, nm] of [[W.stairs, "Old Watchtower Cellars"], [W.stairs2, "The Drowned Library"], [W.stairs3, "Hall of the First Oath"], [W.stairs4, "The Burnt Granary"], [W.stairs5, "The Stormhollow Undercroft"]]) if (st) { const t = toTile(st.x, st.y); out.push([nm, t.i, t.j, "dungeon"]); }
   return out;
 }
 function drawWorldMap() {
@@ -9401,11 +9459,13 @@ fireList = props.filter(p => p.fire);
 for (const id in NPCS) { const N = NPCS[id], q = toScreen(N.tile[0], N.tile[1]); N.x = q.x; N.y = q.y; N.t = 0; }
 { const s = toScreen(9.0, 16.9); maren.x = s.x; maren.y = s.y; const v = toScreen(8.9, 18.1); vendor.x = v.x; vendor.y = v.y; }
 buildMinimap();
-{ const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(5.9, 9.8), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.0, 21.0), shrine2: toScreen(86.2, 13.2), shrine3: toScreen(284.6, 121.4), shrine4: toScreen(35.2, 41.8), stairs4: { ...toScreen(35.2, 41.8), label: "Enter the Burnt Granary", to: "granary", ti: 5.5, tj: 12 }, stairs3: { ...toScreen(284.6, 121.4), label: "Enter the Hall of the First Oath", to: "oath", ti: 5.5, tj: 19 }, stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 6 } }); }
+{ const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(5.9, 9.8), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.0, 21.0), shrine2: toScreen(86.2, 13.2), shrine3: toScreen(284.6, 121.4), shrine4: toScreen(35.2, 41.8), shrine5: toScreen(264.6, 35.0), stairs5: { ...toScreen(264.6, 35.0), label: "Enter the Stormhollow Undercroft", to: "undercroft", ti: 5.5, tj: 12.5 }, stairs4: { ...toScreen(35.2, 41.8), label: "Enter the Burnt Granary", to: "granary", ti: 5.5, tj: 12 }, stairs3: { ...toScreen(284.6, 121.4), label: "Enter the Hall of the First Oath", to: "oath", ti: 5.5, tj: 19 }, stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 6 } }); }
 newAreaArrays(); MAP_W = LIB_W; MAP_H = LIB_H; buildLibrary(); fireList = props.filter(p => p.fire); buildMinimap();
 { const ls = toScreen(3.6, 15); AREAS.library = snapshotArea({ stairs: { x: ls.x, y: ls.y, label: "Climb back out of the Drowned Library", to: "world", ti: 85.0, tj: 14.8 } }); }
 newAreaArrays(); MAP_W = GR_W; MAP_H = GR_H; buildGranary(); fireList = props.filter(p => p.fire); buildMinimap();
 { const gs = toScreen(3.6, 11.5); AREAS.granary = snapshotArea({ stairs: { x: gs.x, y: gs.y, label: "Leave the Burnt Granary", to: "world", ti: 35.2, tj: 40.4 } }); }
+newAreaArrays(); MAP_W = UC_W; MAP_H = UC_H; buildUndercroft(); fireList = props.filter(p => p.fire); buildMinimap();
+{ const us = toScreen(3.6, 12.5); AREAS.undercroft = snapshotArea({ stairs: { x: us.x, y: us.y, label: "Leave the Stormhollow Undercroft", to: "world", ti: 264.6, tj: 36.6 } }); }
 newAreaArrays(); MAP_W = OATH_W; MAP_H = OATH_H; buildOath(); fireList = props.filter(p => p.fire); buildMinimap();
 { const os = toScreen(3.6, 19); AREAS.oath = snapshotArea({ stairs: { x: os.x, y: os.y, label: "Leave the Hall of the First Oath", to: "world", ti: 284, tj: 129 } }); }
 newAreaArrays(); MAP_W = CELLAR_W; MAP_H = CELLAR_H; buildCellars(); fireList = props.filter(p => p.fire); buildMinimap();
