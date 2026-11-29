@@ -8766,7 +8766,7 @@ function buildBar() {
     d.innerHTML = `<canvas width="80" height="80"></canvas><span class="key">${(i + 1) % 10}</span><div class="cd"></div><div class="cdtext" id="cdt${i}"></div><span class="count" id="cnt${i}"></span><div class="lock">${A.placeholder ? "" : A.node ? TIER_REQ[A.spec.nodes.find(n => n.id === A.node).tier] + " pts" : "Lv " + A.lvl}</div>`;
     paintAbility(d.querySelector("canvas"), A.id, p.cls);
     d.addEventListener("click", () => castSlot(i));
-    d.addEventListener("mouseenter", () => showSlotTip(i, d)); d.addEventListener("mouseleave", () => { $("tip").hidden = true; });
+    d.addEventListener("mouseenter", () => { if (!document.body.classList.contains("touch")) showSlotTip(i, d); }); d.addEventListener("mouseleave", () => { $("tip").hidden = true; });
     box.appendChild(d);
   });
   hudCache = {};
