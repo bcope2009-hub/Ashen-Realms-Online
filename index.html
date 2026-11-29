@@ -1298,6 +1298,7 @@ const OATH_SPAWNS = [
   { area: "oath", type: "morwen", tile: [175, 19], r: 0, n: 1, lv: [31, 31], respawn: 0 },
   { area: "oath", type: "kaer", tile: [200, 19], r: 0, n: 1, lv: [32, 32], respawn: 0 },
 ];
+const MAWSLOT = { cask: "boots", gorgul: "legs", ossa: "head", valenne: "cloak", ythraxis: "chest" };
 const RAIDSLOT = { edrik: "boots", veyra: "cloak", gorrim: "legs", morwen: "head", kaer: "chest" };
 const RB_PAL = [
   { tc: [20, 50, 80], sc: [120, 210, 255], pc: [40, 110, 170], dk: [8, 14, 26], mc: [120, 200, 240] },
@@ -2395,8 +2396,31 @@ SETS.nec = { cls: "Necromancer", name: "Pactbound Cerements", col: "#1e1832", tr
   names: { head: "Pactbound Bonecrown", chest: "Pactbound Ribplate", legs: "Pactbound Leggings", boots: "Pactbound Treads", cloak: "Pactbound Pall" },
   lore: "Sworn to the Pact and unsworn by death. The oath outlived the one who made it, and now it serves whoever can hold it.",
   bon: [[2, { minionHp: .15, dmg: .08 }, "Skeletons have 15% more health. +8% damage."], [4, { minionCap: 1, minionDmg: .25, dr: .05 }, "Command one extra skeleton. Skeletons hit 25% harder. Take 5% less damage."], [5, { minionBlast: .6, minionHaste: .2, cdr: .12 }, "Fallen skeletons burst for 60% of their damage and skeletons attack 20% faster. Abilities recharge 12% faster."]] };
-const SETIDS = Object.keys(SETS), SETFOR = {}, GSETFOR = {}, LSETFOR = {}; for (const id of SETIDS) (SETS[id].dg === 2 ? LSETFOR : SETS[id].dg ? GSETFOR : SETFOR)[SETS[id].cls] = id;
-const setMapOf = d => d === 2 ? LSETFOR : d ? GSETFOR : SETFOR;
+// ---- raid sets 3: dropped in Leviathan's Maw (level 38-40)
+Object.assign(SETS, {
+  mtw: { dg: 3, rar: 4, req: 38, cls: "Warrior", name: "Tidebreaker Warplate", col: "#1c4a58", hc: "#2a6270", cape: "#0e3440", trim: "#8affea", glow: "#5ae8d0", types: { head: "horned", chest: "plate", legs: "plate", boots: "plate", cloak: "cloak" },
+    names: T5("Tidebreaker Greathelm", "Tidebreaker Cuirass", "Tidebreaker Greaves", "Tidebreaker Sabatons", "Tidebreaker Warcloak"),
+    lore: "Sea-green plate cast from the anchors of the Admiral's fleet. It has never rusted, and it has never stayed dry.",
+    bon: [[2, { hpPct: .12, dr: .05 }, "+12% maximum health and 5% less damage taken."], [4, { dr: .09, dmg: .1, slowHit: .3 }, "Take 9% less damage and deal 10% more. Your hits have a 30% chance to slow the enemy for 3 sec."], [5, { wwTwice: 1, cdr: .22 }, "Whirlwind strikes twice and recharges 22% faster."]] },
+  mtm: { dg: 3, rar: 4, req: 38, cls: "Mage", name: "Abyssal Tidecaller Regalia", col: "#0e2a48", hc: "#0a1e36", cape: "#12406a", trim: "#7ae0ff", glow: "#4ac8ff", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
+    names: T5("Abyssal Tidecaller Cowl", "Abyssal Tidecaller Robes", "Abyssal Tidecaller Leggings", "Abyssal Tidecaller Slippers", "Abyssal Tidecaller Mantle"),
+    lore: "Deep-water blue, woven from the Reef Choir's last song. The hem moves with a tide that is not there.",
+    bon: [[2, { dmg: .1, crit: .06 }, "+10% damage and +6% critical strike chance."], [4, { burn: .45, splash: .3, ign: .2 }, "Bolts burn for 45% of their damage and splash 30%. Your hits also ignite enemies."], [5, { multibolt: 1, critDmg: .35 }, "Each cast fires two extra bolts. Critical hits deal 35% more."]] },
+  mtr: { dg: 3, rar: 4, req: 38, cls: "Ranger", name: "Reefstalker Garb", col: "#1e4a4a", hc: "#163838", cape: "#1a4a48", trim: "#b8ffd8", glow: "#6affc0", types: { head: "hood", chest: "leather", legs: "leather", boots: "leather", cloak: "cloak" },
+    names: T5("Reefstalker Hood", "Reefstalker Jerkin", "Reefstalker Leggings", "Reefstalker Treads", "Reefstalker Mantle"),
+    lore: "Sharkskin and coral thread. It is very quiet, and the things in the water have learned to be quieter.",
+    bon: [[2, { crit: .07, speed: .06 }, "+7% critical strike chance and 6% movement speed."], [4, { dmg: .12, haste: .1, range: .15, slowHit: .3 }, "+12% damage, 10% faster attacks and arrows fly 15% further. Hits have a 30% chance to slow."], [5, { arrows: 2, pierce: 1, critDmg: .3 }, "Volley fires 2 extra arrows, arrows pierce one more enemy, and critical hits deal 30% more."]] },
+  mtp: { dg: 3, rar: 4, req: 38, cls: "Priest", name: "Lamplit Stair Vestments", col: "#e8f0f0", hc: "#a8bcc0", cape: "#c8dce0", trim: "#ffe27a", glow: "#fff2b0", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
+    names: T5("Lamplit Mitre", "Lamplit Vestments", "Lamplit Leggings", "Lamplit Sandals", "Lamplit Wingcloak"),
+    lore: "Pale linen, hemmed in lamp-gold. Every thread was blessed on the Stair while the water rose around it.",
+    bon: [[2, { healPow: .14, hpPct: .07 }, "Healing is 14% stronger and +7% maximum health."], [4, { cdr: .14, scd: .1, leech: .05, dmg: .08, tideWard: .14 }, "Abilities recharge 14% faster. Heal for 5% of damage dealt, deal 8% more, and Holy Light leaves a ward absorbing 14% of your maximum health."], [5, { mendBlast: 3, mendShield: .22, haste: .1 }, "Holy Light also bursts outward for 3x your attack and reduces damage taken. Cast 10% faster."]] },
+  mtn: { dg: 3, rar: 4, req: 38, cls: "Necromancer", name: "Drownedking's Shroud", col: "#0e1e2a", hc: "#0a1620", cape: "#12303e", trim: "#9fe8ff", glow: "#5ad0ff", types: { head: "hood", chest: "cloth", legs: "cloth", boots: "cloth", cloak: "cloak" },
+    names: T5("Drownedking's Cowl", "Drownedking's Shroud", "Drownedking's Leggings", "Drownedking's Wraps", "Drownedking's Pall"),
+    lore: "Sodden black cloth with a crown of barnacles. The dead of the Reef follow whoever wears it, and they do not tire.",
+    bon: [[2, { minionHp: .18, dmg: .08 }, "Skeletons have 18% more health. +8% damage."], [4, { minionCap: 1, minionDmg: .3, dr: .06 }, "Command one extra skeleton. Skeletons hit 30% harder. Take 6% less damage."], [5, { minionBlast: .7, minionHaste: .22, cdr: .14 }, "Fallen skeletons burst for 70% of their damage and skeletons attack 22% faster. Abilities recharge 14% faster."]] },
+});
+const SETIDS = Object.keys(SETS), SETFOR = {}, GSETFOR = {}, LSETFOR = {}, MSETFOR = {}; for (const id of SETIDS) (SETS[id].dg === 3 ? MSETFOR : SETS[id].dg === 2 ? LSETFOR : SETS[id].dg ? GSETFOR : SETFOR)[SETS[id].cls] = id;
+const setMapOf = d => d === 3 ? MSETFOR : d === 2 ? LSETFOR : d ? GSETFOR : SETFOR;
 // ---- dungeon armour comes in Normal, Heroic and Mythic variants (the difficulty it dropped on)
 const DTIER = [{ n: "Normal", m: 1, c: "#9fd08a" }, { n: "Heroic", m: 1.15, c: "#6aa8ff" }, { n: "Mythic", m: 1.3, c: "#ff7a3a" }];
 const hexTo = (a, b, t) => { const m = mix(hex(a), hex(b), t); return "#" + m.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join(""); };
@@ -6684,7 +6708,7 @@ function dropLoot(e) {
   if (rnd() < (e.boss ? .4 : .1)) toss("potion", 1);
   { const q = curQuest(); if (q && quest.state === "active" && q.kind === "item" && e.type === q.type && rnd() < .6) toss("brand", 1); }
   for (const q of SIDE) if (q.kind === "item" && q.type === e.type && sideState(q.id) === "active" && rnd() < .55) toss("qitem", q.id);
-  if (e.raid && e.boss && RAIDSLOT[e.type]) { const pc = makeSetPiece(RAIDSLOT[e.type], e.level + 1 + (e.ilvlBonus || 0), player.cls, 0, undefined, instance ? Math.max(0, DIFFS.indexOf(instance.diff)) : 0); if (pc) toss("gear", pc); }
+  if (e.raid && e.boss && (RAIDSLOT[e.type] || MAWSLOT[e.type])) { const pc = makeSetPiece(RAIDSLOT[e.type] || MAWSLOT[e.type], e.level + 1 + (e.ilvlBonus || 0), player.cls, 0, MAWSLOT[e.type] ? 3 : undefined, instance ? Math.max(0, DIFFS.indexOf(instance.diff)) : 0); if (pc) toss("gear", pc); }
   if (rnd() < Math.min(1, e.d.gear * 1.7)) toss("gear", rollDrop(e));
   if (e.boss) for (let k = 1; k < (instance ? BOSS_DROPS[instance.diff] : 2); k++) toss("gear", rollDrop(e));
   { const dgs = e.type === "garrick" ? 1 : e.type === "archivist" ? 2 : 0; if (dgs && instance && instance.diff !== "normal") { const sid = setMapOf(dgs)[player.cls], have = new Set([...Object.values(player.equip || {}), ...(player.bag || [])].filter(i => i && i.set === sid).map(i => i.slot)), free = SETSLOTS.filter(sl => !have.has(sl)), pool = free.length ? free : SETSLOTS;
@@ -8699,6 +8723,7 @@ function armorySets() {
   if (GSETFOR[c]) o.push({ id: GSETFOR[c], kind: "dg", dg: "cellars", boss: "Garrick Thorne", ilvl: 11, rarity: "Epic" });
   if (LSETFOR[c]) o.push({ id: LSETFOR[c], kind: "dg", dg: "library", boss: "The Archivist", ilvl: 21, rarity: "Epic" });
   if (SETFOR[c]) o.push({ id: SETFOR[c], kind: "raid", dg: "oath", ilvl: 31, rarity: "Legendary" });
+  if (MSETFOR[c]) o.push({ id: MSETFOR[c], kind: "raid", dg: "maw", ilvl: 41, rarity: "Legendary" });
   return o;
 }
 function armoryOwned(id) { const p = player, r = {}; for (const [sl, it] of Object.entries(p.equip)) if (it && it.set === id) r[it.slot] = "eq"; for (const it of p.bag) if (it && it.set === id && !r[it.slot]) r[it.slot] = "bag"; return r; }
@@ -8709,9 +8734,9 @@ function renderSets() {
     return `<button class="ar-tab${i === arSel ? " on" : ""}" data-i="${i}" style="--c:${S.glow}"><b>${S.name}</b><span>${D.name}</span><span>${n} / 5 collected</span><div class="pg"><i style="width:${n * 20}%"></i></div></button>`; }).join("");
   const x = L[arSel], S = SETS[x.id], own = armoryOwned(x.id), cnt = setCounts(p)[x.id] || 0, D = DUNGEONS[x.dg];
   let how;
-  if (x.kind === "raid") how = `<div><b>Where:</b> ${D.name} · level ${D.rec + 2} mini-raid for ten players, five bosses. Each boss drops one piece of your class's set, always in the same slot.</div><div><b>Requires:</b> level 28 to wear. Higher difficulties raise the item level.</div>`;
+  if (x.kind === "raid") how = `<div><b>Where:</b> ${D.name} · level ${D.rec + 2} raid for ten players, ${x.dg === "maw" ? "eight bosses. Five of them each drop one piece of your class's set, always in the same slot." : "five bosses. Each boss drops one piece of your class's set, always in the same slot."}</div><div><b>Requires:</b> level ${S.req || 28} to wear. Higher difficulties raise the item level.</div>`;
   else how = `<div><b>Where:</b> ${D.name} · ${D.sub.split("·")[1].trim().toLowerCase()}, five-player instance. Enter from the stairs in the world (press F at the stairs).</div><div><b>Boss:</b> ${x.boss}. Each kill drops one piece of this set for your class, with a 25% chance of a second. Pieces you already own are skipped until the set is complete.</div><div><b>Requires:</b> level ${S.req} to wear.</div>`;
-  const rows = SETSLOTS.map(sl => { const st = own[sl], boss = x.kind === "raid" ? (Object.entries(RAIDSLOT).find(([, v]) => v === sl) || [])[0] : null, bn = boss && ENEMIES[boss] ? ENEMIES[boss].name : null;
+  const rows = SETSLOTS.map(sl => { const st = own[sl], boss = x.kind === "raid" ? (Object.entries(x.dg === "maw" ? MAWSLOT : RAIDSLOT).find(([, v]) => v === sl) || [])[0] : null, bn = boss && ENEMIES[boss] ? ENEMIES[boss].name : null;
     return `<div class="ar-pc ${st ? "have" : "no"}"><span class="sl">${SLOTNAME[sl]}</span><span><b>${S.names[sl]}</b>${bn ? `<small>Dropped by ${bn}</small>` : ""}</span><span class="st">${st === "eq" ? "Equipped" : st === "bag" ? "In your bags" : "Not found yet"}</span></div>`; }).join("");
   const bon = S.bon.map(([n, , t]) => `<div class="${cnt >= n ? "on" : ""}"><b>${n} pieces</b>${t}</div>`).join("");
   $("arMain").style.setProperty("--c", S.glow);
