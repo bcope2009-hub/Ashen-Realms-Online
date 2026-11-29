@@ -7882,6 +7882,11 @@ function wMerge(w) { w = wClean(w); for (const k in w) WARD[k] = (WARD[k] | 0) |
 function wardLoad() { try { const o = JSON.parse(localStorage.getItem(SLOTS_KEY) || "null"); WARD = o && o.ward ? wClean(o.ward) : {}; } catch (e) { WARD = {}; } }
 const pushBody = () => JSON.stringify({ slots: slotsRead().slots.concat(Object.keys(WARD).length ? [{ ward: WARD }] : []) });
 function storeSlots(sl) { const w = sl && sl[5] && sl[5].ward; if (w) wMerge(w); try { localStorage.setItem(SLOTS_KEY, JSON.stringify({ slots: (sl || []).slice(0, 5), ward: WARD })); } catch (e) { } }
+// when the server and this device disagree, keep whichever copy of each hero is newer
+function mergeNewer(sv) { const lo = slotsRead().slots; let kept = false; const out = (sv || []).slice(0, 5);
+  while (out.length < 5) out.push(null);
+  for (let i = 0; i < 5; i++) { const a = out[i], b = lo[i]; if (a && b && a.cls === b.cls && (b.ts || 0) > (a.ts || 0) + 500) { out[i] = b; kept = true; } }
+  if (sv && sv[5]) out[5] = sv[5]; return { slots: out, kept }; }
 function cleanTm(t) { const o = {}; if (t && typeof t === "object") for (const k of WSLOTS) { const a = t[k]; if (Array.isArray(a) && a[0] >= 0 && a[0] <= 4 && a[1] >= 0 && a[1] <= 4) o[k] = [a[0] | 0, a[1] | 0]; } return o; }
 function cleanOutfits(x) { const o = {}; if (x && typeof x === "object") for (const k of Object.keys(x).slice(0, 6)) { const e = x[k]; if (e && typeof e === "object") o[String(k).slice(0, 14)] = { tm: cleanTm(e.tm), hide: { head: !!(e.hide && e.hide.head), cloak: !!(e.hide && e.hide.cloak) } }; } return o; }
 wardLoad();
@@ -7912,6 +7917,8 @@ function pushSlots(now) {
   if (now) go(); else pushT = setTimeout(go, 1500);
 }
 addEventListener("pagehide", () => pushSlots(true));
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (typeof running !== "undefined" && running && player) save(); pushSlots(true); } });
+setInterval(() => { if (typeof running !== "undefined" && running) pushSlots(true); }, 15000);
 function save() { if (!player) return; try { wScan(player); const o = slotsRead(); o.slots[curSlot] = { tm: player.tm || {}, hide: player.hide || {}, outfits: player.outfits || {}, cls: player.cls, level: player.level, xp: player.xp, gold: player.gold, potions: player.potions, bag: player.bag, equip: player.equip, cleared: player.cleared, home: player.home, hsReady: player.hsReady, side: player.side, quest, col: player.col, hr2: 1, app: player.app, talents: player.talents, talentsV: 2, pk: player.pk, clr: player.clr || {}, dw: player.dw || null, guild: player.guild || null, pos: area === "world" ? (() => { const t = toTile(player.x, player.y); return [+t.i.toFixed(2), +t.j.toFixed(2)]; })() : ((o.slots[curSlot] || {}).pos || null), ts: Date.now(), played: Math.floor(player.played || 0), zone: area === "world" ? zoneOf(player.x, player.y)[0] : ((DUNGEONS[area] || {}).name || "") }; slotsWrite(o); } catch (e) { } }
 let roSel = 0;
 const roLook = c => { const app = Object.assign(defaultApp(c.cls), c.app || {}); try { return gearLook({ cls: c.cls, app, equip: c.equip || {}, talents: c.talents || {}, level: c.level, tm: cleanTm(c.tm), hide: c.hide || {} }); } catch (e) { return buildLook(c.cls, app); } };
@@ -7982,14 +7989,14 @@ async function doAuth() {
     const r = create ? await api("POST", "/api/register", { user: u, pass: p, slots: hasLocal ? local.concat(Object.keys(WARD).length ? [{ ward: WARD }] : []) : undefined }) : await api("POST", "/api/login", { user: u, pass: p });
     auth = { user: r.user, token: r.token }; try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); localStorage.removeItem(GUEST_KEY); } catch (e) { }
     if (!r.slots.some(Boolean) && hasLocal) { lastPushed = ""; pushSlots(true); }
-    else { try { if (hasLocal) localStorage.setItem(SLOTS_KEY + "-backup", localStorage.getItem(SLOTS_KEY)); } catch (e) { } storeSlots(r.slots); lastPushed = pushBody(); }
+    else { try { if (hasLocal) localStorage.setItem(SLOTS_KEY + "-backup", localStorage.getItem(SLOTS_KEY)); } catch (e) { } const m = mergeNewer(r.slots); storeSlots(m.slots); if (m.kept) { lastPushed = ""; pushSlots(true); } else lastPushed = pushBody(); }
     $("lgPass").value = $("lgPass2").value = ""; showAcct(); showRoster();
   } catch (e) { err(e.message === "Failed to fetch" ? "Cannot reach the server. Check your connection, or play as a guest." : e.message); }
   $("lgGo").disabled = false;
 }
 async function initAuth() {
   if (!apiBase()) { showRoster(); return; }
-  if (auth) { try { const r = await api("GET", "/api/slots"); storeSlots(r.slots); lastPushed = pushBody(); showAcct(); showRoster(); return; }
+  if (auth) { try { const r = await api("GET", "/api/slots"), m = mergeNewer(r.slots); storeSlots(m.slots); if (m.kept) { lastPushed = ""; pushSlots(true); } else lastPushed = pushBody(); showAcct(); showRoster(); return; }
     catch (e) { if (e.status === 401) dropAuth(); else { showAcct(); showRoster(); return; } } }
   let guest = false; try { guest = localStorage.getItem(GUEST_KEY) === "1"; } catch (e) { }
   if (guest) { showAcct(); showRoster(); } else showLogin("login");
