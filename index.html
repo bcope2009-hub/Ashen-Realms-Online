@@ -2753,7 +2753,7 @@ function gearLook(p) {
   if (H.cloak) { for (const k of ["cape", "cr", "cv"]) delete L[k]; if (L.sv) L.sv.cloak = false; }
   return L;
 }
-const KILL_XP = 0.5;
+const KILL_XP = 0.4;
 // XP tuning by level band: aimed at about 1h30 for levels 20-30 and 2h for levels 30-40 (about 3 kills a minute plus the quest line).
 // "kill" scales what monsters give, "quest" scales what side quests give. Change these two numbers per band to speed a band up or slow it down.
 const XPTUNE = [[20, 29, { kill: .45, quest: .625 }], [30, 40, { kill: .15, quest: .44 }]];
@@ -6888,7 +6888,7 @@ function killEnemy(e, by) {
   const g = e.group; if (g && g.respawn) timers.push({ t: g.respawn, fn: () => spawnFrom(g) });
 }
 function killRewards(e) {
-  const kxp = Math.max(1, Math.round(Math.max(1, Math.round(e.xp * KILL_XP)) * .8)); if (!e.boss && e.level < player.level - 2) log(`Defeated ${e.name} <span style="color:#a8a8a8">(too low level, no XP)</span>`); else { const tb = (inReeds(e.x, e.y) && tideNow() || reachHigh() && inShallows(e.x, e.y)) ? 1.5 : 1; player.gainXp(Math.max(1, Math.round(e.xp * KILL_XP * tb))); log(`Defeated ${e.name} <span style="color:var(--rune)">+${Math.round(kxp * tb)} XP</span>`); }
+  const kxp = Math.max(1, Math.max(1, Math.round(e.xp * KILL_XP))); if (!e.boss && e.level < player.level - 2) log(`Defeated ${e.name} <span style="color:#a8a8a8">(too low level, no XP)</span>`); else { const tb = (inReeds(e.x, e.y) && tideNow() || reachHigh() && inShallows(e.x, e.y)) ? 1.5 : 1; player.gainXp(Math.max(1, Math.round(e.xp * KILL_XP * tb))); log(`Defeated ${e.name} <span style="color:var(--rune)">+${Math.round(kxp * tb)} XP</span>`); }
   if (e.boss) { if (e.type === "garrick") log("Garrick Thorne falls. A Kindled flame is branded into his armour…", "lore"); else if (e.raid) log(RAIDAI[e.type].death, "lore"); else if (area === "cathedral") log(e.type === "abbess" ? "Abbess Thule folds into the water like a sigh. The bell stops, and the Cathedral begins to drain." : `${e.name} falls. The way deeper opens.`, "lore"); else if (area === "undercroft") log(e.type === "ormstorm" ? "Orm Stormcaller goes quiet. The storm that lived under Stormhollow breaks, and the ice begins to settle." : `${e.name} falls. The way deeper opens.`, "lore"); else if (area === "granary") log(e.type === "hollowbaker" ? "The Hollow Baker crumbles into cold ash. The ovens go dark, one by one." : `${e.name} falls. The way deeper opens.`, "lore"); else if (e.d.rare) log(`${e.name} falls. The marsh goes quiet for a while.`, "lore"); else log("The Border-Warden of Valdren sinks at last. The road to the Drowned Library is open…", "lore"); shake = 14; }
   if (e.d.rare) { player.rk = player.rk || {}; player.rk[e.type] = 1; }
   questKill(e);
