@@ -4249,6 +4249,7 @@ function drawHumanoid(ctx, x, y, look, st) {
   cel2(ctx, L.tunic, C, c => limb2(c, 9, -38.5, mx, my, 7, 6), { cx: mx, w: 6, flat: true });
   cel2(ctx, L.armor ? L.armor : L.tunic, C, c => limb2(c, mx, my, hx, hy, 6, 5.4), { cx: mx, w: 6, flat: true });
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(wa); if (L.wglow) { ctx.shadowColor = L.wglow; ctx.shadowBlur = 9; }
+  if (L.weapon === "axe" && front) ctx.scale(1, -1);   // axes are flipped over when the wielder faces the camera
   weapon2(ctx, L.weapon, L, C, st, atk, false, wa);
   ctx.restore();
   ctx.fillStyle = C(L.skin, -.05); ctx.strokeStyle = OL2; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(hx, hy, 3.2, 0, 7); ctx.fill(); ctx.stroke();
