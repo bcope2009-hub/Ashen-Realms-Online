@@ -478,6 +478,12 @@ button.mini { all: unset; cursor: pointer; font-family: var(--body); font-size: 
 /* login screen: live volcano scene */
 #loginBg { display: none; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 #select .wrap { position: relative; z-index: 1; }
+.colban { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 60; pointer-events: none; text-align: center; padding: 16px 34px; border: 2px solid #ff9a3c; border-radius: 10px; background: linear-gradient(rgba(30,22,14,.94), rgba(14,10,8,.94)); box-shadow: 0 0 40px rgba(255,154,60,.45); animation: colban 5.2s ease forwards; }
+.colban small { display: block; color: #ff9a3c; letter-spacing: .2em; text-transform: uppercase; font-size: 12px; }
+.colban b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(24px, 4vw, 38px); color: #e8fbff; text-shadow: 0 0 18px rgba(140,230,255,.8); }
+.colban span { color: #f2dcb6; }
+@keyframes colban { 0% { opacity: 0; transform: translate(-50%, 12px) scale(.96); } 8%, 82% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -10px); } }
+
 #select.sel-login #loginBg { display: block; }
 #select.sel-login { background: #0a0605; place-items: end center; padding-bottom: max(24px, 12vh); }
 #select.sel-login .tag, #select.sel-login .intro { display: none; }
@@ -5475,7 +5481,8 @@ function killRewards(e) {
   if (instance && instance.stats) { instance.stats.kills++; if (e.boss && inDg() && (area !== "oath" || e.type === "kaer")) completeDungeon(); }
 }
 function dropLoot(e) {
-  if (player && player.col) { if (area === "world" && !e.boss && ["wolf", "direwolf", "boar", "bear", "mirewolf", "frostwolf", "bat", "spider"].includes(e.type) && rnd() < .012) colGrant("pet", "raven"); if (e.type === "garrick" && instance && instance.diff !== "normal" && rnd() < .04) colGrant("mount", "charger"); }
+  if (player && player.col) { if (area === "world" && !e.boss && ["wolf", "direwolf", "boar", "bear", "mirewolf", "frostwolf", "bat", "spider"].includes(e.type) && rnd() < .012) colGrant("pet", "raven"); if (e.type === "garrick" && instance && instance.diff !== "normal" && rnd() < .04) colGrant("mount", "charger");
+    if (e.type === "kaer" && !player.col.mounts.frost && rnd() < .01) { colGrant("mount", "frost"); colBanner(`<small>Legendary mount</small><b>Rimewing, the Frost Wyrm</b><span>has answered your call!</span>`); burst(player.x, player.y, 40, 40, [200, 245, 255], 220, 1.2, 3); if (MP.room && MP.party) MP.room.emit("pchat", { n: String(player.name || "Wanderer").slice(0, 16), t: "✦ Rimewing, the Frost Wyrm, has answered my call! ✦" }).catch(() => {}); } }
   const items = [], toss = (kind, value) => items.push({ kind, value });
   toss("gold", ri(1, 4) * e.level); if (e.mini) toss("gold", ri(6, 10) * e.level);
   if (rnd() < (e.boss ? .4 : .1)) toss("potion", 1);
@@ -6308,12 +6315,139 @@ const COL_MOUNTS = [
   { id: "horse", name: "Brown Horse", rar: "Common", spd: .4, w: 120, how: "Level 20. Complete Stablemaster Orsa's quests in Emberwatch." },
   { id: "stag", name: "Ash Stag", rar: "Rare", spd: .5, w: 120, how: "Level 30. Orsa's quest: clear the Hall of the First Oath on Heroic or Mythic." },
   { id: "charger", name: "Warden's Charger", rar: "Epic", spd: .5, w: 120, how: "A very rare drop from Garrick Thorne on Heroic or Mythic." },
-  { id: "drake", name: "Obsidian Elder", rar: "Legendary", spd: .6, w: 156, how: "Achievement: clear every dungeon on Mythic." }
+  { id: "drake", name: "Obsidian Elder", rar: "Legendary", spd: .6, w: 156, how: "Achievement: clear every dungeon on Mythic." },
+  { id: "frost", name: "Rimewing", rar: "Legendary", spd: .6, w: 156, how: "A 1% drop from Kaer, the First Oathkeeper, in the Hall of the First Oath (any difficulty)." }
 ];
 const COL_RC = { Common: "#9a9a9a", Rare: "#4f8fe8", Epic: "#b05ae8", Legendary: "#ff9a3c" };
 const COL_BRAZ = [[13.0, 14.3], [13.0, 17.7], [15.5, 14.6], [18, 14.6], [15.5, 17.4], [18, 17.4], [5.0, 13.7], [8.8, 13.7], [5.6, 17.4], [9.6, 19.4], [7.4, 17.2]];
-const colURL = k => { const s = COL_ART[k], m = /viewBox="([^"]*)"/.exec(s)[1].split(/\s+/).map(Number); return "data:image/svg+xml;utf8," + encodeURIComponent(s.replace(/<svg /, `<svg width="${m[2] * 4}" height="${m[3] * 4}" `)); };
-const COL_IMG = {}; for (const k in COL_ART) { const im = new Image(); im.src = colURL(k); COL_IMG[k] = im; }
+// ---------------------------------------------------------------- live-drawn dragon mounts (Obsidian Elder, Rimewing)
+// Side-view dragon mount, facing right, feet on y=0. Units ~ px at scale 1.
+const DRAGON = (() => {
+const L = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+function poly(g, pts, fill, ol, lw = 1.6) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (ol) { g.strokeStyle = ol; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(); } }
+function glowLine(g, pts, col, w, t, ph = 0) { g.save(); g.globalCompositeOperation = 'lighter'; const a = .65 + .35 * Math.sin(t * 3 + ph); g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = col.replace('A', (a * .3).toFixed(2)); g.lineWidth = w * 3; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.strokeStyle = col.replace('A', a.toFixed(2)); g.lineWidth = w; g.stroke(); g.restore(); }
+function grad(g, y0, y1, stops) { const gr = g.createLinearGradient(0, y0, 0, y1); stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c)); return gr; }
+// wing: root, flap angle; tattered or smooth trailing edge
+function wing(g, V, P, root, t, far, flap) {
+  g.save(); g.translate(root[0], root[1]); g.rotate(-flap * .5 - .32); const k = V.wingSpan || 1;
+  const elbow = [-2 * k, -36 * k], wrist = [-28 * k, -72 * k], tips = [[-80 * k, -94 * k], [-108 * k, -64 * k], [-110 * k, -30 * k], [-84 * k, -4 * k]], base = [-36, 6];
+  const mem = [[0, 0], elbow, wrist, tips[0]]; const edge = [];
+  for (let i = 0; i < tips.length; i++) { const a = tips[i], b = i < tips.length - 1 ? tips[i + 1] : base; edge.push(a); const m = L(a, b, .5), c = L(m, wrist, V.tatter ? .34 : .26); if (V.tatter) { edge.push(L(a, c, .5)); edge.push([c[0] + 3, c[1] + 2]); edge.push(L(c, b, .55)); } else edge.push(c); }
+  const all = mem.concat(edge, [base]);
+  const memCol = far ? P.memFar : P.mem; poly(g, all, memCol, P.ol, 1.6);
+  // membrane veins / glow edge
+  if (P.memGlow) { g.save(); g.clip(); const rg = g.createLinearGradient(wrist[0], wrist[1], tips[3][0], tips[3][1]); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, P.memGlow.replace('A', far ? '.18' : '.32')); g.fillStyle = rg; g.fillRect(-120, -130, 160, 150); g.restore(); }
+  if (P.edgeGlow) glowLine(g, edge.concat([base]), P.edgeGlow, 1.2, t, far ? 1 : 0);
+  // bones
+  g.lineCap = 'round'; const bc = far ? P.boneFar : P.bone;
+  for (const seg of [[[0, 0], elbow], [elbow, wrist]]) { g.strokeStyle = P.ol; g.lineWidth = 5.2; g.beginPath(); g.moveTo(...seg[0]); g.lineTo(...seg[1]); g.stroke(); g.strokeStyle = bc; g.lineWidth = 3.2; g.stroke(); }
+  for (const tp of tips) { const mid = L(wrist, tp, .5), cp = [mid[0] + (tp[1] - wrist[1]) * .08, mid[1] - (tp[0] - wrist[0]) * .08]; g.strokeStyle = P.ol; g.lineWidth = 3.4; g.beginPath(); g.moveTo(...wrist); g.quadraticCurveTo(cp[0], cp[1], tp[0], tp[1]); g.stroke(); g.strokeStyle = bc; g.lineWidth = 1.8; g.stroke(); }
+  // claw at the wrist
+  poly(g, [[wrist[0] - 1, wrist[1] - 1], [wrist[0] + 7, wrist[1] - 9], [wrist[0] + 3, wrist[1] + 1]], P.claw, P.ol, 1);
+  g.fillStyle = P.ol; g.beginPath(); g.arc(wrist[0], wrist[1], 3.2, 0, 7); g.fill(); g.fillStyle = bc; g.beginPath(); g.arc(wrist[0], wrist[1], 2, 0, 7); g.fill();
+  g.restore();
+}
+function leg(g, P, hip, ph, moving, front, dark) {
+  const sw = moving ? Math.sin(ph) * 8 : 0, lift = moving ? Math.max(0, -Math.cos(ph)) * 6 : 0;
+  const knee = [hip[0] + (front ? 3 : -8) + sw * .4, hip[1] + 17 - lift * .3], ankle = [hip[0] + (front ? -2 : 4) + sw, -9 - lift], foot = [ankle[0] + 8, -lift];
+  const col = dark ? P.dark : P.mid, hi = dark ? P.mid : P.top;
+  g.lineCap = 'round';
+  // shin + foot
+  g.strokeStyle = P.ol; g.lineWidth = 10; g.beginPath(); g.moveTo(...knee); g.lineTo(...ankle); g.stroke(); g.strokeStyle = col; g.lineWidth = 7.4; g.stroke();
+  poly(g, [[ankle[0] - 6, ankle[1] - 3], [ankle[0] + 4, ankle[1] - 4], [foot[0] + 5, foot[1] - 2], [foot[0] + 4, foot[1]], [ankle[0] - 6, foot[1]]], col, P.ol, 1.5);
+  g.strokeStyle = P.claw; g.lineWidth = 2.2; for (const k of [0, 5, 10]) { g.beginPath(); g.moveTo(ankle[0] - 3 + k, foot[1] - 1); g.lineTo(ankle[0] - 1 + k, foot[1] + 2.5); g.stroke(); }
+  // big muscled thigh
+  g.save(); g.translate((hip[0] + knee[0]) / 2, (hip[1] + knee[1]) / 2); g.rotate(Math.atan2(knee[1] - hip[1], knee[0] - hip[0]) - Math.PI / 2);
+  const gr = g.createLinearGradient(-10, 0, 10, 0); gr.addColorStop(0, hi); gr.addColorStop(1, col); g.fillStyle = gr; g.strokeStyle = P.ol; g.lineWidth = 1.6;
+  g.beginPath(); g.moveTo(-9, -12); g.quadraticCurveTo(front ? 10 : 13, -14, front ? 7 : 9, 6); g.quadraticCurveTo(0, 13, -5, 8); g.quadraticCurveTo(-12, -2, -9, -12); g.closePath(); g.fill(); g.stroke(); g.restore();
+}
+function draw(g, V, t, o = {}) {
+  const P = V.pal, moving = !!o.moving, ph = (o.walk || t * 6), br = Math.sin(t * 2) * 1.2, flap = Math.sin(t * (moving ? 5 : 1.6)) * (moving ? .35 : .12);
+  const sway = Math.sin(t * 1.4) * 4;
+  g.save(); g.lineJoin = 'round';
+  // shadow
+  g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath(); g.ellipse(-6, 2, 92, 7, 0, 0, 7); g.fill();
+  const bulk = V.bulk || 1, nk = V.neck || 1;
+  const sh = [18, -58 - br * .3];
+  // far wing + far legs
+  wing(g, V, P, [sh[0] - 12, sh[1] - 2], t + .4, true, flap * .9);
+  leg(g, P, [26, -34], ph + Math.PI, moving, true, true); leg(g, P, [-30, -32], ph, moving, false, true);
+  // tail: tapered ribbon
+  const tail = []; for (let i = 0; i <= 14; i++) { const u = i / 14; tail.push([-34 - u * 92, -36 + u * 30 + Math.sin(t * 1.6 + u * 3) * u * 6 + u * u * 4]); }
+  const up = [], dn = []; tail.forEach((p, i) => { const w = (13 * bulk) * (1 - i / 15) + 1; up.push([p[0], p[1] - w]); dn.push([p[0], p[1] + w * .7]); });
+  poly(g, up.concat(dn.reverse()), grad(g, -50, -10, [P.top, P.mid, P.dark]), P.ol, 1.6);
+  const tip = tail[14]; if (V.tailTip === 'blade') poly(g, [[tip[0] + 4, tip[1] - 3], [tip[0] - 14, tip[1] - 12], [tip[0] - 20, tip[1] + 2], [tip[0] - 8, tip[1] + 8], [tip[0] + 4, tip[1] + 3]], P.spike, P.ol, 1.4);
+  else poly(g, [[tip[0] + 4, tip[1] - 2], [tip[0] - 10, tip[1] - 10], [tip[0] - 16, tip[1]], [tip[0] - 10, tip[1] + 9], [tip[0] + 4, tip[1] + 3]], P.spike, P.ol, 1.4);
+  if (P.seam) glowLine(g, tail.slice(1, 13).map(p => [p[0], p[1] - 1]), P.seam, 1.2, t, 2);
+  // body
+  const body = [[-44, -38], [-40, -56 - 4 * bulk], [-14, -66 - 4 * bulk], [16, -66 - 3 * bulk], [36, -58], [44, -44], [40, -26], [20, -18], [-20, -18], [-40, -24]];
+  g.beginPath(); g.moveTo(...body[0]); for (let i = 1; i <= body.length; i++) { const a = body[i - 1], b = body[i % body.length], m = L(a, b, .5); g.quadraticCurveTo(a[0], a[1], m[0], m[1]); } g.closePath();
+  g.fillStyle = grad(g, -70, -18, [P.top, P.mid, P.dark]); g.fill(); g.strokeStyle = P.ol; g.lineWidth = 1.8; g.stroke();
+  // belly plates
+  g.save(); g.clip(); for (let k = 0; k < 8; k++) { const x = -34 + k * 10; poly(g, [[x, -26], [x + 9, -26], [x + 8, -16], [x + 1, -16]], P.belly, P.ol, 1); } 
+  // scale texture
+  g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1; for (let r = 0; r < 4; r++) for (let k = 0; k < 9; k++) { const x = -38 + k * 9 + (r % 2) * 4.5, y = -58 + r * 8; g.beginPath(); g.arc(x, y, 4.5, .2, Math.PI - .2); g.stroke(); }
+  if (P.seam) { for (const s of V.seams || []) glowLine(g, s, P.seam, 1.3, t, s[0][0]); }
+  g.restore();
+  // neck + head
+  const head = [56 + 10 * nk + Math.sin(t * 1.2) * 1.5, -92 - 10 * nk + Math.sin(t * 1.5) * 1.5 - br];
+  const nk1 = [30, -56], nk2 = [head[0] - 8, head[1] + 10];
+  const nCtrl = [nk1[0] + 22 * nk, nk1[1] - 12];
+  const neckW = 11 * bulk; const nPts = []; for (let i = 0; i <= 10; i++) { const u = i / 10, a = L(L(nk1, nCtrl, u), L(nCtrl, nk2, u), u); nPts.push(a); }
+  const nUp = nPts.map((p, i) => [p[0] - 2, p[1] - neckW * (1 - i / 14)]), nDn = nPts.map((p, i) => [p[0] + neckW * (1 - i / 14) * .9, p[1] + 4]);
+  poly(g, nUp.concat(nDn.reverse()), grad(g, head[1], -40, [P.top, P.mid]), P.ol, 1.7);
+  g.save(); g.beginPath(); nUp.concat(nDn.slice().reverse()).forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.clip(); for (let i = 2; i < 10; i++) { const p = nPts[i]; g.fillStyle = P.belly; g.beginPath(); g.ellipse(p[0] + neckW * .6, p[1] + 1, 3.2, 2.2, -.6, 0, 7); g.fill(); } g.restore();
+  // back spikes / crystals along spine (body top + neck top)
+  const spine = []; for (let k = 0; k < 7; k++) spine.push(L([-34, -60 - 4 * bulk], [24, -66 - 3 * bulk], k / 6)); for (let i = 2; i < 10; i += 2) spine.push(nUp[i]);
+  spine.forEach((p, i) => { const h = (V.spikeH || 9) * (i < 7 ? 1 - Math.abs(i - 3) * .08 : .8 - (i - 7) * .1);
+    if (V.crystal) { poly(g, [[p[0] - 3, p[1] + 2], [p[0] - 1, p[1] - h * 1.3], [p[0] + 2, p[1] - h * 1.5], [p[0] + 4, p[1] + 2]], P.spike, P.ol, 1.1); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(p[0] - 1, p[1]); g.lineTo(p[0] - .5, p[1] - h * 1.2); g.lineTo(p[0] + .8, p[1]); g.fill(); }
+    else poly(g, [[p[0] - 4, p[1] + 2], [p[0] - 3, p[1] - h], [p[0] + 4, p[1] + 2]], P.spike, P.ol, 1.1); });
+  // head
+  g.save(); g.translate(head[0], head[1]); g.rotate(-.12 + Math.sin(t * 1.2) * .03); g.scale(1.3, 1.3);
+  const jaw = Math.max(0, Math.sin(t * .9)) * 2;
+  poly(g, [[-10, 6], [6, 8 + jaw], [26, 10 + jaw], [30, 8 + jaw], [18, 4], [-6, 2]], P.dark, P.ol, 1.4); // lower jaw
+  for (let k = 0; k < 5; k++) poly(g, [[6 + k * 4, 5.5], [8 + k * 4, 9 + jaw * .5], [10 + k * 4, 5.5]], P.claw, null);
+  poly(g, [[-12, -8], [0, -12], [16, -9], [30, -2], [32, 3], [26, 6], [6, 6], [-10, 6], [-14, -2]], grad(g, -12, 6, [P.top, P.mid]), P.ol, 1.6);
+  // brow ridge & horns
+  poly(g, [[-2, -10], [12, -11], [10, -6], [-2, -6]], P.dark, null);
+  if (V.horns === 'crown') { for (const [x, y, a, l] of [[-10, -6, -2.6, 22], [-6, -10, -2.2, 26], [0, -11, -1.9, 16]]) { const tp = [x + Math.cos(a) * l, y + Math.sin(a) * l]; g.fillStyle = P.horn; g.strokeStyle = P.ol; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x - 3, y + 2); g.quadraticCurveTo((x + tp[0]) / 2 - 4, (y + tp[1]) / 2, tp[0], tp[1]); g.quadraticCurveTo((x + tp[0]) / 2 + 3, (y + tp[1]) / 2 + 3, x + 3, y + 1); g.closePath(); g.fill(); g.stroke(); } }
+  else if (V.horns === 'swept') { g.fillStyle = P.horn; g.strokeStyle = P.ol; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-6, -9); g.bezierCurveTo(-20, -18, -34, -14, -42, -4); g.bezierCurveTo(-30, -12, -18, -10, -4, -3); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-2, -11); g.bezierCurveTo(-12, -26, -26, -28, -36, -22); g.bezierCurveTo(-24, -22, -12, -18, 0, -6); g.closePath(); g.fill(); g.stroke(); }
+  else { g.fillStyle = P.horn; g.strokeStyle = P.ol; g.lineWidth = 1.3; for (const [x, l] of [[-8, 20], [-2, 14]]) { g.beginPath(); g.moveTo(x - 3, -8); g.lineTo(x - l * .8, -8 - l * .9); g.lineTo(x + 3, -9); g.closePath(); g.fill(); g.stroke(); } }
+  // cheek frills
+  poly(g, [[-12, 0], [-22, 4], [-12, 6]], P.spike, P.ol, 1);
+  // eye
+  g.save(); g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(8, -4, 0, 8, -4, 9); rg.addColorStop(0, P.eye); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(-2, -14, 20, 20); g.restore();
+  g.fillStyle = P.eye; g.beginPath(); g.ellipse(8, -4, 3.2, 2.2, -.2, 0, 7); g.fill(); g.fillStyle = '#fff8e0'; g.beginPath(); g.ellipse(8.4, -4, .9, 1.9, 0, 0, 7); g.fill();
+  // nostril + breath
+  g.fillStyle = P.ol; g.beginPath(); g.ellipse(28, -1, 1.6, 1, 0, 0, 7); g.fill();
+  if (P.breath) { g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 4; k++) { const a = (t * .6 + k / 4) % 1; g.fillStyle = P.breath.replace('A', (.35 * (1 - a)).toFixed(2)); g.beginPath(); g.arc(32 + a * 18, -2 - a * 10, 2 + a * 5, 0, 7); g.fill(); } g.restore(); }
+  if (P.seam) glowLine(g, [[0, 2], [10, 3], [22, 4]], P.seam, 1, t, 4);
+  g.restore();
+  // saddle
+  poly(g, [[-6, -64 - 4 * bulk], [24, -64 - 3 * bulk], [28, -54], [-4, -52]], P.saddle, P.ol, 1.4); g.strokeStyle = P.trim; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-2, -58); g.lineTo(26, -58); g.stroke();
+  g.strokeStyle = P.saddle; g.lineWidth = 2.2; g.beginPath(); g.moveTo(12, -54); g.quadraticCurveTo(14, -40, 10, -30); g.stroke(); g.fillStyle = P.trim; g.beginPath(); g.ellipse(10, -29, 3, 2.2, 0, 0, 7); g.fill();
+  // near legs + near wing
+  leg(g, P, [-24, -32], ph + Math.PI, moving, false, false); leg(g, P, [30, -34], ph, moving, true, false);
+  wing(g, V, P, sh, t, false, flap);
+  // ambient particles
+  if (V.fx === 'embers' || V.fx === 'frost') { g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 10; k++) { const a = (t * .35 + k * .137) % 1, x = -60 + ((k * 53) % 120), y = -30 - a * 90; g.fillStyle = (V.fx === 'embers' ? 'rgba(255,150,60,A)' : 'rgba(210,245,255,A)').replace('A', (.8 * (1 - a)).toFixed(2)); g.beginPath(); g.arc(x + Math.sin(t * 2 + k) * 4, y, 1.3, 0, 7); g.fill(); } g.restore(); }
+  g.restore();
+}
+return { draw };
+})();
+
+const DRAGON_V = { drake: {name:'Obsidian Titan',k:'Heavy · volcanic glass crystals',d:'A broad, heavy brute with a row of jagged volcanic-glass crystals down its spine and tail, deep violet-black plates, lava cracks and a molten glare.',
+  horns:'crown',bulk:1.25,spikeH:11,crystal:1,wingSpan:.92,fx:'embers',tailTip:'blade',seams:[[[-28,-48],[-18,-42],[-8,-46]],[[10,-58],[18,-50],[28,-52]]],
+  pal:{top:'#3a3046',mid:'#1e1828',dark:'#0c0a12',belly:'#2a2230',mem:'#2a1830',memFar:'#1a0f20',memGlow:'rgba(255,90,30,A)',edgeGlow:'rgba(255,110,40,A)',bone:'#4a3e58',boneFar:'#30283a',spike:'#4a3a62',horn:'#5e526e',claw:'#e6dccb',eye:'#ff7a20',ol:'#07050a',seam:'rgba(255,100,30,A)',breath:'rgba(255,120,50,A)',saddle:'#2a1c2c',trim:'#e0b04a'}}, frost: {name:'Rimewing, the Frost Wyrm',k:'Built on the Titan · 1% from Kaer',d:'The same heavy body recast in ice: frosted blue plates, pale glassy wings with glowing frost edges, clear ice crystals down the spine and tail, frost cracks, an icy glare and cold mist from its nostrils. Snowflakes drift off it.',
+  horns:'crown',bulk:1.25,spikeH:11,crystal:1,wingSpan:.92,fx:'frost',tailTip:'blade',seams:[[[-28,-48],[-18,-42],[-8,-46]],[[10,-58],[18,-50],[28,-52]]],
+  pal:{top:'#9cc8e6',mid:'#4a7aa4',dark:'#1a3350',belly:'#c4e0f2',mem:'#5a96c4',memFar:'#3a6a94',memGlow:'rgba(200,245,255,A)',edgeGlow:'rgba(170,240,255,A)',bone:'#d0e8f6',boneFar:'#9cc0da',spike:'#e4f8ff',horn:'#eaf6ff',claw:'#ffffff',eye:'#7ff0ff',ol:'#0a1a2c',seam:'rgba(160,240,255,A)',breath:'rgba(220,245,255,A)',saddle:'#24384e',trim:'#cfe2f2'}} };
+const DRAGON_S = .82;   // mount scale in the world
+function dragonThumb(id) { const c = document.createElement("canvas"); c.width = 560; c.height = 400; const g = c.getContext("2d"); g.translate(318, 384); g.scale(2.05, 2.05); DRAGON.draw(g, DRAGON_V[id], 1.3, {}); return c.toDataURL(); }
+const COL_THUMB = {}; for (const k in DRAGON_V) { try { COL_THUMB[k] = dragonThumb(k); } catch (e) { } }
+function colBanner(html) { const d = document.createElement("div"); d.className = "colban"; d.innerHTML = html; document.body.appendChild(d); setTimeout(() => d.remove(), 5200); }
+const colURL = k => { if (COL_THUMB[k]) return COL_THUMB[k]; const s = COL_ART[k], m = /viewBox="([^"]*)"/.exec(s)[1].split(/\s+/).map(Number); return "data:image/svg+xml;utf8," + encodeURIComponent(s.replace(/<svg /, `<svg width="${m[2] * 4}" height="${m[3] * 4}" `)); };
+const COL_IMG = {}; for (const k in COL_ART) { if (DRAGON_V[k]) continue; const im = new Image(); im.src = colURL(k); COL_IMG[k] = im; }
 function colInit(c) { c = c || {}; return { pets: c.pets || {}, mounts: c.mounts || {}, pet: c.pet || null, mount: c.mount || null, braz: c.braz || {}, myth: c.myth || {}, hint20: !!c.hint20 }; }
 const PET = { x: 0, y: 0, t: 0, fx: 1, on: false }, colMountDef = id => COL_MOUNTS.find(m => m.id === id);
 function colGrant(kind, id) {
@@ -6350,7 +6484,9 @@ function colTick(dt) {
 }
 function colPetDraw(Q, id) { const im = COL_IMG[id]; if (!im || !im.complete) return; const w = 46, h = w * .7, bob = Q.mv ? -Math.abs(Math.sin(Q.t)) * 4 : Math.sin(Q.t) * 1; ctx.save(); ctx.translate(Q.x, Q.y + 4 + bob); ctx.scale(Q.fx, 1); ctx.drawImage(im, -w / 2, -h + 3, w, h); ctx.restore(); }
 function colDrawPet(o) { const p = player; if (!p || !p.col || !PET.on) return; colPetDraw(PET, p.col.pet); }
+const colLift = id => DRAGON_V[id] ? 50 : 26;
 function colDrawMount(o) {
+  if (DRAGON_V[o.mounted]) { ctx.save(); ctx.translate(o.x, o.y + 6); ctx.scale((o.fx < 0 ? -1 : 1) * DRAGON_S, DRAGON_S); ctx.translate(-12, 0); DRAGON.draw(ctx, DRAGON_V[o.mounted], gameT + (o.peer ? 1.7 : 0), { moving: o.moving, walk: (o.walk || 0) * .8 }); ctx.restore(); return; }
   const im = COL_IMG[o.mounted], m = colMountDef(o.mounted); if (!im || !im.complete) return;
   const ar = m.id === "drake" ? 152 / 206 : 116 / 140, w = m.w, h = w * ar, bob = o.moving ? -Math.abs(Math.sin(o.walk * .6)) * 3 : 0;
   ctx.save(); ctx.translate(o.x, o.y + 8 + bob); ctx.scale(o.fx < 0 ? -1 : 1, 1); ctx.drawImage(im, -w / 2, -h + 4, w, h); ctx.restore();
@@ -6365,7 +6501,7 @@ function colRender() {
   let det = `<div class="cd-h">Select a companion or mount.</div>`;
   if (colSel) { const kind = colSel[0], d = (kind === "pet" ? COL_PETS : COL_MOUNTS).find(x => x.id === colSel[1]), have = (kind === "pet" ? C.pets : C.mounts)[d.id];
     det = `<div class="cd-h"><b style="color:${COL_RC[d.rar]}">${have ? d.name : "Undiscovered"}</b> <small>${d.rar}${kind === "mount" ? " · +" + Math.round(d.spd * 100) + "% speed" : ""}</small></div><div class="cd-t">${d.how}</div>` + (have ? (kind === "pet" ? `<button class="cgo" data-a="pet">${C.pet === d.id ? "Dismiss" : "Summon"}</button>` : `<button class="cgo" data-a="mount">${p.mounted === d.id ? "Dismount" : "Mount [X]"}</button>`) : ""); }
-  colEl.innerHTML = `<div class="ch"><span>Collection</span><span>${n} / 8</span><button id="colX">Close [C]</button></div><div class="cg-h">Companions</div><div class="cg">${COL_PETS.map(d => slot("pet", d)).join("")}</div><div class="cg-h">Mounts</div><div class="cg">${COL_MOUNTS.map(d => slot("mount", d)).join("")}</div><div class="cdet">${det}</div><div class="cnote">Mounts work in the open world only. Press X to ride. Taking damage or fighting knocks you off.</div>`;
+  colEl.innerHTML = `<div class="ch"><span>Collection</span><span>${n} / ${COL_PETS.length + COL_MOUNTS.length}</span><button id="colX">Close [C]</button></div><div class="cg-h">Companions</div><div class="cg">${COL_PETS.map(d => slot("pet", d)).join("")}</div><div class="cg-h">Mounts</div><div class="cg">${COL_MOUNTS.map(d => slot("mount", d)).join("")}</div><div class="cdet">${det}</div><div class="cnote">Mounts work in the open world only. Press X to ride. Taking damage or fighting knocks you off.</div>`;
 }
 colEl.addEventListener("click", e => {
   if (e.target.id === "colX") { toggleColl(); return; }
@@ -6531,7 +6667,7 @@ function draw() {
     else if (it.k === 13) { const sc = o.big ? 1.7 : 1.02; ctx.save(); ctx.strokeStyle = "rgba(120,255,160,.3)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(o.x, o.y, 20 * sc, 10 * sc, 0, 0, 7); ctx.stroke(); ctx.restore(); drawBody(ctx, o.x, o.y, o.big ? COLO_LOOK : SKEL_LOOK, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: -1, flash: 0, dead: 0, scale: sc, t: o.t }); }
     else if (it.k === 6) { if (!o.dead || o.dead < 1e9) drawBody(ctx, o.x, o.y, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: o.atkT, flash: o.flash, dead: o.dead ? .49 : 0, scale: 1.05, t: o.t }); if (!o.dead) { nameplate(o.x, o.y - 82, o.name, "#8fd0ff", o.hp / o.maxHp); ctx.fillStyle = ROLES[o.role][1]; ctx.beginPath(); ctx.arc(o.x - 34, o.y - 86, 4, 0, 7); ctx.fill(); } }
     else if (it.k === 17) colDrawPet(o);
-    else if (it.k === 5) { const mr = o.mounted && !o.dead ? 26 : 0; if (!o.dead || o.dead < 1.2) { if (mr) colDrawMount(o); drawBody(ctx, o.x, o.y - mr, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: o.atkT, flash: o.flash, dead: o.dead ? Math.min(.49, o.dead) : 0, scale: 1.05, t: o.t }); } if (!o.dead) nameplate(o.x, o.y - 82 - mr, o.name, "#bfe3a5", null); }
+    else if (it.k === 5) { const mr = o.mounted && !o.dead ? colLift(o.mounted) : 0; if (!o.dead || o.dead < 1.2) { if (mr) colDrawMount(o); drawBody(ctx, o.x, o.y - mr, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: o.atkT, flash: o.flash, dead: o.dead ? Math.min(.49, o.dead) : 0, scale: 1.05, t: o.t }); } if (!o.dead) nameplate(o.x, o.y - 82 - mr, o.name, "#bfe3a5", null); }
     if (lf) ctx.restore();
   }
   // effects on top
@@ -8244,7 +8380,7 @@ function drawRemote(o) {
   if (o === pmTarget && !$("pmenu").hidden) { ctx.save(); ctx.strokeStyle = "rgba(255,225,150,.95)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 26, 13, 0, 0, 7); ctx.stroke(); ctx.restore(); }
   if (MP.duel && MP.duel.id === o.peer) { ctx.save(); ctx.strokeStyle = MP.duel.state === "live" ? "rgba(255,90,70,.95)" : "rgba(255,200,90,.9)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 28, 14, 0, 0, 7); ctx.stroke(); ctx.restore(); }
   if (o === healTarget) { ctx.save(); ctx.strokeStyle = "rgba(120,255,150,.9)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 24, 12, 0, 0, 7); ctx.stroke(); ctx.restore(); }
-  const mr = o.mt ? 26 : 0; if (mr) colDrawMount({ mounted: o.mt, x: o.x, y: o.y, moving: o.moving, walk: o.walk, fx: o.fx });
+  const mr = o.mt ? colLift(o.mt) : 0; if (mr) colDrawMount({ mounted: o.mt, x: o.x, y: o.y, moving: o.moving, walk: o.walk, fx: o.fx, peer: 1 });
   drawBody(ctx, o.x, o.y - mr, o.look, { fx: o.fx, fy: o.fy, walk: o.walk, moving: o.moving, atk: -1, flash: 0, dead: 0, scale: 1.05, t: o.t });
   nameplate(o.x, o.y - mr - 82, `${inMyParty(o.peer) ? "★ " : ""}${o.name} · ${o.level}`, inMyParty(o.peer) ? "#ffe08a" : (CLS_COL[o.cls] || "#9fe08f"), null);
   if (o.guild) nameplate(o.x, o.y - mr - 96, "<" + o.guild + ">", "#6fe08a", null);
