@@ -1099,28 +1099,28 @@ const SPAWNS = [
   { type: "bogleech", tile: [89, 35],  r: 3, n: 5, lv: [11, 12], respawn: 20 },
   { type: "spider",   tile: [80, 5],   r: 3, n: 4, lv: [10, 11], respawn: 22 },
   // North bank: Weeping Reeds 12-14 (the Choir)
-  { type: "acolyte",  tile: [94, 8],   r: 3, n: 5, lv: [12, 13], respawn: 24 },
-  { type: "acolyte",  tile: [100, 10], r: 3, n: 5, lv: [12, 14], respawn: 24 },
+  { type: "acolyte",  tile: [93, 6],   r: 3, n: 5, lv: [12, 13], respawn: 24 },
+  { type: "acolyte",  tile: [101, 6],  r: 3, n: 5, lv: [12, 14], respawn: 24 },
   { type: "acolyte",  tile: [98, 19],  r: 3, n: 4, lv: [13, 14], respawn: 24 },
-  { type: "cantor",   tile: [99, 14],  r: 2, n: 2, lv: [13, 14], respawn: 28 },
-  { type: "cantor",   tile: [104, 21], r: 2, n: 2, lv: [13, 14], respawn: 28 },
+  { type: "cantor",   tile: [103, 17], r: 2, n: 2, lv: [13, 14], respawn: 28 },
+  { type: "cantor",   tile: [103, 25], r: 2, n: 2, lv: [13, 14], respawn: 28 },
   { type: "reedstalker", tile: [95, 22],  r: 3, n: 3, lv: [12, 13], respawn: 26 },
   { type: "reedstalker", tile: [102, 5],  r: 3, n: 3, lv: [13, 14], respawn: 26 },
   { type: "reedstalker", tile: [105, 15], r: 3, n: 3, lv: [13, 14], respawn: 26 },
-  { type: "brute",    tile: [103, 23], r: 3, n: 3, lv: [13, 14], respawn: 28 },
+  { type: "brute",    tile: [102, 26], r: 3, n: 3, lv: [13, 14], respawn: 28 },
   // South bank: Ashen Shallows 12-14 (the Kindled)
-  { type: "reaver",   tile: [93, 30],  r: 3, n: 5, lv: [12, 13], respawn: 26 },
+  { type: "reaver",   tile: [90, 28],  r: 3, n: 5, lv: [12, 13], respawn: 26 },
   { type: "reaver",   tile: [101, 37], r: 3, n: 5, lv: [13, 14], respawn: 26 },
-  { type: "sapper",   tile: [97, 32],  r: 3, n: 4, lv: [12, 13], respawn: 26 },
+  { type: "sapper",   tile: [101, 27], r: 3, n: 4, lv: [12, 13], respawn: 26 },
   { type: "sapper",   tile: [103, 42], r: 3, n: 4, lv: [13, 14], respawn: 26 },
   { type: "sapper",   tile: [92, 44],  r: 3, n: 4, lv: [12, 13], respawn: 26 },
   { type: "brute",    tile: [99, 47],  r: 3, n: 4, lv: [13, 14], respawn: 28 },
   // Sunken Cloisters 14-17
   { type: "drowned",  tile: [110, 14], r: 3, n: 4, lv: [14, 15], respawn: 30 },
-  { type: "drowned",  tile: [112, 25], r: 3, n: 4, lv: [15, 16], respawn: 30 },
+  { type: "drowned",  tile: [113, 26], r: 3, n: 4, lv: [15, 16], respawn: 30 },
   { type: "drowned",  tile: [108, 40], r: 3, n: 4, lv: [15, 16], respawn: 30 },
   { type: "drowned",  tile: [118, 30], r: 3, n: 4, lv: [16, 17], respawn: 30 },
-  { type: "bellringer", tile: [114, 19], r: 2.5, n: 3, lv: [15, 16], respawn: 32 },
+  { type: "bellringer", tile: [115, 17], r: 2.5, n: 3, lv: [15, 16], respawn: 32 },
   { type: "bellringer", tile: [116, 38], r: 2.5, n: 3, lv: [16, 17], respawn: 32 },
   { type: "reaver",   tile: [113, 9],  r: 3, n: 4, lv: [15, 16], respawn: 30 },
   { type: "reaver",   tile: [114, 45], r: 3, n: 4, lv: [16, 17], respawn: 30 },
@@ -2436,7 +2436,9 @@ function buildGrid() {
 const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, (by - ay) * 2);
 function step(dx, dy, amt) { const mx = dx, my = dy * 2, l = Math.hypot(mx, my); if (l < 1e-4) return { x: 0, y: 0 }; return { x: mx / l * amt, y: my / l * amt / 2 }; }
 function clampToMap(p) { const t = toTile(p.x, p.y); t.i = Math.max(1.2, Math.min(MAP_W - 1.2, t.i)); t.j = Math.max(1.2, Math.min(MAP_H - 1.2, t.j)); const s = toScreen(t.i, t.j); p.x = s.x; p.y = s.y; }
-const isSafe = (x, y) => { if (area === "inn") return true; if (area !== "world") return false; const t = toTile(x, y); return t.i < 12.6 || (t.i >= 73.5 && t.i <= 87.5 && t.j >= 10.5 && t.j <= 21.5) || frostSafe(t); };
+const MARSH_HUBS = [{ id: "dock", name: "Tobin's Dock", i: 98, j: 12, safe: 5 }, { id: "picket", name: "Ember Picket", i: 96, j: 31.5, safe: 5 }, { id: "bellwatch", name: "Bellwatch Camp", i: 109, j: 20.5, safe: 5 }, { id: "lantern", name: "Last Lantern", i: 123.5, j: 22.5, safe: 5 }];
+const marshSafe = t => MARSH_HUBS.some(h => Math.hypot(t.i - h.i, t.j - h.j) < h.safe);
+const isSafe = (x, y) => { if (area === "inn") return true; if (area !== "world") return false; const t = toTile(x, y); return t.i < 12.6 || (t.i >= 73.5 && t.i <= 87.5 && t.j >= 10.5 && t.j <= 21.5) || marshSafe(t) || frostSafe(t); };
 let cellarZ = ["Old Watchtower Cellars", "Dungeon · Level 6 – 10"];
 function zoneOf(x, y) {
   if (area === "oath") return ["Hall of the First Oath", "Raid · Level 28 – 30"];
@@ -2446,7 +2448,7 @@ function zoneOf(x, y) {
   const t = toTile(x, y);
   if (t.i < 12.6) return ["Emberwatch Stronghold", "Safe haven"];
   if (inFrost(t)) return frostZone(t);
-  if (t.i >= 72) { if (t.i >= 73.5 && t.i <= 87.5 && t.j >= 10.5 && t.j <= 21.5) return ["Mirewatch Landing", "Safe haven"]; if (t.i < 90) return ["Hollow Marshes · Mirewatch Fens", "Level 10 – 12"]; if (t.i < 106) return t.j < 26 ? ["Hollow Marshes · Weeping Reeds", "Level 12 – 14"] : ["Hollow Marshes · Ashen Shallows", "Level 12 – 14"]; if (t.i < 122) return ["Hollow Marshes · Sunken Cloisters", "Level 14 – 17"]; return ["Hollow Marshes · The Black Mere", "Level 17 – 20"]; }
+  if (t.i >= 72) { if (t.i >= 73.5 && t.i <= 87.5 && t.j >= 10.5 && t.j <= 21.5) return ["Mirewatch Landing", "Safe haven"]; { const mh = MARSH_HUBS.find(h => Math.hypot(t.i - h.i, t.j - h.j) < h.safe); if (mh) return [mh.name, "Safe haven"]; } if (t.i < 90) return ["Hollow Marshes · Mirewatch Fens", "Level 10 – 12"]; if (t.i < 106) return t.j < 26 ? ["Hollow Marshes · Weeping Reeds", "Level 12 – 14"] : ["Hollow Marshes · Ashen Shallows", "Level 12 – 14"]; if (t.i < 122) return ["Hollow Marshes · Sunken Cloisters", "Level 14 – 17"]; return ["Hollow Marshes · The Black Mere", "Level 17 – 20"]; }
   if (t.j > 33) { if (t.i < 31) return ["Hollowbrook", "Level 4 – 6"]; if (t.i < 44) return ["Brookside Thicket", "Level 5 – 7"]; return ["Ashen Fen", "Level 7 – 9"]; }
   if (t.j > 30 && t.i < 44) return ["Southfields", "Level 1 – 4"];
   if (t.i < 28) return ["Ashfield Farms", "Level 1 – 3"];
@@ -3446,6 +3448,11 @@ function buildWorld() {
     for (const [i, j] of [[78.6, 14.2], [82.8, 14.2], [78.6, 17.8], [82.8, 17.8]]) addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } });
     addProp(83, 19.2, crateImg(0), 16); addProp(83.8, 19.6, crateImg(1), 12); addProp(77.2, 17.4, logsImg(), 16);
     { const q = toScreen(80, 11.6); decals.push({ x: q.x, y: q.y - 110, type: "label", text: "Mirewatch Landing" }); }
+    for (const h of MARSH_HUBS) { const q = toScreen(h.i, h.j - .6); decals.push({ x: q.x, y: q.y - 110, type: "label", text: h.name }); }
+    post(98, 12.5, 3); addProp(96.2, 10.2, crateImg(0), 16); addProp(100.4, 10.6, logsImg(), 14); addProp(95.6, 14.4, crateImg(1), 14); for (const [i, j] of [[94.6, 12], [101.6, 12.4]]) addProp(i, j, bannerImg(), 8);
+    for (const [i, j] of [[96.4, 29.4], [99.4, 33.6]]) addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } }); addProp(93.8, 31, bannerImg(), 8); addProp(99.2, 29.6, weaponRackImg(), 16);
+    for (const [i, j] of [[107.2, 18.4], [111.2, 22.8]]) addProp(i, j, brazierImg(), 10, { fire: { h: 54, size: .8 } });
+    addProp(123.5, 21.4, brazierImg(), 12, { fire: { h: 90, size: 1.6 } }); addProp(122, 24.6, crateImg(0), 14); addProp(125.2, 24, bannerImg(), 8); addProp(121.6, 21.2, shrineImg(), 26, { glow: true }); addProp(125.4, 21.2, brazierImg(), 10, { fire: { h: 54, size: .8 } });
     post(96, 31.5, 2); post(109, 20.5, 2); addProp(105.5, 18, pillarImg(1), 20); addProp(111.8, 17.6, pillarImg(0), 20); post(118, 37.5, 3);
   }
   // stair down to the Old Watchtower Cellars
@@ -5299,6 +5306,11 @@ const NPCS = {
   rook:  { name: "Fen Warden Rook", tile: [49.0, 39.4], look: { skin: "#a06a48", tunic: "#5a3a2a", trim: "#c9a24c", pants: "#2f2620", boots: "#1d1714", helm: "none", armor: "#6a645e", eyes: "#c0392b", hair: { style: 3, color: "#1c1512" }, beard: { style: 3, color: "#1c1512" }, mark: 1, cape: "#6a2a1e" } },
   orsa: { name: "Stablemaster Orsa", tile: [86.5, 19.4], look: { skin: "#c89c78", tunic: "#6a4a2a", trim: "#d0a24c", pants: "#3a2f24", boots: "#2a1f18", helm: "none", eyes: "#3a2a1a", hair: { style: 4, color: "#5a3a22" }, beard: null, mark: 0, cape: "#5a3a22" } },
 };
+Object.assign(NPCS, {
+  hale: { name: "Reedwarden Hale", tile: [99.6, 13.4], look: { skin: "#a8805e", tunic: "#3a5a4a", trim: "#c9b37a", pants: "#2a3a30", boots: "#2a1f18", helm: "none", eyes: "#3a2a1a", hair: { style: 1, color: "#3a2a1a" }, beard: { style: 2, color: "#3a2a1a" }, mark: 0, cape: "#2a4a3a" } },
+  cael: { name: "Sergeant Cael", tile: [97.6, 32.8], look: { skin: "#c8946e", tunic: "#7a2a1a", trim: "#ffb04a", pants: "#3a2018", boots: "#241b15", helm: "none", eyes: "#3a2a1a", hair: { style: 3, color: "#5a2a14" }, beard: null, mark: 0, cape: "#7d1c17" } },
+  ysolde: { name: "Lampwright Ysolde", tile: [122.4, 23.6], look: { skin: "#e0b898", tunic: "#4a4a2a", trim: "#f0d890", pants: "#2a2a20", boots: "#2a1f18", helm: "none", eyes: "#3a2a1a", hair: { style: 2, color: "#d8d0b0" }, beard: null, mark: 0, cape: "#5a4a22" } },
+});
 const SIDE = [
   { id: "odo1", npc: "odo", title: "Pests in the Pumpkins", kind: "kill", type: "wolf", goal: 8, req: 1, what: "Ash Wolves slain", reward: { xp: 60, gold: 20 },
     offer: "Ash Wolves keep digging under my fences and the pumpkins are going to rot before harvest. Kill eight of them in the fields and I'll sleep tonight.", active: "Eight wolves in the fields around here. They like the shadows by the haystacks.", done: "Quiet at last! The pumpkins might make it. Here, for your trouble." },
@@ -5363,6 +5375,27 @@ const SIDE = [
   { id: "rhoan2", npc: "rhoan", title: "Sunken Heirlooms", kind: "item", type: "drowned", goal: 5, req: 18, what: "Heirlooms recovered", item: "Heirloom", reward: { xp: 1450, gold: 300, potions: 3, gear: { slot: "head", rar: 3, ilvl: 19, name: "Rhoan's {n}" } },
     offer: "The knights wear heirlooms of the families who sent them: rings, seals, little tokens. Bring me five and I will return them where I can.", active: "Heirlooms from the Drowned Knights, five of them.", done: "These families will weep with gratitude. Take this helm, with my thanks." },
 ];
+SIDE.push(
+  { id: "hale1", npc: "hale", title: "Silence the Cantors", kind: "kill", type: "cantor", goal: 6, req: 12, what: "Choir Cantors silenced", reward: { xp: 640, gold: 120 },
+    offer: "The Cantors keep the Choir's wounded on their feet. Every pull I scout, one of them sings the others back to health. Kill the singers first, six of them, and the rest will fall easy.", active: "Choir Cantors on the north bank, six of them. Strike them first.", done: "Quiet at last. The reeds sound almost peaceful. Take this." },
+  { id: "hale2", npc: "hale", title: "Eyes in the Reeds", kind: "kill", type: "reedstalker", goal: 6, req: 12, what: "Reed Stalkers slain", reward: { xp: 680, gold: 130, potions: 1 },
+    offer: "Something takes my wardens from behind. Reed Stalkers, low and grey, they wait in the tall reeds and strike before you see them. Kill six, and keep your back to the water.", active: "Reed Stalkers in the Weeping Reeds, six of them.", done: "Six fewer shadows in the reeds. My wardens will sleep tonight." },
+  { id: "cael1", npc: "cael", title: "Sapper Trouble", kind: "kill", type: "sapper", goal: 8, req: 12, what: "Cinder Sappers slain", reward: { xp: 650, gold: 125 },
+    offer: "The Reavers strap kegs to their own and send them running at the picket. When one starts to smoke, you have a heartbeat. Eight of them dead, and move before they blow.", active: "Cinder Sappers on the Ashen Shallows, eight of them.", done: "Not a scorch on the walls. You have a good pair of legs." },
+  { id: "cael2", npc: "cael", title: "Put Out the Watchfires", kind: "kill", type: "reaver", goal: 8, req: 13, what: "Kindled Reavers slain", reward: { xp: 760, gold: 145, potions: 1 },
+    offer: "Every Reaver camp on this bank burns a watchfire to call in the rest. Put the Reavers down and the fires go out with them. Eight should do it.", active: "Kindled Reavers on the south bank, eight of them.", done: "The south bank is dark and quiet. Good. Take a little ember-iron for the road." },
+  { id: "sera4", npc: "sera", title: "The Bellwatch", kind: "kill", type: "bellringer", goal: 6, req: 15, what: "Bellringer Wights slain", reward: { xp: 980, gold: 185, potions: 1 },
+    offer: "The wights ring the old bells, and the Drowned beneath the cloisters wake for each stroke. Silence six of them before they finish ringing, and the Cloisters may let us map their halls.", active: "Bellringer Wights in the Sunken Cloisters, six of them.", done: "No more bells for a time. I could hear my own thoughts again. Thank you." },
+  { id: "sera5", npc: "sera", title: "A Drowned Vigil", kind: "kill", type: "drowned", goal: 8, req: 15, what: "Drowned Knights slain", reward: { xp: 1050, gold: 195, potions: 1, gear: { slot: "chest", rar: 2, ilvl: 16, name: "Cloister {n}" } },
+    offer: "The Border Knights still stand their watch beneath the water, after five centuries. I would not disturb them, but they will not let us pass. Eight, and their vigil is over.", active: "Drowned Knights around the Cloisters, eight of them.", done: "May they rest. Take this, a knight's mail, salvaged from the shallows." },
+  { id: "ysolde1", npc: "ysolde", title: "The Hag's Curse", kind: "kill", type: "marshhag", goal: 6, req: 17, what: "Marsh Hags slain", reward: { xp: 1200, gold: 220 },
+    offer: "The hags curse the causeways, and anyone who crosses falls ill. My lantern can cleanse it, but only while it burns. Six hags dead and the curse thins.", active: "Marsh Hags on the Black Mere, six of them.", done: "The light is brighter already. Come close and let it cleanse you." },
+  { id: "ysolde2", npc: "ysolde", title: "Lurker Hunt", kind: "kill", type: "lurker", goal: 6, req: 18, what: "Mere Lurkers slain", reward: { xp: 1320, gold: 235, potions: 1 },
+    offer: "Something under the water takes boatmen by the ankle. The Lurkers lie in the shallows, patient as stones. Six, and stay on the causeways.", active: "Mere Lurkers in the Black Mere, six of them.", done: "The water feels a little safer. Not much, but a little." },
+  { id: "ysolde3", npc: "ysolde", title: "Lamp Oil", kind: "item", type: "lurker", goal: 4, req: 18, what: "Lurker Ichor gathered", item: "Lurker Ichor", reward: { xp: 1400, gold: 250, potions: 1, gear: { slot: "chest", rar: 2, ilvl: 18, name: "Lampwright's {n}" } },
+    offer: "My lantern burns on Lurker ichor, thick and slow. Four vials will keep it alight through the winter. Bring them and I will make you something to wear.", active: "Lurker Ichor from the Mere Lurkers, four of them.", done: "Slow, clean and bright. The lantern will not fail now. Here, wear this." },
+);
+
 SIDE.push(
   { id: "ilsa3", npc: "ilsa", title: "Rooted Up", kind: "kill", type: "boar", goal: 6, req: 3, what: "Tuskback Boars slain", reward: { xp: 110, gold: 35 },
     offer: "Tuskback boars have been tearing up the roots and the road verges, and a cart driver lost a leg to one. Six of them should thin the herd.", active: "Tuskback Boars in the forest. Mind the tusks and the charge.", done: "Quieter already. Pork for the village tonight. Take this for the trouble." },
@@ -6450,7 +6483,7 @@ function wmView() { const cv = $("wmc"), w = cv.clientWidth, h = cv.clientHeight
 function wmCenterOn(i, j) { if (!WM.base) wmBuild(); { const f = WARP.F(i, j); i = f[0]; j = f[1]; } WM.cx = WM.ox + (i - j) * WM.a; WM.cy = WM.oy + (i + j) * WM.a / 2; }
 function wmClamp() { const V = wmView(), hw = V.w / 2 / V.k, hh = V.h / 2 / V.k; WM.cx = hw * 2 >= V.bw ? V.bw / 2 : Math.max(hw, Math.min(V.bw - hw, WM.cx)); WM.cy = hh * 2 >= V.bh ? V.bh / 2 : Math.max(hh, Math.min(V.bh - hh, WM.cy)); }
 function wmPlaces() {
-  const out = [["Emberwatch", 6.5, 15.5, "town"], ["Thorne's Hold", 60, 24, "town"], ["Mirewatch Landing", 80, 16, "town"]].concat(FROST_HUBS.map(h => [h.name, h.i, h.j, "town"]));
+  const out = [["Emberwatch", 6.5, 15.5, "town"], ["Thorne's Hold", 60, 24, "town"], ["Mirewatch Landing", 80, 16, "town"]].concat(MARSH_HUBS.map(h => [h.name, h.i, h.j, "town"]), FROST_HUBS.map(h => [h.name, h.i, h.j, "town"]));
   const W = AREAS.world; for (const [st, nm] of [[W.stairs, "Old Watchtower Cellars"], [W.stairs2, "The Drowned Library"], [W.stairs3, "Hall of the First Oath"]]) if (st) { const t = toTile(st.x, st.y); out.push([nm, t.i, t.j, "dungeon"]); }
   return out;
 }

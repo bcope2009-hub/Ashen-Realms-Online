@@ -29,7 +29,7 @@ const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, (by - ay) * 2);
 const rr = (a, b) => a + Math.random() * (b - a), ri = (a, b) => Math.floor(rr(a, b + 1));
 function stepv(dx, dy, amt) { const mx = dx, my = dy * 2, l = Math.hypot(mx, my); if (l < 1e-4) return { x: 0, y: 0 }; return { x: mx / l * amt, y: my / l * amt / 2 }; }
 function clampToMap(p) { const t = toTile(p.x, p.y); t.i = Math.max(1.2, Math.min(MAP_W - 1.2, t.i)); t.j = Math.max(1.2, Math.min(MAP_H - 1.2, t.j)); const s = toScreen(t.i, t.j); p.x = s.x; p.y = s.y; }
-const safeAt = (x, y) => { const t = toTile(x, y); return t.i < 12.6 || (t.i >= 73.5 && t.i <= 87.5 && t.j >= 10.5 && t.j <= 21.5) || (t.i >= DATA.FROST_I0 + 1 && DATA.FROST_HUBS.some(h => Math.hypot(t.i - h.i, t.j - h.j) < h.safe)); };
+const safeAt = (x, y) => { const t = toTile(x, y); return t.i < 12.6 || (t.i >= 73.5 && t.i <= 87.5 && t.j >= 10.5 && t.j <= 21.5) || (DATA.MARSH_HUBS || []).some(h => Math.hypot(t.i - h.i, t.j - h.j) < h.safe) || (t.i >= DATA.FROST_I0 + 1 && DATA.FROST_HUBS.some(h => Math.hypot(t.i - h.i, t.j - h.j) < h.safe)); };
 
 // props the monsters cannot walk through, bucketed by tile
 const blockers = new Map();
