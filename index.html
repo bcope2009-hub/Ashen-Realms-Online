@@ -2629,6 +2629,10 @@ function gearLook(p) {
   return L;
 }
 const KILL_XP = 0.5;
+// XP tuning by level band: aimed at about 1h30 for levels 20-30 and 2h for levels 30-40 (about 3 kills a minute plus the quest line).
+// "kill" scales what monsters give, "quest" scales what side quests give. Change these two numbers per band to speed a band up or slow it down.
+const XPTUNE = [[20, 29, { kill: .45, quest: .625 }], [30, 40, { kill: .15, quest: .44 }]];
+const xpTune = (l, k) => { for (const [a, b, m] of XPTUNE) if (l >= a && l <= b) return m[k]; return 1; };
 const MAX_LEVEL = 50, POTION_HEAL = 0.4, ABILITY_CD = 8;
 // levels 1-9 need 80% more XP than the base curve; the bonus fades out to nothing by level 18
 const xpForLevel = l => Math.floor(40 * 1.35 * Math.pow(l, 1.5) * (l <= 9 ? 1.8 : l >= 18 ? 1 : 1.8 - .8 * (l - 9) / 9));
@@ -4527,7 +4531,7 @@ function makePlayer(cls, save, app) {
 let EID = 0, mpMyId = null;
 function makeEnemy(type, lvl, home) {
   const d = ENEMIES[type], g = 1 + .25 * (lvl - 1);
-  return { id: (mpMyId || "l") + (++EID), type, d, level: lvl, name: d.name, maxHp: d.hp * g * 1.7875, hp: d.hp * g * 1.7875, damage: d.damage * (1 + .15 * (lvl - 1)) * 1.15, speed: d.speed, xp: Math.floor(d.xp * (1 + .3 * (lvl - 1))),
+  return { id: (mpMyId || "l") + (++EID), type, d, level: lvl, name: d.name, maxHp: d.hp * g * 1.7875, hp: d.hp * g * 1.7875, damage: d.damage * (1 + .15 * (lvl - 1)) * 1.15, speed: d.speed, xp: Math.max(1, Math.floor(d.xp * (1 + .3 * (lvl - 1)) * xpTune(lvl, "kill"))),
     radius: d.radius, boss: !!d.boss, raid: !!d.raid, aggro: d.aggro || 250, leash: 620, home, x: home.x, y: home.y, state: "idle", wx: home.x, wy: home.y, wt: rr(0, 3),
     fx: rnd() < .5 ? -1 : 1, fy: 1, walk: rr(0, 6), moving: false, atkT: -1, atkTimer: 0, flash: 0, dead: 0, t: rr(0, 9), slam: 6, tele: 0 };
 }
@@ -9909,6 +9913,7 @@ fireList = props.filter(p => p.fire);
 for (const id in NPCS) { const N = NPCS[id], q = toScreen(N.tile[0], N.tile[1]); N.x = q.x; N.y = q.y; N.t = 0; }
 { const s = toScreen(9.0, 16.9); maren.x = s.x; maren.y = s.y; const v = toScreen(8.9, 18.1); vendor.x = v.x; vendor.y = v.y; }
 buildMinimap();
+for (const q of SIDE) if (q.reward && q.reward.xp) q.reward.xp = Math.round(q.reward.xp * xpTune(q.req, "quest"));
 { const ws = toScreen(63, 23); AREAS.world = snapshotArea({ doors: [{ ...toScreen(5.9, 9.8), label: "Enter the Ember Hearth Inn", to: "inn", ti: 8.5, tj: 9.0 }], shrine: toScreen(60.0, 21.0), shrine2: toScreen(86.2, 13.2), shrine3: toScreen(284.6, 121.4), shrine4: toScreen(35.2, 41.8), shrine5: toScreen(264.6, 35.0), shrine6: toScreen(361, 126), shrine7: toScreen(427, 127), stairs6: { ...toScreen(361, 126), label: "Enter the Drowned Cathedral", to: "cathedral", ti: 5.5, tj: 12.5 }, stairs7: { ...toScreen(427, 127), label: "Enter Leviathan's Maw", to: "maw", ti: 5.5, tj: 17 }, stairs5: { ...toScreen(264.6, 35.0), label: "Enter the Stormhollow Undercroft", to: "undercroft", ti: 5.5, tj: 12.5 }, stairs4: { ...toScreen(35.2, 41.8), label: "Enter the Burnt Granary", to: "granary", ti: 5.5, tj: 12 }, stairs3: { ...toScreen(284.6, 121.4), label: "Enter the Hall of the First Oath", to: "oath", ti: 5.5, tj: 19 }, stairs2: { ...toScreen(86.2, 13.2), label: "Wade into the Drowned Library", to: "library", ti: 5.4, tj: 15 }, stairs: { x: ws.x, y: ws.y, label: "Descend into the Old Watchtower Cellars", to: "cellars", ti: 5.4, tj: 6 } }); }
 newAreaArrays(); MAP_W = LIB_W; MAP_H = LIB_H; buildLibrary(); fireList = props.filter(p => p.fire); buildMinimap();
 { const ls = toScreen(3.6, 15); AREAS.library = snapshotArea({ stairs: { x: ls.x, y: ls.y, label: "Climb back out of the Drowned Library", to: "world", ti: 85.0, tj: 14.8 } }); }
