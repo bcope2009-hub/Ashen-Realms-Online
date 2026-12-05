@@ -2306,11 +2306,19 @@ function makeItem(slot, rar, ilvl, cls, o = {}) {
   else if (rar === 4) { const L = LEGEND[slot]; it.name = slot === "weapon" ? L[cls] : L; it.lore = pick(LEGEND_LORE); }
   else it.name = `${pick(ADJ[rar])} ${noun}` + (rar >= 1 ? ` ${SUFFIX[best]}` : "");
   it.sell = o.sell || Math.max(1, Math.round(b * R.v * .6));
-  return it;
+  return halveArmor(it);
+}
+// all armour stats were cut by 50% (new items on creation, saved items once on load)
+const ARMSLOTS = ["head", "chest", "legs", "boots", "cloak", "offhand"];
+function halveArmor(it) {
+  if (!it || it.h5 || !it.st || ARMSLOTS.indexOf(it.slot) < 0) return it;
+  const h = o => { for (const k of Object.keys(o)) o[k] = (k === "hp") ? Math.max(1, Math.round(o[k] / 2)) : Math.round(o[k] * 500) / 1000; };
+  h(it.st); if (it.b0) h(it.b0); it.h5 = 1; return it;
 }
 const canWear = it => (!it.mat || it.mat === CLASSMAT[player.cls]) && (!it.cls || it.cls === player.cls);
 const isBerserker = p => { const sp = mainSpec(p); return !!sp && sp.id === "berserker"; };
-function fixItem(it, cls) { const arm = it.slot in SLOTHP && it.slot !== "cloak"; if (arm && it.mat !== CLASSMAT[cls]) return makeItem(it.slot, it.rar, it.ilvl, cls); if (it.slot === "weapon" && !NOUN.weapon[cls].some(w => w[1] === it.vis.type)) return makeItem("weapon", it.rar, it.ilvl, cls); return it; }
+function fixItem(it, cls) { return halveArmor(fixItem0(it, cls)); }
+function fixItem0(it, cls) { const arm = it.slot in SLOTHP && it.slot !== "cloak"; if (arm && it.mat !== CLASSMAT[cls]) return makeItem(it.slot, it.rar, it.ilvl, cls); if (it.slot === "weapon" && !NOUN.weapon[cls].some(w => w[1] === it.vis.type)) return makeItem("weapon", it.rar, it.ilvl, cls); return it; }
 function kindText(it) { const cap = w => w[0].toUpperCase() + w.slice(1); return it.slot === "weapon" ? cap(it.vis.type) : it.mat ? `${cap(it.mat)} ${EQSLOTS.find(x => x[0] === it.slot)[1]}` : it.slot === "ring" ? "Ring" : it.slot === "offhand" ? "Shield" : "Cloak"; }
 function rollRarity(boss, f = 1, diff = "normal") { let w = boss ? ({ normal: [0, 0, 40, 45, 7.5], heroic: [0, 0, 25, 50, 12.5], mythic: [0, 0, 10, 45, 22.5] })[diff] : RAR.map((r, i) => r.w * (i >= 2 ? f : 1)); if (instance) { w = w.slice(); w[3] *= .8; w[4] *= .9; }   // dungeons: 20% fewer Epics, 10% fewer Legendaries
   let t = w.reduce((a, c) => a + c, 0) * rnd(); for (let i = 0; i < 5; i++) { t -= w[i]; if (t <= 0) return i; } return 0; }
