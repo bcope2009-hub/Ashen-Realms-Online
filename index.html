@@ -2455,6 +2455,24 @@ Object.assign(SETS, {
     lore: "Sodden black cloth with a crown of barnacles. The dead of the Reef follow whoever wears it, and they do not tire.",
     bon: [[2, { minionHp: .18, dmg: .08 }, "Skeletons have 18% more health. +8% damage."], [4, { minionCap: 1, minionDmg: .3, dr: .06 }, "Command one extra skeleton. Skeletons hit 30% harder. Take 6% less damage."], [5, { minionBlast: .7, minionHaste: .22, cdr: .14 }, "Fallen skeletons burst for 70% of their damage and skeletons attack 22% faster. Abilities recharge 14% faster."]] },
 });
+Object.assign(SETS, {
+  pal: { cls: "Paladin", name: "Oathkeeper's Radiance", col: "#d9d5c6", hc: "#cfc9b6", cape: "#efe9d6", trim: "#f0c850", glow: "#ffe08a", types: { head: "plate", chest: "plate", legs: "plate", boots: "plate", cloak: "cloak" },
+    names: { head: "Oathkeeper's Greathelm", chest: "Oathkeeper's Cuirass", legs: "Oathkeeper's Greaves", boots: "Oathkeeper's Sabatons", cloak: "Oathkeeper's Mantle" },
+    lore: "White steel, gold-bound and blessed at the first fire. Whoever wears it has sworn something they cannot take back.",
+    bon: [[2, { hpPct: .1, dr: .04 }, "+10% maximum health and 4% less damage taken."], [4, { dr: .06, dmg: .08, consecHeal: .25 }, "Take 6% less damage and deal 8% more. Consecrate heals 25% more."], [5, { consecUp: 2, consecLong: 2, cdr: .2 }, "Consecrate is 20% larger, lasts 2 sec longer and recharges 20% faster."]] },
+  tbp: { dg: 1, rar: 3, req: 8, cls: "Paladin", name: "Emberguard Plate", col: "#7a6850", hc: "#5e4f3c", cape: "#8a2a1c", trim: "#ffb04a", glow: "#ff9a3a", types: { head: "plate", chest: "plate", legs: "plate", boots: "plate", cloak: "cloak" },
+    names: T5("Emberguard Greathelm", "Emberguard Cuirass", "Emberguard Greaves", "Emberguard Sabatons", "Emberguard Mantle"),
+    lore: "Bronze plate scorched in the Cellars and still warm. It was blessed twice: once for the oath, once for the fire.",
+    bon: [[2, { hpPct: .08 }, "+8% maximum health."], [4, { ign: .3, consecDmg: .3 }, "Your hits set enemies alight, burning for 30% of the damage dealt over 4 sec. Consecrate deals 30% more damage."]] },
+  dsp: { dg: 2, rar: 3, req: 18, cls: "Paladin", name: "Lumenward Plate", col: "#c9d6e4", hc: "#aebccc", cape: "#2a4a7a", trim: "#9fd8ff", glow: "#7fc8ff", types: { head: "plate", chest: "plate", legs: "plate", boots: "plate", cloak: "cloak" },
+    names: T5("Lumenward Greathelm", "Lumenward Cuirass", "Lumenward Greaves", "Lumenward Sabatons", "Lumenward Mantle"),
+    lore: "Silver-blue plate lit from within by a ward the Archivist never finished. It hums when you stand still.",
+    bon: [[2, { hpPct: .06, dr: .04 }, "+6% maximum health and 4% less damage taken."], [4, { slowHit: .3, dr: .06, consecWard: 1 }, "Your hits have a 30% chance to slow the enemy for 3 sec. Take 6% less damage and Consecrate protects you better."]] },
+  mtl: { dg: 3, rar: 4, req: 38, cls: "Paladin", name: "Tidehallow Plate", col: "#e8e0c0", hc: "#f3ecd0", cape: "#f0e6c0", trim: "#ffe08a", glow: "#ffd770", types: { head: "plate", chest: "plate", legs: "plate", boots: "plate", cloak: "cloak" },
+    names: T5("Tidehallow Greathelm", "Tidehallow Cuirass", "Tidehallow Greaves", "Tidehallow Sabatons", "Tidehallow Mantle"),
+    lore: "Pale gold plate that the sea could not dull. The Admiral's drowned knights knelt to it before they sank.",
+    bon: [[2, { hpPct: .12, dr: .05 }, "+12% maximum health and 5% less damage taken."], [4, { dr: .09, dmg: .1, slowHit: .3 }, "Take 9% less damage and deal 10% more. Your hits have a 30% chance to slow the enemy for 3 sec."], [5, { consecUp: 3, consecLong: 3, consecDmg: .3, cdr: .22 }, "Consecrate is 30% larger, lasts 3 sec longer, deals 30% more damage and recharges 22% faster."]] },
+});
 const SETIDS = Object.keys(SETS), SETFOR = {}, GSETFOR = {}, LSETFOR = {}, MSETFOR = {}; for (const id of SETIDS) (SETS[id].dg === 3 ? MSETFOR : SETS[id].dg === 2 ? LSETFOR : SETS[id].dg ? GSETFOR : SETFOR)[SETS[id].cls] = id;
 const setMapOf = d => d === 3 ? MSETFOR : d === 2 ? LSETFOR : d ? GSETFOR : SETFOR;
 // ---- dungeon armour comes in Normal, Heroic and Mythic variants (the difficulty it dropped on)
@@ -2599,6 +2617,11 @@ function drawMawFx(ctx, L, front, st, sw, layer) {
     if (full) add(() => { for (let k = 0; k < 3; k++) { const ph = (t * .5 + k / 3) % 1; ctx.strokeStyle = ra((1 - ph) * .6); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(0, -1, 10 + ph * 24, 3.5 + ph * 9, 0, 0, 7); ctx.stroke(); }
       for (let k = 0; k < 5; k++) { const ph = (t * .4 + k / 5) % 1, x = Math.sin(k * 2.3 + t * .7) * 15; ctx.strokeStyle = ra((1 - ph) * .75); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, -4 - ph * 58, 1.5 + k % 2, 0, 7); ctx.stroke(); } });
     if (!V.cloak) return;
+    if (id === "mtl") { const fl = Math.sin(t * 2) * 2 + (st.moving ? sw * 2.5 : 0);
+      for (const k of [-1, 1]) { ctx.save(); ctx.scale(k, 1);
+        for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 ? "#fff6d0" : "#ffe08a"; ctx.strokeStyle = "rgba(150,100,20,.9)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(5, -40 + i * 1.8); ctx.quadraticCurveTo(18 + i * 5, -66 + i * 7 + fl * .4, 24 + i * 5.5 + fl, -52 + i * 10); ctx.quadraticCurveTo(14 + i * 3, -46 + i * 7, 5, -34 + i * 1.8); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        ctx.restore(); }
+      add(() => { const g = ctx.createRadialGradient(0, -38, 2, 0, -38, 40); g.addColorStop(0, ra(.35)); g.addColorStop(1, ra(0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -38, 40, 0, 7); ctx.fill(); }); }
     if (id === "mtw") { // a huge anchor strapped across the back, chain swinging from it
       ctx.save(); ctx.rotate(-.5); ctx.lineCap = "round"; ctx.strokeStyle = OL; ctx.lineWidth = 6.4; ctx.beginPath(); ctx.moveTo(0, -66); ctx.lineTo(0, -16); ctx.moveTo(-8, -58); ctx.lineTo(8, -58); ctx.moveTo(-13, -26); ctx.quadraticCurveTo(0, -8, 13, -26); ctx.stroke();
       ctx.strokeStyle = "#9a7a3a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -66); ctx.lineTo(0, -16); ctx.moveTo(-8, -58); ctx.lineTo(8, -58); ctx.moveTo(-13, -26); ctx.quadraticCurveTo(0, -8, 13, -26); ctx.stroke();
@@ -2630,6 +2653,8 @@ function drawMawFx(ctx, L, front, st, sw, layer) {
   if (layer === "body") {
     if (V.legs || V.boots) add(() => { for (const k of [-1, 1]) { const off = k * sw * 6; if (V.legs) { ctx.fillStyle = ra(.85); ctx.beginPath(); ctx.arc(k * 3.8 + off * .5, -12, 1.6, 0, 7); ctx.fill(); } if (V.boots) { ctx.fillStyle = ra(.7); ctx.beginPath(); ctx.arc(k * 3.8 + off, -1, 2.2, 0, 7); ctx.fill(); } } });
     if (V.chest) {
+      if (id === "mtl") { for (const k of [-1, 1]) { disc(k * 12, -39, 6.5, "#f3e6b8", OL, 1.2); disc(k * 12, -39, 4, "#e0b84c", "#fff0b0", 1); }
+        disc(0, -29, 5.5, "#fff3c0", OL, 1.2); add(() => { ctx.strokeStyle = ra(.9); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, -33); ctx.lineTo(0, -25); ctx.moveTo(-4, -29); ctx.lineTo(4, -29); ctx.stroke(); orb(0, -29, 8, .5); }); }
       if (id === "mtw") { for (const k of [-1, 1]) { // round riveted brass domes
         disc(k * 12, -38, 7.5, "#7a5a2a", OL, 1.2); disc(k * 12, -39, 5.2, "#9a7a3a", "#d8b060", 1);
         ctx.fillStyle = "#e8c878"; for (let i = 0; i < 4; i++) { const a = i * 1.57 + .8; ctx.beginPath(); ctx.arc(k * 12 + Math.cos(a) * 6.3, -38 + Math.sin(a) * 6.3, .9, 0, 7); ctx.fill(); }
@@ -2661,6 +2686,8 @@ function drawMawFx(ctx, L, front, st, sw, layer) {
     return;
   }
   if (V.head) {
+    if (id === "mtl") { ctx.fillStyle = "#f3e6b8"; ctx.strokeStyle = OL; ctx.lineWidth = 1; for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(k * 8, -56); ctx.quadraticCurveTo(k * 15, -60, k * 17, -68); ctx.quadraticCurveTo(k * 11, -64, k * 7, -62); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      add(() => { ctx.strokeStyle = ra(.9); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -76, 9, 3, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = ra(.3); ctx.lineWidth = 4; ctx.stroke(); }); }
     if (id === "mtw") { // brass diving helm: dome, porthole, lamp
       disc(0, -57, 10.5, "#7a5a2a", OL, 1.3); disc(0, -58, 8.2, "#9a7a3a", null); ctx.strokeStyle = "#e8c070"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, -58, 10.3, 3.4, 6); ctx.stroke();
       ctx.fillStyle = "#e8c878"; for (let i = 0; i < 6; i++) { const a = 3.4 + i * .5; ctx.beginPath(); ctx.arc(Math.cos(a) * 9.4, -57 + Math.sin(a) * 9.4, .8, 0, 7); ctx.fill(); }
