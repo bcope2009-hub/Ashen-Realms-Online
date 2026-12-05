@@ -372,7 +372,8 @@ body.touch .spm { font-size: 9px; margin-top: 3px; } body.touch .spmb { height: 
 .cc-top { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 34px; position: relative; margin-bottom: 6px; } .cc-top #ccBack { position: absolute; left: 0; }
 .cc-stepper { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--ash); } .cc-stepper .st { display: flex; align-items: center; gap: 8px; } .cc-stepper .st i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #4a3a2e; font-style: normal; font-weight: 700; } .cc-stepper .st.on { color: #f2dcb6; } .cc-stepper .st.on i { background: var(--ember); border-color: var(--ember); color: #1a0e06; } .cc-stepper .st.done i { border-color: var(--ember); color: var(--ember); } .cc-stepper .ln { width: 36px; height: 2px; background: #4a3a2e; }
 .cc-title { text-align: center; font-family: var(--display); font-size: 36px; color: #f2dcb6; line-height: 1.1; } .cc-sub { text-align: center; color: var(--ash); font-size: 15px; margin: 6px 0 16px; }
-#select #ccClasses { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; align-items: end; }
+#select #ccClasses { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: end; }
+@media (max-width: 720px) { #select #ccClasses { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } }
 #select .cls { all: unset; cursor: pointer; box-sizing: border-box; display: grid; grid-template-rows: auto 1fr; overflow: hidden; border: 1px solid #4a3a2e; border-radius: 14px; background: rgba(27,21,17,.9); opacity: .72; transition: transform .15s, opacity .15s, box-shadow .15s; }
 #select .cls:hover, #select .cls:focus-visible { opacity: 1; border-color: #8a5a3a; }
 #select .cls.on { opacity: 1; transform: translateY(-10px); border: 2px solid var(--ember); background: linear-gradient(#2a1a10, #1b1511); box-shadow: 0 0 40px rgba(232,112,42,.3); }
@@ -1040,6 +1041,9 @@ const CLASSES = {
   Necromancer: { hp: 100, attack: 16, speed: 224, cooldown: 0.6, ability: "Raise Skeleton", role: "Summoner · Caster",
     lines: ["Heretic of the Ashen Crypts", "Scythe, cloth and a grave-bound army", "<b>E · Raise Skeleton</b> calls a skeleton to fight for you"],
     look: { skin: "#cfc8bc", tunic: "#3a2a52", trim: "#7fe08a", pants: "#1c1626", boots: "#1a1420", helm: "hood", hood: "#2a1d3c", weapon: "scythe", wood: "#3a2a1c", wcol: "#b8c4cc", wcol2: "#7fe08a", robe: true } },
+  Paladin: { hp: 130, attack: 13, speed: 226, cooldown: 0.6, ability: "Consecrate", role: "Hybrid · Melee",
+    lines: ["Sworn knight of the Last Flame", "Mace, shield and plate", "<b>E · Consecrate</b> hallows the ground: it burns foes and heals you"],
+    look: { skin: "#e0b48c", tunic: "#e8e4d8", trim: "#e0b84c", pants: "#3b4660", boots: "#4a3a28", helm: "plate", armor: "#d8dce4", weapon: "mace", cape: "#cfd8ee", wcol: "#e8dcb0", wcol2: "#d9b24c" } },
 };
 
 // hp, damage and xp are level-1 values; they grow with the enemy's level.
@@ -2253,20 +2257,21 @@ const NOUN = {
   boots: [["Boots", "leather"], ["Sabatons", "plate"], ["Sandals", "cloth"]],
   ring: [["Ring", "ring"], ["Band", "ring"], ["Signet", "ring"]],
   offhand: [["Shield", "shield"]],
-  weapon: { Warrior: [["Sword", "sword"], ["Axe", "axe"]], Mage: [["Staff", "staff"]], Priest: [["Scepter", "staff"], ["Rod", "staff"]], Ranger: [["Bow", "bow"]], Necromancer: [["Scythe", "scythe"]] } };
-const CLASSMAT = { Warrior: "plate", Mage: "cloth", Priest: "cloth", Ranger: "leather", Necromancer: "cloth" }, MATHP = { cloth: .85, leather: 1, plate: 1.2 };
+  weapon: { Warrior: [["Sword", "sword"], ["Axe", "axe"]], Mage: [["Staff", "staff"]], Priest: [["Scepter", "staff"], ["Rod", "staff"]], Ranger: [["Bow", "bow"]], Necromancer: [["Scythe", "scythe"]], Paladin: [["Mace", "mace"], ["Warhammer", "hammer"]] } };
+const CLASSMAT = { Warrior: "plate", Mage: "cloth", Priest: "cloth", Ranger: "leather", Necromancer: "cloth", Paladin: "plate" }, MATHP = { cloth: .85, leather: 1, plate: 1.2 };
 const ARMOR = {
   cloth: { head: [["Cap", "hood"], ["Hood", "hood"]], chest: [["Robe", "cloth"], ["Vestment", "cloth"]], legs: [["Leggings", "cloth"], ["Trousers", "cloth"]], boots: [["Sandals", "cloth"], ["Slippers", "cloth"]] },
   leather: { head: [["Hood", "hood"], ["Bandana", "bandana"], ["Cap", "hood"]], chest: [["Jerkin", "leather"], ["Vest", "leather"]], legs: [["Trousers", "leather"], ["Breeches", "leather"]], boots: [["Boots", "leather"], ["Treads", "leather"]] },
   plate: { head: [["Helm", "plate"], ["Horned Helm", "horned"]], chest: [["Hauberk", "plate"], ["Breastplate", "plate"]], legs: [["Greaves", "plate"], ["Cuisses", "plate"]], boots: [["Sabatons", "plate"], ["Plated Boots", "plate"]] } };
 const ADJ = [["Worn", "Rusted", "Plain", "Frayed"], ["Sturdy", "Tempered", "Hardened", "Fine"], ["Gleaming", "Runed", "Blessed", "Emberforged"], ["Ashen", "Dread", "Soulbound", "Warlord's"]];
-const LEGEND = { head: "Crown of Cinders", offhand: "Bulwark of Embers", cloak: "Mantle of the Last Flame", chest: "Aegis of Emberwatch", legs: "Greaves of the Long March", boots: "Ashwalker Treads", ring: "Heart of the Beacon", weapon: { Warrior: "Cinderfang", Mage: "Pyre of the Sundered", Priest: "Beacon of the Last Vigil", Ranger: "Whisper of Ash" } };
+const LEGEND = { head: "Crown of Cinders", offhand: "Bulwark of Embers", cloak: "Mantle of the Last Flame", chest: "Aegis of Emberwatch", legs: "Greaves of the Long March", boots: "Ashwalker Treads", ring: "Heart of the Beacon", weapon: { Warrior: "Cinderfang", Mage: "Pyre of the Sundered", Priest: "Beacon of the Last Vigil", Ranger: "Whisper of Ash", Necromancer: "Reaper of the Pale Tide", Paladin: "Dawnbreaker" } };
 const LEGEND_LORE = ["Forged in the first fire, and it has not cooled.", "The ash remembers whoever carried this.", "Said to have been lost with the old garrison."];
 const AFF = { crit: { n: "Critical chance", b: .012 }, haste: { n: "Attack speed", b: .018 }, speed: { n: "Movement speed", b: .02 }, dr: { n: "Damage reduction", b: .012 }, leech: { n: "Life leech", b: .006 }, dmg: { n: "Damage", b: .015 } };
 const SUFFIX = { crit: "of Ruin", haste: "of Haste", speed: "of the Wolf", dr: "of the Bulwark", leech: "of Thirst", dmg: "of Might", hp: "of Vigor", attack: "of Striking" };
 const STATN = { attack: ["Attack", 0], hp: ["Health", 0], crit: ["Critical chance", 1], haste: ["Attack speed", 1], speed: ["Movement speed", 1], dr: ["Damage reduction", 1], leech: ["Life leech", 1], dmg: ["Damage", 1] };
 const STATORDER = ["attack", "hp", "dmg", "crit", "haste", "speed", "dr", "leech"];
 function statStr(k, v) { const [n, pc] = STATN[k]; return pc ? `+${(v * 100).toFixed(1).replace(/\.0$/, "")}% ${n}` : `+${v} ${n}`; }
+const HASOFF = c => c === "Warrior" || c === "Paladin";
 function makeItem(slot, rar, ilvl, cls, o = {}) {
   const R = RAR[rar], b = (4 + ilvl * 1.6) * R.m; o = o || {};
   const mat = CLASSMAT[cls], isArm = slot in SLOTHP && slot !== "cloak";
@@ -2322,7 +2327,7 @@ function fixItem0(it, cls) { const arm = it.slot in SLOTHP && it.slot !== "cloak
 function kindText(it) { const cap = w => w[0].toUpperCase() + w.slice(1); return it.slot === "weapon" ? cap(it.vis.type) : it.mat ? `${cap(it.mat)} ${EQSLOTS.find(x => x[0] === it.slot)[1]}` : it.slot === "ring" ? "Ring" : it.slot === "offhand" ? "Shield" : "Cloak"; }
 function rollRarity(boss, f = 1, diff = "normal") { let w = boss ? ({ normal: [0, 0, 40, 45, 7.5], heroic: [0, 0, 25, 50, 12.5], mythic: [0, 0, 10, 45, 22.5] })[diff] : RAR.map((r, i) => r.w * (i >= 2 ? f : 1)); if (instance) { w = w.slice(); w[3] *= .8; w[4] *= .9; }   // dungeons: 20% fewer Epics, 10% fewer Legendaries
   let t = w.reduce((a, c) => a + c, 0) * rnd(); for (let i = 0; i < 5; i++) { t -= w[i]; if (t <= 0) return i; } return 0; }
-function rollDrop(e) { const dd = instance ? DIFF[instance.diff] : DIFF.normal, slots = ["weapon", "weapon", "head", "cloak", "chest", "legs", "boots", "ring"].concat(player.cls === "Warrior" ? ["offhand", "offhand"] : []);
+function rollDrop(e) { const dd = instance ? DIFF[instance.diff] : DIFF.normal, slots = ["weapon", "weapon", "head", "cloak", "chest", "legs", "boots", "ring"].concat(HASOFF(player.cls) ? ["offhand", "offhand"] : []);
   return makeItem(pick(slots), rollRarity(e.boss, dd.rar, instance ? instance.diff : "normal"), e.level + (e.boss ? 1 : 0) + (e.ilvlBonus || 0), player.cls); }
 const itemLink = it => `<span style="color:${RAR[it.rar].c}">[${it.name}]</span>`;
 function avgIlvl(p) { const l = Object.values(p.equip).filter(Boolean); return l.length ? Math.round(l.reduce((a, i) => a + i.ilvl, 0) / l.length) : 0; }
@@ -4252,7 +4257,7 @@ function drawHumanoid(ctx, x, y, look, st) {
   // front arm + weapon
   let wa;
   if (L.weapon === "bow") wa = 0; else if (L.weapon === "staff" || L.weapon === "flame") wa = -1.2; else wa = -1.0;
-  if (atk >= 0) { if (L.weapon === "sword" || L.weapon === "axe" || L.weapon === "dagger" || L.weapon === "scythe") wa = swing2(atk, -1.0); else if (L.weapon === "staff" || L.weapon === "flame") wa = -1.2 + Math.sin(atk * Math.PI) * 1.0; }
+  if (atk >= 0) { if (L.weapon === "sword" || L.weapon === "axe" || L.weapon === "dagger" || L.weapon === "scythe" || L.weapon === "mace" || L.weapon === "hammer") wa = swing2(atk, -1.0); else if (L.weapon === "staff" || L.weapon === "flame") wa = -1.2 + Math.sin(atk * Math.PI) * 1.0; }
   const hx = 9 + Math.cos(wa + 1.3) * 4, hy = -32 + Math.sin(wa + 1.3) * 6 + (st.moving ? sw * 2 : 0), mx = (9 + hx) / 2 + 2.5, my = (-37 + hy) / 2 + 1.5;
   cel2(ctx, L.tunic, C, c => limb2(c, 9, -38.5, mx, my, 7, 6), { cx: mx, w: 6, flat: true });
   cel2(ctx, L.armor ? L.armor : L.tunic, C, c => limb2(c, mx, my, hx, hy, 6, 5.4), { cx: mx, w: 6, flat: true });
@@ -4278,6 +4283,18 @@ function weapon2(ctx, type, o, C, st, atk, off, wa) {
     cel2(ctx, "#5a3a22", C, c => c.roundRect(-10, -1.8, 52, 3.6, 1.6), { cx: 16, w: 52, flat: true, lw: 1.4 });
     cel2(ctx, wc || "#aeb4ba", C, c => { c.moveTo(26, -2); c.quadraticCurveTo(26, -17, 41, -19); c.quadraticCurveTo(46, -9, 38, -2); c.lineTo(38, 2); c.quadraticCurveTo(46, 9, 41, 19); c.quadraticCurveTo(26, 17, 26, 2); c.closePath(); }, { cx: 33, w: 18, lw: 1.8 });
     ctx.strokeStyle = C(wc || "#aeb4ba", .5); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(42, -15); ctx.quadraticCurveTo(46, -9, 38, -3); ctx.stroke();
+  } else if (type === "mace") {
+    cel2(ctx, "#5a3a22", C, c => c.roundRect(-10, -1.8, 38, 3.6, 1.6), { cx: 10, w: 38, flat: true, lw: 1.3 });
+    cel2(ctx, wc2 || "#d9b24c", C, c => c.roundRect(-11, -2.8, 4, 5.6, 1.4), { cx: -9, w: 4, flat: true, lw: 1 });
+    cel2(ctx, wc2 || "#d9b24c", C, c => { c.moveTo(31, -8); c.lineTo(34, -14); c.lineTo(37, -8); c.closePath(); c.moveTo(31, 8); c.lineTo(34, 14); c.lineTo(37, 8); c.closePath(); c.moveTo(41, -3); c.lineTo(48, 0); c.lineTo(41, 3); c.closePath(); }, { cx: 36, w: 10, lw: 1.4 });
+    cel2(ctx, wc || "#d6dce1", C, c => { c.arc(34, 0, 8.5, 0, 7); }, { cx: 34, w: 17, lw: 1.7 });
+    ctx.strokeStyle = C(wc || "#d6dce1", .5); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(34, 0, 5, -2.4, -.9); ctx.stroke();
+  } else if (type === "hammer") {
+    cel2(ctx, "#5a3a22", C, c => c.roundRect(-10, -1.8, 44, 3.6, 1.6), { cx: 12, w: 44, flat: true, lw: 1.3 });
+    cel2(ctx, wc2 || "#d9b24c", C, c => c.roundRect(-11, -2.8, 4, 5.6, 1.4), { cx: -9, w: 4, flat: true, lw: 1 });
+    cel2(ctx, wc || "#d6dce1", C, c => c.roundRect(26, -10, 18, 20, 3), { cx: 35, w: 18, lw: 1.7 });
+    cel2(ctx, wc2 || "#d9b24c", C, c => c.rect(32.5, -10.8, 4.2, 21.6), { cx: 35, w: 4, lw: 1.3 });
+    ctx.strokeStyle = C(wc || "#d6dce1", .5); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(28, -7); ctx.lineTo(28, 6); ctx.stroke();
   } else if (type === "dagger") {
     cel2(ctx, "#4a3322", C, c => c.roundRect(-5, -1.5, 8, 3, 1.3), { cx: -1, w: 8, flat: true, lw: 1.1 });
     cel2(ctx, wc2 || "#9a7a3c", C, c => c.rect(2.6, -4, 2.6, 8), { cx: 4, w: 3, flat: true, lw: 1.1 });
@@ -4515,12 +4532,14 @@ function drawHumanoidOld(ctx, x, y, look, st) {
   // front arm + weapon
   let wa; // weapon angle (radians, 0 = pointing forward/right)
   if (L.weapon === "bow") wa = 0; else if (L.weapon === "staff" || L.weapon === "flame") wa = -1.2; else wa = -1.0;
-  if (atk >= 0) { if (L.weapon === "sword" || L.weapon === "axe" || L.weapon === "dagger") wa = -2.2 + Math.sin(atk * Math.PI) * 3.0; else if (L.weapon === "staff" || L.weapon === "flame") wa = -1.2 + Math.sin(atk * Math.PI) * 1.0; }
+  if (atk >= 0) { if (L.weapon === "sword" || L.weapon === "axe" || L.weapon === "dagger" || L.weapon === "mace" || L.weapon === "hammer") wa = -2.2 + Math.sin(atk * Math.PI) * 3.0; else if (L.weapon === "staff" || L.weapon === "flame") wa = -1.2 + Math.sin(atk * Math.PI) * 1.0; }
   const hx = 8 + Math.cos(wa + 1.3) * 4, hy = -32 + Math.sin(wa + 1.3) * 6 + (st.moving ? sw * 2 : 0);
   ctx.strokeStyle = C(L.tunic, -.05); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(7, -36); ctx.lineTo(hx, hy); ctx.stroke();
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(wa);
   ctx.lineCap = "round"; if (L.wglow) { ctx.shadowColor = L.wglow; ctx.shadowBlur = 9; }
   if (L.weapon === "sword") { ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(2, 0); ctx.stroke(); ctx.strokeStyle = C(L.wcol || "#d7dde3", .1); ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(30, 0); ctx.stroke(); ctx.strokeStyle = C(L.wcol2 || "#c9a24c"); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(3, -5); ctx.lineTo(3, 5); ctx.stroke(); }
+  else if (L.weapon === "mace") { ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(30, 0); ctx.stroke(); ctx.fillStyle = C(L.wcol || "#d6dce1"); ctx.strokeStyle = outline; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(34, 0, 8, 0, 7); ctx.fill(); ctx.stroke(); }
+  else if (L.weapon === "hammer") { ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(32, 0); ctx.stroke(); ctx.fillStyle = C(L.wcol || "#d6dce1"); ctx.strokeStyle = outline; ctx.lineWidth = 1; ctx.beginPath(); ctx.rect(26, -10, 18, 20); ctx.fill(); ctx.stroke(); }
   else if (L.weapon === "axe") { ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(36, 0); ctx.stroke(); ctx.fillStyle = C(L.wcol || "#9aa0a6"); ctx.strokeStyle = outline; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(26, -2); ctx.quadraticCurveTo(30, -18, 42, -16); ctx.quadraticCurveTo(38, 0, 42, 16); ctx.quadraticCurveTo(30, 18, 26, 2); ctx.fill(); ctx.stroke(); }
   else if (L.weapon === "dagger") { ctx.strokeStyle = C("#cfd4d8"); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(16, 0); ctx.stroke(); }
   else if (L.weapon === "staff") { ctx.strokeStyle = C(L.wood || "#5a3a22"); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(34, 0); ctx.stroke(); ctx.save(); ctx.globalCompositeOperation = "lighter"; const pr = 5 + Math.sin(st.t * 6) * .8 + (atk >= 0 ? 3 : 0); const og = ctx.createRadialGradient(36, 0, 0, 36, 0, pr * 3); const o2 = L.wcol2 ? hex(L.wcol2) : L.orb ? hex(L.orb) : null; og.addColorStop(0, o2 ? `rgba(${o2},.95)` : "rgba(255,120,110,.95)"); og.addColorStop(.35, o2 ? `rgba(${o2},.6)` : "rgba(220,30,30,.6)"); og.addColorStop(1, o2 ? `rgba(${o2},0)` : "rgba(150,0,0,0)"); ctx.fillStyle = og; ctx.beginPath(); ctx.arc(36, 0, pr * 3, 0, 7); ctx.fill(); ctx.restore(); }
@@ -4696,7 +4715,7 @@ const OUTFIT = ["#2f4f86", "#8a1f2a", "#3a6a34", "#5a3a8a", "#a8641e", "#45505c"
 const HAIRS = ["Bald", "Short", "Long", "Mohawk", "Ponytail", "Topknot"], BEARDS = ["None", "Stubble", "Short", "Full"], MARKS = ["None", "Scar", "War paint", "Rune brand"];
 const NAMES = ["Aldren", "Kaela", "Thorin", "Maelis", "Ravik", "Isolde", "Brannoch", "Sera", "Durnan", "Vesper", "Corwin", "Lyra", "Edric", "Nyx"];
 function hshade(c, k) { const a = hex(c), r = k >= 0 ? mix(a, [255, 255, 255], k) : mix(a, [0, 0, 0], -k); return "#" + r.map(v => Math.round(v).toString(16).padStart(2, "0")).join(""); }
-function defaultApp(cls) { return { name: "", skin: 1, hair: 1, hairColor: 1, beard: 0, mark: 0, eyes: 0, outfit: { Warrior: 0, Mage: 1, Ranger: 2, Priest: 7, Necromancer: 3 }[cls] || 0, helm: 0 }; }
+function defaultApp(cls) { return { name: "", skin: 1, hair: 1, hairColor: 1, beard: 0, mark: 0, eyes: 0, outfit: { Warrior: 0, Mage: 1, Ranger: 2, Priest: 7, Necromancer: 3, Paladin: 0 }[cls] || 0, helm: 0 }; }
 function cleanName(n) { n = (n || "").replace(/[^A-Za-z' \-]/g, "").trim().slice(0, 14); return n || "Wanderer"; }
 function buildLook(cls, a) {
   const o = OUTFIT[a.outfit] || OUTFIT[0], L = Object.assign({}, CLASSES[cls].look);
@@ -4715,6 +4734,10 @@ function buildLook(cls, a) {
 const TIER_REQ = [0, 3, 6, 10, 15, 20, 26];
 // Each spec has two ACTIVE abilities, learned from its talent tree. They sit on the action bar in keys 7, 8 (first tree) and 9, 0 (second tree).
 const SA = {
+  bprot: { id: "bprot", name: "Blessing of Protection", cd: 25, desc: "Bless yourself and nearby allies: you take 35% less damage for 6 sec and each ally is shielded for 20% of their health." },
+  dbulwark: { id: "dbulwark", name: "Divine Bulwark", cd: 40, desc: "A great shield of light: absorb damage equal to 40% of your maximum health for 10 sec, shield nearby allies, and every enemy near you must attack you for 4 sec." },
+  dstorm: { id: "dstorm", name: "Divine Storm", cd: 12, desc: "Unleash holy power in a ring around you: every enemy near you takes 220% damage, and you heal for 8% of your maximum health." },
+  awrath: { id: "awrath", name: "Avenging Wrath", cd: 45, desc: "For 12 sec you deal 40% more damage and attack 20% faster, glowing with holy fire." },
   crimsonrain: { id: "crimsonrain", name: "Crimson Rain", cd: 18, desc: "Call down a rain of blood at the cursor. For 6 sec you and every ally inside heal 4% of their health each second." },
   sangnova: { id: "sangnova", name: "Sanguine Nova", cd: 30, desc: "Burst your blood outward: you and every ally near you heal 22% of their health and gain a shield that absorbs 10% for 6 sec. Enemies caught in it take 150% damage." },
   circle: { id: "circle", name: "Circle of Renewal", cd: 20, desc: "A ring of light spreads from you: you and every ally near you gain Renew, healing 4% of their health each second for 8 sec." },
@@ -4800,6 +4823,24 @@ const TALENTS = {
       T("sh2_ling", "Lingering Madness", 5, 2, "Voidform lasts 2 sec longer.", { ling: 2 }), T("sh2_quick", "Quickening", 5, 2, "Spec spells and Mind Blast recharge 10% faster.", { scd: .1 }),
       T("sh2_tri", "Triple Spike", 6, 1, "Each cast fires two extra bolts at 60% damage.", { multibolt: 1 })] },
   ],
+  Paladin: [
+    { id: "protection", name: "Protection", role: "Tank", color: "#e8c860", blurb: "The party's shield. Monsters would rather fight you, Consecrate shields the ground you stand on, and Blessing of Might becomes Shield Wall. Learns Blessing of Protection and Divine Bulwark.", nodes: [
+      T("pr_faith", "Steadfast Faith", 0, 3, "Take 2% less damage.", { dr: .02 }), T("pr_vit", "Vitality", 0, 3, "+2% maximum health.", { hpPct: .02 }),
+      T("pr_block", "Holy Shield", 1, 2, "4% chance to block an attack completely.", { block: .04 }), T("pr_faithup", "Aegis of Faith", 1, 2, "Shield of Faith absorbs 5% more of your health.", { faithUp: 1 }), AB("pr_ab1", 1, SA.bprot),
+      T("pr_med", "Field Medic", 2, 3, "Health potions heal 20% more.", { potionPow: .2 }), T("pr_res", "Righteous Resolve", 2, 2, "Take 8% less damage while below 40% health.", { lowDr: .08 }),
+      T("pr_hall", "Hallowed Ground", 3, 2, "Consecrate is 10% larger and lasts 1 sec longer.", { consecUp: 1, consecLong: 1 }), T("pr_unb", "Unyielding", 3, 2, "+3% maximum health.", { hpPct: .03 }),
+      AB("pr_ab2", 4, SA.dbulwark), T("pr_retal", "Holy Retribution", 4, 3, "When you block an attack, strike back for 34% damage.", { retal: .34 }),
+      T("pr_stal", "Stalwart", 5, 2, "Spec abilities and Shield Wall recharge 8% faster.", { scd: .08 }), T("pr_bless", "Blessed Ground", 5, 2, "Consecrate heals 15% more and protects you better.", { consecHeal: .15, consecWard: 1 }),
+      T("pr_last", "Divine Intervention", 6, 1, "Once every 90 seconds, a killing blow leaves you at 30% health instead.", { lastStand: 1 })] },
+    { id: "crusader", name: "Crusader", role: "Damage", color: "#ff9a3a", blurb: "Holy fury in melee. Shield of Faith becomes Judgment, a heavy blow that heals you and finishes the weak. Learns Divine Storm and Avenging Wrath.", nodes: [
+      T("cr_zeal", "Zeal", 0, 3, "+3% damage.", { dmg: .03 }), T("cr_quick", "Quick Hands", 0, 3, "Attack 3% faster.", { haste: .03 }),
+      T("cr_wrath", "Righteous Wrath", 1, 2, "+10% damage while below 50% health.", { lowDmg: .1 }), T("cr_hammer", "Hammer of Wrath", 1, 2, "Hammer of Justice stuns 0.25 sec longer and hits 15% harder.", { hammerUp: 1 }), AB("cr_ab1", 1, SA.dstorm),
+      T("cr_smite", "Smiting Strikes", 2, 3, "Critical hits deal 15% more damage.", { critDmg: .15 }), T("cr_eye", "Judging Eye", 2, 2, "+3% critical strike chance.", { crit: .03 }),
+      T("cr_leech", "Lifegiving Light", 3, 2, "Heal for 2% of the damage you deal.", { leech: .02 }), T("cr_exec", "Final Verdict", 3, 2, "Judgment's double damage starts 2.5% sooner (35% health at 2 ranks).", { execT: .025 }),
+      AB("cr_ab2", 4, SA.awrath), T("cr_fire", "Righteous Fire", 4, 3, "+3% damage.", { dmg: .03 }),
+      T("cr_purpose", "Divine Purpose", 5, 2, "Judgment and spec abilities recharge 10% faster.", { scd: .1 }), T("cr_sear", "Searing Ground", 5, 2, "Consecrate deals 25% more damage.", { consecDmg: .25 }),
+      T("cr_twin", "Twin Judgment", 6, 1, "Judgment strikes a second time after a moment.", { judgeTwice: 1 })] },
+  ],
   Necromancer: [
     { id: "summoner", name: "Summoner", role: "Summoner", color: "#8fe0a8", blurb: "Command an army of bone: every skeleton you lead makes you stronger (Legion), and Bone Spike becomes Sacrifice. Learns Bone Colossus and Dark Command.", nodes: [
       T("sm2_bone", "Strong Bones", 0, 3, "Skeletons deal 8% more damage.", { minionDmg: .08 }), T("sm2_flesh", "Sinew and Marrow", 0, 3, "Skeletons have 10% more health.", { minionHp: .1 }),
@@ -4839,6 +4880,8 @@ const TALENTS = {
 };
 const XTRA = {
   bulwark: [["w_x1", "Parry", 1, 4, "2% chance to block an attack completely.", { block: .02 }], ["w_x2", "Bulk", 2, 4, "+2% maximum health.", { hpPct: .02 }], ["w_x3", "Bastion", 3, 4, "Take 1.5% less damage.", { dr: .015 }], ["w_x4", "Counterattack", 4, 4, "+2% damage.", { dmg: .02 }], ["w_x5", "Indomitable", 5, 4, "Take 4% less damage while below 40% health.", { lowDr: .04 }]],
+  protection: [["pa_x1", "Parry", 1, 4, "2% chance to block an attack completely.", { block: .02 }], ["pa_x2", "Bulk", 2, 4, "+2% maximum health.", { hpPct: .02 }], ["pa_x3", "Bastion", 3, 4, "Take 1.5% less damage.", { dr: .015 }], ["pa_x4", "Holy Might", 4, 4, "+2% damage.", { dmg: .02 }], ["pa_x5", "Indomitable", 5, 4, "Take 4% less damage while below 40% health.", { lowDr: .04 }]],
+  crusader: [["cs_x1", "Brutality", 1, 4, "+2% damage.", { dmg: .02 }], ["cs_x2", "Rampage", 2, 4, "Attack 2% faster.", { haste: .02 }], ["cs_x3", "Cruelty", 3, 4, "+2% critical strike chance.", { crit: .02 }], ["cs_x4", "Smite", 4, 4, "Critical hits deal 10% more damage.", { critDmg: .1 }], ["cs_x5", "Radiant Mending", 5, 4, "Heal for 1% of the damage you deal.", { leech: .01 }]],
   berserker: [["b_x1", "Brutality", 1, 4, "+2% damage.", { dmg: .02 }], ["b_x2", "Rampage", 2, 4, "Attack 2% faster.", { haste: .02 }], ["b_x3", "Cruelty", 3, 4, "+2% critical strike chance.", { crit: .02 }], ["b_x4", "Slaughter", 4, 4, "Critical hits deal 10% more damage.", { critDmg: .1 }], ["b_x5", "Bloodbath", 5, 4, "Heal for 1% of the damage you deal.", { leech: .01 }]],
   holy: [["h_x1", "Devotion", 1, 4, "Heal for 1% of the damage you deal.", { leech: .01 }], ["h_x2", "Lifelight", 2, 4, "Healing abilities are 5% stronger.", { healPow: .05 }], ["h_x3", "Sanctuary", 3, 4, "Take 1.5% less damage.", { dr: .015 }], ["h_x4", "Hymnal", 4, 4, "Spec abilities recharge 3% faster.", { scd: .03 }], ["h_x5", "Radiance", 5, 4, "+2% damage.", { dmg: .02 }]],
   shadoweave: [["s_x1", "Gloom", 1, 4, "+2% damage.", { dmg: .02 }], ["s_x2", "Dire Focus", 2, 4, "+2% critical strike chance.", { crit: .02 }], ["s_x3", "Malice", 3, 4, "Critical hits deal 10% more damage.", { critDmg: .1 }], ["s_x4", "Twilight", 4, 4, "Cast 1.5% faster.", { haste: .015 }], ["s_x5", "Nightfall", 5, 4, "+2% damage.", { dmg: .02 }]],
@@ -4852,6 +4895,9 @@ const XTRA = {
 for (const cls in TALENTS) for (const tr of TALENTS[cls]) for (const x of XTRA[tr.id]) tr.nodes.push(T(...x));
 // temporary buffs from abilities (talent bonuses live in player.mods)
 const BUFFS = {
+  might: { name: "Blessing of Might", ico: "BM", fx: { dmg: .25 }, desc: "+25% damage" },
+  bprot: { name: "Blessing of Protection", ico: "BP", fx: { dr: .35 }, desc: "Take 35% less damage" },
+  awrath: { name: "Avenging Wrath", ico: "AW", fx: { dmg: .4, haste: .2 }, desc: "+40% damage, +20% attack speed" },
   shout: { name: "Battle Shout", ico: "BS", fx: { dmg: .25 }, desc: "+25% damage" },
   rapid: { name: "Rapid Fire", ico: "RF", fx: { haste: .5 }, desc: "Attack 50% faster" },
   roll: { name: "Disengage", ico: "DE", fx: { speed: .4 }, desc: "+40% movement speed" },
@@ -5125,7 +5171,7 @@ const vendor = { x: 0, y: 0, t: 0, look: { skin: "#c89c78", tunic: "#6a4a2a", tr
 let VSTOCK = null;
 function vendorStock() {
   if (!VSTOCK) { const F = (slot, cls, type, name, st, price) => ({ it: makeItem(slot, 0, 1, cls, { type, name, fixed: st, sell: Math.max(1, Math.floor(price / 4)) }), price });
-    VSTOCK = [F("offhand", "Warrior", "shield", "Basic Shield", { hp: 14, dr: .01 }, 25), F("weapon", "Warrior", "sword", "Basic Sword", { attack: 3 }, 20), F("weapon", "Ranger", "bow", "Basic Bow", { attack: 3 }, 20), F("weapon", "Mage", "staff", "Basic Staff", { attack: 3 }, 20), F("weapon", "Priest", "staff", "Basic Scepter", { attack: 3 }, 20), F("weapon", "Necromancer", "scythe", "Basic Scythe", { attack: 3 }, 20)]; }
+    VSTOCK = [F("offhand", "Warrior", "shield", "Basic Shield", { hp: 14, dr: .01 }, 25), F("weapon", "Warrior", "sword", "Basic Sword", { attack: 3 }, 20), F("weapon", "Ranger", "bow", "Basic Bow", { attack: 3 }, 20), F("weapon", "Mage", "staff", "Basic Staff", { attack: 3 }, 20), F("weapon", "Priest", "staff", "Basic Scepter", { attack: 3 }, 20), F("weapon", "Necromancer", "scythe", "Basic Scythe", { attack: 3 }, 20), F("weapon", "Paladin", "mace", "Basic Mace", { attack: 3 }, 20), F("offhand", "Paladin", "shield", "Basic Shield", { hp: 14, dr: .01 }, 25)]; }
   return VSTOCK;
 }
 function openVendor(v) { if (!player) return; curVendor = v || vendor; const rem = curVendor !== vendor; $("vendor").querySelector(".tl-title").textContent = curVendor.name || "Quartermaster Brannoch"; $("vendor").querySelector(".tl-free").innerHTML = (rem ? "Potions and enchanting" : "Basic gear for new adventurers") + ' · <span id="vGold">0</span> gold'; vTab = "shop"; $("vTip").textContent = "Right-click items in your bags (press I) to sell them while you are in the village."; closeTalents(); closeInv(); closeShrine(); renderVendor(); $("vendor").hidden = false; }
@@ -6654,6 +6700,7 @@ function sideAdd(id, k) {
   save();
 }
 const TRIAL_FLAV = {
+  Paladin: ["Stand in the light and let it carry you through the water.", "Hold the line, and let your oath do the rest.", "The cold takes everything but faith. Keep yours.", "A paladin's vow does not break. Swear it again."],
   Warrior: ["You are the wall, so stand like one: let them break on you.", "Draw the whole line onto your shield and do not give a step.", "Stand in the cold like it is nothing, and let nothing past you.", "A warrior's oath is a wall. Hold it."],
   Mage: ["Keep your distance and your nerve; the fire answers to you, not them.", "Burn the first rank before they reach you, and freeze what is left.", "Fire is quick in the cold. Spend it wisely.", "Your oath is to the craft. Do not let them break your focus."],
   Priest: ["Light is a patient weapon. Keep yourself standing and the rest will follow.", "Heal through the pain, and let your light do the burning.", "Warmth is a kind of mercy. Be generous with it.", "The oath is a light you carry. Do not let it gutter."],
@@ -7019,9 +7066,9 @@ function aimDir(aim) { const l = Math.hypot(aim.x, aim.y * 2) || 1; return { x: 
 function basicAttack(p, aim) {
   p.atkTimer = p.d.cooldown * Math.max(.3, 1 - mod("haste")); p.atkT = 0; AUD.swing();
   const dir = aimDir(aim);
-  if (p.cls === "Warrior") {
+  if (p.cls === "Warrior" || p.cls === "Paladin") {
     for (const e of enemies) { if (e.dead) continue; const dx = e.x - p.x, dy = (e.y - p.y) * 2, d = Math.hypot(dx, dy); if (d < 92 + e.radius && (d < 1 || (dx * dir.x + dy * dir.y) / d > .15)) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm, c); burst(e.x, e.y, 30, 7, [255, 235, 170], 210, .4, 2.5); } }
-    effects.push({ type: "slash", x: p.x, y: p.y, a: Math.atan2(dir.y / 2, dir.x), t: 0, max: .22 });
+    effects.push(Object.assign({ type: "slash", x: p.x, y: p.y, a: Math.atan2(dir.y / 2, dir.x), t: 0, max: .22 }, p.cls === "Paladin" ? { col: "255,215,110" } : {}));
   } else if (p.cls === "Mage") { const [dm, c] = roll(p.attack); fire(p, dir, "bolt", 520, 470, dm, c);
     if (mod("multibolt")) for (const da of [-.22, .22]) { const a1 = Math.atan2(dir.y, dir.x) + da; fire(p, { x: Math.cos(a1), y: Math.sin(a1) }, "bolt", 520, 470, dm * .6, c); } }
   else if (p.cls === "Priest") { const kind = priestKind(p), [dm, c] = roll(p.attack); fire(p, dir, kind, 540, 480, dm, c);
@@ -7333,6 +7380,14 @@ const BARS = {
     { id: "judgement", name: "Judgement", lvl: 7, cd: 20, desc: "Call a pillar of judgement at the cursor. After 1 sec it deals 280% damage in an area and heals you for 10% of your maximum health." },
     { id: "potion", name: "Health Potion", lvl: 1, cd: 1, desc: "Restore 40% of your maximum health." },
   ],
+  Paladin: [
+    { id: "pstrike", name: "Holy Strike", lvl: 1, cd: 0, desc: "A sweeping blow with your mace at enemies in front of you. Hold the key or mouse button to keep attacking." },
+    { id: "consecrate", name: "Consecrate", lvl: 1, cd: 8, sig: true, desc: "Hallow the ground around you for 6 sec. Enemies inside are burned and slowed. You and your allies inside heal and take less damage." },
+    { id: "hammer", name: "Hammer of Justice", lvl: 3, cd: 12, desc: "Hurl your hammer at the enemy nearest the cursor for 180% damage and stun it for 2.5 sec." },
+    { id: "sofaith", name: "Shield of Faith", lvl: 5, cd: 16, desc: "Holy light surrounds you: absorb damage equal to 30% of your maximum health for 8 sec. Nearby allies get half." },
+    { id: "might", name: "Blessing of Might", lvl: 7, cd: 30, desc: "For 12 sec you deal 25% more damage." },
+    { id: "potion", name: "Health Potion", lvl: 1, cd: 1, desc: "Restore 40% of your maximum health." },
+  ],
   Necromancer: [
     { id: "reap", name: "Reap", lvl: 1, cd: 0, desc: "Sweep your scythe: a crescent of death-energy cuts through enemies in front of you. In the Decay spec it also leaves them rotting. Hold the key or mouse button to keep attacking." },
     { id: "raise", name: "Raise Skeleton", lvl: 1, cd: 8, sig: true, desc: "Raise a skeleton warrior at the cursor. You can command 2 at a time; each lasts 45 sec." },
@@ -7352,11 +7407,12 @@ const BARS = {
 };
 const TRANSFUSION = { id: "mend", name: "Transfusion", lvl: 1, cd: 6, sig: true, sigMul: .75, desc: "Pour your own blood into your healing target (click a player or press V): heal them for 32% of their health, then 3% each second for 4 sec. Costs 4% of your own health. With no target it heals you." };
 const isBloodmage = p => p && p.cls === "Mage" && mainSpec(p) && mainSpec(p).id === "bloodmage";
-const isTankP = p => p && p.cls === "Warrior" && mainSpec(p) && mainSpec(p).id === "bulwark";
+const isTankP = p => p && (p.cls === "Warrior" || p.cls === "Paladin") && mainSpec(p) && mainSpec(p).id === (p.cls === "Paladin" ? "protection" : "bulwark");
 const BULWARK_WALL = { id: "shieldwall", name: "Shield Wall", lvl: 7, cd: 40, scdOk: true, desc: "Raise your shield: take 50% less damage for 6 sec." };
 const isHealerP = p => p && (p.cls === "Priest" || isBloodmage(p));
 // each damage spec swaps one base ability for its own signature move
 const SPEC_SWAP = {
+  crusader: ["sofaith", { id: "judgment", name: "Judgment", lvl: 5, cd: 8, scdOk: true, desc: "Smite the enemy in front of you for 300% damage, doubled against enemies below 30% health. Heals you for 6% of your maximum health." }],
   berserker: ["slam", { id: "execute", name: "Execute", lvl: 5, cd: 8, scdOk: true, desc: "Spend all your Fury on a finishing blow on the enemy in front of you: 300% damage plus 40% per Fury stack, doubled against enemies below 30% health. If it kills, it is ready again at once and you keep half your Fury." }],
   summoner: ["bonespike", { id: "sacrifice", name: "Sacrifice", lvl: 3, cd: 10, scdOk: true, desc: "Detonate the skeleton closest to your cursor: it bursts for 300% damage to every enemy around it, and Raise Skeleton recharges instantly." }],
   decay: ["raise", { id: "wither", name: "Wither", lvl: 1, cd: 8, sig: true, sigScd: true, desc: "Curse the ground at your cursor: every enemy there starts rotting for 300% damage over 8 sec and is slowed by 30%." }],
@@ -7368,7 +7424,7 @@ const SPEC_SWAP = {
 function allAbil(p) {
   const L = BARS[p.cls].slice(), sp = mainSpec(p);
   if (isBloodmage(p)) { const k = L.findIndex(a => a.id === "mend"); if (k >= 0) L[k] = TRANSFUSION; }
-  if (isTankP(p)) { const k = L.findIndex(a => a.id === "shout"); if (k >= 0) L[k] = BULWARK_WALL; }
+  if (isTankP(p)) { const k = L.findIndex(a => a.id === (p.cls === "Paladin" ? "might" : "shout")); if (k >= 0) L[k] = BULWARK_WALL; }
   if (sp && SPEC_SWAP[sp.id]) { const [from, to] = SPEC_SWAP[sp.id], k = L.findIndex(a => a.id === from); if (k >= 0) L[k] = to; }
   if (sp) { const ab = sp.nodes.filter(n => n.ability); for (let k = 0; k < 2; k++) { const a = ab[k].ability; L.push({ id: a.id, name: a.name, cd: a.cd, desc: a.desc, lvl: 1, node: ab[k].id, spec: sp }); } }
   else for (let k = 0; k < 2; k++) L.push({ id: "empty", name: "Specialization ability", desc: "Spend talent points in a specialization (press N) to learn its two active abilities.", cd: 0, lvl: 1, placeholder: true });
@@ -7378,14 +7434,14 @@ const abLocked = (p, A) => p.level < A.lvl || !!A.placeholder || !!(A.node && !p
 function zoneTick(g, dt) {
   if (g.follow) { if (g.follow.dead) g.t = g.max; else { g.x = g.follow.x; g.y = g.follow.y; } }
   if (g.kind === "hzone") { const p = player, inz = (x, y) => Math.hypot(x - g.x, (y - g.y) * 1.6) < g.r;
-    if (p && !p.dead && inz(p.x, p.y) && (g.style === "sanct" || g.style === "banner")) { p.sanctUntil = gameT + .4; p.sanctDr = Math.max(gameT < (p.sanctUntil0 || 0) ? p.sanctDr || 0 : 0, g.style === "sanct" ? .2 : g.dr || .15); p.sanctUntil0 = gameT + .4; }
+    if (p && !p.dead && inz(p.x, p.y) && (g.style === "sanct" || g.style === "banner")) { p.sanctUntil = gameT + .4; p.sanctDr = Math.max(gameT < (p.sanctUntil0 || 0) ? p.sanctDr || 0 : 0, g.style === "sanct" ? (g.drv != null ? g.drv : .2) : g.dr || .15); p.sanctUntil0 = gameT + .4; }
     if (g.style === "banner" && !g.remote && p && !p.dead) { g.pull += dt; if (g.pull >= 2) { g.pull = 0; for (const e of enemies) if (!e.dead && inz(e.x, e.y)) tauntEnemy(e, p, 2.5); } }
     g.acc += dt; if (g.acc >= .5) { g.acc -= .5;
       if (p && !p.dead && inz(p.x, p.y)) heal(p, p.maxHp * g.rate * .5);
       if (!g.remote && instance) for (const b of instance.bots) if (!b.dead && inz(b.x, b.y)) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * g.rate * .5);
       if (!g.remote && g.style === "sanct") for (const e of enemies) if (!e.dead && inz(e.x, e.y)) e.slow = Math.max(e.slow || 0, 1 + 2 * mod("hallow") / .15); }
     return; }
-  if (g.kind === "zone") { g.acc += dt; if (g.acc >= .5) { g.acc -= .5; for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < g.r + e.radius) { hurtEnemy(e, g.dmg, false); if (g.drain && player && !player.dead) heal(player, g.dmg * g.drain); if (!e.dead) { if (g.decay) applyDecay(e, g.dmg * 3, 3); else e.burn = { t: 2, dps: g.dmg * .3, tick: 0 }; } } } }
+  if (g.kind === "zone") { g.acc += dt; if (g.acc >= .5) { g.acc -= .5; for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < g.r + e.radius) { hurtEnemy(e, g.dmg, false); if (g.drain && player && !player.dead) heal(player, g.dmg * g.drain); if (!e.dead) { if (g.decay) applyDecay(e, g.dmg * 3, 3); else if (!g.holy) e.burn = { t: 2, dps: g.dmg * .3, tick: 0 }; } } } }
   else if (g.kind === "trap" && g.t > .6 && !g.hit) { const tr = g.tr || 0;
     for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < 70 + e.radius) { g.hit = true; break; }
     if (g.hit) { for (const e of enemies) if (!e.dead && dist(g.x, g.y, e.x, e.y) < 150 + e.radius) { hurtEnemy(e, g.dmg, false); if (!e.dead) { stun(e, 1.5 + .5 * tr); if (tr) e.slow = Math.max(e.slow || 0, 4); } }
@@ -7510,6 +7566,35 @@ const ABIL = {
   meteor(p) { let gx = mouse.wx, gy = mouse.wy; const dd = dist(p.x, p.y, gx, gy); if (dd > 520) { const k = 520 / dd; gx = p.x + (gx - p.x) * k; gy = p.y + (gy - p.y) * k; } const [dm, c] = roll(p.attack); groundFx.push({ type: "meteor", x: gx, y: gy, t: 0, max: 1, dmg: dm * 3, crit: c, done: false }); },
   roll(p, aim) { const d = aimDir(aim); p.dash = { dx: -d.x, dy: -d.y, left: 300, hit: false }; p.buffs.roll = 3; burst(p.x, p.y, 4, 14, [150, 130, 100], 90, .6, 5, false); },
   hamstring(p, aim) { const dir = aimDir(aim), [dm, c] = roll(p.attack); fire(p, dir, "arrow", 720, 560 * (1 + mod("range")), dm * 1.2, c); projectiles[projectiles.length - 1].slow = true; effects.push({ type: "bowflash", x: p.x + dir.x * 26, y: p.y - 38, a: Math.atan2(dir.y, dir.x), t: 0, max: .2 }); },
+  pstrike(p, aim) { basicAttack(p, aim); },
+  consecrate(p) { const r = 170 * (1 + .1 * mod("consecUp")), u = 6 + mod("consecLong"), rate = .03 * (1 + mod("healPow") + mod("consecHeal"));
+    groundFx.push({ kind: "zone", x: p.x, y: p.y, t: 0, max: u, r, dmg: p.attack * .4 * (1 + mod("consecDmg")), acc: 0, holy: true });
+    healZone(p.x, p.y, r, u, rate, "sanct"); groundFx[groundFx.length - 1].drv = .08 + .04 * mod("consecWard");
+    for (const o of peersNear(p.x, p.y, 1200)) sendHeal(o, "z", rate, u, true, { x: Math.round(p.x), y: Math.round(p.y), r: Math.round(r), s: "s" });
+    effects.push({ type: "pillar", x: p.x, y: p.y, t: 0, max: .9 }); burst(p.x, p.y, 40, 40, [255, 226, 130], 160, .9, 3); log("Consecrate hallows the ground around you.", "quest"); },
+  hammer(p) { let best = null, bd = 380;
+    for (const e of enemies) { if (e.dead || dist(p.x, p.y, e.x, e.y) > 430) continue; const d = dist(mouse.wx, mouse.wy, e.x, e.y); if (d < bd) { bd = d; best = e; } }
+    if (!best) { log("Hammer of Justice needs an enemy near your cursor.", "bad"); return false; }
+    const [dm, c] = roll(p.attack), hu = mod("hammerUp"); hurtEnemy(best, dm * 1.8 * (1 + .15 * hu), c); if (!best.dead) stun(best, 2.5 + .25 * hu);
+    effects.push({ type: "wstars", e: best, t: 0, max: 2.5 }); effects.push({ type: "wshock", x: best.x, y: best.y, t: 0, max: .5 }); burst(best.x, best.y, 40, 20, [255, 226, 130], 180, .6, 3); shake = 5; },
+  sofaith(p) { const pw = 1 + mod("healPow"); p.buffs.barrier = 8; p.absorb = Math.max(p.absorb || 0, p.maxHp * (.3 + .05 * mod("faithUp")) * pw);
+    for (const o of peersNear(p.x, p.y, 320)) sendHeal(o, "w", (.15 + .025 * mod("faithUp")) * pw, 8, true);
+    log("Shield of Faith absorbs the next " + Math.round(p.absorb) + " damage.", "quest"); burst(p.x, p.y, 30, 30, [255, 230, 150], 100, .8, 3); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,226,130", r: 140, t: 0, max: .8 }); },
+  might(p) { p.buffs.might = 12; log("Blessing of Might! Your damage is increased.", "quest"); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,215,110", r: 240, t: 0, max: 1.1 }); burst(p.x, p.y, 30, 30, [255, 215, 110], 140, .8, 3); },
+  judgment(p, aim) { const dir = aimDir(aim);
+    const go = () => { let n = 0; for (const e of enemies) { if (e.dead) continue; const dx = e.x - p.x, dy = (e.y - p.y) * 2, d = Math.hypot(dx, dy); if (d < 135 + e.radius && (d < 1 || (dx * dir.x + dy * dir.y) / d > 0)) { const [dm, c] = roll(p.attack), low = e.hp < e.maxHp * (.3 + mod("execT")); hurtEnemy(e, dm * 3 * (low ? 2 : 1), c); n++; burst(e.x, e.y, 25, 14, [255, 226, 130], 150, .5, 3); } } return n; };
+    if (!go()) { log("Judgment needs an enemy in front of you.", "bad"); return false; }
+    effects.push({ type: "slash", x: p.x + dir.x * 50, y: p.y + dir.y * 25, a: Math.atan2(dir.y / 2, dir.x), col: "255,215,110", t: 0, max: .35 }); shake = 5; heal(p, p.maxHp * .06, true);
+    if (mod("judgeTwice")) timers.push({ t: .3, fn: () => { if (!p.dead && go()) effects.push({ type: "slash", x: p.x + dir.x * 50, y: p.y + dir.y * 25, a: Math.atan2(dir.y / 2, dir.x), col: "255,215,110", t: 0, max: .3 }); } }); },
+  bprot(p) { p.buffs.bprot = 6; for (const o of peersNear(p.x, p.y, 420)) sendHeal(o, "w", .2 * (1 + mod("healPow")), 6, true);
+    log("Blessing of Protection! You take far less damage.", "quest"); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,240,180", r: 200, t: 0, max: 1 }); burst(p.x, p.y, 30, 30, [255, 240, 180], 120, .9, 3); },
+  dbulwark(p) { const pw = 1 + mod("healPow"); p.buffs.barrier = 10; p.absorb = Math.max(p.absorb || 0, p.maxHp * .4 * pw);
+    for (const o of peersNear(p.x, p.y, 420)) sendHeal(o, "w", .4 * pw, 10, true);
+    for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < 380 + e.radius) { tauntEnemy(e, p, 4); floatText(e.x, e.y - 85, "Taunted", "#ffd36b"); }
+    log("Divine Bulwark! A great shield surrounds you.", "quest"); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,226,130", r: 300, t: 0, max: 1.1 }); effects.push({ type: "levelup", x: p.x, y: p.y, t: 0, max: 1.2 }); burst(p.x, p.y, 40, 40, [255, 226, 130], 200, .9, 3); shake = 5; },
+  dstorm(p) { let n = 0; for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < 210 + e.radius) { const [dm, c] = roll(p.attack); hurtEnemy(e, dm * 2.2, c); n++; }
+    if (n) heal(p, p.maxHp * .08, true); effects.push({ type: "nova", x: p.x, y: p.y, t: 0, max: .5 }); effects.push({ type: "whirl", x: p.x, y: p.y, t: 0, max: .4 }); burst(p.x, p.y, 40, 44, [255, 215, 110], 260, .8, 3); shake = 5; },
+  awrath(p) { p.buffs.awrath = 12; log("Avenging Wrath! Holy fire fills you.", "quest"); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,200,80", r: 260, t: 0, max: 1.1 }); burst(p.x, p.y, 40, 40, [255, 210, 90], 180, 1, 3.5); shake = 5; },
   shieldwall(p) { p.buffs.swall = 6; log("Shield Wall! You take half damage.", "quest"); effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "150,195,255", r: 120, t: 0, max: .8 }); burst(p.x, p.y, 30, 26, [120, 170, 255], 90, .8, 2.5); },
   roar(p) { const R = 380 * (1 + .1 * mod("roarUp")), T = 6 + .5 * mod("roarUp"); for (const e of enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) < R + e.radius) { tauntEnemy(e, p, T); e.slow = 4; floatText(e.x, e.y - 85, "Taunted", "#ffb04a"); hurtEnemy(e, p.attack * .6, false); }
     effects.push({ type: "wshout", p, x: p.x, y: p.y, c: "255,170,60", r: 330, t: 0, max: 1 }); burst(p.x, p.y, 20, 24, [255, 160, 60], 160, .6, 3); shake = 5; },
@@ -8803,6 +8888,8 @@ function drawItemIcon(g, it) {
     else if (v.type === "sword") { g.fillStyle = "#4a3320"; g.fillRect(-26, -2.5, 16, 5); g.beginPath(); g.moveTo(-8, -3.5); g.lineTo(26, -3.5); g.lineTo(36, 0); g.lineTo(26, 3.5); g.lineTo(-8, 3.5); g.closePath(); fillStroke(v.col); g.fillStyle = rc; g.fillRect(-10, -11, 5, 22); g.strokeRect(-10, -11, 5, 22); }
     else if (v.type === "axe" && AXES.sprite(it.rar, AXES.look(it))) { g.drawImage(AXES.sprite(it.rar, AXES.look(it)), -35, -26, 74, 52); }
     else if (v.type === "axe") { g.beginPath(); g.moveTo(-28, 0); g.lineTo(28, 0); g.lineWidth = 5; g.strokeStyle = "#4a3320"; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; g.beginPath(); g.moveTo(10, -2); g.quadraticCurveTo(14, -24, 32, -20); g.quadraticCurveTo(26, 0, 32, 20); g.quadraticCurveTo(14, 24, 10, 2); g.closePath(); fillStroke(v.col); }
+    else if (v.type === "mace") { g.beginPath(); g.moveTo(-28, 0); g.lineTo(12, 0); g.lineWidth = 5; g.strokeStyle = "#4a3320"; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; g.beginPath(); g.arc(22, 0, 12, 0, 7); fillStroke(v.col); g.fillStyle = rc; g.fillRect(8, -14, 4, 28); g.strokeRect(8, -14, 4, 28); }
+    else if (v.type === "hammer") { g.beginPath(); g.moveTo(-30, 0); g.lineTo(26, 0); g.lineWidth = 5; g.strokeStyle = "#4a3320"; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; g.beginPath(); g.rect(10, -15, 22, 30); fillStroke(v.col); g.fillStyle = rc; g.fillRect(17, -15, 6, 30); g.strokeRect(17, -15, 6, 30); }
     else if (v.type === "staff" && STAFFS.sprite(it.rar, STAFFS.look(it))) { g.drawImage(STAFFS.sprite(it.rar, STAFFS.look(it)), -33.4, -16.7, 72.2, 33.4); }
     else if (v.type === "bow" && BOWS.sprite(it.rar, BOWS.look(it))) { g.drawImage(BOWS.sprite(it.rar, BOWS.look(it)), -13.75, -26.4, 36.3, 52.8); }
     else if (v.type === "staff") { g.beginPath(); g.moveTo(-32, 0); g.lineTo(22, 0); g.lineWidth = 5; g.strokeStyle = v.col; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = dk; const og = g.createRadialGradient(28, 0, 1, 28, 0, 12); og.addColorStop(0, "#fff"); og.addColorStop(.45, rc); og.addColorStop(1, sh(rc, -.5)); g.beginPath(); g.arc(28, 0, 9, 0, 7); fillStroke(og); }
@@ -8857,7 +8944,7 @@ function renderInv() {
   const p = player; if (!p) return;
   $("invTitle").textContent = `${p.name} · Level ${p.level} ${p.cls}`; $("invSub").textContent = `Item level ${avgIlvl(p)} · ${p.gold} gold`;
   const mk = (slot, label) => `<div class="cell ${p.equip[slot] ? "has r" + p.equip[slot].rar : ""}" data-eq="${slot}"><canvas width="64" height="64"></canvas><i class="lbl">${label}</i></div>`;
-  $("eqL").innerHTML = EQSLOTS.slice(0, 5).map(([s, l]) => mk(s, l)).join(""); $("eqR").innerHTML = EQSLOTS.slice(5).filter(([sl]) => sl !== "offhand" || p.cls === "Warrior").map(([s, l]) => mk(s, l)).join("");
+  $("eqL").innerHTML = EQSLOTS.slice(0, 5).map(([s, l]) => mk(s, l)).join(""); $("eqR").innerHTML = EQSLOTS.slice(5).filter(([sl]) => sl !== "offhand" || HASOFF(p.cls)).map(([s, l]) => mk(s, l)).join("");
   let bag = ""; for (let i = 0; i < BAG_MAX; i++) { const it = p.bag[i]; bag += `<div class="cell ${it ? "has r" + it.rar : ""}" data-bag="${i}"><canvas width="64" height="64"></canvas></div>`; }
   $("bagGrid").innerHTML = bag; $("bagCount").textContent = `${p.bag.length} / ${BAG_MAX}`;
   $("inv").querySelectorAll(".cell").forEach(c => paintCell(c.querySelector("canvas"), cellItem(c)));
@@ -8883,11 +8970,11 @@ function askDestroy(idx) { const it = player.bag[idx]; if (!it) return; destroyI
 // ---------------------------------------------------------------- armory: the class sets and where to get them
 const SLOTNAME = { head: "Head", chest: "Chest", legs: "Legs", boots: "Boots", cloak: "Cloak", offhand: "Shield", weapon: "Weapon" };
 let arTier = 0, arSel = 0, arFace = 1, arRaf = 0, arMode = "wardrobe", arSlot = "head", arPrevLook = null, arPend = {}, arHide = {}, arRarSel = 4, arPick = null, jrSrc = "world", jrSlot = "head", jrPick = null;
-const wSlots = () => WSLOTS.filter(s => s !== "offhand" || player.cls === "Warrior");
+const wSlots = () => WSLOTS.filter(s => s !== "offhand" || HASOFF(player.cls));
 const wSlotName = { head: "Helmets and hoods", chest: "Chest armour", legs: "Legs", boots: "Boots", cloak: "Cloaks", offhand: "Shields", weapon: "Weapons" };
 function lookName(slot, mat, r, v, ty) { if (slot === "weapon") return ty === "staff" ? STAFFS.names(r, v + (player.cls === "Priest" ? 5 : 0)) : ty === "scythe" ? (r === 4 ? SCYTHES.names[r][v] : SCYTHES.names[r][v] + " Scythe") : WPN[ty].names[r][v]; return slot === "head" ? ARM.names.head(mat, r, v) : slot === "chest" ? CHEST.name(mat, r, v) : slot === "legs" || slot === "boots" ? LB.name(slot, mat, r, v) : slot === "cloak" ? ARM.names.cloak(r, v) : ARM.names.offhand(r, v); }
 const lookCache = {};
-function lookItem(slot, r, v) { const bw = slot === "weapon" ? (player.equip.weapon && WPN[player.equip.weapon.vis.type] ? player.equip.weapon : makeItem("weapon", 0, 10, player.cls)) : null, ty = bw ? bw.vis.type : "", k = slot + ty + r + v + player.cls; let it = lookCache[k]; if (!it) { it = lookCache[k] = bw ? Object.assign({}, bw, { rar: r, vis: Object.assign({}, bw.vis, { v }) }) : makeItem(slot, r, 10, player.cls); if (!bw) it.vis.v = v; it.id = "look" + k; it.name = lookName(slot, it.mat, r, v, ty); } return it; }
+function lookItem(slot, r, v) { const bw = slot === "weapon" ? (player.equip.weapon && WPN[player.equip.weapon.vis.type] ? player.equip.weapon : makeItem("weapon", 0, 10, player.cls)) : null, ty = bw ? bw.vis.type : "", k = slot + ty + r + v + player.cls; let it = lookCache[k]; if (!it) { it = lookCache[k] = bw ? Object.assign({}, bw, { rar: r, vis: Object.assign({}, bw.vis, { v }) }) : makeItem(slot, r, 10, player.cls); if (!bw) it.vis.v = v; it.id = "look" + k; it.name = !ty || WPN[ty] ? lookName(slot, it.mat, r, v, ty) : it.name; } return it; }
 const wkOf = slot => wKey(lookItem(slot, 0, 0));
 const skinIt = slot => { const it = player.equip[slot]; return it && wKey(it) ? it : null; };
 const nativeOf = (slot, it) => [it.rar, wLook(slot, it)];
@@ -9175,7 +9262,9 @@ const BASE={Warrior:{slash:'steel',whirl:'steel',charge:'steel',slam:'fire',shou
 const THEME={potion:'potion',shieldwall:'steel',roar:'blood',bloodthirst:'blood',reckless:'fire',rejuv:'blood',barrier:'blood',fireball:'fire',inferno:'fire',renew:'nature',ward:'holy',swpain:'shadow',voidnova:'shadow',colossus:'bone',command:'shadow',corrupt:'nature',plague:'nature',aimed:'blood',mark:'blood',trap:'fire',tailwind:'wind'};
 Object.assign(THEME,{standard:'steel',crimsonrain:'blood',sangnova:'blood',circle:'nature',sanctuary:'holy'});for(const [a,b] of [['standard','shout'],['crimsonrain','rejuv'],['sangnova','barrier'],['circle','renew'],['sanctuary','ward']])if(!D[a])D[a]=D[b];
 Object.assign(THEME,{execute:'blood',berserk:'blood',sacrifice:'bone',wither:'nature',flameshield:'fire',combust:'fire',pierce:'steel',tumble:'wind',mindblast:'shadow'});for(const [a,b] of [['execute','slam'],['berserk','reckless'],['sacrifice','nova'],['wither','voidnova'],['flameshield','barrier'],['combust','inferno'],['pierce','volley'],['tumble','hamstring'],['mindblast','blink']])if(!D[a])D[a]=D[b];
-const FR={Warrior:['#c8d0dc','#5a6574'],Mage:['#ffb070','#7a3a1a'],Priest:['#ffe9a0','#8a6a22'],Necromancer:['#9ae8b0','#2a6a4a'],Ranger:['#b8e08a','#4a7a2a']};
+Object.assign(THEME,{pstrike:'holy',consecrate:'holy',hammer:'steel',sofaith:'holy',might:'holy',judgment:'holy',bprot:'holy',dbulwark:'holy',dstorm:'holy',awrath:'fire'});for(const [a,b] of [['pstrike','slash'],['consecrate','ward'],['hammer','slam'],['sofaith','pshield'],['might','shout'],['judgment','judgement'],['bprot','ward'],['dbulwark','shieldwall'],['dstorm','radiance'],['awrath','berserk']])if(!D[a])D[a]=D[b];
+BASE.Paladin={pstrike:'steel',hammer:'steel'};
+const FR={Paladin:['#ffe9a0','#9a7a2a'],Warrior:['#c8d0dc','#5a6574'],Mage:['#ffb070','#7a3a1a'],Priest:['#ffe9a0','#8a6a22'],Necromancer:['#9ae8b0','#2a6a4a'],Ranger:['#b8e08a','#4a7a2a']};
 window.paintNew=function(cv,id,cls){const S=128,g=cv.getContext('2d');cv.width=cv.height=S;g.clearRect(0,0,S,S);
  const th=TH[(BASE[cls]&&BASE[cls][id])||THEME[id]||'steel'];g.save();g.beginPath();g.roundRect(2,2,S-4,S-4,18);g.clip();
  g.fillStyle=rg(g,64,54,4,92,th[0],th[1]);g.fillRect(0,0,S,S);
@@ -9236,11 +9325,13 @@ function paintIcon(cv, kind, cls) {
   const bg = g.createRadialGradient(0, 0, 4, 0, 0, 44); bg.addColorStop(0, "#3a2c22"); bg.addColorStop(1, "#140f0c"); g.fillStyle = bg; g.fillRect(-40, -40, 80, 80);
   g.lineCap = "round";
   if (kind === "atk") { if (cls === "Warrior") { g.rotate(-.8); g.strokeStyle = "#d7dde3"; g.lineWidth = 6; g.beginPath(); g.moveTo(-6, 0); g.lineTo(26, 0); g.stroke(); g.strokeStyle = "#c9a24c"; g.lineWidth = 5; g.beginPath(); g.moveTo(-8, -10); g.lineTo(-8, 10); g.stroke(); g.strokeStyle = "#5a3a22"; g.beginPath(); g.moveTo(-10, 0); g.lineTo(-22, 0); g.stroke(); }
+    else if (cls === "Paladin") { g.rotate(-.8); g.strokeStyle = "#7a5a34"; g.lineWidth = 4; g.beginPath(); g.moveTo(-24, 0); g.lineTo(10, 0); g.stroke(); g.fillStyle = "#e8dcb0"; g.strokeStyle = "#c9a24c"; g.lineWidth = 3; g.beginPath(); g.arc(18, 0, 10, 0, 7); g.fill(); g.stroke(); }
     else if (cls === "Priest") { const sh = mainSpec(player) && mainSpec(player).id === "shadoweave", r = g.createRadialGradient(0, 0, 0, 0, 0, 22); r.addColorStop(0, sh ? "#efe0ff" : "#fffbe0"); r.addColorStop(.4, sh ? "#a56bff" : "#ffd24a"); r.addColorStop(1, sh ? "rgba(120,50,255,0)" : "rgba(255,200,40,0)"); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 24, 0, 7); g.fill(); }
     else if (cls === "Necromancer") { g.strokeStyle = "rgba(90,230,130,.5)"; g.lineWidth = 11; g.beginPath(); g.arc(-8, 0, 24, -1.2, 1.2); g.stroke(); g.strokeStyle = "#e4ffe8"; g.lineWidth = 4; g.beginPath(); g.arc(-8, 0, 24, -1.1, 1.1); g.stroke(); }
     else if (cls === "Mage") { const r = g.createRadialGradient(0, 0, 0, 0, 0, 22); r.addColorStop(0, "#fff3c4"); r.addColorStop(.4, "#ff8a2a"); r.addColorStop(1, "rgba(255,60,10,0)"); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 24, 0, 7); g.fill(); }
     else { g.rotate(-.8); g.strokeStyle = "#7a5a34"; g.lineWidth = 3; g.beginPath(); g.moveTo(-24, 0); g.lineTo(18, 0); g.stroke(); g.fillStyle = "#d6dbe0"; g.beginPath(); g.moveTo(26, 0); g.lineTo(14, -6); g.lineTo(14, 6); g.fill(); } }
   else if (kind === "abi") { if (cls === "Warrior") { g.strokeStyle = "#ffd9a0"; g.lineWidth = 4; for (let r = 0; r < 3; r++) { g.beginPath(); g.arc(0, 0, 22 - r * 6, r, r + 4.2); g.stroke(); } }
+    else if (cls === "Paladin") { const r = g.createRadialGradient(0, 0, 0, 0, 0, 26); r.addColorStop(0, "rgba(255,240,170,.9)"); r.addColorStop(1, "rgba(255,200,60,0)"); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill(); g.strokeStyle = "#ffe27a"; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 4, 20, 9, 0, 0, 7); g.stroke(); g.fillStyle = "#fff3c0"; g.fillRect(-3, -20, 6, 24); g.fillRect(-10, -12, 20, 5); }
     else if (cls === "Priest") { g.fillStyle = "#ffe27a"; g.fillRect(-5, -24, 10, 48); g.fillRect(-18, -8, 36, 10); g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(-2, -20, 4, 40); }
     else if (cls === "Necromancer") { g.fillStyle = "#e6e0c8"; g.strokeStyle = "#1a1512"; g.lineWidth = 2; g.beginPath(); g.arc(0, -4, 17, 0, 7); g.fill(); g.stroke(); g.fillRect(-9, 8, 18, 12); g.strokeRect(-9, 8, 18, 12); g.fillStyle = "#1a1512"; g.beginPath(); g.arc(-6, -4, 4.5, 0, 7); g.arc(6, -4, 4.5, 0, 7); g.fill(); g.fillStyle = "#7fe08a"; g.beginPath(); g.arc(-6, -4, 1.8, 0, 7); g.arc(6, -4, 1.8, 0, 7); g.fill(); }
     else if (cls === "Mage") { g.fillStyle = "#c01c22"; g.beginPath(); g.moveTo(0, -24); g.quadraticCurveTo(18, 0, 0, 22); g.quadraticCurveTo(-18, 0, 0, -24); g.fill(); g.fillStyle = "rgba(255,190,190,.7)"; g.beginPath(); g.arc(-5, 2, 4, 0, 7); g.fill(); }
@@ -9256,7 +9347,7 @@ let curSlot = 0, pendingSlot = 0;
 let WARD = {};
 const WSLOTS = ["head", "chest", "legs", "boots", "cloak", "offhand", "weapon"];
 const WPN = { sword: SWORDS, axe: AXES, bow: BOWS, staff: STAFFS, scythe: SCYTHES };
-const wLook = (slot, it) => slot === "weapon" ? WPN[it.vis.type].look(it) % 5 : slot === "chest" ? CHEST.look(it) : slot === "legs" || slot === "boots" ? LB.look(it) : ARM.look(it);
+const wLook = (slot, it) => slot === "weapon" ? (WPN[it.vis.type] ? WPN[it.vis.type].look(it) % 5 : 0) : slot === "chest" ? CHEST.look(it) : slot === "legs" || slot === "boots" ? LB.look(it) : ARM.look(it);
 const wFam = (slot, it) => slot === "weapon" ? (it.vis.type === "staff" && STAFFS.look(it) >= 5 ? "pstaff" : it.vis.type) : slot === "head" ? ARM.fam(it) : slot === "chest" ? CHEST.fam(it) : slot === "legs" || slot === "boots" ? LB.fam(it) : "";
 function wKey(it) { if (!it || it.set || !WSLOTS.includes(it.slot)) return null; if (it.slot === "offhand" && !(it.vis && it.vis.type === "shield")) return null; if (it.slot === "weapon" && !(it.vis && WPN[it.vis.type])) return null; return it.slot === "cloak" || it.slot === "offhand" ? it.slot : wFam(it.slot, it) + ":" + it.slot; }
 const wHas = (k, r, v) => !!(((WARD[k] | 0) >> (r * 5 + v)) & 1);
@@ -9488,7 +9579,7 @@ function drawAttract(dt) { cam.x = Math.sin(gameT * .05) * 300 + 400; cam.y = 90
 // your own copy; only players, movement and chat are shared. Dungeons stay private.
 const MP = { party: null, invites: [], dreqs: [], duel: null, duelQ: 0, dgInv: null, mode: "", hostId: null, myId: null, isHost: false, needFull: false, hacc: 0, dacc: 0, fullT: 0, defSeen: null, dmgQ: new Map(), tq: new Map(), room: null, peers: new Map(), online: 1, acc: 0, live: false, sentApp: "", last: "" };
 const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const CLS_COL = { Warrior: "#f0b070", Ranger: "#9fe08f", Mage: "#9fc4ff", Priest: "#fff0b0", Necromancer: "#b6f0a0" };
+const CLS_COL = { Warrior: "#f0b070", Ranger: "#9fe08f", Mage: "#9fc4ff", Priest: "#fff0b0", Necromancer: "#b6f0a0", Paladin: "#ffd770" };
 // Put your relay server's address here once it is hosted, for example "wss://ashen-realms.onrender.com".
 // A player can also test with a link ending in ?server=wss://your-address
 const MP_SERVER = "wss://ashen-realms-online.onrender.com";
@@ -9936,7 +10027,7 @@ function cleanItem(o) {
   const st = {}; for (const k of ["attack", "hp", "dmg", "crit", "haste", "speed", "dr", "leech"]) if (o.st && +o.st[k]) st[k] = nm(o.st[k], 0, 9999);
   const rar = nm(o.rar, 0, 4) | 0, ilvl = nm(o.ilvl, 1, 60) | 0, v = o.vis || {};
   const it = { id: Math.random().toString(36).slice(2, 9), slot, rar, ilvl, req: nm(o.req, 1, 60) | 0, st, vis: Object.assign({ type: tx(v.type, 14), col: HEXC.test(v.col) ? v.col : "#888888", col2: HEXC.test(v.col2) ? v.col2 : "#cccccc" }, v.v != null ? { v: nm(v.v, 0, 4) | 0 } : {}),
-    mat: ["cloth", "leather", "plate"].includes(o.mat) ? o.mat : null, cls: ["Warrior", "Mage", "Ranger", "Priest", "Necromancer"].includes(o.cls) ? o.cls : null, name: tx(o.name, 40) || "Item", sell: nm(o.sell, 1, 99999) | 0 };
+    mat: ["cloth", "leather", "plate"].includes(o.mat) ? o.mat : null, cls: ["Warrior", "Mage", "Ranger", "Priest", "Necromancer", "Paladin"].includes(o.cls) ? o.cls : null, name: tx(o.name, 40) || "Item", sell: nm(o.sell, 1, 99999) | 0 };
   if (SETS[o.set]) { it.set = o.set; it.vis.set = o.set; }
   if (o.lore) it.lore = tx(o.lore, 90); return it;
 }
