@@ -43,7 +43,7 @@ a{color:#e8a850}
 <div id="ui"><div class="frame" style="left:16px;top:70px"><b id="pn">Corwin · Paladin</b><div class="bar"><i id="phb"></i><span id="pht"></span></div><div class="bar xp" style="margin-top:5px;height:8px"><i id="pxb" style="width:0"></i></div></div>
 <div class="frame" id="tf" style="left:240px;top:70px;display:none"><b id="tn"></b><div class="bar en"><i id="thb"></i><span id="tht"></span></div></div>
 <div id="cross"></div><div id="msg"></div><div id="abil"></div><div id="np"></div><div id="npn"></div><div id="qt"></div><div id="dlg"></div><div id="zn"></div><div id="ft"></div></div><div id="flash"></div>
-<div id="help">WASD move · Shift run · Space jump · Mouse look · Click or 1 attack · 2 3 4 abilities · last key potion · N talents · L quests · I bag · H hearth · Hold right-click block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
+<div id="help">WASD move · Shift run · Space jump · Mouse look · Click or 1 attack · 2 3 4 abilities · last key potion · N talents · L quests · M map · I bag · H hearth · Hold right-click block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
 <div id="start"><h2>Paused</h2><p>Click to resume</p><p style="margin-top:22px"><a id="swHero" href="#" style="font-size:18px">Switch hero or log out</a> &nbsp;·&nbsp; <a href="editor3d.html" onclick="event.stopPropagation()" style="font-size:18px">3D Map Editor</a> &nbsp;·&nbsp; <a href="../" onclick="event.stopPropagation()" style="font-size:18px">2D game</a></p></div>
 <link rel="stylesheet" href="login.css?v=1796581500"><script src="login.js?v=1796581500"></script>
 <script>addEventListener("error",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+e.message+"</p>")});addEventListener("unhandledrejection",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+(e.reason&&e.reason.message||e.reason)+"</p>")})</script>
@@ -52,6 +52,7 @@ import * as THREE from "./three.module.min.js";
 import * as HE from "./heroes.js?v=1796581500";
 import * as RP from "./rpg.js?v=1796581500";
 import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=1796581500";
+import { createMap } from "./map.js?v=1796581500";
 import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=1796581500";
 // ---- account: shares the sign-in of the 2D game; 3D heroes are kept in the account beside the 2D ones
 const SRV = (new URLSearchParams(location.search).get("server") || "wss://ashen-realms-online.onrender.com").trim().replace(/\/+$/, ""), API = SRV.replace(/^ws/, "http");
@@ -453,6 +454,8 @@ function renderQlog() { const all = Object.values(chains).flat(), L = $("qll"); 
   if (st && st.state === "active") { const b = document.createElement("button"); b.textContent = "Abandon quest"; b.onclick = () => { delete QS[q.id]; saveChar(); msg("Quest abandoned: " + q.title); renderQlog(); }; D.appendChild(b); } }
 function toggleQlog() { qlOpen = !qlOpen; $("qlog").style.display = qlOpen ? "block" : "none"; if (qlOpen) { if (invOpen) toggleInv(); if (talOpen) toggleTal(); document.exitPointerLock && document.exitPointerLock(); start.style.display = "none"; renderQlog(); } else { try { renderer.domElement.requestPointerLock(); } catch (e) {} } }
 window.__toggleQlog = toggleQlog;
+const MAP = createMap({ zd: ZD, toT, toW, ZONE_NAMES, P, hero, npcs, enemies, peers: { [Symbol.iterator]: () => MPS.peers.values() }, ui: $("ui"), onOpen: () => { if (invOpen) toggleInv(); if (talOpen) toggleTal(); if (qlOpen) toggleQlog(); document.exitPointerLock && document.exitPointerLock(); start.style.display = "none"; }, onClose: () => { try { renderer.domElement.requestPointerLock(); } catch (e) {} } });
+window.__toggleMap = MAP.toggle;
 
 setInterval(saveChar, 10000);
 window.__rpg = RPGS; window.__RP = RP; window.__give = it => getItem(it); window.__toggleInv = toggleInv;
@@ -515,14 +518,14 @@ mpConnect(); window.__mp = MPS;
   ci.onkeydown = e => { e.stopPropagation(); if (e.code === "Enter") { const t = ci.value.trim(); if (t) { mpSend({ t: "ev", topic: "chat", d: { n: myName, t } }); log(`<span style="color:#ffe08a">${myName.replace(/[<>&]/g, "")}:</span> ${t.replace(/[<>&]/g, "")}`); } ci.value = ""; ci.style.display = "none"; ci.blur(); try { renderer.domElement.requestPointerLock(); } catch (x) {} } if (e.code === "Escape") { ci.value = ""; ci.style.display = "none"; ci.blur(); } };
   addEventListener("keydown", e => { if (e.code === "Enter" && !(e.target && e.target.tagName === "INPUT") && !P.dead && $("select").hidden) { e.preventDefault(); ci.style.display = "block"; document.exitPointerLock && document.exitPointerLock(); start.style.display = "none"; setTimeout(() => ci.focus(), 0); } }); }
 // ---- controls
-const keys = {}; addEventListener("keydown", e => { if (e.target && e.target.tagName === "INPUT") return; if (e.repeat) return; keys[e.code] = true; if (e.code === "Space") e.preventDefault(); { const dm = /^Digit([1-9])$/.exec(e.code); if (dm) act(+dm[1] - 1); } if (e.code === "KeyI" || e.code === "KeyB") { closeVendor(); toggleInv(); } if (e.code === "KeyH") startHearth(); if (e.code === "KeyN") toggleTal(); if (e.code === "KeyL") toggleQlog(); if (e.code === "Escape") { if (qlOpen) toggleQlog(); if (talOpen) toggleTal(); if (invOpen) toggleInv(); if (vOpen) closeVendor(); } if (e.code === "KeyF") interact(); if (e.code === "Tab") { e.preventDefault(); cycle(); } }); addEventListener("keyup", e => { if (!(e.target && e.target.tagName === "INPUT")) keys[e.code] = false; });
+const keys = {}; addEventListener("keydown", e => { if (e.target && e.target.tagName === "INPUT") return; if (e.repeat) return; keys[e.code] = true; if (e.code === "Space") e.preventDefault(); { const dm = /^Digit([1-9])$/.exec(e.code); if (dm) act(+dm[1] - 1); } if (e.code === "KeyI" || e.code === "KeyB") { closeVendor(); toggleInv(); } if (e.code === "KeyH") startHearth(); if (e.code === "KeyN") toggleTal(); if (e.code === "KeyL") toggleQlog(); if (e.code === "KeyM") MAP.toggle(); if (e.code === "Escape") { if (MAP.isOpen()) MAP.toggle(); if (qlOpen) toggleQlog(); if (talOpen) toggleTal(); if (invOpen) toggleInv(); if (vOpen) closeVendor(); } if (e.code === "KeyF") interact(); if (e.code === "Tab") { e.preventDefault(); cycle(); } }); addEventListener("keyup", e => { if (!(e.target && e.target.tagName === "INPUT")) keys[e.code] = false; });
 function cycle() { const l = enemies.filter(e => !e.dead && Math.hypot(e.x - P.x, e.z - P.z) < 30).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); if (!l.length) return; const i = l.indexOf(P.target); P.target = l[(i + 1) % l.length]; }
 let yaw = 0, pitch = .28, dist = 7.5, locked = false;
 const start = $("start"); start.onclick = () => renderer.domElement.requestPointerLock();
 $("swHero").onclick = ev => { ev.preventDefault(); ev.stopPropagation(); saveChar(); cloudPush(true); window.__showHeroes && window.__showHeroes(); };
 window.__enter = () => { $("select").hidden = true; try { renderer.domElement.requestPointerLock(); } catch (e) {} };
 window.__ashenReady = true; dispatchEvent(new Event("ashen-ready"));
-document.addEventListener("pointerlockchange", () => { locked = document.pointerLockElement === renderer.domElement; start.style.display = locked || invOpen || vOpen || talOpen || (document.activeElement && document.activeElement.id === "chat") ? "none" : "flex"; });
+document.addEventListener("pointerlockchange", () => { locked = document.pointerLockElement === renderer.domElement; start.style.display = locked || invOpen || vOpen || talOpen || qlOpen || MAP.isOpen() || (document.activeElement && document.activeElement.id === "chat") ? "none" : "flex"; });
 addEventListener("mousemove", e => { if (!locked) return; yaw -= e.movementX * .0028; pitch = R.clamp(pitch + e.movementY * .0028, -.15, 1.2); });
 addEventListener("mousedown", e => { if (!locked) return; if (e.button === 0) act(0); if (e.button === 2) P.block = true; });
 addEventListener("mouseup", e => { if (e.button === 2) P.block = false; }); addEventListener("contextmenu", e => e.preventDefault());
@@ -602,7 +605,7 @@ function frame() {
   }
   // ---- npcs
   for (const n of npcs) { const dx = P.x - n.x, dz = P.z - n.z; n.model.update(t, 0, 0, false, dt); const want = Math.atan2(dx, dz); if (Math.hypot(dx, dz) < 9) n.g.rotation.y += Math.atan2(Math.sin(want - n.g.rotation.y), Math.cos(want - n.g.rotation.y)) * Math.min(1, dt * 5); }
-  questUI(t);
+  questUI(t); MAP.tick(t);
   if (P.target && (P.target.dead || Math.hypot(P.target.x - P.x, P.target.z - P.z) > 40)) P.target = null;
   // ---- environment animation
   const fl = 1 + Math.sin(t * 17) * .08 + Math.sin(t * 29) * .06; fireLight.intensity = 38 * fl; fireLight.position.set(Math.sin(t * 5) * .15, 2.4, 3);

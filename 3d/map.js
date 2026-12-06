@@ -1,0 +1,46 @@
+// Ashen Realms 3D: minimap and world map, drawn from the same tile grid as the terrain.
+const COL = { 0: "#5f7a38", 1: "#9a8444", 2: "#8a6a44", 3: "#9a8a6a", 4: "#3f5f2e", 5: "#4a3a32", 6: "#7a6248", 7: "#625a52", 8: "#1a1410", 9: "#2f6a86", 10: "#7a5a38", 11: "#4a5a40", 12: "#dfe6ee", 13: "#b8d4e8", 14: "#6a665e", 15: "#b9b2a8" };
+export function createMap(D) {
+  const { zd, toT, toW, ZONE_NAMES, P, hero, npcs, enemies, peers, ui, onOpen, onClose } = D;
+  const X0 = -205, X1 = 480, Z0 = -20, Z1 = 735, MW = X1 - X0, MH = Z1 - Z0, GW = 73, GH = 57;
+  // ---- terrain image, 1 pixel per metre
+  const terr = document.createElement("canvas"); terr.width = MW; terr.height = MH;
+  { const cx = terr.getContext("2d"), img = cx.createImageData(MW, MH), d = img.data, pal = {}; for (const k in COL) { const h = COL[k]; pal[k] = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const t = toT(X0 + x, Z0 + y), i = Math.floor(t.i), j = Math.floor(t.j); let k = 8; if (i >= 0 && j >= 0 && i < GW && j < GH) k = parseInt(zd.grid[j][i], 16); const c = pal[k] || pal[0], v = .94 + ((x * 7 + y * 13) % 11) * .012, o = (y * MW + x) * 4; d[o] = c[0] * v; d[o + 1] = c[1] * v; d[o + 2] = c[2] * v; d[o + 3] = 255; }
+    cx.putImageData(img, 0, 0); }
+  // ---- zone labels: the centre of every named area
+  const zones = {}; for (let i = 0; i < GW; i++) for (let j = 0; j < GH; j++) { const z = ZONE_NAMES(i + .5, j + .5), w = toW(i + .5, j + .5); const k = z[0], q = zones[k] || (zones[k] = { n: z[0], lv: z[1], x: 0, z: 0, c: 0 }); q.x += w.x; q.z += w.z; q.c++; }
+  const zlist = Object.values(zones).map(q => ({ n: q.n, lv: q.lv, x: q.x / q.c, z: q.z / q.c }));
+  // ---- minimap
+  const MS = 176, R = 85, mini = document.createElement("div"); mini.id = "mini"; mini.innerHTML = `<canvas width="${MS * 2}" height="${MS * 2}"></canvas><div id="miniZ"></div>`; ui.appendChild(mini);
+  const mc = mini.firstChild, mx = mc.getContext("2d"), mz = mini.lastChild;
+  const st = document.createElement("style"); st.textContent = `#mini{position:absolute;right:16px;top:14px;width:${MS}px;pointer-events:auto;cursor:pointer}#mini canvas{width:${MS}px;height:${MS}px;border-radius:50%;border:3px solid #8a6a3a;box-shadow:0 0 14px #000a;background:#120c08;display:block}#miniZ{margin-top:4px;text-align:center;font:600 12px Georgia,serif;color:#ffe3a0;text-shadow:0 1px 3px #000}
+#qt{top:${MS + 52}px !important}
+#wmap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(24,14,9,.97);border:2px solid #8a6a3a;border-radius:12px;padding:12px 14px;display:none;pointer-events:auto}#wmap h2{margin:0 0 6px;font:600 20px Georgia,serif;color:#e8b050}#wmap .x{position:absolute;right:12px;top:8px;cursor:pointer;opacity:.7;font-size:18px}#wmap canvas{display:block;border:1px solid #4a3220;border-radius:6px;max-width:100%}#wmap .lg{margin-top:6px;font-size:12px;opacity:.8;display:flex;flex-wrap:wrap;gap:4px 14px}#wmtip{position:absolute;pointer-events:none;background:#1a0f08ee;border:1px solid #8a6a3a;border-radius:6px;padding:3px 8px;font-size:12px;display:none;white-space:nowrap}`; document.head.appendChild(st);
+  const markOf = n => n.vendor ? { g: "$", c: "#ffd65a" } : n.mark === "!" ? { g: "!", c: "#ffe45a" } : n.mark === "?" ? { g: "?", c: "#7fe08a" } : { g: "", c: "#d8c8a0" };
+  function glyph(c, x, y, m, s) { c.beginPath(); c.arc(x, y, s, 0, 6.283); c.fillStyle = "#120c08"; c.fill(); c.lineWidth = s * .3; c.strokeStyle = m.c; c.stroke(); if (m.g) { c.fillStyle = m.c; c.font = `bold ${s * 1.5}px sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(m.g, x, y + s * .08); } else { c.beginPath(); c.arc(x, y, s * .4, 0, 6.283); c.fillStyle = m.c; c.fill(); } }
+  function drawMini() { const S2 = MS * 2, k = S2 / (R * 2), px = P.x, pz = P.z; mx.save(); mx.clearRect(0, 0, S2, S2); mx.beginPath(); mx.arc(S2 / 2, S2 / 2, S2 / 2, 0, 6.283); mx.clip(); mx.fillStyle = "#120c08"; mx.fillRect(0, 0, S2, S2); mx.imageSmoothingEnabled = true;
+    mx.drawImage(terr, px - X0 - R, pz - Z0 - R, R * 2, R * 2, 0, 0, S2, S2);
+    const tm = (x, z) => [(x - px + R) * k, (z - pz + R) * k], inr = (x, z) => (x - px) ** 2 + (z - pz) ** 2 < (R - 2) ** 2;
+    for (const e of enemies) if (!e.dead && inr(e.x, e.z)) { const [a, b] = tm(e.x, e.z); mx.fillStyle = e.boss ? "#ff3aff" : "#e84a3a"; mx.beginPath(); mx.arc(a, b, e.boss ? 7 : 4, 0, 6.283); mx.fill(); }
+    for (const p of peers) if (inr(p.tx, p.tz)) { const [a, b] = tm(p.tx, p.tz); mx.fillStyle = "#6ab8ff"; mx.beginPath(); mx.arc(a, b, 5, 0, 6.283); mx.fill(); mx.strokeStyle = "#fff"; mx.lineWidth = 1.5; mx.stroke(); }
+    for (const n of npcs) { const m = markOf(n); if (inr(n.x, n.z)) { const [a, b] = tm(n.x, n.z); glyph(mx, a, b, m, 8); } else if (m.g === "!" || m.g === "?") { const an = Math.atan2(n.z - pz, n.x - px), r = S2 / 2 - 12; if (Math.hypot(n.x - px, n.z - pz) < 260) glyph(mx, S2 / 2 + Math.cos(an) * r, S2 / 2 + Math.sin(an) * r, m, 7); } }
+    mx.translate(S2 / 2, S2 / 2); mx.rotate(Math.PI - hero.rotation.y); mx.beginPath(); mx.moveTo(0, -13); mx.lineTo(9, 10); mx.lineTo(0, 5); mx.lineTo(-9, 10); mx.closePath(); mx.fillStyle = "#fff"; mx.fill(); mx.lineWidth = 2; mx.strokeStyle = "#000"; mx.stroke(); mx.restore();
+    const t = toT(P.x, P.z), z = ZONE_NAMES(t.i, t.j); if (mz.dataset.z !== z[0]) { mz.dataset.z = z[0]; mz.textContent = z[0]; } }
+  // ---- world map
+  const wm = document.createElement("div"); wm.id = "wmap"; wm.innerHTML = `<span class="x" id="wmx">✕</span><h2>World map</h2><canvas id="wmc"></canvas><div class="lg"><span style="color:#ffe45a">! quest available</span><span style="color:#7fe08a">? ready to turn in</span><span style="color:#ffd65a">$ vendor</span><span style="color:#e84a3a">● hunting grounds</span><span style="color:#6ab8ff">● other heroes</span><span>▲ you</span></div><div id="wmtip"></div>`; ui.appendChild(wm);
+  const wc = wm.querySelector("#wmc"), wx = wc.getContext("2d"), tip = wm.querySelector("#wmtip"); let open = false, WS = 1, hov = null;
+  function size() { const a = Math.min(innerWidth * .92 - 30, (innerHeight * .76 - 80) * MW / MH); WS = Math.max(.3, a / MW); wc.width = Math.round(MW * WS); wc.height = Math.round(MH * WS); wc.style.width = wc.width + "px"; wc.style.height = wc.height + "px"; }
+  const wp = (x, z) => [(x - X0) * WS, (z - Z0) * WS];
+  function drawWorld(t) { wx.clearRect(0, 0, wc.width, wc.height); wx.imageSmoothingEnabled = true; wx.drawImage(terr, 0, 0, wc.width, wc.height);
+    wx.fillStyle = "rgba(0,0,0,.18)"; wx.fillRect(0, 0, wc.width, wc.height);
+    for (const g of zd.spawns) { const w = toW(g.tile[0], g.tile[1]), [a, b] = wp(w.x, w.z), r = Math.max(6, g.r * 12 * WS + 6); wx.fillStyle = "rgba(232,74,58,.22)"; wx.beginPath(); wx.arc(a, b, r, 0, 6.283); wx.fill(); wx.strokeStyle = "rgba(232,74,58,.55)"; wx.lineWidth = 1; wx.stroke(); }
+    wx.textAlign = "center"; wx.textBaseline = "middle"; for (const z of zlist) { const [a, b] = wp(z.x, z.z); wx.font = `700 ${Math.max(12, 16 * WS * 1.3)}px Georgia,serif`; wx.lineWidth = 4; wx.strokeStyle = "rgba(10,6,3,.85)"; wx.strokeText(z.n, a, b); wx.fillStyle = "#ffe3a0"; wx.fillText(z.n, a, b); wx.font = `${Math.max(10, 11 * WS * 1.3)}px sans-serif`; wx.lineWidth = 3; wx.strokeText(z.lv, a, b + 16); wx.fillStyle = "#e8d0a0"; wx.fillText(z.lv, a, b + 16); }
+    for (const n of npcs) { const [a, b] = wp(n.x, n.z); glyph(wx, a, b, markOf(n), 8); }
+    for (const p of peers) { const [a, b] = wp(p.tx, p.tz); wx.fillStyle = "#6ab8ff"; wx.beginPath(); wx.arc(a, b, 5, 0, 6.283); wx.fill(); wx.strokeStyle = "#fff"; wx.stroke(); }
+    const [a, b] = wp(P.x, P.z), pr = 1 + .25 * Math.sin(t * 5); wx.save(); wx.translate(a, b); wx.beginPath(); wx.arc(0, 0, 14 * pr, 0, 6.283); wx.strokeStyle = "rgba(255,255,255,.55)"; wx.lineWidth = 2; wx.stroke(); wx.rotate(Math.PI - hero.rotation.y); wx.beginPath(); wx.moveTo(0, -10); wx.lineTo(7, 8); wx.lineTo(0, 4); wx.lineTo(-7, 8); wx.closePath(); wx.fillStyle = "#fff"; wx.fill(); wx.strokeStyle = "#000"; wx.stroke(); wx.restore(); }
+  wc.addEventListener("mousemove", e => { const r = wc.getBoundingClientRect(), mx0 = (e.clientX - r.left) * wc.width / r.width, my0 = (e.clientY - r.top) * wc.height / r.height; let best = null, bd = 14; for (const n of npcs) { const [a, b] = wp(n.x, n.z), d = Math.hypot(a - mx0, b - my0); if (d < bd) { bd = d; best = n; } } if (best) { tip.style.display = "block"; tip.textContent = best.name + (best.vendor ? " · vendor" : best.mark === "!" ? " · has a quest" : best.mark === "?" ? " · quest ready" : ""); tip.style.left = (e.clientX - wm.getBoundingClientRect().left + 12) + "px"; tip.style.top = (e.clientY - wm.getBoundingClientRect().top + 12) + "px"; } else tip.style.display = "none"; });
+  function toggle() { open = !open; wm.style.display = open ? "block" : "none"; if (open) { size(); onOpen && onOpen(); } else onClose && onClose(); }
+  wm.querySelector("#wmx").onclick = toggle; mini.onclick = toggle; addEventListener("resize", () => { if (open) size(); });
+  return { tick(t) { drawMini(); if (open) drawWorld(t); }, toggle, isOpen: () => open };
+}
