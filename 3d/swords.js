@@ -151,3 +151,49 @@ export function makeSword(r, v) {
     }
   };
 }
+
+// ---- 2D-style icon (same vector drawing as the 2D game's sword sprites), for bags and tooltips
+const OLC = "#0b0807";
+function drawSword(r, v) {
+  const [, , shape, w, guard, pommel, bladeC, edge, gc, grip, fuller, flames] = v, G = RS[r].glow;
+  const tipX = shape === 'rapier' ? 118 : 112, B = bladeOutline(shape, w, tipX);
+  const pts = B.top.concat([B.tip], B.bot.slice().reverse()), poly = pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+  const ac = edge || '#fff';
+  let s = '';
+  if (G) s += `<path d="M${poly}Z" fill="${ac}" opacity="${G >= 3 ? .6 : .4}" filter="url(#bl)"/>`;
+  // grip
+  s += `<rect x="10" y="37" width="22" height="6" rx="2" fill="${grip}" stroke="${OLC}" stroke-width="1.800"/>`;
+  for (let x = 13; x < 31; x += 4) s += `<path d="M${x} 37l2.500 6" stroke="#000" stroke-width="1" opacity=".5"/>`;
+  // pommel
+  const P = { ball: `<circle cx="7" cy="40" r="5" fill="${gc}" stroke="${OLC}" stroke-width="1.800"/>`, ring: `<circle cx="7" cy="40" r="5" fill="none" stroke="${gc}" stroke-width="3"/><circle cx="7" cy="40" r="5" fill="none" stroke="${OLC}" stroke-width=".8"/>`,
+    gem: `<path d="M1 40l5-6 6 6-6 6z" fill="${edge || '#d9b24c'}" stroke="${OLC}" stroke-width="1.600"/><path d="M4 39l2-3 2 3" stroke="#fff" stroke-width="1" opacity=".7" fill="none"/>`,
+    skull: `<ellipse cx="6" cy="40" rx="5.500" ry="5" fill="#e6dfcc" stroke="${OLC}" stroke-width="1.500"/><circle cx="4" cy="39.500" r="1.300" fill="${edge || '#222'}"/><circle cx="8.500" cy="39.500" r="1.300" fill="${edge || '#222'}"/>` };
+  s += P[pommel];
+  // blade
+  s += `<path d="M${poly}Z" fill="${bladeC}" stroke="${OLC}" stroke-width="2.200" stroke-linejoin="round"/>`;
+  if (fuller) s += `<path d="M40 ${40 + (shape === 'curve' ? 1 : 0)}L${tipX - 14} ${40 + (shape === 'curve' ? 9 : 0)}" stroke="#000" stroke-width="2.200" opacity=".28" stroke-linecap="round"/><path d="M40 ${39 + (shape === 'curve' ? 1 : 0)}L${tipX - 14} ${39 + (shape === 'curve' ? 9 : 0)}" stroke="#fff" stroke-width=".9" opacity=".3"/>`;
+  else s += `<path d="M38 40L${tipX - 10} ${40 + (shape === 'curve' ? 8 : 0)}" stroke="#fff" stroke-width=".9" opacity=".35"/>`;
+  if (edge && G) s += `<path d="M${B.top.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}L${B.tip[0]} ${B.tip[1]}" fill="none" stroke="${edge}" stroke-width="${G >= 3 ? 2.200 : 1.500}" stroke-linejoin="round" opacity=".95"/>`;
+  if (RS[r].rune) for (let x = 48; x < tipX - 18; x += 9) { const yy = 40 + (shape === 'curve' ? 13 * Math.pow((x - 34) / (tipX - 34), 2) : 0); s += `<path d="M${x} ${yy - 3}l2 3-2 3" fill="none" stroke="${edge}" stroke-width="1.300" opacity=".95" stroke-linecap="round"/>`; }
+  if (G >= 3 && flames) for (let i = 0; i < 6; i++) { const x = 46 + i * 11, y = B.top[Math.round((x - 34) / 2)][1]; s += `<path d="M${x} ${y}q-4-5 0-12 q1 5 4 5 q2-3 0-7 q6 6 0 14z" fill="${ac}" opacity=".9" stroke="${OLC}" stroke-width=".6"/>`; }
+  // guard
+  const gd = { bar: `<rect x="27" y="25" width="7" height="30" rx="2" fill="${gc}" stroke="${OLC}" stroke-width="1.800"/>`,
+    cross: `<rect x="27" y="26" width="6" height="28" rx="2" fill="${gc}" stroke="${OLC}" stroke-width="1.800"/><circle cx="30" cy="25" r="3" fill="${gc}" stroke="${OLC}" stroke-width="1.400"/><circle cx="30" cy="55" r="3" fill="${gc}" stroke="${OLC}" stroke-width="1.400"/>`,
+    disc: `<ellipse cx="30" cy="40" rx="4.500" ry="16" fill="${gc}" stroke="${OLC}" stroke-width="1.800"/>`,
+    wing: `<path d="M27 38C20 32 22 22 36 14 32 24 37 30 35 38Z" fill="${gc}" stroke="${OLC}" stroke-width="1.700" stroke-linejoin="round"/><path d="M27 42C20 48 22 58 36 66 32 56 37 50 35 42Z" fill="${gc}" stroke="${OLC}" stroke-width="1.700" stroke-linejoin="round"/><rect x="27" y="36" width="8" height="8" rx="2" fill="${gc}" stroke="${OLC}" stroke-width="1.700"/>`,
+    horn: `<path d="M28 37C22 28 16 24 8 28 18 29 22 36 30 40Z" fill="${gc}" stroke="${OLC}" stroke-width="1.700" stroke-linejoin="round"/><path d="M28 43C22 52 16 56 8 52 18 51 22 44 30 40Z" fill="${gc}" stroke="${OLC}" stroke-width="1.700" stroke-linejoin="round"/><rect x="27" y="34" width="7" height="12" rx="2" fill="${gc}" stroke="${OLC}" stroke-width="1.700"/><path d="M34 34l6-8M34 46l6 8" stroke="${gc}" stroke-width="3.500" stroke-linecap="round"/>`,
+    basket: `<path d="M34 28Q10 28 8 40Q10 52 34 52" fill="none" stroke="${OLC}" stroke-width="5.500" stroke-linecap="round"/><path d="M34 28Q10 28 8 40Q10 52 34 52" fill="none" stroke="${gc}" stroke-width="3" stroke-linecap="round"/><path d="M20 30v20M14 33v14" stroke="${gc}" stroke-width="1.500"/><rect x="29" y="25" width="6" height="30" rx="2" fill="${gc}" stroke="${OLC}" stroke-width="1.700"/>` };
+  s += gd[guard];
+  if (guard === 'wing' || guard === 'horn') s += `<circle cx="31" cy="40" r="2.600" fill="${edge || '#d9b24c'}" stroke="${OLC}" stroke-width="1.200"/>`;
+  return s;
+}
+
+
+const iconCache = {};
+// sq=true: square icon with the sword on the diagonal (bag cells); otherwise the wide side view (tooltips)
+export function swordIcon(r, v, sq) { r = Math.max(0, Math.min(4, r | 0)); v = Math.max(0, Math.min(4, v | 0)); const k = r * 5 + v + (sq ? "s" : ""); if (iconCache[k]) return iconCache[k];
+  const defs = `<defs><filter id="bl" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>`, body = drawSword(r, SV[r][v]);
+  const svg = sq ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">${defs}<g transform="translate(64 64) rotate(-45) scale(.98) translate(-58 -40)">${body}</g></svg>` : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 12 132 56" width="264" height="112">${defs}${body}</svg>`;
+  return (iconCache[k] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)); }
+// which of the 5 looks an item uses: stored on new items, derived from the id for older ones (same as 2D)
+export const swordLook = it => it && it.vis && it.vis.v != null ? Math.max(0, Math.min(4, it.vis.v | 0)) : (([...String(it && it.id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 11) >>> 0) % 5);

@@ -16,6 +16,7 @@ const WEAPONS = { Paladin: [["Mace", "mace"], ["Warhammer", "hammer"]], Warrior:
 const MISC = { cloak: ["Cloak", "Mantle"], ring: ["Ring", "Band", "Signet"], offhand: ["Shield"] };
 const ADJ = [["Worn", "Rusted", "Plain", "Frayed"], ["Sturdy", "Tempered", "Hardened", "Fine"], ["Gleaming", "Runed", "Blessed", "Emberforged"], ["Ashen", "Dread", "Soulbound", "Warlord's"]];
 const LEGEND = { head: "Crown of Cinders", offhand: "Bulwark of Embers", cloak: "Mantle of the Last Flame", chest: "Aegis of Emberwatch", legs: "Greaves of the Long March", boots: "Ashwalker Treads", ring: "Heart of the Beacon", weapon: { Paladin: "Dawnbreaker", Warrior: "Edge of the Last Stand", Mage: "Pyre of the Sundered", Priest: "Beacon of Mercy", Rogue: "Whisper of Ash", Ranger: "Windpiercer", Necromancer: "Grave-Reaper" } };
+const SWNAMES = [["Recruit's Blade", "Dockside Falchion", "Old Gladius", "Iron Longsword", "Rusty Cutlass"], ["Verdant Edge", "Teal Scimitar", "Ranger's Blade", "Briar Saber", "Mossrapier"], ["Nightglass", "Frostbite", "Stormcaller", "Tidebreaker", "Indigo Fang"], ["Voidwhisper", "Plague Fang", "Crypt Reaver", "Wraith Edge", "Bone Choir"], ["Dawnbreaker", "Emberwake", "Moonreaver", "Gravemother", "Soulsaw"]];
 const LORE = ["Forged in the first fire, and it has not cooled.", "The ash remembers whoever carried this.", "Said to have been lost with the old garrison."];
 const AFF = { crit: { n: "Critical chance", b: .012 }, haste: { n: "Attack speed", b: .018 }, speed: { n: "Movement speed", b: .02 }, dr: { n: "Damage reduction", b: .012 }, leech: { n: "Life leech", b: .006 }, dmg: { n: "Damage", b: .015 } };
 const SUFFIX = { crit: "of Ruin", haste: "of Haste", speed: "of the Wolf", dr: "of the Bulwark", leech: "of Thirst", dmg: "of Might", hp: "of Vigor", attack: "of Striking" };
@@ -36,7 +37,8 @@ export function makeItem(slot, rar, ilvl, cls, opt) {
   for (const k of keys) it.st[k] = Math.round(AFF[k].b * (1 + ilvl * .12) * R.m * rr(.8, 1.2) * ((isArm && slot !== "cloak") ? .5 : 1) * 1000) / 1000;
   it.col = slot === "weapon" ? RMETAL[rar] : slot === "offhand" ? RCOL[rar] : slot === "ring" ? RMETAL[rar] : RCOL[rar];
   const best = keys[0] || (slot === "weapon" ? "attack" : "hp");
-  if (rar === 4) { const L = LEGEND[slot === "ring" ? "ring" : slot]; it.name = slot === "weapon" ? L[cls] : L; it.lore = pick(LORE); }
+  if (type && type[1] === "sword") { const v = Math.floor(rnd() * 5); it.vis = { v }; it.name = SWNAMES[rar][v] + (rar >= 1 && rar < 4 ? ` ${SUFFIX[best]}` : ""); if (rar === 4) it.lore = pick(LORE); }
+  else if (rar === 4) { const L = LEGEND[slot === "ring" ? "ring" : slot]; it.name = slot === "weapon" ? L[cls] : L; it.lore = pick(LORE); }
   else it.name = `${pick(ADJ[rar])} ${noun}` + (rar >= 1 ? ` ${SUFFIX[best]}` : "");
   if (opt && opt.name) it.name = opt.name; if (opt && opt.name) delete it.lore;
   it.sell = Math.max(1, Math.round(b * R.v * .6));
