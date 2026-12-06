@@ -41,6 +41,7 @@ a{color:#e8a850}
 <div id="start"><h2>Ember Hearth Fort</h2><p>Click to walk around in third person</p><p style="opacity:.6">WASD · Shift · Space · Mouse</p></div>
 <script type="module">
 import * as THREE from "./three.module.min.js";
+import { makeChar, T } from "./chibi.js";
 const R = THREE.MathUtils;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
@@ -147,33 +148,14 @@ for (let i = 0; i < 90; i++) { const a = rnd() * Math.PI * 2, r = 30 + rnd() * 5
 for (let i = 0; i < 40; i++) { const x = (rnd() - .5) * 120, z = (rnd() - .5) * 120; if (Math.hypot(x, z) < 30) continue; mesh(new THREE.DodecahedronGeometry(.6 + rnd() * .8), mat.stone, x, .3, z); }
 
 // ---- the hero: a paladin built from rounded parts with jointed limbs
-const hero = new THREE.Group(); scene.add(hero);
-const steel = new THREE.MeshStandardMaterial({ color: 0xc8d0da, roughness: .4, metalness: .45 }), gold = new THREE.MeshStandardMaterial({ color: 0xe6b84a, roughness: .35, metalness: .7 }), skin = M(0xe3b595), cloth = M(0x8a1f1a), leather = M(0x4a3020), under = M(0x3a3038);
+const HB = makeChar("Paladin"), hero = HB.root; hero.scale.setScalar(1.2); scene.add(hero);
 const G = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); (p || hero).add(g); return g; };
-const part = (geo, m, p, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
-const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 4, 10);
-const pelvis = G(hero, 0, 1.0, 0);
-part(new THREE.BoxGeometry(.52, .22, .32), leather, pelvis, 0, 0, 0); part(new THREE.BoxGeometry(.56, .07, .35), gold, pelvis, 0, .1, 0);
-const torso = G(pelvis, 0, .1, 0);
-const chest = part(new THREE.BoxGeometry(.62, .62, .38), steel, torso, 0, .38, 0); chest.scale.set(1, 1, 1);
-part(new THREE.BoxGeometry(.5, .2, .4), steel, torso, 0, .15, 0);
-part(new THREE.BoxGeometry(.34, .8, .05), cloth, torso, 0, .3, .21); part(new THREE.BoxGeometry(.3, .06, .06), gold, torso, 0, .62, .22);
-part(new THREE.CylinderGeometry(.09, .09, .02, 12).rotateX(Math.PI / 2), gold, torso, 0, .45, .235);
-const cape = G(torso, 0, .68, -.2); part(new THREE.BoxGeometry(.56, 1.0, .05), cloth, cape, 0, -.5, -.02);
-const neck = G(torso, 0, .72, 0); part(cap(.08, .05), skin, neck, 0, .03, 0);
-const head = G(neck, 0, .22, 0); part(new THREE.SphereGeometry(.2, 16, 12), skin, head, 0, 0, 0);
-part(new THREE.SphereGeometry(.235, 16, 12, 0, Math.PI * 2, 0, Math.PI * .62), steel, head, 0, .03, 0); part(new THREE.BoxGeometry(.05, .3, .04), steel, head, 0, -.02, .22);
-part(new THREE.BoxGeometry(.04, .2, .34), gold, head, 0, .27, -.02); part(new THREE.BoxGeometry(.12, .02, .03), new THREE.MeshBasicMaterial({ color: 0x111111 }), head, 0, .04, .215);
-function arm(side) { const sh = G(torso, side * .44, .62, 0); part(new THREE.SphereGeometry(.17, 12, 10), steel, sh, 0, 0, 0).scale.set(1, .8, 1); part(cap(.075, .32), steel, sh, 0, -.25, 0); const el = G(sh, 0, -.5, 0); part(cap(.07, .3), steel, el, 0, -.23, 0); const hand = G(el, 0, -.5, 0); part(new THREE.SphereGeometry(.085, 8, 8), leather, hand, 0, 0, 0); return { sh, el, hand }; }
-const AL = arm(-1), AR = arm(1);
-function leg(side) { const hip = G(pelvis, side * .17, -.05, 0); part(cap(.1, .3), steel, hip, 0, -.25, 0); const kn = G(hip, 0, -.5, 0); part(cap(.085, .3), steel, kn, 0, -.25, 0); part(new THREE.BoxGeometry(.2, .12, .34), leather, kn, 0, -.55, .06); return { hip, kn }; }
-const LL = leg(-1), LR = leg(1);
-// mace in the right hand, shield on the left forearm
-const weapon = G(AR.hand, 0, 0, 0); part(new THREE.CylinderGeometry(.03, .035, .75, 8), leather, weapon, 0, .12, .0).rotation.x = 0; part(new THREE.SphereGeometry(.14, 10, 8), gold, weapon, 0, .55, 0); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; part(new THREE.ConeGeometry(.04, .12, 5), steel, weapon, Math.cos(a) * .15, .55, Math.sin(a) * .15).rotation.set(Math.sin(a) * 1.57, 0, -Math.cos(a) * 1.57); }
-const shield = G(AL.el, -.1, -.3, .1); part(new THREE.CylinderGeometry(.34, .34, .06, 16), cloth, shield, 0, 0, 0).rotation.z = Math.PI / 2; part(new THREE.CylinderGeometry(.12, .12, .09, 12), gold, shield, 0, 0, 0).rotation.z = Math.PI / 2; part(new THREE.TorusGeometry(.34, .03, 6, 20), gold, shield, 0, 0, 0).rotation.y = Math.PI / 2; shield.rotation.y = 0;
+const pelvis = HB.pelvis, torso = HB.spine, neck = HB.neck, head = HB.head, cape = HB.cape, PEL_Y = HB.pelvis.position.y;
+const AL = { sh: HB.shL, el: HB.elL, hand: HB.handL }, AR = { sh: HB.shR, el: HB.elR, hand: HB.handR }, LL = { hip: HB.hipL, kn: HB.knL }, LR = { hip: HB.hipR, kn: HB.knR };
+const weapon = HB.weapon, shield = HB.shieldG, SHIELD_POS = shield.position.clone();
 const P = { x: 0, z: 14, vy: 0, y: 0, face: Math.PI, sp: 0, hp: 100, max: 100, lv: 1, xp: 0, dead: false, deadT: 0, atkT: 9, block: false, target: null };
 // ---- enemies: ash wolves
-const wolfMat = M(0x6a6a70), wolfD = M(0x4a4a50), eyeM = new THREE.MeshBasicMaterial({ color: 0xff4020 });
+const wolfMat = T(0x7a7a84), wolfD = T(0x55555e), eyeM = new THREE.MeshBasicMaterial({ color: 0xff4020 });
 const enemies = [];
 function makeWolf(x, z, lv = 1) {
   const g = new THREE.Group(); scene.add(g); const p = (geo, m, a1, a2, a3, a4) => { let par = g, px = a1, py = a2, pz = a3; if (a1 && a1.isObject3D) { par = a1; px = a2; py = a3; pz = a4; } else if (a4 && a4.isObject3D) par = a4; const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = true; par.add(o); return o; };
@@ -244,12 +226,12 @@ function frame() {
   const k = cl(P.sp / 5.2, 0, 1.6), air = P.y > .05; walkT += dt * (4 + P.sp * 1.1); idleT += dt; const sw = Math.sin(walkT);
   if (!air) { LL.hip.rotation.x = -sw * .75 * k; LR.hip.rotation.x = sw * .75 * k; LL.kn.rotation.x = Math.max(0, Math.sin(walkT + 1.6)) * .95 * k; LR.kn.rotation.x = Math.max(0, Math.sin(walkT + 1.6 + Math.PI)) * .95 * k; }
   else { LL.hip.rotation.x = -.6; LR.hip.rotation.x = .3; LL.kn.rotation.x = .9; LR.kn.rotation.x = .3; }
-  pelvis.position.y = 1.0 + Math.abs(Math.cos(walkT)) * .05 * k - (P.dead ? 0 : Math.sin(idleT * 1.8) * .006);
+  pelvis.position.y = PEL_Y + Math.abs(Math.cos(walkT)) * .05 * k - (P.dead ? 0 : Math.sin(idleT * 1.8) * .006);
   torso.rotation.z = sw * .04 * k; torso.rotation.x = .08 * k + (P.block ? .1 : 0); torso.rotation.y = -sw * .12 * k; head.rotation.y = sw * .08 * k; neck.rotation.x = -.05 - .05 * k;
   AL.sh.rotation.x = sw * .7 * k; AR.sh.rotation.x = -sw * .7 * k; AL.el.rotation.x = -.35 - k * .35; AR.el.rotation.x = -.3 - k * .3; AL.sh.rotation.z = .12; AR.sh.rotation.z = -.12;
-  weapon.rotation.x = 1.2;
-  if (P.block) { AL.sh.rotation.x = -1.25; AL.sh.rotation.z = -.35; AL.el.rotation.x = -1.2; shield.position.set(-.1, -.3, .15); }
-  if (P.atkT < .5) { const ph = P.atkT / .5; let sa, ea; if (ph < .38) { const u = ph / .38; sa = -2.9 * (u * u * (3 - 2 * u)); ea = -1.1 * u; torso.rotation.y = .5 * u; } else if (ph < .6) { const u = (ph - .38) / .22; sa = lerp(-2.9, .3, u * u); ea = lerp(-1.1, -.15, u); torso.rotation.y = lerp(.5, -.45, u); } else { const u = (ph - .6) / .4; sa = lerp(.3, -.2, u); ea = lerp(-.15, -.4, u); torso.rotation.y = lerp(-.45, 0, u); } AR.sh.rotation.x = sa; AR.sh.rotation.z = -.1; AR.el.rotation.x = ea; weapon.rotation.x = 1.0; }
+  weapon.rotation.x = 1.25; shield.position.copy(SHIELD_POS);
+  if (P.block) { AL.sh.rotation.x = -1.25; AL.sh.rotation.z = -.35; AL.el.rotation.x = -1.2; shield.position.set(SHIELD_POS.x, SHIELD_POS.y, SHIELD_POS.z + .08); }
+  if (P.atkT < .5) { const ph = P.atkT / .5; let sa, ea; if (ph < .38) { const u = ph / .38; sa = -2.9 * (u * u * (3 - 2 * u)); ea = -1.1 * u; torso.rotation.y = .5 * u; } else if (ph < .6) { const u = (ph - .38) / .22; sa = lerp(-2.9, .3, u * u); ea = lerp(-1.1, -.15, u); torso.rotation.y = lerp(.5, -.45, u); } else { const u = (ph - .6) / .4; sa = lerp(.3, -.2, u); ea = lerp(-.15, -.4, u); torso.rotation.y = lerp(-.45, 0, u); } AR.sh.rotation.x = sa; AR.sh.rotation.z = -.1; AR.el.rotation.x = ea; weapon.rotation.x = 1.05; }
   cape.rotation.x = .15 + cl(P.sp / 9, 0, 1.2) * .5 + Math.sin(t * 3) * .03; if (air) cape.rotation.x = .5;
   if (P.dead) { hero.rotation.x = lerp(hero.rotation.x, -1.45, dt * 4); } else hero.rotation.x = lerp(hero.rotation.x, 0, dt * 8);
   // ---- camera
