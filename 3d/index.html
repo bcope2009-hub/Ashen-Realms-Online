@@ -43,8 +43,8 @@ a{color:#e8a850}
 <div id="ui"><div class="frame" style="left:16px;top:70px"><b id="pn">Corwin · Paladin</b><div class="bar"><i id="phb"></i><span id="pht"></span></div><div class="bar xp" style="margin-top:5px;height:8px"><i id="pxb" style="width:0"></i></div></div>
 <div class="frame" id="tf" style="left:240px;top:70px;display:none"><b id="tn"></b><div class="bar en"><i id="thb"></i><span id="tht"></span></div></div>
 <div id="cross"></div><div id="msg"></div><div id="abil"></div><div id="np"></div><div id="npn"></div><div id="qt"></div><div id="dlg"></div><div id="zn"></div><div id="ft"></div></div><div id="flash"></div>
-<div id="help">WASD move · Shift run · Space jump · Mouse look · Click or 1 strike · 2 Consecrate · 3 Holy Light · Hold right-click block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
-<div id="start"><h2>Ember Hearth Fort</h2><p>Click to walk around in third person</p><p style="opacity:.6">WASD · Shift · Space · Mouse</p><p style="margin-top:22px"><a href="editor3d.html" onclick="event.stopPropagation()" style="font-size:18px">Open the 3D Map Editor</a> &nbsp;·&nbsp; <a href="../" onclick="event.stopPropagation()" style="font-size:18px">2D game</a></p></div>
+<div id="help">WASD move · Shift run · Space jump · Mouse look · Click or 1 attack · 2 3 abilities · 4 potion · N talents · I bag · H hearth · Hold right-click block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
+<div id="start"><h2>Ember Hearth Fort</h2><p>Click to walk around in third person</p><p style="opacity:.6">WASD · Shift · Space · Mouse</p><div id="clsel"></div><p style="margin-top:22px"><a href="editor3d.html" onclick="event.stopPropagation()" style="font-size:18px">Open the 3D Map Editor</a> &nbsp;·&nbsp; <a href="../" onclick="event.stopPropagation()" style="font-size:18px">2D game</a></p></div>
 <script>addEventListener("error",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+e.message+"</p>")});addEventListener("unhandledrejection",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+(e.reason&&e.reason.message||e.reason)+"</p>")})</script>
 <script type="module">
 import * as THREE from "./three.module.min.js";
@@ -157,11 +157,12 @@ sparkGeo.setAttribute("position", new THREE.BufferAttribute(sparkPos, 3)); const
 let seed = 3; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
 // ---- the hero: a paladin built from rounded parts with jointed limbs
-const HB = makeChar("Paladin"), hero = HB.root; hero.scale.setScalar(1.2); scene.add(hero);
+const CLS = (() => { try { const c = localStorage.getItem("ashen3d_class"); return ["Paladin", "Mage", "Rogue"].includes(c) ? c : "Paladin"; } catch (e) { return "Paladin"; } })();
+const HB = makeChar(CLS), hero = HB.root; hero.scale.setScalar(1.2); scene.add(hero);
 const G = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); (p || hero).add(g); return g; };
-const pelvis = HB.pelvis, torso = HB.spine, neck = HB.neck, head = HB.head, cape = HB.cape, PEL_Y = HB.pelvis.position.y;
+const pelvis = HB.pelvis, torso = HB.spine, neck = HB.neck, head = HB.head, cape = HB.cape || new THREE.Group(), PEL_Y = HB.pelvis.position.y;
 const AL = { sh: HB.shL, el: HB.elL, hand: HB.handL }, AR = { sh: HB.shR, el: HB.elR, hand: HB.handR }, LL = { hip: HB.hipL, kn: HB.knL }, LR = { hip: HB.hipR, kn: HB.knR };
-const weapon = HB.weapon, shield = HB.shieldG, SHIELD_POS = shield.position.clone();
+const weapon = HB.weapon || new THREE.Group(), shield = HB.shieldG || new THREE.Group(), SHIELD_POS = shield.position.clone();
 const sw0 = START ? toW(START.i, START.j) : null;
 const P = { x: sw0 ? sw0.x : 0, z: sw0 ? sw0.z : 14, vy: 0, y: 0, face: Math.PI, sp: 0, hp: 100, max: 100, lv: 1, xp: 0, dead: false, deadT: 0, atkT: 9, block: false, target: null };
 // never start inside a building or tree: nudge to the nearest free spot
@@ -219,7 +220,12 @@ function floatText(x, y, z, text, col = "#fff", size = 20) { const d = document.
 let msgT = 0; function msg(t) { const m = $("msg"); m.textContent = t; m.style.opacity = 1; msgT = 2.2; }
 const flash = $("flash"); let flashT = 0;
 // abilities
-const ABS = [{ k: "1", n: "Strike", cd: .75, t: 0 }, { k: "2", n: "Consecrate", cd: 8, t: 0 }, { k: "3", n: "Holy Light", cd: 10, t: 0 }, { k: "4", n: "Potion", cd: 20, t: 0 }];
+const CLSAB = {
+  Paladin: [{ id: "strike", n: "Strike", cd: .75 }, { id: "consec", n: "Consecrate", cd: 8 }, { id: "holy", n: "Holy Light", cd: 10 }],
+  Mage: [{ id: "bolt", n: "Fire Bolt", cd: 1.1 }, { id: "nova", n: "Frost Nova", cd: 10 }, { id: "blink", n: "Blink", cd: 12 }],
+  Rogue: [{ id: "stab", n: "Stab", cd: .5 }, { id: "step", n: "Shadow Step", cd: 8 }, { id: "fan", n: "Fan of Knives", cd: 9 }] };
+const ABS = [...CLSAB[CLS], { id: "potion", n: "Potion", cd: 20 }].map((a, i) => ({ ...a, k: "" + (i + 1), t: 0 }));
+const bolts = [];
 const abEls = ABS.map(a => { const d = document.createElement("div"); d.className = "ab rdy"; d.innerHTML = `<em>${a.k}</em><strong>${a.n}</strong><u></u>`; $("abil").appendChild(d); return d; });
 const rings = [], beams = [];
 const dmgRand = (a, b) => Math.round(a + Math.random() * (b - a));
@@ -228,21 +234,42 @@ function gainXp(n) { if (P.lv >= 10) return; P.xp += n; while (P.lv < 10 && P.xp
 function hurt(e, dmg, crit = false) { if (e.dead) return; e.hp -= dmg; if (MOD.leech) P.hp = Math.min(P.max, P.hp + dmg * MOD.leech); e.flash = .15; if (e.state === "idle") e.state = "chase"; P.target = e; floatText(e.x, e.model ? e.model.h + .6 : 2.4, e.z, "" + dmg, crit ? "#ffd04a" : "#fff", crit ? 28 : 20); if (e.hp <= 0) kill(e); }
 function kill(e) { e.dead = true; e.t = 0; e.respawn = e.boss ? 90 : 25; const xp = Math.round(e.def.xp * (e.lv >= P.lv ? 1 : Math.max(.2, 1 - (P.lv - e.lv) * .2))); gainXp(xp); floatText(e.x, 3, e.z, "+" + xp + " XP", "#c9a0ff", 16); questKill(e.type); dropLoot(e); saveChar(); }
 const cone = (e, range, ang) => { const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz); if (d > range) return false; const fa = Math.atan2(dx, dz), da = Math.atan2(Math.sin(fa - hero.rotation.y), Math.cos(fa - hero.rotation.y)); return Math.abs(da) < ang || d < 1.3; };
+const hitCone = (range, ang, fn) => { for (const e of enemies) if (!e.dead && cone(e, range, ang)) fn(e); };
+const pdmg = (a, b, per) => Math.round((dmgRand(a, b) + (P.lv - 1) * per + GA) * (1 + MOD.dmg));
+const critRoll = (extra = 0) => Math.random() < .15 + (P.lv - 1) * .02 + MOD.crit + extra;
+const aoeRing = (rad, col) => { const r = new THREE.Mesh(new THREE.RingGeometry(rad * .85, rad, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .8, side: THREE.DoubleSide })); r.position.set(P.x, .08, P.z); scene.add(r); beams.push({ nova: true, b: r, t: 0 }); };
+function findTarget(range) { let t = P.target && !P.target.dead && Math.hypot(t0(P.target), 0) < range ? P.target : null; if (!t) { let bd = range; for (const e of enemies) if (!e.dead && cone(e, range, .6)) { const d = Math.hypot(e.x - P.x, e.z - P.z); if (d < bd) { bd = d; t = e; } } } return t; }
+const t0 = e => Math.hypot(e.x - P.x, e.z - P.z);
+function dashTo(dist) { const fx = Math.sin(hero.rotation.y), fz = Math.cos(hero.rotation.y); let d = 0; for (let s = .5; s <= dist; s += .5) { if (blocked(P.x + fx * s, P.z + fz * s, .5)) break; d = s; } P.x += fx * d; P.z += fz * d; return d; }
 function act(i) {
-  if (P.dead) return; const a = ABS[i]; if (a.t > 0) return;
-  if (i === 0) { P.atkT = 0; a.t = a.cur = a.cd * (1 - MOD.haste); setTimeout(() => { if (P.dead) return; for (const e of enemies) if (!e.dead && cone(e, 3.6, .9)) { const crit = Math.random() < .15 + (P.lv - 1) * .02 + MOD.crit, dmg = Math.round((dmgRand(13, 19) + (P.lv - 1) * 4 + GA) * (1 + MOD.dmg)); hurt(e, crit ? dmg * 2 : dmg, crit); e.x += Math.sin(Math.atan2(e.x - P.x, e.z - P.z)) * .5; e.z += Math.cos(Math.atan2(e.x - P.x, e.z - P.z)) * .5; } }, 210); }
-  if (i === 1) { a.t = a.cur = a.cd * (1 - MOD.haste); const r = new THREE.Mesh(new THREE.RingGeometry(4.2, 5, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd060, transparent: true, opacity: .8, side: THREE.DoubleSide })); const d = new THREE.Mesh(new THREE.CircleGeometry(4.2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc050, transparent: true, opacity: .22 })); r.position.set(P.x, .06, P.z); d.position.set(P.x, .05, P.z); scene.add(r, d); rings.push({ r, d, x: P.x, z: P.z, t: 0, tick: 0 }); P.atkT = 0; msg("Consecrate"); }
-  if (i === 3) { if (RPGS.potions <= 0) { msg("No potions"); return; } RPGS.potions--; a.t = a.cur = a.cd; const h = Math.round(P.max * .4); P.hp = Math.min(P.max, P.hp + h); floatText(P.x, 3, P.z, "+" + h, "#6aff7a", 24); saveChar(); return; }
-  if (i === 2) { a.t = a.cur = a.cd * (1 - MOD.haste); const h = 30 + P.lv * 12; P.hp = Math.min(P.max, P.hp + h); floatText(P.x, 3, P.z, "+" + h, "#6aff7a", 24); for (let k = 0; k < 8; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 3, 6), new THREE.MeshBasicMaterial({ color: 0xfff0a0, transparent: true, opacity: .8 })); const an = k / 8 * 6.283; b.position.set(P.x + Math.cos(an) * .8, 1.5, P.z + Math.sin(an) * .8); scene.add(b); beams.push({ b, t: 0, an }); } }
+  if (P.dead) return; const a = ABS[i]; if (!a || a.t > 0) return; const cdn = () => { a.t = a.cur = a.cd * (1 - MOD.haste); };
+  switch (a.id) {
+    case "strike": cdn(); P.atkT = 0; setTimeout(() => { if (P.dead) return; hitCone(3.6, .9, e => { const crit = critRoll(), dmg = pdmg(13, 19, 4); hurt(e, crit ? dmg * 2 : dmg, crit); e.x += Math.sin(Math.atan2(e.x - P.x, e.z - P.z)) * .5; e.z += Math.cos(Math.atan2(e.x - P.x, e.z - P.z)) * .5; }); }, 210); break;
+    case "consec": { cdn(); const r = new THREE.Mesh(new THREE.RingGeometry(4.2, 5, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd060, transparent: true, opacity: .8, side: THREE.DoubleSide })); const d = new THREE.Mesh(new THREE.CircleGeometry(4.2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc050, transparent: true, opacity: .22 })); r.position.set(P.x, .06, P.z); d.position.set(P.x, .05, P.z); scene.add(r, d); rings.push({ r, d, x: P.x, z: P.z, t: 0, tick: 0 }); P.atkT = 0; msg("Consecrate"); break; }
+    case "holy": { cdn(); const h = 30 + P.lv * 12; P.hp = Math.min(P.max, P.hp + h); floatText(P.x, 3, P.z, "+" + h, "#6aff7a", 24); for (let k = 0; k < 8; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 3, 6), new THREE.MeshBasicMaterial({ color: 0xfff0a0, transparent: true, opacity: .8 })); const an = k / 8 * 6.283; b.position.set(P.x + Math.cos(an) * .8, 1.5, P.z + Math.sin(an) * .8); scene.add(b); beams.push({ b, t: 0, an }); } break; }
+    case "potion": { if (RPGS.potions <= 0) { msg("No potions"); return; } RPGS.potions--; a.t = a.cur = a.cd; const h = Math.round(P.max * .4); P.hp = Math.min(P.max, P.hp + h); floatText(P.x, 3, P.z, "+" + h, "#6aff7a", 24); saveChar(); break; }
+    case "bolt": { const t = findTarget(30); if (!t) { msg("No target in range"); return; } cdn(); P.atkT = 0; hero.rotation.y = Math.atan2(t.x - P.x, t.z - P.z); const m = new THREE.Mesh(new THREE.SphereGeometry(.28, 12, 10), new THREE.MeshBasicMaterial({ color: 0xff7a22 })); m.position.set(P.x, 1.8, P.z); scene.add(m); bolts.push({ m, e: t, t: 0 }); break; }
+    case "nova": { cdn(); P.atkT = 0; aoeRing(7, 0x8ad0ff); for (const e of enemies) if (!e.dead && Math.hypot(e.x - P.x, e.z - P.z) < 7) { const crit = critRoll(); const d = pdmg(12, 17, 4); hurt(e, crit ? d * 2 : d, crit); e.slow = 4; } msg("Frost Nova"); break; }
+    case "blink": { cdn(); const d = dashTo(10); aoeRing(1.6, 0xc9a0ff); floatText(P.x, 2.6, P.z, "Blink", "#c9a0ff", 16); break; }
+    case "stab": cdn(); P.atkT = 0; setTimeout(() => { if (P.dead) return; hitCone(3.2, .9, e => { const crit = critRoll(.15), dmg = pdmg(10, 15, 3.4); hurt(e, crit ? Math.round(dmg * 2.2) : dmg, crit); }); }, 120); break;
+    case "step": { const t = findTarget(14); cdn(); P.atkT = 0; if (t) { const an = Math.atan2(t.x - P.x, t.z - P.z); const nx = t.x - Math.sin(an) * 1.6, nz = t.z - Math.cos(an) * 1.6; if (!blocked(nx, nz, .5)) { P.x = nx; P.z = nz; } hero.rotation.y = an; const crit = critRoll(.25), d = pdmg(16, 22, 4.5); hurt(t, crit ? d * 2 : d, crit); } else dashTo(7); aoeRing(1.6, 0x6a6a8a); break; }
+    case "fan": { cdn(); P.atkT = 0; aoeRing(5.5, 0xd0d8e0); for (const e of enemies) if (!e.dead && Math.hypot(e.x - P.x, e.z - P.z) < 5.5) { const crit = critRoll(), d = pdmg(9, 13, 3); hurt(e, crit ? d * 2 : d, crit); } msg("Fan of Knives"); break; }
+  }
 }
 window.act = act; window.__enemies = enemies; window.__ABS = ABS;
 
 // ---- RPG: gear, loot, bag, gold (rules live in rpg.js)
-const CLS = "Paladin", SAVEK = "ashen3d_char_v1", RPGS = RP.newRpg(); let MOD = { crit: 0, haste: 0, speed: 0, dr: 0, leech: 0, dmg: 0 }, GA = 0, invOpen = false;
+const SAVEK = CLS === "Paladin" ? "ashen3d_char_v1" : "ashen3d_char_v1_" + CLS, RPGS = RP.newRpg(); let MOD = { crit: 0, haste: 0, speed: 0, dr: 0, leech: 0, dmg: 0 }, GA = 0, invOpen = false;
 try { const sv = JSON.parse(localStorage.getItem(SAVEK) || "null"); if (sv) { P.lv = Math.min(10, sv.lv || 1); P.xp = sv.xp || 0; Object.assign(RPGS, sv.rpg || {}); } } catch (e) {}
 function saveChar() { try { localStorage.setItem(SAVEK, JSON.stringify({ lv: P.lv, xp: P.xp, rpg: RPGS })); } catch (e) {} }
 function applyLook() { const sm = HB.slotMats; if (!sm) return; for (const s of ["head", "chest", "legs", "boots", "cloak", "weapon", "offhand"]) { const it = RPGS.equip[s], m = sm[s]; if (!m) continue; if (it) m.color.set(it.col); else m.color.copy(m.userData.def); m.emissive.setHex(it && it.rar === 4 ? 0x553300 : it && it.rar === 3 ? 0x1c0a30 : 0); } }
-function recalc() { const G = RP.gearStats(RPGS); const r = P.max ? P.hp / P.max : 1; P.max = Math.round(100 + (P.lv - 1) * 25 + (G.hp || 0)); P.hp = Math.max(1, Math.min(P.max, Math.round(P.max * r))); GA = G.attack || 0; MOD = { crit: G.crit || 0, haste: Math.min(.6, G.haste || 0), speed: Math.min(.5, G.speed || 0), dr: Math.min(.6, G.dr || 0), leech: G.leech || 0, dmg: G.dmg || 0 }; applyLook(); }
+const TAL = {
+  Paladin: [["zeal", "Zeal", "dmg", .04, "+4% damage"], ["fort", "Fortitude", "hp", .05, "+5% health"], ["plate", "Plate Mastery", "dr", .02, "2% less damage taken"], ["swift", "Swift Justice", "haste", .03, "3% faster abilities"], ["lay", "Lay on Hands", "leech", .02, "2% of damage healed"], ["crus", "Crusader", "crit", .02, "+2% critical chance"]],
+  Mage: [["arc", "Arcane Power", "dmg", .05, "+5% damage"], ["mass", "Critical Mass", "crit", .03, "+3% critical chance"], ["quick", "Quick Cast", "haste", .04, "4% faster spells"], ["ward", "Mana Ward", "dr", .02, "2% less damage taken"], ["fleet", "Fleet", "speed", .04, "+4% move speed"], ["vamp", "Vampiric Fire", "leech", .02, "2% of damage healed"]],
+  Rogue: [["poison", "Deadly Edge", "dmg", .05, "+5% damage"], ["prec", "Precision", "crit", .04, "+4% critical chance"], ["foot", "Fleet Footed", "speed", .05, "+5% move speed"], ["evade", "Evasion", "dr", .03, "3% less damage taken"], ["quickn", "Quickness", "haste", .04, "4% faster abilities"], ["steal", "Lifetaker", "leech", .025, "2.5% of damage healed"]] }[CLS];
+const TMAX = 3, tPoints = () => Math.max(0, P.lv - 1), tSpent = () => TAL.reduce((n, t) => n + (RPGS.talents[t[0]] || 0), 0);
+function talFx() { const f = {}; for (const [id, , k, v] of TAL) f[k] = (f[k] || 0) + v * (RPGS.talents[id] || 0); return f; }
+function recalc() { const G = RP.gearStats(RPGS); const r = P.max ? P.hp / P.max : 1; const TF = talFx(); P.max = Math.round(((100 + (P.lv - 1) * 25) * ({ Paladin: 1.1, Mage: .8, Rogue: .9 })[CLS]) * (1 + (TF.hp || 0)) + (G.hp || 0)); P.hp = Math.max(1, Math.min(P.max, Math.round(P.max * r))); GA = G.attack || 0; MOD = { crit: (G.crit || 0) + (TF.crit || 0), haste: Math.min(.6, (G.haste || 0) + (TF.haste || 0)), speed: Math.min(.5, (G.speed || 0) + (TF.speed || 0)), dr: Math.min(.6, (G.dr || 0) + (TF.dr || 0)), leech: (G.leech || 0) + (TF.leech || 0), dmg: (G.dmg || 0) + (TF.dmg || 0) }; applyLook(); }
 if (!localStorage.getItem(SAVEK)) { for (const v of RP.vendorStock()) if (v.it.cls === CLS) RP.giveItem(RPGS, RP.cloneItem(v.it), 1, CLS); }
 recalc(); P.hp = P.max;
 { const st = document.createElement("style"); st.textContent = `#gold{position:absolute;left:16px;top:142px;font-size:13px;color:#ffd65a;text-shadow:0 1px 3px #000}
@@ -274,6 +301,18 @@ function renderInv() { const eq = $("inveq"); eq.innerHTML = ""; $("invg").textC
   const bag = $("invbag"); bag.innerHTML = ""; for (let k = 0; k < RP.BAG_MAX; k++) { const it = RPGS.bag[k], c = document.createElement("div"); c.className = "cell"; if (it) { c.style.borderColor = RP.RAR[it.rar].c; c.style.color = RP.RAR[it.rar].c; c.textContent = SLOTAB[it.slot] + "\n" + it.ilvl; const cmp = RPGS.equip[it.slot === "ring" ? "ring1" : it.slot]; c.onmousemove = ev => showTip(ev, it, cmp); c.onmouseleave = hideTip; c.onclick = () => { hideTip(); const m = RP.equipFromBag(RPGS, k, P.lv, CLS); if (m) log(m); recalc(); saveChar(); renderInv(); }; c.oncontextmenu = ev => { ev.preventDefault(); hideTip(); if (window.sellItem) window.sellItem(k); }; } bag.appendChild(c); }
   $("invsum").innerHTML = `Level ${P.lv} ${CLS} · Health ${P.max} · Attack +${GA} · Crit ${(15 + (P.lv - 1) * 2 + MOD.crit * 100).toFixed(1)}% · Haste ${(MOD.haste * 100).toFixed(1)}% · Speed ${(MOD.speed * 100).toFixed(1)}% · Armor ${(MOD.dr * 100).toFixed(1)}% · Leech ${(MOD.leech * 100).toFixed(1)}% · Damage +${(MOD.dmg * 100).toFixed(1)}%<br><i style="opacity:.7">Click a bag item to equip it, click equipped gear to take it off. Press I to close.</i>`; }
 function toggleInv() { invOpen = !invOpen; $("inv").style.display = invOpen ? "block" : "none"; hideTip(); if (invOpen) { document.exitPointerLock && document.exitPointerLock(); start.style.display = "none"; renderInv(); } else { try { renderer.domElement.requestPointerLock(); } catch (e) {} } }
+let talOpen = false;
+{ const st = document.createElement("style"); st.textContent = `#tal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:430px;max-width:96vw;background:rgba(24,14,9,.95);border:2px solid #8a6a3a;border-radius:12px;padding:14px 16px;display:none;pointer-events:auto;font-size:13px}
+#tal h2{margin:0 0 4px;padding-right:30px;font:600 20px Georgia,serif;color:#e8b050} #tal .x{position:absolute;right:12px;top:10px;cursor:pointer;opacity:.7;font-size:18px} #tal .pts{color:#ffd65a;margin-bottom:8px}
+#tal .t{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid #4a3220;border-radius:6px;margin-bottom:4px;background:#2a1a10} #tal .t b{flex:1} #tal .t small{display:block;font-weight:400;opacity:.7}
+#tal button{background:#5a3a1a;color:#ffe9b0;border:1px solid #8a6a3a;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:13px} #tal button:disabled{opacity:.35;cursor:default} #tal .rs{margin-top:8px;width:100%;padding:6px}`; document.head.appendChild(st);
+  const d = document.createElement("div"); d.id = "tal"; d.innerHTML = '<span class="x" id="talx">✕</span><h2></h2><div class="pts" id="talp"></div><div id="tall"></div><button class="rs" id="talr"></button>'; $("ui").appendChild(d); d.firstElementChild.nextSibling.textContent = CLS + " Talents"; $("talx").onclick = () => toggleTal(); }
+const respecCost = () => P.lv * 25;
+function renderTal() { const left = tPoints() - tSpent(); $("talp").textContent = left + " point" + (left === 1 ? "" : "s") + " to spend · one point per level after the first"; const L = $("tall"); L.innerHTML = "";
+  for (const [id, name, , , desc] of TAL) { const r = RPGS.talents[id] || 0, d = document.createElement("div"); d.className = "t"; d.innerHTML = `<b>${name} <span style="color:#e8b050">${r}/${TMAX}</span><small>${desc} per rank</small></b>`; const b = document.createElement("button"); b.textContent = "+"; b.disabled = r >= TMAX || left <= 0; b.onclick = () => { RPGS.talents[id] = r + 1; recalc(); saveChar(); renderTal(); }; d.appendChild(b); L.appendChild(d); }
+  const rb = $("talr"); rb.textContent = "Reset talents (" + respecCost() + " gold)"; rb.disabled = tSpent() === 0 || RPGS.gold < respecCost(); rb.onclick = () => { RPGS.gold -= respecCost(); RPGS.talents = {}; recalc(); saveChar(); renderTal(); }; }
+function toggleTal() { talOpen = !talOpen; $("tal").style.display = talOpen ? "block" : "none"; if (talOpen) { if (invOpen) toggleInv(); document.exitPointerLock && document.exitPointerLock(); start.style.display = "none"; renderTal(); } else { try { renderer.domElement.requestPointerLock(); } catch (e) {} } }
+window.__toggleTal = toggleTal;
 setInterval(saveChar, 10000);
 window.__rpg = RPGS; window.__RP = RP; window.__give = it => getItem(it); window.__toggleInv = toggleInv;
 
@@ -311,11 +350,14 @@ function cancelHearth(m) { if (hs) { hs = null; $("cast").style.display = "none"
 function hsTick(dt) { if (!hs) return; if (P.dead) { hs = null; $("cast").style.display = "none"; return; } if (P.sp > 1.2 || P.y > .1) { cancelHearth("Hearthstone interrupted: you moved."); return; } hs.t += dt; $("castb").style.width = hs.t / HS_CAST * 100 + "%"; if (hs.t >= HS_CAST) { hs = null; $("cast").style.display = "none"; RPGS.hearthAt = Date.now() + HS_CD; P.x = 0; P.z = 17; camPos.set(0, 4, 24); msg("Back at the fort"); saveChar(); } }
 window.__vendor = () => openVendor(); window.__hs = () => startHearth();
 // ---- controls
-const keys = {}; addEventListener("keydown", e => { if (e.repeat) return; keys[e.code] = true; if (e.code === "Space") e.preventDefault(); if (e.code === "Digit1") act(0); if (e.code === "Digit2") act(1); if (e.code === "Digit3") act(2); if (e.code === "Digit4") act(3); if (e.code === "KeyI" || e.code === "KeyB") { closeVendor(); toggleInv(); } if (e.code === "KeyH") startHearth(); if (e.code === "Escape") { if (invOpen) toggleInv(); if (vOpen) closeVendor(); } if (e.code === "KeyF") interact(); if (e.code === "Tab") { e.preventDefault(); cycle(); } }); addEventListener("keyup", e => keys[e.code] = false);
+const keys = {}; addEventListener("keydown", e => { if (e.repeat) return; keys[e.code] = true; if (e.code === "Space") e.preventDefault(); if (e.code === "Digit1") act(0); if (e.code === "Digit2") act(1); if (e.code === "Digit3") act(2); if (e.code === "Digit4") act(3); if (e.code === "KeyI" || e.code === "KeyB") { closeVendor(); toggleInv(); } if (e.code === "KeyH") startHearth(); if (e.code === "KeyN") toggleTal(); if (e.code === "Escape") { if (talOpen) toggleTal(); if (invOpen) toggleInv(); if (vOpen) closeVendor(); } if (e.code === "KeyF") interact(); if (e.code === "Tab") { e.preventDefault(); cycle(); } }); addEventListener("keyup", e => keys[e.code] = false);
 function cycle() { const l = enemies.filter(e => !e.dead && Math.hypot(e.x - P.x, e.z - P.z) < 30).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); if (!l.length) return; const i = l.indexOf(P.target); P.target = l[(i + 1) % l.length]; }
 let yaw = 0, pitch = .28, dist = 7.5, locked = false;
+{ const cs = document.createElement("style"); cs.textContent = `#clsel{display:flex;gap:12px;justify-content:center;margin:14px 0;flex-wrap:wrap}#clsel div{width:150px;padding:10px;border:2px solid #4a3220;border-radius:10px;background:#2a1a10;cursor:pointer;font-size:12px;line-height:1.35}#clsel div.on{border-color:#e8b050;background:#4a2e14}#clsel b{display:block;font:600 17px Georgia,serif;color:#e8b050}`; document.head.appendChild(cs);
+  const info = { Paladin: "Mace, shield and plate. Strike, Consecrate, Holy Light.", Mage: "Cloth and staff. Fire Bolt, Frost Nova, Blink.", Rogue: "Leather and daggers. Stab, Shadow Step, Fan of Knives." };
+  for (const c of ["Paladin", "Mage", "Rogue"]) { let lv = 1; try { const sv = JSON.parse(localStorage.getItem(c === "Paladin" ? "ashen3d_char_v1" : "ashen3d_char_v1_" + c) || "null"); if (sv) lv = sv.lv || 1; } catch (e) {} const d = document.createElement("div"); if (c === CLS) d.className = "on"; d.innerHTML = `<b>${c}</b>Level ${lv}<br>${info[c]}`; d.onclick = ev => { ev.stopPropagation(); if (c === CLS) return; try { localStorage.setItem("ashen3d_class", c); } catch (e) {} location.reload(); }; $("clsel").appendChild(d); } }
 const start = $("start"); start.onclick = () => renderer.domElement.requestPointerLock();
-document.addEventListener("pointerlockchange", () => { locked = document.pointerLockElement === renderer.domElement; start.style.display = locked || invOpen || vOpen ? "none" : "flex"; });
+document.addEventListener("pointerlockchange", () => { locked = document.pointerLockElement === renderer.domElement; start.style.display = locked || invOpen || vOpen || talOpen ? "none" : "flex"; });
 addEventListener("mousemove", e => { if (!locked) return; yaw -= e.movementX * .0028; pitch = R.clamp(pitch + e.movementY * .0028, -.15, 1.2); });
 addEventListener("mousedown", e => { if (!locked) return; if (e.button === 0) act(0); if (e.button === 2) P.block = true; });
 addEventListener("mouseup", e => { if (e.button === 2) P.block = false; }); addEventListener("contextmenu", e => e.preventDefault());
@@ -362,7 +404,8 @@ function frame() {
   // ---- abilities cooldown
   ABS.forEach((a, i) => { a.t = Math.max(0, a.t - dt); abEls[i].querySelector("u").style.height = (a.t / (a.cur || a.cd) * 100) + "%"; abEls[i].className = "ab" + (a.t <= 0 ? " rdy" : ""); });
   for (let i = rings.length - 1; i >= 0; i--) { const q = rings[i]; q.t += dt; q.r.scale.setScalar(1 + Math.sin(q.t * 6) * .02); q.r.material.opacity = .85 * (1 - q.t / 5) + .1; q.d.material.opacity = .22 * (1 - q.t / 5); q.tick -= dt; if (q.tick <= 0 && q.t < 5) { q.tick = 1; for (const e of enemies) if (!e.dead && Math.hypot(e.x - q.x, e.z - q.z) < 5) hurt(e, dmgRand(7, 10) + P.lv * 3); } if (q.t >= 5) { scene.remove(q.r, q.d); rings.splice(i, 1); } }
-  for (let i = beams.length - 1; i >= 0; i--) { const q = beams[i]; q.t += dt; q.b.position.set(P.x + Math.cos(q.an + q.t * 3) * .8, 1 + q.t * 2, P.z + Math.sin(q.an + q.t * 3) * .8); q.b.material.opacity = .8 * (1 - q.t / 1); if (q.t >= 1) { scene.remove(q.b); beams.splice(i, 1); } }
+  for (let i = bolts.length - 1; i >= 0; i--) { const q = bolts[i]; q.t += dt; const e = q.e, k = Math.min(1, q.t / .25); q.m.position.set(P.x + (e.x - P.x) * k, 1.8 - .4 * k, P.z + (e.z - P.z) * k); if (k >= 1) { scene.remove(q.m); bolts.splice(i, 1); if (!e.dead) { const crit = critRoll(), d = pdmg(17, 25, 5.2); hurt(e, crit ? d * 2 : d, crit); } } }
+  for (let i = beams.length - 1; i >= 0; i--) { const q = beams[i]; q.t += dt; if (q.nova) { q.b.position.set(P.x, .08, P.z); q.b.scale.setScalar(1 + q.t * 1.2); q.b.material.opacity = .8 * (1 - q.t / .6); if (q.t >= .6) { scene.remove(q.b); beams.splice(i, 1); } continue; } q.b.position.set(P.x + Math.cos(q.an + q.t * 3) * .8, 1 + q.t * 2, P.z + Math.sin(q.an + q.t * 3) * .8); q.b.material.opacity = .8 * (1 - q.t / 1); if (q.t >= 1) { scene.remove(q.b); beams.splice(i, 1); } }
   // ---- enemies
   for (const e of enemies) {
     const dx = P.x - e.x, dz = P.z - e.z, dp = Math.hypot(dx, dz);
@@ -374,6 +417,7 @@ function frame() {
     if (e.state === "idle") { e.wanderT -= dt; if (e.wanderT <= 0) { e.wanderT = 2 + Math.random() * 4; const a = Math.random() * 6.283, r = Math.random() * 4; e.tx = e.hx + Math.cos(a) * r; e.tz = e.hz + Math.sin(a) * r; } const wd = Math.hypot(e.tx - e.x, e.tz - e.z); if (wd > .5) { mvx = (e.tx - e.x) / wd; mvz = (e.tz - e.z) / wd; spd = 1.4; } if (dp < (e.boss ? 14 : 10) && !safe) e.state = "chase"; }
     else if (e.state === "chase") { if (safe || Math.hypot(e.x - e.hx, e.z - e.hz) > 38) e.state = "return"; else if (dp > 1.8 + big * .3) { mvx = dx / dp; mvz = dz / dp; spd = 5.4 * sp; } if (dp < 2 + big * .5 && e.atkCd <= 0 && !safe) { e.atkCd = 1.6; e.lunge = .3; playerHit(Math.round(e.dmg * (.8 + Math.random() * .4)), e); } }
     else if (e.state === "return") { const hd = Math.hypot(e.hx - e.x, e.hz - e.z); if (hd < 1) e.state = "idle"; else { mvx = (e.hx - e.x) / hd; mvz = (e.hz - e.z) / hd; spd = 7; e.hp = Math.min(e.max, e.hp + e.max * dt * .3); } if (dp < 8 && !safe) e.state = "chase"; }
+    if (e.slow > 0) { e.slow -= dt; spd *= .4; }
     if (spd) { const nx = e.x + mvx * spd * dt, nz = e.z + mvz * spd * dt; if (!blocked(nx, e.z, .6)) e.x = nx; if (!blocked(e.x, nz, .6)) e.z = nz; e.face = Math.atan2(mvx, mvz); }
     else if (e.state === "chase") e.face = Math.atan2(dx, dz);
     if (!e.model) continue;
@@ -396,7 +440,7 @@ function frame() {
   for (let i = 0; i < sparkN; i++) { const s = sparkV[i]; s.t += dt * .8; if (s.t > 3) { s.t = 0; s.vx = (Math.random() - .5) * .8; s.vz = (Math.random() - .5) * .8; } sparkPos[i * 3] = s.vx * s.t * 2; sparkPos[i * 3 + 1] = 1.6 + s.t * 2.2; sparkPos[i * 3 + 2] = 3 + s.vz * s.t * 2; }
   sparkGeo.attributes.position.needsUpdate = true;
   // ---- HUD
-  $("phb").style.width = (P.hp / P.max * 100) + "%"; $("pht").textContent = Math.ceil(P.hp) + " / " + P.max; $("pn").textContent = "Corwin · Paladin Lv " + P.lv; $("pxb").style.width = (P.lv >= 10 ? 100 : P.xp / XPN(P.lv) * 100) + "%";
+  $("phb").style.width = (P.hp / P.max * 100) + "%"; $("pht").textContent = Math.ceil(P.hp) + " / " + P.max; $("pn").textContent = "Corwin · " + CLS + " Lv " + P.lv; $("pxb").style.width = (P.lv >= 10 ? 100 : P.xp / XPN(P.lv) * 100) + "%";
   const tg = P.target; $("tf").style.display = tg ? "block" : "none"; if (tg) { $("tn").textContent = tg.name + " · Lv " + tg.lv; $("thb").style.width = Math.max(0, tg.hp / tg.max * 100) + "%"; $("tht").textContent = Math.max(0, Math.ceil(tg.hp)) + " / " + tg.max; }
   abEls[3].querySelector("strong").textContent = "Potion x" + RPGS.potions; $("gold").textContent = RPGS.gold + " gold  ·  ilvl " + RP.avgIlvl(RPGS) + "  ·  Hearth (H) " + (hsLeft() > 0 ? Math.ceil(hsLeft() / 60) + " min" : "ready");
   hsTick(dt); if (vOpen && Math.hypot(vNpc.x - P.x, vNpc.z - P.z) > 9) closeVendor();
