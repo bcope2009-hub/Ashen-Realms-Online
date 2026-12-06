@@ -1,7 +1,7 @@
 // Ashen Realms 3D axes: the 2D game's 25 axes (5 rarities x 5 looks) as toon meshes, plus 2D-style icons.
 // makeAxe(rarity, look) -> { g, update(t), name }. Haft up +Y with the grip on the origin, head at the top, blade toward -X (2D "up").
 import * as THREE from "./three.module.min.js";
-import { GEAR } from "./swords.js?v=179659351319489";
+import { GEAR } from "./swords.js?v=179659609611560";
 const { toon, flat, OUT, solid, glowTexture } = GEAR;
 // ---- data copied from the 2D game
 export const RA = [

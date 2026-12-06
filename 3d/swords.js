@@ -66,10 +66,11 @@ function glowTexture() {
   return (glowTex = new THREE.CanvasTexture(c));
 }
 
-export function makeSword(r, v) {
+// spec/tipX let other blade families (daggers) reuse this builder with their own table and a shorter blade
+export function makeSword(r, v, spec, tipX0) {
   r = Math.max(0, Math.min(4, r | 0)); v = Math.max(0, Math.min(4, v | 0));
-  const [name, , shape, w, guard, pommel, bladeC, edge, gc, grip, fuller, flames] = SV[r][v], G = RS[r].glow, ac = edge || "#ffffff";
-  const g = new THREE.Group(), fx = [], tipX = shape === "rapier" ? 118 : 112, B = bladeOutline(shape, w, tipX);
+  const [name, , shape, w, guard, pommel, bladeC, edge, gc, grip, fuller, flames] = spec || SV[r][v], G = RS[r].glow, ac = edge || "#ffffff";
+  const g = new THREE.Group(), fx = [], tipX = tipX0 || (shape === "rapier" ? 118 : 112), B = bladeOutline(shape, w, tipX);
   const D = .012, BV = .0045, FZ = D / 2 + BV + .0004;
 
   // blade: extruded outline with a bevelled edge
@@ -92,7 +93,7 @@ export function makeSword(r, v) {
   if (G >= 3 && flames) {
     const fs = new THREE.Shape(); { const o = P(0, 0); const q = (x, y) => { const p = P(x, y); return [p.x - o.x, p.y - o.y]; }; fs.moveTo(...q(0, 0)); fs.quadraticCurveTo(...q(-4, -5), ...q(0, -12)); fs.quadraticCurveTo(...q(1, -7), ...q(4, -7)); fs.quadraticCurveTo(...q(6, -10), ...q(4, -14)); fs.quadraticCurveTo(...q(10, -8), ...q(4, 0)); fs.lineTo(...q(0, 0)); }
     const fg = new THREE.ShapeGeometry(fs), m1 = flat(ac, .9, true), m2 = flat(0xffffff, .5, true);
-    for (let i = 0; i < 6; i++) { const x = 46 + i * 11, tp = B.top[Math.round((x - 34) / 2)], p = P(tp[0], tp[1]); const f = new THREE.Group(); f.position.set(p.x, p.y, 0); for (const ry of [0, Math.PI / 2]) { const a = new THREE.Mesh(fg, m1); a.rotation.y = ry; f.add(a); const c = new THREE.Mesh(fg, m2); c.rotation.y = ry; c.scale.setScalar(.5); f.add(c); } g.add(f); fx.push({ k: "flame", m: f, ph: i * 1.7 }); }
+    for (let i = 0; i < 6; i++) { const x = 46 + i * 11; if (x > tipX - 10) break; const tp = B.top[Math.round((x - 34) / 2)], p = P(tp[0], tp[1]); const f = new THREE.Group(); f.position.set(p.x, p.y, 0); for (const ry of [0, Math.PI / 2]) { const a = new THREE.Mesh(fg, m1); a.rotation.y = ry; f.add(a); const c = new THREE.Mesh(fg, m2); c.rotation.y = ry; c.scale.setScalar(.5); f.add(c); } g.add(f); fx.push({ k: "flame", m: f, ph: i * 1.7 }); }
   }
 
   // grip with leather wraps
@@ -154,9 +155,9 @@ export function makeSword(r, v) {
 
 // ---- 2D-style icon (same vector drawing as the 2D game's sword sprites), for bags and tooltips
 const OLC = "#0b0807";
-function drawSword(r, v) {
+export function drawSword(r, v, tipX0) {
   const [, , shape, w, guard, pommel, bladeC, edge, gc, grip, fuller, flames] = v, G = RS[r].glow;
-  const tipX = shape === 'rapier' ? 118 : 112, B = bladeOutline(shape, w, tipX);
+  const tipX = tipX0 || (shape === 'rapier' ? 118 : 112), B = bladeOutline(shape, w, tipX);
   const pts = B.top.concat([B.tip], B.bot.slice().reverse()), poly = pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
   const ac = edge || '#fff';
   let s = '';
@@ -175,7 +176,7 @@ function drawSword(r, v) {
   else s += `<path d="M38 40L${tipX - 10} ${40 + (shape === 'curve' ? 8 : 0)}" stroke="#fff" stroke-width=".9" opacity=".35"/>`;
   if (edge && G) s += `<path d="M${B.top.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}L${B.tip[0]} ${B.tip[1]}" fill="none" stroke="${edge}" stroke-width="${G >= 3 ? 2.200 : 1.500}" stroke-linejoin="round" opacity=".95"/>`;
   if (RS[r].rune) for (let x = 48; x < tipX - 18; x += 9) { const yy = 40 + (shape === 'curve' ? 13 * Math.pow((x - 34) / (tipX - 34), 2) : 0); s += `<path d="M${x} ${yy - 3}l2 3-2 3" fill="none" stroke="${edge}" stroke-width="1.300" opacity=".95" stroke-linecap="round"/>`; }
-  if (G >= 3 && flames) for (let i = 0; i < 6; i++) { const x = 46 + i * 11, y = B.top[Math.round((x - 34) / 2)][1]; s += `<path d="M${x} ${y}q-4-5 0-12 q1 5 4 5 q2-3 0-7 q6 6 0 14z" fill="${ac}" opacity=".9" stroke="${OLC}" stroke-width=".6"/>`; }
+  if (G >= 3 && flames) for (let i = 0; i < 6; i++) { const x = 46 + i * 11; if (x > tipX - 10) break; const y = B.top[Math.round((x - 34) / 2)][1]; s += `<path d="M${x} ${y}q-4-5 0-12 q1 5 4 5 q2-3 0-7 q6 6 0 14z" fill="${ac}" opacity=".9" stroke="${OLC}" stroke-width=".6"/>`; }
   // guard
   const gd = { bar: `<rect x="27" y="25" width="7" height="30" rx="2" fill="${gc}" stroke="${OLC}" stroke-width="1.800"/>`,
     cross: `<rect x="27" y="26" width="6" height="28" rx="2" fill="${gc}" stroke="${OLC}" stroke-width="1.800"/><circle cx="30" cy="25" r="3" fill="${gc}" stroke="${OLC}" stroke-width="1.400"/><circle cx="30" cy="55" r="3" fill="${gc}" stroke="${OLC}" stroke-width="1.400"/>`,

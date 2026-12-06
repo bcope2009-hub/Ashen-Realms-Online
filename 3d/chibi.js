@@ -120,7 +120,7 @@ export const OUTFITS = {
     const mask = add(B.face, new THREE.SphereGeometry(.3, 20, 12, 0, Math.PI * 2, Math.PI * .55, Math.PI * .3), T(0x2e382e), 0, .02, -.18); mask.scale.set(1.15, 1, .9);
     B.mouth.visible = false;
     const sc = G(B.chest, 0, .18, -.22); sc.rotation.x = .25; add(sc, new THREE.BoxGeometry(.18, .5, .03), DM, .08, -.25, 0).rotation.z = .2;
-    for (const n of ["L", "R"]) { const d = G(B["hand" + n]); d.rotation.x = 1.35; add(d, new THREE.CylinderGeometry(.025, .025, .14, 8), T(strap), 0, .0, 0); add(d, new THREE.BoxGeometry(.14, .03, .04), T(0x9aa0a8), 0, .08, 0); const bl = add(d, new THREE.ConeGeometry(.045, .42, 4), T(0xd8dee6), 0, .3, 0); bl.scale.set(1, 1, .35); }
+    B.daggerG = []; for (const n of ["L", "R"]) { const d = G(B["hand" + n]); B.daggerG.push(d); d.rotation.x = 1.35; add(d, new THREE.CylinderGeometry(.025, .025, .14, 8), T(strap), 0, .0, 0); add(d, new THREE.BoxGeometry(.14, .03, .04), T(0x9aa0a8), 0, .08, 0); const bl = add(d, new THREE.ConeGeometry(.045, .42, 4), T(0xd8dee6), 0, .3, 0); bl.scale.set(1, 1, .35); }
     B.tint = c => { DM.color.set(c); };
   },
   Warrior(B) {

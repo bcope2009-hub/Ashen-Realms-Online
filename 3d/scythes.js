@@ -1,7 +1,7 @@
 // Ashen Realms 3D scythes: the 2D game's 25 scythes (5 rarities x 5 looks) as toon meshes, plus 2D-style icons.
 // makeScythe(rarity, look) -> { g, update(t), name }. Upright: butt at origin, haft up +Y (~1.95), blade sweeping out along +X.
 import * as THREE from "./three.module.min.js";
-import { GEAR } from "./swords.js?v=179659351319489";
+import { GEAR } from "./swords.js?v=179659609611560";
 const { toon, flat, OUT, solid, glowTexture } = GEAR;
 // ---- data copied from the 2D game
 const SH=[
