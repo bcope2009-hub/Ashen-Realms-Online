@@ -346,6 +346,10 @@ function cleanPresence(p) {
   if ("d" in p) o.d = p.d ? 1 : 0;
   if ("z" in p) o.z = p.z === null ? null : str(p.z, 24).replace(/[^a-z0-9-]/gi, "");
   if ("o" in p) o.o = p.o ? 1 : 0;
+  if ("px" in p) o.px = num(p.px, -3000, 3000); // 3D game: position, facing and moving flag
+  if ("pz" in p) o.pz = num(p.pz, -3000, 3000);
+  if ("pf" in p) o.pf = num(p.pf, -7, 7);
+  if ("pm" in p) o.pm = p.pm ? 1 : 0;
   if ("h" in p) o.h = num(p.h, 0, 100) | 0;
   if ("s" in p) o.s = num(p.s, 0, 4095) | 0;
   if ("tk" in p) o.tk = p.tk ? 1 : 0;

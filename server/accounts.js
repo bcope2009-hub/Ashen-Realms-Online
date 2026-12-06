@@ -49,6 +49,10 @@ function cleanSlots(s) {
   if (w && typeof w === "object") { const o = {}; for (const k of Object.keys(w).slice(0, 40)) if (/^[a-z]{3,6}(:[a-z]{3,6})?$/.test(k)) o[k] = Math.max(0, Math.min(33554431, +w[k] | 0)); if (Object.keys(o).length) out.push({ ward: o }); }
   return out;
 }
+// ---------- 3D heroes: kept as one extra { d3: {Paladin:{...}, Mage:{...}, Rogue:{...}} } entry that the 2D endpoints never return ----------
+const D3_CLASSES = ["Paladin", "Mage", "Rogue"];
+function getD3(slots) { const e = Array.isArray(slots) && slots.find(x => x && typeof x === "object" && x.d3 && typeof x.d3 === "object"); return e ? e.d3 : null; }
+function cleanD3(d) { if (!d || typeof d !== "object") return null; const o = {}; for (const k of D3_CLASSES) { const h = d[k]; if (h && typeof h === "object" && JSON.stringify(h).length < 60000) o[k] = { lv: Math.max(1, Math.min(10, +h.lv | 0 || 1)), xp: Math.max(0, +h.xp || 0), rpg: h.rpg && typeof h.rpg === "object" ? h.rpg : {}, ts: Math.max(0, +h.ts || 0) }; } return o; }
 const tries = new Map(); // ip -> [count, resetAt]
 function limited(ip) { const now = Date.now(); let t = tries.get(ip); if (!t || t[1] < now) { t = [0, now + 60000]; tries.set(ip, t); } return ++t[0] > 12; }
 setInterval(() => { const now = Date.now(); for (const [k, v] of tries) if (v[1] < now) tries.delete(k); }, 60000).unref();
@@ -81,9 +85,15 @@ function handleApi(req, res) {
       const u = readToken((req.headers.authorization || "").replace(/^Bearer /, ""));
       if (!u) return json(res, 401, { error: "Please log in again." });
       if (url.pathname === "/api/slots" && req.method === "GET") { const a = await store.get(u); if (!a) return json(res, 401, { error: "Please log in again." }); return json(res, 200, { user: u, slots: cleanSlots(a.slots) || [null, null, null, null, null] }); }
+      if (url.pathname === "/api/save3d" && req.method === "GET") { const a = await store.get(u); if (!a) return json(res, 401, { error: "Please log in again." }); return json(res, 200, { d3: getD3(a.slots) || {} }); }
+      if (url.pathname === "/api/save3d" && req.method === "PUT") { const b = await body(req), n = cleanD3(b.d3); if (!n) return json(res, 400, { error: "Bad data." });
+        const cur = await store.get(u); if (!cur) return json(res, 401, { error: "Please log in again." }); const old = Array.isArray(cur.slots) ? cur.slots : [], od = getD3(old) || {}, out = Object.assign({}, od);
+        for (const k of Object.keys(n)) if (!od[k] || (n[k].ts || 0) >= (od[k].ts || 0)) out[k] = n[k]; // the newer copy of each hero wins
+        await store.setSlots(u, old.filter(x => !(x && x.d3)).concat({ d3: out })); return json(res, 200, { ok: true, d3: out }); }
       if (url.pathname === "/api/slots" && req.method === "PUT") { const b = await body(req), s = cleanSlots(b.slots); if (!s) return json(res, 400, { error: "Bad data." });
         // never let an older copy of a hero (a stale tab or device) overwrite a newer one already saved
         let kept = 0; const cur = await store.get(u), old = cur && Array.isArray(cur.slots) ? cur.slots : [];
+        const od3 = getD3(old); if (od3) s.push({ d3: od3 }); // 3D heroes live beside the 2D ones; the 2D game never sees them
         for (let i = 0; i < MAX_SLOTS; i++) { const a = old[i], n = s[i]; if (a && n && a.cls === n.cls && (a.ts || 0) > (n.ts || 0) + 500) { s[i] = a; kept++; } }
         await store.setSlots(u, s); return json(res, 200, { ok: true, kept }); }
       return json(res, 404, { error: "Not found." });

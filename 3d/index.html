@@ -44,13 +44,26 @@ a{color:#e8a850}
 <div class="frame" id="tf" style="left:240px;top:70px;display:none"><b id="tn"></b><div class="bar en"><i id="thb"></i><span id="tht"></span></div></div>
 <div id="cross"></div><div id="msg"></div><div id="abil"></div><div id="np"></div><div id="npn"></div><div id="qt"></div><div id="dlg"></div><div id="zn"></div><div id="ft"></div></div><div id="flash"></div>
 <div id="help">WASD move · Shift run · Space jump · Mouse look · Click or 1 attack · 2 3 abilities · 4 potion · N talents · I bag · H hearth · Hold right-click block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
-<div id="start"><h2>Ember Hearth Fort</h2><p>Click to walk around in third person</p><p style="opacity:.6">WASD · Shift · Space · Mouse</p><div id="clsel"></div><p style="margin-top:22px"><a href="editor3d.html" onclick="event.stopPropagation()" style="font-size:18px">Open the 3D Map Editor</a> &nbsp;·&nbsp; <a href="../" onclick="event.stopPropagation()" style="font-size:18px">2D game</a></p></div>
+<div id="start"><h2>Ember Hearth Fort</h2><p>Click to walk around in third person</p><p style="opacity:.6">WASD · Shift · Space · Mouse</p><div id="clsel"></div><div id="acct"></div><p style="margin-top:22px"><a href="editor3d.html" onclick="event.stopPropagation()" style="font-size:18px">Open the 3D Map Editor</a> &nbsp;·&nbsp; <a href="../" onclick="event.stopPropagation()" style="font-size:18px">2D game</a></p></div>
 <script>addEventListener("error",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+e.message+"</p>")});addEventListener("unhandledrejection",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+(e.reason&&e.reason.message||e.reason)+"</p>")})</script>
 <script type="module">
 import * as THREE from "./three.module.min.js";
 import * as RP from "./rpg.js?v=1796573035";
 import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=1796573035";
 import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=1796573035";
+// ---- account: shares the sign-in of the 2D game; 3D heroes are kept in the account beside the 2D ones
+const SRV = (new URLSearchParams(location.search).get("server") || "wss://ashen-realms-online.onrender.com").trim().replace(/\/+$/, ""), API = SRV.replace(/^ws/, "http");
+const AUTHK = "ashen-auth-v1", CLASSES3 = ["Paladin", "Mage", "Rogue"], keyOf = c => c === "Paladin" ? "ashen3d_char_v1" : "ashen3d_char_v1_" + c;
+let AUTH = null; try { AUTH = JSON.parse(localStorage.getItem(AUTHK) || "null"); if (!AUTH || !AUTH.token) AUTH = null; } catch (e) {}
+async function cloudPull() { if (!AUTH) return; const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 3500);
+  try { const r = await fetch(API + "/api/save3d", { headers: { authorization: "Bearer " + AUTH.token }, signal: ctl.signal }); if (r.status === 401) { AUTH = null; return; } const j = await r.json();
+    for (const c of CLASSES3) { const cl = j.d3 && j.d3[c]; if (!cl) continue; let loc = null; try { loc = JSON.parse(localStorage.getItem(keyOf(c)) || "null"); } catch (e) {} if (!loc || (cl.ts || 0) > (loc.ts || 0)) localStorage.setItem(keyOf(c), JSON.stringify(cl)); } } catch (e) {} clearTimeout(to); }
+await cloudPull();
+let pushT = 0;
+function cloudPush(now) { if (!AUTH) return; clearTimeout(pushT); const go = () => { const d3 = {}; for (const c of CLASSES3) { try { const v = JSON.parse(localStorage.getItem(keyOf(c)) || "null"); if (v) d3[c] = v; } catch (e) {} } if (!Object.keys(d3).length) return;
+    fetch(API + "/api/save3d", { method: "PUT", keepalive: true, headers: { "content-type": "application/json", authorization: "Bearer " + AUTH.token }, body: JSON.stringify({ d3 }) }).then(r => { if (r.status === 401) AUTH = null; }).catch(() => {}); };
+  if (now) go(); else pushT = setTimeout(go, 4000); }
+addEventListener("pagehide", () => cloudPush(true));
 let ZD = null; try { const o = localStorage.getItem("ashen_zone_override"); if (o) ZD = JSON.parse(o); } catch (e) {}
 if (!ZD) ZD = await (await fetch("./zone.json?v=1796573035")).json();
 migrate(ZD);
@@ -261,7 +274,7 @@ window.act = act; window.__enemies = enemies; window.__ABS = ABS;
 // ---- RPG: gear, loot, bag, gold (rules live in rpg.js)
 const SAVEK = CLS === "Paladin" ? "ashen3d_char_v1" : "ashen3d_char_v1_" + CLS, RPGS = RP.newRpg(); let MOD = { crit: 0, haste: 0, speed: 0, dr: 0, leech: 0, dmg: 0 }, GA = 0, invOpen = false;
 try { const sv = JSON.parse(localStorage.getItem(SAVEK) || "null"); if (sv) { P.lv = Math.min(10, sv.lv || 1); P.xp = sv.xp || 0; Object.assign(RPGS, sv.rpg || {}); } } catch (e) {}
-function saveChar() { try { localStorage.setItem(SAVEK, JSON.stringify({ lv: P.lv, xp: P.xp, rpg: RPGS })); } catch (e) {} }
+function saveChar() { try { localStorage.setItem(SAVEK, JSON.stringify({ lv: P.lv, xp: P.xp, rpg: RPGS, ts: Date.now() })); } catch (e) {} cloudPush(); }
 function applyLook() { const sm = HB.slotMats; if (!sm) return; for (const s of ["head", "chest", "legs", "boots", "cloak", "weapon", "offhand"]) { const it = RPGS.equip[s], m = sm[s]; if (!m) continue; if (it) m.color.set(it.col); else m.color.copy(m.userData.def); m.emissive.setHex(it && it.rar === 4 ? 0x553300 : it && it.rar === 3 ? 0x1c0a30 : 0); } }
 const TAL = {
   Paladin: [["zeal", "Zeal", "dmg", .04, "+4% damage"], ["fort", "Fortitude", "hp", .05, "+5% health"], ["plate", "Plate Mastery", "dr", .02, "2% less damage taken"], ["swift", "Swift Justice", "haste", .03, "3% faster abilities"], ["lay", "Lay on Hands", "leech", .02, "2% of damage healed"], ["crus", "Crusader", "crit", .02, "+2% critical chance"]],
@@ -349,15 +362,44 @@ function startHearth() { if (P.dead || hs) return; if (hsLeft() > 0) { log(`Your
 function cancelHearth(m) { if (hs) { hs = null; $("cast").style.display = "none"; log(m); } }
 function hsTick(dt) { if (!hs) return; if (P.dead) { hs = null; $("cast").style.display = "none"; return; } if (P.sp > 1.2 || P.y > .1) { cancelHearth("Hearthstone interrupted: you moved."); return; } hs.t += dt; $("castb").style.width = hs.t / HS_CAST * 100 + "%"; if (hs.t >= HS_CAST) { hs = null; $("cast").style.display = "none"; RPGS.hearthAt = Date.now() + HS_CD; P.x = 0; P.z = 17; camPos.set(0, 4, 24); msg("Back at the fort"); saveChar(); } }
 window.__vendor = () => openVendor(); window.__hs = () => startHearth();
+// ---- multiplayer: other players in the same room (room "3d" on the game server)
+const MPS = { peers: new Map(), ws: null, id: null, tries: 0, sendT: 0, last: "", n: 0 }, myName = (AUTH ? AUTH.user : "Hero" + (100 + Math.floor(Math.random() * 900))).slice(0, 16);
+function mpPeer(id, p) { if (!p || typeof p.px !== "number" || !CLASSES3.includes(p.c)) return; let q = MPS.peers.get(id);
+  if (!q) { if (MPS.peers.size >= 40) return; const B = makeChar(p.c); B.root.scale.setScalar(1.2); B.root.position.set(p.px, 0, p.pz); scene.add(B.root); const d = document.createElement("div"); d.style.color = "#9ad0ff"; $("npn").appendChild(d); q = { B, d, x: p.px, z: p.pz, face: p.pf || 0, c: p.c, ph: Math.random() * 6 }; MPS.peers.set(id, q); }
+  q.tx = p.px; q.tz = p.pz; q.tf = p.pf || 0; q.mv = !!p.pm; q.name = p.n || "Hero"; q.lv = p.l || 1; q.h = p.h; }
+function mpDrop(id) { const q = MPS.peers.get(id); if (!q) return; scene.remove(q.B.root); q.d.remove(); MPS.peers.delete(id); }
+function mpSend(o) { if (MPS.ws && MPS.ws.readyState === 1) MPS.ws.send(JSON.stringify(o)); }
+function mpConnect() { let ws; try { ws = new WebSocket(SRV + "/?room=3d"); } catch (e) { return; } MPS.ws = ws;
+  ws.onopen = () => { MPS.tries = 0; MPS.last = ""; };
+  ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (!m) return;
+    if (m.t === "hello") { MPS.id = m.id; for (const id of [...MPS.peers.keys()]) mpDrop(id); for (const o of m.peers || []) mpPeer(o.id, o.p); }
+    else if (m.t === "pres") mpPeer(m.id, m.p); else if (m.t === "left") mpDrop(m.id);
+    else if (m.t === "ev" && m.topic === "chat" && m.d && m.id !== MPS.id) log(`<span style="color:#9ad0ff">${String(m.d.n || "").replace(/[<>&]/g, "")}:</span> ${String(m.d.t || "").replace(/[<>&]/g, "")}`); };
+  ws.onclose = () => { for (const id of [...MPS.peers.keys()]) mpDrop(id); setTimeout(mpConnect, Math.min(20000, 1500 * Math.pow(2, MPS.tries++))); }; ws.onerror = () => {}; }
+function mpTick(dt) { const now = performance.now() / 1000;
+  MPS.sendT -= dt; if (MPS.sendT <= 0) { MPS.sendT = .25; const o = { n: myName, c: CLS, l: P.lv, px: Math.round(P.x * 10) / 10, pz: Math.round(P.z * 10) / 10, pf: Math.round(P.face * 100) / 100, pm: P.sp > .5 ? 1 : 0, h: Math.round(P.hp / P.max * 100) }, k = JSON.stringify(o); if (k !== MPS.last || (MPS.n = (MPS.n || 0) + 1) % 8 === 0) { MPS.last = k; mpSend({ t: "pres", p: o }); } }
+  for (const q of MPS.peers.values()) { const k = 1 - Math.exp(-dt * 8); q.x += (q.tx - q.x) * k; q.z += (q.tz - q.z) * k; const da = Math.atan2(Math.sin(q.tf - q.face), Math.cos(q.tf - q.face)); q.face += da * Math.min(1, dt * 10);
+    const B = q.B, mv = q.mv || Math.hypot(q.tx - q.x, q.tz - q.z) > .15, sw = mv ? Math.sin(now * 9 + q.ph) * .6 : 0; B.root.position.set(q.x, 0, q.z); B.root.rotation.y = q.face; B.hipL.rotation.x = sw; B.hipR.rotation.x = -sw; B.shL.rotation.x = -sw * .7; B.shR.rotation.x = sw * .7;
+    const sp = toScr(q.x, 3.3, q.z), far = Math.hypot(q.x - P.x, q.z - P.z) > 60; if (sp && !far) { q.d.style.display = "block"; q.d.style.left = sp[0] + "px"; q.d.style.top = sp[1] + "px"; q.d.textContent = q.name + " · Lv " + q.lv; } else q.d.style.display = "none"; } }
+mpConnect(); window.__mp = MPS;
+{ const ci = document.createElement("input"); ci.id = "chat"; ci.maxLength = 120; ci.placeholder = "Say something…"; ci.style.cssText = "position:absolute;left:16px;bottom:120px;width:300px;display:none;pointer-events:auto;background:rgba(14,8,5,.9);color:#ffe9b0;border:1px solid #8a6a3a;border-radius:6px;padding:6px 8px"; $("ui").appendChild(ci);
+  ci.onkeydown = e => { e.stopPropagation(); if (e.code === "Enter") { const t = ci.value.trim(); if (t) { mpSend({ t: "ev", topic: "chat", d: { n: myName, t } }); log(`<span style="color:#ffe08a">${myName.replace(/[<>&]/g, "")}:</span> ${t.replace(/[<>&]/g, "")}`); } ci.value = ""; ci.style.display = "none"; ci.blur(); try { renderer.domElement.requestPointerLock(); } catch (x) {} } if (e.code === "Escape") { ci.value = ""; ci.style.display = "none"; ci.blur(); } };
+  addEventListener("keydown", e => { if (e.code === "Enter" && !(e.target && e.target.tagName === "INPUT") && !P.dead) { e.preventDefault(); ci.style.display = "block"; document.exitPointerLock && document.exitPointerLock(); start.style.display = "none"; setTimeout(() => ci.focus(), 0); } }); }
 // ---- controls
-const keys = {}; addEventListener("keydown", e => { if (e.repeat) return; keys[e.code] = true; if (e.code === "Space") e.preventDefault(); if (e.code === "Digit1") act(0); if (e.code === "Digit2") act(1); if (e.code === "Digit3") act(2); if (e.code === "Digit4") act(3); if (e.code === "KeyI" || e.code === "KeyB") { closeVendor(); toggleInv(); } if (e.code === "KeyH") startHearth(); if (e.code === "KeyN") toggleTal(); if (e.code === "Escape") { if (talOpen) toggleTal(); if (invOpen) toggleInv(); if (vOpen) closeVendor(); } if (e.code === "KeyF") interact(); if (e.code === "Tab") { e.preventDefault(); cycle(); } }); addEventListener("keyup", e => keys[e.code] = false);
+const keys = {}; addEventListener("keydown", e => { if (e.target && e.target.tagName === "INPUT") return; if (e.repeat) return; keys[e.code] = true; if (e.code === "Space") e.preventDefault(); if (e.code === "Digit1") act(0); if (e.code === "Digit2") act(1); if (e.code === "Digit3") act(2); if (e.code === "Digit4") act(3); if (e.code === "KeyI" || e.code === "KeyB") { closeVendor(); toggleInv(); } if (e.code === "KeyH") startHearth(); if (e.code === "KeyN") toggleTal(); if (e.code === "Escape") { if (talOpen) toggleTal(); if (invOpen) toggleInv(); if (vOpen) closeVendor(); } if (e.code === "KeyF") interact(); if (e.code === "Tab") { e.preventDefault(); cycle(); } }); addEventListener("keyup", e => { if (!(e.target && e.target.tagName === "INPUT")) keys[e.code] = false; });
 function cycle() { const l = enemies.filter(e => !e.dead && Math.hypot(e.x - P.x, e.z - P.z) < 30).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); if (!l.length) return; const i = l.indexOf(P.target); P.target = l[(i + 1) % l.length]; }
 let yaw = 0, pitch = .28, dist = 7.5, locked = false;
 { const cs = document.createElement("style"); cs.textContent = `#clsel{display:flex;gap:12px;justify-content:center;margin:14px 0;flex-wrap:wrap}#clsel div{width:150px;padding:10px;border:2px solid #4a3220;border-radius:10px;background:#2a1a10;cursor:pointer;font-size:12px;line-height:1.35}#clsel div.on{border-color:#e8b050;background:#4a2e14}#clsel b{display:block;font:600 17px Georgia,serif;color:#e8b050}`; document.head.appendChild(cs);
   const info = { Paladin: "Mace, shield and plate. Strike, Consecrate, Holy Light.", Mage: "Cloth and staff. Fire Bolt, Frost Nova, Blink.", Rogue: "Leather and daggers. Stab, Shadow Step, Fan of Knives." };
   for (const c of ["Paladin", "Mage", "Rogue"]) { let lv = 1; try { const sv = JSON.parse(localStorage.getItem(c === "Paladin" ? "ashen3d_char_v1" : "ashen3d_char_v1_" + c) || "null"); if (sv) lv = sv.lv || 1; } catch (e) {} const d = document.createElement("div"); if (c === CLS) d.className = "on"; d.innerHTML = `<b>${c}</b>Level ${lv}<br>${info[c]}`; d.onclick = ev => { ev.stopPropagation(); if (c === CLS) return; try { localStorage.setItem("ashen3d_class", c); } catch (e) {} location.reload(); }; $("clsel").appendChild(d); } }
+{ const a = $("acct"), st = document.createElement("style"); st.textContent = `#acct{margin:6px 0;font-size:13px}#acct input{background:#1c110a;color:#ffe9b0;border:1px solid #6a4a2a;border-radius:6px;padding:5px 8px;width:130px;margin:0 4px}#acct button{background:#5a3a1a;color:#ffe9b0;border:1px solid #8a6a3a;border-radius:6px;padding:5px 12px;cursor:pointer;margin:0 3px}#acct .er{color:#ff8a7a;margin-top:4px}`; document.head.appendChild(st);
+  a.onclick = ev => ev.stopPropagation();
+  if (AUTH) { a.innerHTML = `Signed in as <b></b> · your heroes are saved to your account · <button id="lo">Log out</button>`; a.querySelector("b").textContent = AUTH.user; $("lo").onclick = () => { try { localStorage.removeItem(AUTHK); } catch (e) {} location.reload(); }; }
+  else { a.innerHTML = `<input id="au" placeholder="username" autocomplete="username"><input id="ap" type="password" placeholder="password" autocomplete="current-password"><button id="al">Log in</button><button id="ar">Create account</button><div class="er" id="ae"></div><div style="opacity:.6;margin-top:4px">Optional. Same account as the 2D game. Without one, heroes stay in this browser.</div>`;
+    const go = async path => { $("ae").textContent = ""; try { const r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ user: $("au").value.trim(), pass: $("ap").value }) }); const j = await r.json(); if (!r.ok) { $("ae").textContent = j.error || "Could not sign in."; return; } localStorage.setItem(AUTHK, JSON.stringify({ user: j.user, token: j.token })); location.reload(); } catch (e) { $("ae").textContent = "Cannot reach the server. Try again in a minute."; } };
+    $("al").onclick = () => go("/api/login"); $("ar").onclick = () => go("/api/register"); } }
 const start = $("start"); start.onclick = () => renderer.domElement.requestPointerLock();
-document.addEventListener("pointerlockchange", () => { locked = document.pointerLockElement === renderer.domElement; start.style.display = locked || invOpen || vOpen || talOpen ? "none" : "flex"; });
+document.addEventListener("pointerlockchange", () => { locked = document.pointerLockElement === renderer.domElement; start.style.display = locked || invOpen || vOpen || talOpen || (document.activeElement && document.activeElement.id === "chat") ? "none" : "flex"; });
 addEventListener("mousemove", e => { if (!locked) return; yaw -= e.movementX * .0028; pitch = R.clamp(pitch + e.movementY * .0028, -.15, 1.2); });
 addEventListener("mousedown", e => { if (!locked) return; if (e.button === 0) act(0); if (e.button === 2) P.block = true; });
 addEventListener("mouseup", e => { if (e.button === 2) P.block = false; }); addEventListener("contextmenu", e => e.preventDefault());
@@ -443,7 +485,7 @@ function frame() {
   $("phb").style.width = (P.hp / P.max * 100) + "%"; $("pht").textContent = Math.ceil(P.hp) + " / " + P.max; $("pn").textContent = "Corwin · " + CLS + " Lv " + P.lv; $("pxb").style.width = (P.lv >= 10 ? 100 : P.xp / XPN(P.lv) * 100) + "%";
   const tg = P.target; $("tf").style.display = tg ? "block" : "none"; if (tg) { $("tn").textContent = tg.name + " · Lv " + tg.lv; $("thb").style.width = Math.max(0, tg.hp / tg.max * 100) + "%"; $("tht").textContent = Math.max(0, Math.ceil(tg.hp)) + " / " + tg.max; }
   abEls[3].querySelector("strong").textContent = "Potion x" + RPGS.potions; $("gold").textContent = RPGS.gold + " gold  ·  ilvl " + RP.avgIlvl(RPGS) + "  ·  Hearth (H) " + (hsLeft() > 0 ? Math.ceil(hsLeft() / 60) + " min" : "ready");
-  hsTick(dt); if (vOpen && Math.hypot(vNpc.x - P.x, vNpc.z - P.z) > 9) closeVendor();
+  hsTick(dt); mpTick(dt); if (vOpen && Math.hypot(vNpc.x - P.x, vNpc.z - P.z) > 9) closeVendor();
   flashT -= dt; if (flashT <= 0) flash.style.opacity = 0; msgT -= dt; if (msgT <= 0) $("msg").style.opacity = 0;
   // nameplates
   const need = enemies.filter(e => !e.dead && e.model && Math.hypot(e.x - P.x, e.z - P.z) < 28); while (NP.children.length < need.length) NP.appendChild(document.createElement("div")); 
