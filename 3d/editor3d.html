@@ -69,13 +69,14 @@ async function load(useSaved = true) {
   let s = null; try { s = useSaved && localStorage.getItem(KEY); } catch (e) {}
   D = s ? JSON.parse(s) : await (await fetch("./zone.json?v=1796569789")).json(); migrate(D); D.objects ||= []; D.noTree ||= []; G = g2a(D.grid);
   try { start = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { start = null; } if (!start) start = { i: 4, j: 16.6 };
-  undo = []; sel = null; rebuild(); rebuildMarkers();
+  undo = []; sel = null; fast = false; rebuild(); rebuildMarkers();
 }
 // ---- live world
 let zg = null, Z = null, tmr = 0;
 function disposeGroup(g) { g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
-function rebuild() { fill(); if (zg) { scene.remove(zg); disposeGroup(zg); } zg = new THREE.Group(); scene.add(zg); Z = buildZone(zg, D, { circ() {} }); }
-const sched = () => { if (tmr) return; tmr = setTimeout(() => { tmr = 0; rebuild(); }, 130); };
+function rebuild() { fill(); if (zg) { scene.remove(zg); disposeGroup(zg); } zg = new THREE.Group(); scene.add(zg); Z = buildZone(zg, D, { circ() {}, fast }); }
+let fast = false, ftm = 0;
+const sched = () => { clearTimeout(ftm); ftm = setTimeout(() => { fast = false; rebuild(); }, 1100); if (tmr) return; tmr = setTimeout(() => { tmr = 0; fast = true; rebuild(); }, 140); };
 // markers: fort ring, camps, npcs, start flag, selection, cursor
 const mk = new THREE.Group(); scene.add(mk); let campM = [], npcM = [], labels = [];
 const KC = { human: 0xe8c060, wolf: 0xc0c0d0, boar: 0xc08060, bear: 0xa06030, spider: 0xa060c0, bat: 0xe06060 };

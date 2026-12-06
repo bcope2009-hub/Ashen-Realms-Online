@@ -21,16 +21,33 @@ export function buildZone(scene, data, H) {
   const grid = data.grid, GW = 73, GH = 57, code = (i, j) => { i = Math.floor(i); j = Math.floor(j); if (i < 0 || j < 0 || i >= GW || j >= GH) return -1; return parseInt(grid[j][i], 16); };
   // ---- ground: one quad per tile, flat, colour by biome with a little variation
   const tr = (i, j) => { let q = (((i + 1) * 73856093) ^ ((j + 1) * 19349663)) >>> 0; q = q % 2147483646 + 1; return () => (q = q * 16807 % 2147483647) / 2147483647; };
-  // soft painted ground: one texture across the whole map, blended at the edges, on a mesh that follows the tile rows
-  const PX = 16, cvs = document.createElement("canvas"); cvs.width = GH * PX; cvs.height = GW * PX; const cx = cvs.getContext("2d"), c = new THREE.Color();
-  for (let i = 0; i < GW; i++) for (let j = 0; j < GH; j++) { const k = code(i, j); c.setHex(COL[k] ?? COL[0]); const v = .94 + tr(i, j)() * .12; c.multiplyScalar(v); cx.fillStyle = "#" + c.getHexString(); cx.fillRect(j * PX, i * PX, PX, PX); }
-  const c2 = document.createElement("canvas"); c2.width = cvs.width; c2.height = cvs.height; const x2 = c2.getContext("2d"); x2.filter = "blur(4px)"; x2.drawImage(cvs, 0, 0); x2.filter = "none";
-  { let q = 5; const r = () => (q = q * 16807 % 2147483647) / 2147483647; for (let n = 0; n < 14000; n++) { x2.fillStyle = r() < .5 ? "rgba(0,0,0,.07)" : "rgba(255,255,220,.06)"; const sz = 2 + r() * 4; x2.fillRect(r() * c2.width, r() * c2.height, sz, sz); } }
-  const tex = new THREE.CanvasTexture(c2); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  // painted ground: a colour map by biome with wobbly organic edges, plus a fine repeating detail texture laid on by world position
+  const PX = H.fast ? 10 : 24, cvs = document.createElement("canvas"); cvs.width = GH * PX; cvs.height = GW * PX; const cx = cvs.getContext("2d", { willReadFrequently: true }), c = new THREE.Color();
+  for (let i = 0; i < GW; i++) for (let j = 0; j < GH; j++) { const k = code(i, j); c.setHex(COL[k] ?? COL[0]); const v = .95 + tr(i, j)() * .1; c.multiplyScalar(v); cx.fillStyle = "#" + c.getHexString(); cx.fillRect(j * PX, i * PX, PX, PX); }
+  let cmap = cvs;
+  if (!H.fast) { const W = cvs.width, Hh = cvs.height, src = cx.getImageData(0, 0, W, Hh), out = cx.createImageData(W, Hh), sd = src.data, od = out.data;
+    const hh = (a, b) => { let q = (a * 374761393 + b * 668265263) | 0; q = (q ^ (q >>> 13)) * 1274126177 | 0; return ((q ^ (q >>> 16)) >>> 0) / 4294967295; };
+    const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); return hh(xi, yi) * (1 - u) * (1 - v) + hh(xi + 1, yi) * u * (1 - v) + hh(xi, yi + 1) * (1 - u) * v + hh(xi + 1, yi + 1) * u * v; };
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const dx = (vn(x / 46, y / 46) - .5) * PX * .9 + (vn(x / 15 + 40, y / 15) - .5) * PX * .35, dy = (vn(x / 46 + 90, y / 46) - .5) * PX * .9 + (vn(x / 15, y / 15 + 70) - .5) * PX * .35;
+      const sx = Math.max(0, Math.min(W - 1, Math.round(x + dx))), sy = Math.max(0, Math.min(Hh - 1, Math.round(y + dy))), a = (sy * W + sx) * 4, o = (y * W + x) * 4; od[o] = sd[a]; od[o + 1] = sd[a + 1]; od[o + 2] = sd[a + 2]; od[o + 3] = 255; }
+    cx.putImageData(out, 0, 0); }
+  const c2 = document.createElement("canvas"); c2.width = cvs.width; c2.height = cvs.height; const x2 = c2.getContext("2d"); x2.filter = H.fast ? "blur(2px)" : "blur(2.5px)"; x2.drawImage(cmap, 0, 0); x2.filter = "none";
+  const tex = new THREE.CanvasTexture(c2); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  // tileable detail: grass blades, pebbles and soft blotches
+  const DS = 512, dc = document.createElement("canvas"); dc.width = dc.height = DS; const dx = dc.getContext("2d"); dx.fillStyle = "#b4b4b4"; dx.fillRect(0, 0, DS, DS);
+  { let q = 17; const r = () => (q = q * 16807 % 2147483647) / 2147483647; const wrap = f => { for (const ox of [-DS, 0, DS]) for (const oy of [-DS, 0, DS]) f(ox, oy); };
+    for (let n = 0; n < 60; n++) { const x = r() * DS, y = r() * DS, rad = 30 + r() * 70, dark = r() < .5; wrap((ox, oy) => { const g = dx.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, rad); g.addColorStop(0, dark ? "rgba(0,0,0,.16)" : "rgba(255,255,255,.16)"); g.addColorStop(1, "rgba(0,0,0,0)"); dx.fillStyle = g; dx.fillRect(x + ox - rad, y + oy - rad, rad * 2, rad * 2); }); }
+    dx.lineCap = "round"; for (let n = 0; n < 5200; n++) { const x = r() * DS, y = r() * DS, a = -Math.PI / 2 + (r() - .5) * 1.6, l = 5 + r() * 9, dark = r() < .55; dx.strokeStyle = dark ? "rgba(0,0,0," + (.12 + r() * .14) + ")" : "rgba(255,255,230," + (.1 + r() * .16) + ")"; dx.lineWidth = 1 + r() * 1.2; wrap((ox, oy) => { dx.beginPath(); dx.moveTo(x + ox, y + oy); dx.lineTo(x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); dx.stroke(); }); }
+    for (let n = 0; n < 500; n++) { const x = r() * DS, y = r() * DS, rr = 1 + r() * 2.6, dark = r() < .5; dx.fillStyle = dark ? "rgba(0,0,0,.2)" : "rgba(255,255,255,.2)"; wrap((ox, oy) => { dx.beginPath(); dx.arc(x + ox, y + oy, rr, 0, 6.3); dx.fill(); }); } }
+  const dtex = new THREE.CanvasTexture(dc); dtex.wrapS = dtex.wrapT = THREE.RepeatWrapping; dtex.anisotropy = 8;
   const pos = [], uv = [], idx = []; for (let i = 0; i <= GW; i++) for (let j = 0; j <= GH; j++) { const w = toW(i, j); pos.push(w.x, 0, w.z); uv.push(j / GH, i / GW); }
   for (let i = 0; i < GW; i++) for (let j = 0; j < GH; j++) { const a = i * (GH + 1) + j, b = a + 1, d = a + GH + 1, e = d + 1; idx.push(a, d, b, b, d, e); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-  const ground = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ map: tex, gradientMap: T(1).gradientMap })); ground.receiveShadow = true; scene.add(ground);
+  const gmat = new THREE.MeshToonMaterial({ map: tex, gradientMap: T(1).gradientMap });
+  gmat.onBeforeCompile = sh => { sh.uniforms.detail = { value: dtex };
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vWP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvWP = position.xz;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vWP; uniform sampler2D detail;").replace("#include <map_fragment>", "#include <map_fragment>\n{ vec3 d1 = texture2D(detail, vWP / 7.0).rgb, d2 = texture2D(detail, vWP / 31.0 + vec2(.37, .61)).rgb; diffuseColor.rgb *= d1 * d2 * 1.9; }"); };
+  const ground = new THREE.Mesh(geo, gmat); ground.receiveShadow = true; scene.add(ground);
   // field furrows
   const furrowM = new THREE.MeshBasicMaterial({ color: 0x6a5a2a }); const furrow = [];
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (code(i, j) === 1 && (i % 1 === 0)) { const a = toW(i, j); for (let r = 0; r < 10; r++) furrow.push([a.x + (r + .5) * S / 10, a.z + S / 2]); }
