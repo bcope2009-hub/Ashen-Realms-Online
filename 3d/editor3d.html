@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ashen Realms 3D Map Editor</title>
+<style>
+html,body{margin:0;height:100%;background:#17100b;color:#f0e2c4;font:13px system-ui,sans-serif;display:flex;overflow:hidden}
+#side{width:250px;flex:none;padding:12px;box-sizing:border-box;overflow:auto;background:#22160e;border-right:1px solid #5a3e24}
+h1{font:600 18px Georgia,serif;margin:0 0 8px;color:#e8b050} h2{font:600 13px Georgia,serif;margin:14px 0 6px;color:#e8b050;text-transform:uppercase;letter-spacing:.06em}
+button,select,input{font:inherit;background:#3a2616;color:#f0e2c4;border:1px solid #7a5a34;border-radius:6px;padding:5px 8px;cursor:pointer}
+button:hover{background:#4a3220} button.on{background:#a0642a;border-color:#e8b050}
+.row{display:flex;flex-wrap:wrap;gap:5px} .sw{display:flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid transparent;border-radius:6px;cursor:pointer;width:100%;box-sizing:border-box} .sw.on{border-color:#e8b050;background:#3a2616} .sw i{width:16px;height:16px;border-radius:3px;border:1px solid #0006}
+#view{flex:1;position:relative;min-width:0} canvas{display:block;width:100%;height:100%}
+#info{position:absolute;right:12px;bottom:10px;background:#22160ecc;padding:6px 10px;border-radius:8px;pointer-events:none}
+#lbl{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lbl div{position:absolute;transform:translate(-50%,-100%);font-size:11px;text-shadow:0 1px 3px #000,0 0 4px #000;white-space:nowrap;color:#fff}
+label{display:block;margin:4px 0} input[type=number]{width:60px}
+small{opacity:.7;display:block;margin-top:6px;line-height:1.35}
+</style></head><body>
+<div id="side">
+<h1>3D Map Editor</h1>
+<div class="row"><button id="t_paint" class="on">Paint</button><button id="t_move">Move</button><button id="t_spawn">Add camp</button><button id="t_obj">Place object</button><button id="t_trees">Clear trees</button><button id="t_del">Delete</button><button id="t_start">Start point</button></div>
+<h2>Ground</h2><div id="pal"></div>
+<label>Brush size <input id="brush" type="range" min="1" max="6" value="2"></label>
+<h2>New camp</h2>
+<label>Monster <select id="sp_type"></select></label>
+<label>Level <input id="sp_l0" type="number" min="1" max="10" value="1"> to <input id="sp_l1" type="number" min="1" max="10" value="2"></label>
+<label>Count <input id="sp_n" type="number" min="1" max="8" value="3"> Spread <input id="sp_r" type="number" min="1" max="8" value="2.5" step=".5"></label>
+<h2>Object to place</h2>
+<label>Type <select id="ob_type"><option value="tree">Tree</option><option value="dead">Dead tree</option><option value="rock">Rock</option><option value="house">House</option><option value="tower">Tower</option><option value="stonewall">Stone wall piece</option><option value="fence">Wooden fence piece</option><option value="tent">Tent</option><option value="campfire">Campfire</option><option value="crate">Crate</option><option value="hay">Hay bale</option><option value="sign">Signpost</option></select></label>
+<label>Turn <input id="ob_r" type="range" min="0" max="360" value="0"> <span id="ob_rv">0°</span></label>
+<label>Size <input id="ob_s" type="range" min="5" max="30" value="10"> <span id="ob_sv">1.0x</span></label>
+<h2>Camera</h2>
+<div class="row"><button id="c_top">Top-down</button><button id="c_reset">Reset view</button></div>
+<label><input type="checkbox" id="showl" checked style="vertical-align:middle"> Show name labels</label>
+<h2>Map</h2>
+<div class="row"><button id="undo">Undo</button><button id="save">Save</button><button id="play">Play here</button></div>
+<div class="row" style="margin-top:6px"><button id="exp">Export file</button><button id="imp">Import file</button><button id="reset">Reset to original</button></div>
+<input id="file" type="file" accept=".json" hidden>
+<small id="st">Edits save in this browser when you press Save. "Play here" saves, then opens the game at your start point (red flag).</small>
+<small><b>Camera:</b> hold right mouse and drag to look around, scroll to zoom, WASD or arrows to fly (Shift = fast). <b>Left mouse</b> uses the chosen tool right on the ground: paint, place, move (drag a camp, NPC or object), delete. Delete key removes the selected object.</small>
+<p><a href="editor.html" style="color:#e8a850">Flat map editor</a> · <a href="index.html" style="color:#e8a850">Game</a></p>
+</div>
+<div id="view"><canvas id="c"></canvas><div id="lbl"></div><div id="info"></div></div>
+<script type="module">
+import * as THREE from "./three.module.min.js";
+import { makeFoe, makeHuman } from "./chibi.js?v=1796569789";
+import { buildZone, toW, toT, S } from "./zone.js?v=1796569789";
+const GW = 73, GH = 57, KEY = "ashen_zone_override", SKEY = "ashen_start", $ = id => document.getElementById(id);
+const BIO = [[0,"Grass","#5f7a38"],[1,"Field","#9a8444"],[2,"Road","#8a6a44"],[3,"Plaza","#9a8a6a"],[4,"Forest","#3f5f2e"],[5,"Scorched","#4a3a32"],[6,"Dirt","#7a6248"],[7,"Stone floor","#625a52"],[8,"Void (blocked)","#1a1410"],[9,"Water (blocked)","#2f6a86"],[10,"Wood","#7a5a38"],[11,"Mire","#4a5a40"],[14,"Rock (blocked)","#6a665e"]];
+let D, G, tool = "paint", cur = 0, undo = [], sel = null, start = null, painting = false, dragging = false;
+// ---- three setup
+const cv = $("c"), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x7a8fa6);
+const camera = new THREE.PerspectiveCamera(55, 1, .5, 800);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a60, 1.6)); const sun = new THREE.DirectionalLight(0xfff0d0, 2); sun.position.set(-40, 80, -30); scene.add(sun);
+const base = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3a4a30 })); base.position.y = -.1; scene.add(base);
+function resize() { const v = $("view"); renderer.setSize(v.clientWidth, v.clientHeight, false); camera.aspect = v.clientWidth / v.clientHeight; camera.updateProjectionMatrix(); } addEventListener("resize", resize);
+let T0 = new THREE.Vector3(0, 0, 40), yaw = Math.PI, pitch = .85, dist = 95;
+const resetCam = () => { T0.set(0, 0, 40); yaw = Math.PI; pitch = .85; dist = 95; }; $("c_reset").onclick = resetCam; $("c_top").onclick = () => { pitch = 1.5; };
+// ---- data
+const g2a = rows => rows.map(r => r.split("").map(ch => parseInt(ch, 16)));
+const fill = () => { D.grid = G.map(r => r.map(v => v.toString(16)).join("")); };
+const snapNow = () => JSON.stringify({ G, sp: D.spawns, ob: D.objects, nt: D.noTree, n: D.npcs, m: D.maren });
+async function load(useSaved = true) {
+  let s = null; try { s = useSaved && localStorage.getItem(KEY); } catch (e) {}
+  D = s ? JSON.parse(s) : await (await fetch("./zone.json?v=1796569789")).json(); D.objects ||= []; D.noTree ||= []; G = g2a(D.grid);
+  try { start = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { start = null; } if (!start) start = { i: 4, j: 16.6 };
+  undo = []; sel = null; rebuild(); rebuildMarkers();
+}
+// ---- live world
+let zg = null, Z = null, tmr = 0;
+function disposeGroup(g) { g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+function rebuild() { fill(); if (zg) { scene.remove(zg); disposeGroup(zg); } zg = new THREE.Group(); scene.add(zg); Z = buildZone(zg, D, { circ() {} }); }
+const sched = () => { if (tmr) return; tmr = setTimeout(() => { tmr = 0; rebuild(); }, 130); };
+// markers: fort ring, camps, npcs, start flag, selection, cursor
+const mk = new THREE.Group(); scene.add(mk); let campM = [], npcM = [], labels = [];
+const KC = { human: 0xe8c060, wolf: 0xc0c0d0, boar: 0xc08060, bear: 0xa06030, spider: 0xa060c0, bat: 0xe06060 };
+function label(parent, text, y, col = "#fff") { labels.push({ o: parent, y, text, col }); }
+function rebuildMarkers() {
+  mk.traverse(o => { if (o.geometry) o.geometry.dispose(); }); mk.clear(); campM = []; npcM = []; labels = []; $("lbl").innerHTML = "";
+  // fort: palisade ring with gate
+  { const N = 90, st = new THREE.InstancedMesh(new THREE.CylinderGeometry(.3, .3, 4, 5), new THREE.MeshLambertMaterial({ color: 0x8c6c46 }), N), m4 = new THREE.Matrix4(); let n = 0;
+    for (let k = 0; k < N; k++) { const a = k / N * 6.283, x = Math.sin(a) * 23.5, z = Math.cos(a) * 23.5; if (z > 15 && Math.abs(x) < 4.5) continue; m4.makeTranslation(x, 2, z); st.setMatrixAt(n++, m4); } st.count = n; mk.add(st);
+    const fl = new THREE.Mesh(new THREE.ConeGeometry(1, 2.6, 7), new THREE.MeshBasicMaterial({ color: 0xff8a22 })); fl.position.set(0, 1.4, 3); mk.add(fl); const lb = new THREE.Object3D(); lb.position.set(0, 6, 0); mk.add(lb); label(lb, "Ember Hearth Fort (fixed)", 0, "#ffd070"); }
+  D.spawns.forEach((s, k) => { const def = D.en[s.type] || {}, w = toW(s.tile[0], s.tile[1]), g = new THREE.Group(); g.position.set(w.x, 0, w.z);
+    const ring = new THREE.Mesh(new THREE.CircleGeometry(s.r * S, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: KC[def.kind] || 0xffffff, transparent: true, opacity: .28, depthWrite: false })); ring.position.y = .06; g.add(ring);
+    try { const m = makeFoe(s.type, def); m.g.scale.multiplyScalar(1.1); g.add(m.g); g.userData.h = m.h; } catch (e) { g.userData.h = 2; }
+    const lb = new THREE.Object3D(); lb.position.y = (g.userData.h || 2) + .6; g.add(lb); label(lb, (def.name || s.type) + " Lv" + s.lv[0] + (s.lv[1] > s.lv[0] ? "-" + s.lv[1] : "") + " x" + s.n, 0, "#ffd0a0");
+    mk.add(g); campM[k] = g; });
+  const addNpc = (n, name, look, tile) => { const w = toW(tile[0], tile[1]), m = makeHuman(look, { scale: 1.1 }); m.g.position.set(w.x, 0, w.z); mk.add(m.g); const lb = new THREE.Object3D(); lb.position.y = 2.6; m.g.add(lb); label(lb, name, 0, "#8fe08a"); return m.g; };
+  D.npcs.forEach((n, k) => { npcM[k] = addNpc(n, n.name, n.look, n.tile); }); npcM[D.npcs.length] = addNpc(null, "Captain Maren", { skin: "#d8a888", tunic: "#7a2a22", trim: "#d0b060", pants: "#3a2e24", boots: "#241b15", helm: "none", hair: { style: 4, color: "#4a2a1a" }, cape: "#8a2a22" }, D.maren.tile);
+  // start flag
+  const sw = toW(start.i, start.j); const f = new THREE.Group(); f.position.set(sw.x, 0, sw.z); const pole = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); pole.position.y = 2; const cl = new THREE.Mesh(new THREE.BoxGeometry(1.6, .9, .05), new THREE.MeshBasicMaterial({ color: 0xff2a2a })); cl.position.set(.8, 3.5, 0); f.add(pole, cl); mk.add(f); flag = f;
+  const lb = new THREE.Object3D(); lb.position.y = 4.6; f.add(lb); label(lb, "Start", 0, "#ff8080");
+  $("lbl").innerHTML = ""; for (const l of labels) { const d = document.createElement("div"); d.textContent = l.text; d.style.color = l.col; $("lbl").appendChild(d); l.el = d; }
+}
+let flag = null;
+// selection ring + cursor
+const selRing = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.8, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true })); selRing.renderOrder = 10; selRing.visible = false; scene.add(selRing);
+const cursor = new THREE.Group(); scene.add(cursor); let cursorKind = "";
+function setCursor() {
+  const kind = tool + (tool === "paint" || tool === "trees" ? $("brush").value : "") + (tool === "obj" ? $("ob_type").value + $("ob_s").value : ""); if (kind === cursorKind) return; cursorKind = kind; cursor.clear();
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffee66, depthTest: false, transparent: true, opacity: .9 }); let g;
+  const b = +$("brush").value;
+  if (tool === "paint") g = new THREE.RingGeometry(0, 1, 4).rotateX(-Math.PI / 2), g = new THREE.EdgesGeometry(new THREE.BoxGeometry(b * S, .1, b * S));
+  else if (tool === "trees") g = new THREE.TorusGeometry(b * .8 * S, .12, 6, 40).rotateX(Math.PI / 2);
+  else g = new THREE.TorusGeometry(tool === "obj" ? 1.2 * ($("ob_s").value / 10) : 1.2, .1, 6, 24).rotateX(Math.PI / 2);
+  const m = g.type === "EdgesGeometry" ? new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffee66, depthTest: false })) : new THREE.Mesh(g, mat); m.renderOrder = 11; cursor.add(m);
+}
+// ---- picking helpers
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3(), ndc = new THREE.Vector2(); let hasHit = false;
+function updateHit(e) { const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); hasHit = !!ray.ray.intersectPlane(plane, hitP) && hitP.distanceTo(camera.position) < 600; return hasHit; }
+const tileAt = () => toT(hitP.x, hitP.z);
+function pick() { const p = hitP; let best = null, bd = 3; const chk = (x, z, r, v) => { const d = Math.hypot(x - p.x, z - p.z) / r; if (d < bd / 3 * 3 && d < (best ? best.d : 1.0001)) best = { ...v, d }; };
+  D.spawns.forEach((s, k) => { const w = toW(s.tile[0], s.tile[1]); chk(w.x, w.z, 2.6, { k: "s", i: k }); }); D.npcs.forEach((n, k) => { const w = toW(n.tile[0], n.tile[1]); chk(w.x, w.z, 1.8, { k: "n", i: k }); }); { const w = toW(D.maren.tile[0], D.maren.tile[1]); chk(w.x, w.z, 1.8, { k: "m" }); }
+  D.objects.forEach((o, k) => { const w = toW(o.i, o.j); chk(w.x, w.z, (o.t === "house" ? 3.5 : o.t === "tower" ? 2.5 : 1.8) * (o.s || 1), { k: "o", i: k }); }); return best; }
+function paintAt() { const t = tileAt(), b = +$("brush").value, h = (b - 1) / 2, ci = Math.floor(t.j), cj = Math.floor(t.i); let ch = false; for (let dj = -Math.floor(h); dj <= Math.ceil(h); dj++) for (let di = -Math.floor(h); di <= Math.ceil(h); di++) { const i = ci + di, j = cj + dj; if (i >= 0 && j >= 0 && i < GW && j < GH && G[j][i] !== cur) { G[j][i] = cur; ch = true; } } if (ch) sched(); }
+function selUpdate() { if (!sel) { selRing.visible = false; return; } let w; if (sel.k === "s") w = toW(...D.spawns[sel.i].tile); else if (sel.k === "n") w = toW(...D.npcs[sel.i].tile); else if (sel.k === "m") w = toW(...D.maren.tile); else w = toW(D.objects[sel.i].i, D.objects[sel.i].j); selRing.position.set(w.x, .15, w.z); selRing.visible = true; }
+function moveSel() { const t = tileAt(), a = +t.i.toFixed(1), b = +t.j.toFixed(1); if (sel.k === "o") { D.objects[sel.i].i = a; D.objects[sel.i].j = b; sched(); } else { const tile = sel.k === "s" ? D.spawns[sel.i].tile : sel.k === "n" ? D.npcs[sel.i].tile : D.maren.tile; tile[0] = a; tile[1] = b; const w = toW(a, b), g = sel.k === "s" ? campM[sel.i] : npcM[sel.k === "n" ? sel.i : D.npcs.length]; g.position.set(w.x, 0, w.z); } selUpdate(); }
+// ---- input
+let orbit = false, lx = 0, ly = 0; const keys = {};
+cv.addEventListener("contextmenu", e => e.preventDefault());
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); lx = e.clientX; ly = e.clientY;
+  if (e.button === 2 || e.button === 1) { orbit = true; return; } if (e.button !== 0) return; if (!updateHit(e)) return; const t = tileAt();
+  if (tool === "paint") { undo.push(snapNow()); painting = true; paintAt(); }
+  else if (tool === "move") { undo.push(snapNow()); sel = pick(); selUpdate(); dragging = !!sel; if (!sel) undo.pop(); }
+  else if (tool === "obj") { undo.push(snapNow()); D.objects.push({ t: $("ob_type").value, i: +t.i.toFixed(1), j: +t.j.toFixed(1), r: +($("ob_r").value * Math.PI / 180).toFixed(3), s: +($("ob_s").value / 10).toFixed(2) }); sched(); }
+  else if (tool === "trees") { undo.push(snapNow()); painting = true; D.noTree.push([+t.i.toFixed(1), +t.j.toFixed(1), +$("brush").value * .8]); sched(); }
+  else if (tool === "spawn") { undo.push(snapNow()); D.spawns.push({ type: $("sp_type").value, tile: [+t.i.toFixed(1), +t.j.toFixed(1)], r: +$("sp_r").value, n: +$("sp_n").value, lv: [+$("sp_l0").value, Math.max(+$("sp_l0").value, +$("sp_l1").value)] }); rebuildMarkers(); }
+  else if (tool === "start") { start = { i: t.i, j: t.j }; rebuildMarkers(); }
+  else if (tool === "del") { undo.push(snapNow()); const k = pick(); if (k && k.k === "s") { D.spawns.splice(k.i, 1); rebuildMarkers(); } else if (k && k.k === "o") { D.objects.splice(k.i, 1); sched(); } else { const q = D.noTree.findIndex(c => Math.hypot(c[0] - t.i, c[1] - t.j) < c[2]); if (q >= 0) { D.noTree.splice(q, 1); sched(); } else undo.pop(); } sel = null; selUpdate(); } });
+cv.addEventListener("pointermove", e => { if (orbit) { yaw -= (e.clientX - lx) * .005; pitch = Math.max(.1, Math.min(1.55, pitch + (e.clientY - ly) * .005)); lx = e.clientX; ly = e.clientY; return; }
+  if (!updateHit(e)) { cursor.visible = false; return; } cursor.visible = true; setCursor(); const t = tileAt(); let cx = hitP.x, cz = hitP.z; if (tool === "paint") { const b = +$("brush").value, h = (b - 1) / 2; const ti = Math.floor(t.j) + (b % 2 ? .5 : 1), tj = Math.floor(t.i) + (b % 2 ? .5 : 1); const w = toW(tj - (b % 2 ? 0 : 0), ti); const w2 = toW(Math.floor(t.i) + (b % 2 ? .5 : 1), Math.floor(t.j) + (b % 2 ? .5 : 1)); cx = w2.x; cz = w2.z; } cursor.position.set(cx, .3, cz);
+  $("info").textContent = "tile " + Math.floor(t.j) + ", " + Math.floor(t.i) + " · " + ((BIO.find(b => b[0] === (G[Math.floor(t.i)] && G[Math.floor(t.i)][Math.floor(t.j)])) || [0, "?"])[1]);
+  if (painting) { if (tool === "paint") paintAt(); else if (tool === "trees") { const l = D.noTree[D.noTree.length - 1]; if (!l || Math.hypot(l[0] - t.i, l[1] - t.j) > 1) { D.noTree.push([+t.i.toFixed(1), +t.j.toFixed(1), +$("brush").value * .8]); sched(); } } } else if (dragging && sel) moveSel(); });
+const up = () => { orbit = false; painting = false; dragging = false; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+cv.addEventListener("wheel", e => { e.preventDefault(); dist = Math.max(8, Math.min(260, dist * (e.deltaY > 0 ? 1.1 : .9))); }, { passive: false });
+addEventListener("keydown", e => { if (/INPUT|SELECT/.test(e.target.tagName) && e.key !== "Delete") return; keys[e.code] = true; if (e.key === "Delete" && sel && sel.k === "o") { undo.push(snapNow()); D.objects.splice(sel.i, 1); sel = null; selUpdate(); sched(); } });
+addEventListener("keyup", e => keys[e.code] = false);
+// ---- ui
+function pal() { $("pal").innerHTML = ""; for (const [k, n, c] of BIO) { const d = document.createElement("div"); d.className = "sw" + (k === cur ? " on" : ""); d.innerHTML = '<i style="background:' + c + '"></i>' + n; d.onclick = () => { cur = k; tool = "paint"; ui(); }; $("pal").appendChild(d); } }
+const TOOLS = ["paint", "move", "spawn", "obj", "trees", "del", "start"];
+function ui() { for (const t of TOOLS) $("t_" + t).className = t === tool ? "on" : ""; pal(); cursorKind = ""; }
+for (const t of TOOLS) $("t_" + t).onclick = () => { tool = t; ui(); };
+$("brush").oninput = () => { cursorKind = ""; };
+$("ob_r").oninput = () => { $("ob_rv").textContent = $("ob_r").value + "°"; if (sel && sel.k === "o") { D.objects[sel.i].r = +($("ob_r").value * Math.PI / 180).toFixed(3); sched(); } };
+$("ob_s").oninput = () => { $("ob_sv").textContent = ($("ob_s").value / 10).toFixed(1) + "x"; cursorKind = ""; if (sel && sel.k === "o") { D.objects[sel.i].s = +($("ob_s").value / 10).toFixed(2); sched(); } };
+$("undo").onclick = () => { if (!undo.length) return; const o = JSON.parse(undo.pop()); G = o.G; D.spawns = o.sp; D.objects = o.ob; D.noTree = o.nt; D.npcs = o.n; D.maren = o.m; sel = null; selUpdate(); rebuild(); rebuildMarkers(); };
+function save(msg = "Saved in this browser.") { fill(); try { localStorage.setItem(KEY, JSON.stringify(D)); localStorage.setItem(SKEY, JSON.stringify(start)); $("st").textContent = msg; } catch (e) { $("st").textContent = "Could not save here: " + e.message; } }
+$("save").onclick = () => save(); $("play").onclick = () => { save("Saved. Opening the game…"); location.href = "./index.html"; };
+$("exp").onclick = () => { fill(); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: "application/json" })); a.download = "zone-edited.json"; a.click(); };
+$("imp").onclick = () => $("file").click();
+$("file").onchange = async e => { const f = e.target.files[0]; if (!f) return; D = JSON.parse(await f.text()); D.objects ||= []; D.noTree ||= []; G = g2a(D.grid); rebuild(); rebuildMarkers(); $("st").textContent = "Imported. Press Save to keep it."; };
+$("reset").onclick = async () => { if (!confirm("Throw away your edits and go back to the original map?")) return; try { localStorage.removeItem(KEY); localStorage.removeItem(SKEY); } catch (e) {} await load(false); $("st").textContent = "Back to the original map."; };
+// ---- loop
+const clock = new THREE.Clock(), v3 = new THREE.Vector3();
+function frame() { const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime, sp = (keys.ShiftLeft ? 90 : 36) * dt * Math.max(.4, dist / 80);
+  const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), r = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  T0.x += (-Math.sin(yaw) * f + Math.cos(yaw) * r) * sp; T0.z += (-Math.cos(yaw) * f - Math.sin(yaw) * r) * sp;
+  camera.position.set(T0.x + Math.sin(yaw) * Math.cos(pitch) * dist, T0.y + Math.sin(pitch) * dist, T0.z + Math.cos(yaw) * Math.cos(pitch) * dist); camera.lookAt(T0);
+  if (Z) Z.update(t); if (flag) { const sw = toW(start.i, start.j); flag.position.set(sw.x, 0, sw.z); }
+  const W = $("view").clientWidth, H = $("view").clientHeight; for (const l of labels) { l.o.getWorldPosition(v3); const d = v3.distanceTo(camera.position); v3.project(camera); if (!$("showl").checked || v3.z > 1 || d > 140) { l.el.style.display = "none"; continue; } l.el.style.display = "block"; l.el.style.left = (v3.x * .5 + .5) * W + "px"; l.el.style.top = (-v3.y * .5 + .5) * H + "px"; }
+  renderer.render(scene, camera); requestAnimationFrame(frame); }
+resize(); await load(); const en = D.en; for (const k of Object.keys(en)) { const o = document.createElement("option"); o.value = k; o.textContent = en[k].name; $("sp_type").appendChild(o); } ui(); frame(); window.__ed = { D: () => D, camera, setView: (y, p, d, x, z) => { yaw = y; pitch = p; dist = d; T0.set(x, 0, z); } };
+</script></body></html>

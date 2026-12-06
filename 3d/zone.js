@@ -17,9 +17,10 @@ export const ZONE_NAMES = (i, j) => {
 export function buildZone(scene, data, H) {
   const grid = data.grid, GW = 73, GH = 57, code = (i, j) => { i = Math.floor(i); j = Math.floor(j); if (i < 0 || j < 0 || i >= GW || j >= GH) return -1; return parseInt(grid[j][i], 16); };
   // ---- ground: one quad per tile, flat, colour by biome with a little variation
+  const tr = (i, j) => { let q = (((i + 1) * 73856093) ^ ((j + 1) * 19349663)) >>> 0; q = q % 2147483646 + 1; return () => (q = q * 16807 % 2147483647) / 2147483647; };
   const pos = [], cols = [], c = new THREE.Color(); let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
-    const k = code(i, j), base = COL[k] ?? COL[0], a = toW(i, j), b = toW(i + 1, j + 1); c.setHex(base); const v = .92 + rnd() * .16; c.multiplyScalar(v);
+    const k = code(i, j), base = COL[k] ?? COL[0], a = toW(i, j), b = toW(i + 1, j + 1); c.setHex(base); const v = .92 + tr(i, j)() * .16; c.multiplyScalar(v);
     const x0 = a.x, x1 = b.x, z0 = a.z, z1 = b.z, y = k === 9 ? -.05 : 0;
     for (const [x, z] of [[x0, z0], [x0, z1], [x1, z0], [x1, z0], [x0, z1], [x1, z1]]) { pos.push(x, y, z); cols.push(c.r, c.g, c.b); }
   }
@@ -36,8 +37,9 @@ export function buildZone(scene, data, H) {
   const trees = [];
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
     const k = code(i, j), dens = k === 4 ? 1.25 : k === 0 ? .05 : k === 5 ? .18 : k === 11 ? .25 : k === 6 ? .08 : 0; if (!dens) continue;
-    let n = Math.floor(dens) + (rnd() < dens % 1 ? 1 : 0);
-    while (n--) { const a = toW(i + rnd(), j + rnd()); if (clearAt.some(([x, z, r]) => Math.hypot(a.x - x, a.z - z) < r)) continue; trees.push({ x: a.x, z: a.z, s: .8 + rnd() * .9, dead: k === 5 || k === 11, r: rnd() }); }
+    const r2 = tr(i + 500, j + 500);
+    let n = Math.floor(dens) + (r2() < dens % 1 ? 1 : 0);
+    while (n--) { const a = toW(i + r2(), j + r2()); if (clearAt.some(([x, z, r]) => Math.hypot(a.x - x, a.z - z) < r)) continue; trees.push({ x: a.x, z: a.z, s: .8 + r2() * .9, dead: k === 5 || k === 11, r: r2() }); }
   }
   for (const o of data.objects || []) if (o.t === "tree" || o.t === "dead") { const w = toW(o.i, o.j); trees.push({ x: w.x, z: w.z, s: o.s || 1, dead: o.t === "dead", r: (o.r || 0) / 6 }); }
   const N = trees.length, white = T(0xffffff);
@@ -53,8 +55,8 @@ export function buildZone(scene, data, H) {
   });
   for (const im of [trunk, f1, f2, f3]) { im.castShadow = true; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
   // ---- rocks on the ROCK biome and scattered boulders
-  const rocks = []; for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (code(i, j) === 14) { const a = toW(i + .5, j + .5); rocks.push([a.x, a.z, 1 + rnd() * .9]); }
-  for (const [x, z, s] of rocks) { const r = add(scene, new THREE.DodecahedronGeometry(s, 0), T(0x7a766c), x, s * .45, z); r.scale.y = .75; r.rotation.y = rnd() * 6; H.circ(x, z, s * .9); }
+  const rocks = []; for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (code(i, j) === 14) { const a = toW(i + .5, j + .5); rocks.push([a.x, a.z, 1 + tr(i, j + 900)() * .9]); }
+  for (const [x, z, s] of rocks) { const r = add(scene, new THREE.DodecahedronGeometry(s, 0), T(0x7a766c), x, s * .45, z); r.scale.y = .75; r.rotation.y = x * 7 % 6; H.circ(x, z, s * .9); }
   // ---- hubs: a camp fire, tent and crates beside every NPC
   const flames = [];
   function campfire(x, z, big = 1) {
