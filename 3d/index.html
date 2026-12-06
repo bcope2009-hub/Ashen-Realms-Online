@@ -45,14 +45,14 @@ a{color:#e8a850}
 <div id="cross"></div><div id="msg"></div><div id="abil"></div><div id="np"></div><div id="npn"></div><div id="qt"></div><div id="dlg"></div><div id="zn"></div><div id="ft"></div></div><div id="flash"></div>
 <div id="help">WASD move · Shift run · Space jump · Mouse look · Click or 1 attack · 2 3 4 abilities · last key potion · N talents · L quests · I bag · H hearth · Hold right-click block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
 <div id="start"><h2>Paused</h2><p>Click to resume</p><p style="margin-top:22px"><a id="swHero" href="#" style="font-size:18px">Switch hero or log out</a> &nbsp;·&nbsp; <a href="editor3d.html" onclick="event.stopPropagation()" style="font-size:18px">3D Map Editor</a> &nbsp;·&nbsp; <a href="../" onclick="event.stopPropagation()" style="font-size:18px">2D game</a></p></div>
-<link rel="stylesheet" href="login.css?v=1796575100"><script src="login.js?v=1796575100"></script>
+<link rel="stylesheet" href="login.css?v=1796581500"><script src="login.js?v=1796581500"></script>
 <script>addEventListener("error",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+e.message+"</p>")});addEventListener("unhandledrejection",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+(e.reason&&e.reason.message||e.reason)+"</p>")})</script>
 <script type="module">
 import * as THREE from "./three.module.min.js";
-import * as HE from "./heroes.js?v=1796577000";
-import * as RP from "./rpg.js?v=1796577000";
-import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=1796577000";
-import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=1796577000";
+import * as HE from "./heroes.js?v=1796581500";
+import * as RP from "./rpg.js?v=1796581500";
+import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=1796581500";
+import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=1796581500";
 // ---- account: shares the sign-in of the 2D game; 3D heroes are kept in the account beside the 2D ones
 const SRV = (new URLSearchParams(location.search).get("server") || "wss://ashen-realms-online.onrender.com").trim().replace(/\/+$/, ""), API = SRV.replace(/^ws/, "http");
 const AUTHK = "ashen-auth-v1", CLASSES3 = ["Paladin", "Warrior", "Mage", "Priest", "Rogue", "Ranger", "Necromancer"], keyOf = c => c === "Paladin" ? "ashen3d_char_v1" : "ashen3d_char_v1_" + c;
@@ -61,7 +61,7 @@ const cloudPush = now => HE.cloudPush(API, AUTH, now); window.__cloudPush = clou
 await HE.cloudPull(API, AUTH); window.__rosterRefresh && window.__rosterRefresh();
 addEventListener("pagehide", () => cloudPush(true));
 let ZD = null; try { const o = localStorage.getItem("ashen_zone_override"); if (o) ZD = JSON.parse(o); } catch (e) {}
-if (!ZD) ZD = await (await fetch("./zone.json?v=1796577000")).json();
+if (!ZD) ZD = await (await fetch("./zone.json?v=1796581500")).json();
 migrate(ZD);
 let START = null; try { START = JSON.parse(localStorage.getItem("ashen_start") || "null"); } catch (e) {}
 const R = THREE.MathUtils;
@@ -362,7 +362,7 @@ try { const sv = JSON.parse(localStorage.getItem(SAVEK) || "null"); if (sv) { P.
 function saveChar() { RPGS.quests = Object.fromEntries(Object.entries(QS).map(([id, st]) => [id, { state: st.state, prog: st.prog }])); try { localStorage.setItem(SAVEK, JSON.stringify({ lv: P.lv, xp: P.xp, rpg: RPGS, ts: Date.now() })); } catch (e) {} cloudPush(); }
 function applyLook() { const sm = HB.slotMats; if (!sm) return; for (const s of ["head", "chest", "legs", "boots", "cloak", "weapon", "offhand"]) { const it = RPGS.equip[s], m = sm[s]; if (!m) continue; if (it) m.color.set(it.col); else m.color.copy(m.userData.def); m.emissive.setHex(it && it.rar === 4 ? 0x553300 : it && it.rar === 3 ? 0x1c0a30 : 0); } }
 const XK = ["deepW", "sudden", "wwTwice", "torrent", "burn", "splash", "multibolt", "pyroclasm", "aegisWard", "linger", "hallow", "angel", "faithUp", "unrav", "darkT", "consecUp", "consecLong", "consecHeal", "consecDmg", "roarUp", "ironBanner", "minionDmg", "minionDur", "minionLeech", "minionCap", "minionHaste", "minionBlast", "decayPow", "decayDur", "decayLeech", "spread", "necBurst", "pierce", "range", "killShot", "arrows", "trapper"];
-const TD = await (await fetch("./talents.json?v=1796577000")).json(), TREES = TD.trees[CLS] || null, TIER_REQ = [0, 3, 6, 10, 15, 20, 26], IMPL = new Set(["dr", "hpPct", "dmg", "haste", "crit", "leech", "speed", "critDmg", "potionPow", "healPow", "block", "lowDr", "lowDmg", "execute", "scd", "cdr", "retal", "lastStand", "unbr", "legionCap", "patient", "unshaken", "slip", "secondW", "ling", "kindle", ...XK]);
+const TD = await (await fetch("./talents.json?v=1796581500")).json(), TREES = TD.trees[CLS] || null, TIER_REQ = [0, 3, 6, 10, 15, 20, 26], IMPL = new Set(["dr", "hpPct", "dmg", "haste", "crit", "leech", "speed", "critDmg", "potionPow", "healPow", "block", "lowDr", "lowDmg", "execute", "scd", "cdr", "retal", "lastStand", "unbr", "legionCap", "patient", "unshaken", "slip", "secondW", "ling", "kindle", ...XK]);
 const TAL = TREES ? [] : {
   Paladin: [["zeal", "Zeal", "dmg", .04, "+4% damage"], ["fort", "Fortitude", "hp", .05, "+5% health"], ["plate", "Plate Mastery", "dr", .02, "2% less damage taken"], ["swift", "Swift Justice", "haste", .03, "3% faster abilities"], ["lay", "Lay on Hands", "leech", .02, "2% of damage healed"], ["crus", "Crusader", "crit", .02, "+2% critical chance"]],
   Mage: [["arc", "Arcane Power", "dmg", .05, "+5% damage"], ["mass", "Critical Mass", "crit", .03, "+3% critical chance"], ["quick", "Quick Cast", "haste", .04, "4% faster spells"], ["ward", "Mana Ward", "dr", .02, "2% less damage taken"], ["fleet", "Fleet", "speed", .04, "+4% move speed"], ["vamp", "Vampiric Fire", "leech", .02, "2% of damage healed"]],

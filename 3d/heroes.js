@@ -1,7 +1,7 @@
 // Ashen Realms 3D: hero roster, character creator, live 3D preview, local + cloud storage of up to 5 heroes
 import * as THREE from "./three.module.min.js";
-import { makeChar, AP, defaultApp } from "./chibi.js?v=1796577000";
-import { avgIlvl } from "./rpg.js?v=1796577000";
+import { makeChar, AP, defaultApp } from "./chibi.js?v=1796581500";
+import { avgIlvl } from "./rpg.js?v=1796581500";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export { defaultApp };
@@ -28,7 +28,7 @@ export function loadHeroes() {
   let st = rd(HK);
   if (!st || !Array.isArray(st.heroes)) {
     st = { heroes: [], active: null }; let act = null; try { act = localStorage.getItem("ashen3d_class"); } catch (e) {}
-    for (const c of CLASSES3) { const [name, key] = LEG[c], pr = rd(key); if (pr) st.heroes.push({ id: "legacy_" + c, name, cls: c, app: defaultApp(c), key }); }
+    for (const c of CLASSES3) { if (!LEG[c]) continue; const [name, key] = LEG[c], pr = rd(key); if (pr) st.heroes.push({ id: "legacy_" + c, name, cls: c, app: defaultApp(c), key }); }
     const a = st.heroes.find(h => h.cls === act) || st.heroes[0]; st.active = a ? a.id : null; wr(HK, st);
   }
   return st;
@@ -90,7 +90,7 @@ function build() {
   if (built) return; built = true; const wrap = document.querySelector("#select .wrap"); if (!wrap) return;
   const rs = document.createElement("div"); rs.id = "roster"; rs.hidden = true; rs.innerHTML = `<div class="ro-grid"><section class="ro-left"><div class="ro-h">Your heroes <span id="roCount"></span></div><div id="roList"></div></section><section class="ro-stage"><div id="roStage"></div><div id="roName"></div><div id="roSpec"></div></section><section class="ro-info" id="roInfo"></section></div><div class="ro-play"><button id="roEnter" class="lg-btn" disabled>Loading the world…</button><div class="ro-hint">Click a hero to preview · Enter to play · ↑ ↓ to switch</div></div>`;
   const cr = document.createElement("div"); cr.id = "creator"; cr.hidden = true; cr.dataset.step = "1"; cr.innerHTML = `<div class="cc-top"><button id="ccBack" class="cc-btn" hidden>← Back to your heroes</button><div class="cc-stepper" id="ccStepper"></div></div>
-  <div class="cc-s1"><div class="cc-title">Choose your calling</div><div class="cc-sub">Pick a class. More classes are being rebuilt in 3D and will unlock as they arrive.</div><div id="ccClasses"></div><div id="ccInfo"></div></div>
+  <div class="cc-s1"><div class="cc-title">Choose your calling</div><div class="cc-sub">Pick a class. You can raise up to five heroes.</div><div id="ccClasses"></div><div id="ccInfo"></div></div>
   <div class="cc-s23"><section class="cc-panel" id="ccOptPanel"><div class="cc-h">Appearance</div><div id="ccOpts"></div><button class="cc-btn" id="ccRand">Randomize</button></section><section class="cc-mid"><div id="ccStage"></div><div class="cc-turn"><button id="ccL">‹ Turn</button><button id="ccR">Turn ›</button></div><div class="cc-name" id="ccNameBox"><label for="ccName">Name your hero</label><input id="ccName" maxlength="14" autocomplete="off" spellcheck="false"></div></section><section class="cc-panel" id="ccSum"></section></div>
   <div class="cc-nav"><button id="ccPrev" class="cc-btn">‹ Back</button><button id="ccNext" class="lg-btn">Next: Appearance →</button><button id="ccEnter" class="lg-btn">Create hero</button></div>`;
   wrap.appendChild(rs); wrap.appendChild(cr); wire();

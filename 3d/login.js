@@ -25,7 +25,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 let lgMode="login";
 // ---- news board
 const NEWS_PROGRESS=[["1-10",70,"#7fd16a"],["10-20",0,"#d6c24a"],["20-30",0,"#f0a030"],["30-40",0,"#ee7a30"],["40-50",0,"#e8501a"]];
-const NEWS_ITEMS=["<b>Ashen Realms is now 3D.</b> Walk the fort and the farms in third person.","<b>Heroes:</b> Paladin, Mage and Rogue, each with their own gear, talents and saved progress.","<b>Online:</b> sign in with your 2D account to keep heroes in the cloud and meet other players.","More classes, zones and dungeons are on the way."];
+const NEWS_ITEMS=["<b>Ashen Realms is now 3D.</b> Walk the fort and the farms in third person.","<b>Heroes:</b> seven classes, each with their own gear, talent trees and saved progress.","<b>Online:</b> sign in with your 2D account to keep heroes in the cloud and meet other players.","More classes, zones and dungeons are on the way."];
 {const n=$("news");let closed=innerWidth<760;try{const v=localStorage.getItem("ashen-news-closed");if(v!==null)closed=v==="1"}catch(e){}
 n.classList.toggle("closed",closed);
 $("newsBody").innerHTML=`<h4>Playable so far in 3D</h4>`+NEWS_PROGRESS.map(([l,v,c])=>`<div class="nw-row"><span>Lvl ${l}</span><div class="nwb"><i style="width:${v}%;background:${c}"></i></div><b style="color:${c}">${v}%</b></div>`).join("")+`<div class="nw-note">Share of the 2D content that has been rebuilt in 3D.</div><h4>Latest updates</h4><ul>${NEWS_ITEMS.map(t=>`<li>${t}</li>`).join("")}</ul>`;
@@ -34,7 +34,7 @@ $("newsHead").addEventListener("click",()=>{const c=n.classList.toggle("closed")
 function showAcct(){const a=$("acct");a.hidden=false;a.innerHTML=auth?`Signed in as <b>${esc(auth.user)}</b> &middot; <button class="lg-link" id="acOut">Log out</button>`:`Playing as guest &middot; <button class="lg-link" id="acIn">Log in to save online</button>`}
 $("acct").addEventListener("click",e=>{if(e.target.id==="acOut"){try{localStorage.removeItem(AUTHK);localStorage.removeItem(GUESTK)}catch(x){}location.reload()}else if(e.target.id==="acIn"){try{localStorage.removeItem(GUESTK)}catch(x){}guest=false;showLogin("login")}});
 // ---- login
-function showLogin(mode){lgMode=mode||"login";sel.hidden=false;sel.className="sel-login";$("heroes").hidden=true;$("login").hidden=false;$("acct").hidden=true;const c=lgMode==="create";
+function showLogin(mode){lgMode=mode||"login";sel.hidden=false;sel.className="sel-login";for(const i of ["roster","creator"]){const e=$(i);if(e)e.hidden=true}$("login").hidden=false;$("acct").hidden=true;const c=lgMode==="create";
 $("lgTitle").textContent=c?"Create your account":"Enter the Gates";$("lgGo").textContent=c?"Create account":"Log in";$("lgRow2").hidden=!c;$("lgPass").autocomplete=c?"new-password":"current-password";$("lgErr").textContent="";
 $("lgAlt1").innerHTML=c?`Have an account? <button class="lg-link" id="lgSwap">Log in</button>`:`New here? <button class="lg-link" id="lgSwap">Create an account</button>`;setTimeout(()=>{try{$("lgUser").focus()}catch(e){}},50)}
 async function doAuth(){const u=$("lgUser").value.trim(),p=$("lgPass").value,c=lgMode==="create",err=m=>{$("lgErr").textContent=m};
