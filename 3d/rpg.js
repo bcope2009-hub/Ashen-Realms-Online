@@ -58,3 +58,16 @@ export function unequip(r, slot) { const it = r.equip[slot]; if (!it) return "";
 // totals of every equipped item
 export function gearStats(r) { const G = {}; for (const it of Object.values(r.equip)) if (it) for (const [k, v] of Object.entries(it.st)) G[k] = (G[k] || 0) + v; return G; }
 export function avgIlvl(r) { const l = Object.values(r.equip).filter(Boolean); return l.length ? Math.round(l.reduce((a, i) => a + i.ilvl, 0) / l.length) : 0; }
+// ---- vendor
+export const potionPrice = lv => Math.round(4 + lv * 2.2);
+export const enchantCost = it => Math.round((15 + Math.pow(it.ilvl || 1, 1.5)) * (1 + (it.rar || 0) * .6) * (1 + .5 * (it.up | 0)));
+export const ENCH_MAX = 5, ENCH_STEP = .08;
+export function enchantNext(it) { const n = (it.up | 0) + 1, b = it.b0 || it.st, o = {}; for (const k of Object.keys(b)) { const v = b[k] * (1 + ENCH_STEP * n); o[k] = (k === "attack" || k === "hp") ? Math.max(Math.round(b[k]) + n, Math.round(v)) : Math.round(v * 1000) / 1000; } return o; }
+export function enchant(it) { if (!it.b0) it.b0 = Object.assign({}, it.st); const nx = enchantNext(it); for (const k of Object.keys(nx)) it.st[k] = nx[k]; it.up = (it.up | 0) + 1; it.name = it.name.replace(/ \+\d$/, "") + " +" + it.up; }
+let VS = null;
+export function vendorStock() {
+  if (!VS) { const F = (slot, cls, wtype, name, st, price) => { const it = makeItem(slot, 0, 1, cls); it.name = name; it.st = st; if (wtype) it.wtype = wtype; it.req = 1; it.sell = Math.max(1, Math.floor(price / 4)); return { it, price }; };
+    VS = [F("weapon", "Paladin", "mace", "Basic Mace", { attack: 3 }, 20), F("offhand", "Paladin", null, "Basic Shield", { hp: 7, dr: .005 }, 25), F("weapon", "Mage", "staff", "Basic Staff", { attack: 3 }, 20), F("weapon", "Rogue", "dagger", "Basic Daggers", { attack: 3 }, 20)]; }
+  return VS;
+}
+export const cloneItem = it => { const c = JSON.parse(JSON.stringify(it)); c.id = Math.random().toString(36).slice(2, 9); return c; };
