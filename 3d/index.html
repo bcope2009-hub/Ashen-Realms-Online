@@ -41,7 +41,7 @@ a{color:#e8a850}
 <div id="start"><h2>Ember Hearth Fort</h2><p>Click to walk around in third person</p><p style="opacity:.6">WASD · Shift · Space · Mouse</p></div>
 <script type="module">
 import * as THREE from "./three.module.min.js";
-import { makeChar, T } from "./chibi.js";
+import { makeChar, T, makeWolfModel } from "./chibi.js";
 const R = THREE.MathUtils;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
@@ -158,12 +158,8 @@ const P = { x: 0, z: 14, vy: 0, y: 0, face: Math.PI, sp: 0, hp: 100, max: 100, l
 const wolfMat = T(0x7a7a84), wolfD = T(0x55555e), eyeM = new THREE.MeshBasicMaterial({ color: 0xff4020 });
 const enemies = [];
 function makeWolf(x, z, lv = 1) {
-  const g = new THREE.Group(); scene.add(g); const p = (geo, m, a1, a2, a3, a4) => { let par = g, px = a1, py = a2, pz = a3; if (a1 && a1.isObject3D) { par = a1; px = a2; py = a3; pz = a4; } else if (a4 && a4.isObject3D) par = a4; const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = true; par.add(o); return o; };
-  p(new THREE.BoxGeometry(.7, .6, 1.5), wolfMat, 0, .95, 0); p(new THREE.BoxGeometry(.6, .66, .6), wolfD, 0, 1.0, .65); const hd = G(g, 0, 1.15, 1.0); p(new THREE.BoxGeometry(.46, .42, .5), wolfMat, hd, 0, 0, 0); p(new THREE.BoxGeometry(.26, .22, .4), wolfD, hd, 0, -.08, .38);
-  for (const sx of [-.14, .14]) { p(new THREE.ConeGeometry(.09, .22, 4), wolfD, sx, .28, -.04, hd); p(new THREE.SphereGeometry(.05, 6, 6), eyeM, sx * 1.2, .06, .24, hd).material = eyeM; }
-  const tail = G(g, 0, 1.1, -.75); p(new THREE.BoxGeometry(.16, .16, .7), wolfD, 0, 0, -.3, tail); tail.rotation.x = .6;
-  const legs = [[-.25, .5], [.25, .5], [-.25, -.5], [.25, -.5]].map(([lx, lz]) => { const l = G(g, lx, .7, lz); p(new THREE.BoxGeometry(.18, .7, .2), wolfMat, l, 0, -.35, 0); return l; });
-  const e = { g, hd, tail, legs, x, z, hx: x, hz: z, hp: 50 + lv * 10, max: 50 + lv * 10, lv, state: "idle", dead: false, t: 0, wt: Math.random() * 6, atkCd: 0, face: Math.random() * 6, tx: x, tz: z, lunge: 0, respawn: 0, flash: 0, wanderT: 0, dot: 0, name: "Ash Wolf" };
+  const W = makeWolfModel(lv), g = W.g, hd = W.hd, tail = W.tail, legs = W.legs; scene.add(g); g.scale.setScalar(1.3);
+  const e = { g, hd, tail, legs, jaw: W.jaw, mats: W.mats, x, z, hx: x, hz: z, hp: 50 + lv * 10, max: 50 + lv * 10, lv, state: "idle", dead: false, t: 0, wt: Math.random() * 6, atkCd: 0, face: Math.random() * 6, tx: x, tz: z, lunge: 0, respawn: 0, flash: 0, wanderT: 0, dot: 0, name: "Ash Wolf" };
   g.position.set(x, 0, z); enemies.push(e); return e;
 }
 for (const [cx, cz, n] of [[-12, 45, 3], [12, 55, 2], [0, 75, 3], [-45, 8, 2], [42, -4, 3], [32, 42, 2], [-36, 38, 2]]) for (let k = 0; k < n; k++) makeWolf(cx + (k - 1) * 2.5, cz + (k % 2) * 2, 1 + (cz > 60 || Math.abs(cx) > 40 ? 1 : 0));
@@ -257,8 +253,8 @@ function frame() {
     e.g.rotation.y += Math.atan2(Math.sin(e.face - e.g.rotation.y), Math.cos(e.face - e.g.rotation.y)) * Math.min(1, dt * 10);
     e.lunge = Math.max(0, e.lunge - dt); const lg = e.lunge > 0 ? Math.sin(e.lunge / .3 * Math.PI) * .5 : 0;
     e.g.position.set(e.x + Math.sin(e.g.rotation.y) * lg, 0, e.z + Math.cos(e.g.rotation.y) * lg);
-    e.wt += dt * spd * 2.2; e.legs.forEach((l, i) => l.rotation.x = Math.sin(e.wt + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI / 2 : 0)) * .8 * cl(spd / 5)); e.tail.rotation.y = Math.sin(t * 4 + e.wt) * .3; e.hd.rotation.x = e.lunge > 0 ? .5 : 0;
-    e.g.traverse(o => { if (o.isMesh && o.material !== eyeM) o.material.emissive && o.material.emissive.setHex(e.flash > 0 ? 0x802010 : 0); });
+    e.wt += dt * spd * 2.2; e.legs.forEach((l, i) => l.rotation.x = Math.sin(e.wt + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI / 2 : 0)) * .8 * cl(spd / 5)); e.tail.rotation.y = Math.sin(t * 4 + e.wt) * .3; e.hd.rotation.x = e.lunge > 0 ? .35 : Math.sin(t * 2 + e.wt) * .04; e.jaw.rotation.x = e.lunge > 0 ? .7 : (e.state === 'chase' ? .25 : 0);
+    for (const m of e.mats) m.emissive.setHex(e.flash > 0 ? 0xa03018 : 0);
   }
   if (P.target && (P.target.dead || Math.hypot(P.target.x - P.x, P.target.z - P.z) > 40)) P.target = null;
   // ---- environment animation

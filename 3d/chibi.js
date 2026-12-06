@@ -124,3 +124,30 @@ export function idlePose(B, cls) {
   if (cls === "Mage") { B.shR.rotation.z = -.55; B.elR.rotation.x = -.9; B.shL.rotation.x = -.6; B.elL.rotation.x = -1.2; B.shL.rotation.z = .35; }
   if (cls === "Rogue") { B.spine.rotation.x = .14; B.shL.rotation.x = -.8; B.elL.rotation.x = -1.1; B.shR.rotation.x = -.6; B.elR.rotation.x = -1.2; B.hipL.rotation.x = -.35; B.knL.rotation.x = .45; B.knR.rotation.x = .25; B.pelvis.position.y -= .05; B.head.rotation.x = .12; }
 }
+
+// ---------------- creatures (same toon style; materials are per-creature so hit flashes stay individual)
+const mk = c => new THREE.MeshToonMaterial({ color: c, gradientMap: grad });
+export function makeWolfModel(lv = 1) {
+  const fur = lv > 1 ? 0x56566a : 0x8a8a96, furD = lv > 1 ? 0x38384a : 0x5e5e6c, belly = 0xd8d4cc, mFur = mk(fur), mD = mk(furD), mB = mk(belly), mEar = mk(0x4a3a40);
+  const g = new THREE.Group(), part = (geo, m, p, x, y, z, o) => add(p, geo, m, x, y, z, o);
+  const body = part(sph(.5, 24, 18), mFur, g, 0, .85, -.05); body.scale.set(.9, .8, 1.35);
+  part(sph(.4, 20, 14), mB, g, 0, .68, .12).scale.set(.8, .6, 1.25);
+  const ruff = part(sph(.42, 20, 14), mD, g, 0, .98, .55); ruff.scale.set(.95, .95, .8);
+  for (let k = 0; k < 4; k++) { const sp = part(new THREE.ConeGeometry(.07, .26, 5), mD, g, (k - 1.5) * .13, 1.2, .02 - k * .06); sp.rotation.x = -.5; }
+  const hd = G(g, 0, 1.02, .9);
+  const skull = part(sph(.34, 24, 18), mFur, hd, 0, 0, 0); skull.scale.set(1, .92, .95);
+  const snout = part(sph(.2, 16, 12), mB, hd, 0, -.1, .33); snout.scale.set(.9, .75, 1.35);
+  part(sph(.065, 10, 8), T(0x1c1418), hd, 0, -.04, .6, { out: false });
+  const jaw = G(hd, 0, -.2, .3); const lw = part(sph(.14, 12, 10), mD, jaw, 0, 0, .1); lw.scale.set(.9, .45, 1.2);
+  for (const t of [-1, 1]) { const f = part(new THREE.ConeGeometry(.03, .09, 4), T(0xfaf6ee), hd, t * .08, -.17, .5, { out: false }); f.rotation.x = Math.PI; }
+  for (const sd of [-1, 1]) {
+    const ear = part(new THREE.ConeGeometry(.13, .34, 4), mFur, hd, sd * .22, .34, -.06); ear.rotation.z = sd * -.25; ear.rotation.x = -.15; part(new THREE.ConeGeometry(.07, .2, 4), mEar, hd, sd * .22, .31, -.02, { out: false }).rotation.z = sd * -.25;
+    const eye = part(sph(.075, 14, 10), new THREE.MeshBasicMaterial({ color: 0xff5a28 }), hd, sd * .17, .1, .26, { out: false }); eye.scale.set(1, .85, .5);
+    part(sph(.025, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), hd, sd * .17 + .015, .12, .3, { out: false });
+    const br = part(new THREE.BoxGeometry(.14, .035, .03), mD, hd, sd * .17, .21, .3, { out: false }); br.rotation.z = sd * .5;
+  }
+  const tail = G(g, 0, .95, -.6); const t1 = part(sph(.2, 14, 10), mFur, tail, 0, .02, -.2); t1.scale.set(.8, .8, 1.7); part(sph(.15, 12, 10), mB, tail, 0, .05, -.55); tail.rotation.x = .55;
+  const legs = [[-.28, .4], [.28, .4], [-.26, -.45], [.26, -.45]].map(([lx, lz], i) => { const l = G(g, lx, .65, lz); const up = part(cap(.11, .22), mFur, l, 0, -.2, 0); const paw = part(sph(.14, 12, 10), i < 2 ? mD : mD, l, 0, -.62, .05); paw.scale.set(1, .65, 1.3); part(cap(.085, .12), mFur, l, 0, -.42, 0); return l; });
+  const mats = [mFur, mD, mB, mEar];
+  return { g, hd, tail, legs, jaw, mats };
+}
