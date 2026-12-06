@@ -51,8 +51,13 @@ function cleanSlots(s) {
 }
 // ---------- 3D heroes: kept as one extra { d3: {Paladin:{...}, Mage:{...}, Rogue:{...}} } entry that the 2D endpoints never return ----------
 const D3_CLASSES = ["Paladin", "Mage", "Rogue"];
+// 3D heroes, up to 5, keyed by hero id: { name, cls, app, lv, xp, rpg, ts }. A null value deletes that hero.
 function getD3(slots) { const e = Array.isArray(slots) && slots.find(x => x && typeof x === "object" && x.d3 && typeof x.d3 === "object"); return e ? e.d3 : null; }
-function cleanD3(d) { if (!d || typeof d !== "object") return null; const o = {}; for (const k of D3_CLASSES) { const h = d[k]; if (h && typeof h === "object" && JSON.stringify(h).length < 60000) o[k] = { lv: Math.max(1, Math.min(10, +h.lv | 0 || 1)), xp: Math.max(0, +h.xp || 0), rpg: h.rpg && typeof h.rpg === "object" ? h.rpg : {}, ts: Math.max(0, +h.ts || 0) }; } return o; }
+function cleanD3(d) { if (!d || typeof d !== "object") return null; const o = {}; let n = 0;
+  for (const k of Object.keys(d).slice(0, 12)) { if (!/^[A-Za-z0-9_]{1,24}$/.test(k)) continue; const h = d[k]; if (h === null) { o[k] = null; continue; } if (!h || typeof h !== "object" || !D3_CLASSES.includes(h.cls) || JSON.stringify(h).length > 60000 || ++n > 5) continue;
+    const app = {}; if (h.app && typeof h.app === "object") for (const q of ["skin", "hair", "hairColor", "beard", "mark", "eyes", "outfit", "helm"]) app[q] = Math.max(0, Math.min(9, +h.app[q] | 0));
+    o[k] = { name: String(h.name || "Hero").replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 14) || "Hero", cls: h.cls, app, lv: Math.max(1, Math.min(10, +h.lv | 0 || 1)), xp: Math.max(0, +h.xp || 0), rpg: h.rpg && typeof h.rpg === "object" ? h.rpg : {}, ts: Math.max(0, +h.ts || 0) }; }
+  return o; }
 const tries = new Map(); // ip -> [count, resetAt]
 function limited(ip) { const now = Date.now(); let t = tries.get(ip); if (!t || t[1] < now) { t = [0, now + 60000]; tries.set(ip, t); } return ++t[0] > 12; }
 setInterval(() => { const now = Date.now(); for (const [k, v] of tries) if (v[1] < now) tries.delete(k); }, 60000).unref();
@@ -88,7 +93,8 @@ function handleApi(req, res) {
       if (url.pathname === "/api/save3d" && req.method === "GET") { const a = await store.get(u); if (!a) return json(res, 401, { error: "Please log in again." }); return json(res, 200, { d3: getD3(a.slots) || {} }); }
       if (url.pathname === "/api/save3d" && req.method === "PUT") { const b = await body(req), n = cleanD3(b.d3); if (!n) return json(res, 400, { error: "Bad data." });
         const cur = await store.get(u); if (!cur) return json(res, 401, { error: "Please log in again." }); const old = Array.isArray(cur.slots) ? cur.slots : [], od = getD3(old) || {}, out = Object.assign({}, od);
-        for (const k of Object.keys(n)) if (!od[k] || (n[k].ts || 0) >= (od[k].ts || 0)) out[k] = n[k]; // the newer copy of each hero wins
+        for (const k of Object.keys(n)) { if (n[k] === null) { delete out[k]; continue; } if (!od[k] || (n[k].ts || 0) >= (od[k].ts || 0)) out[k] = n[k]; } // the newer copy of each hero wins; null deletes
+        if (Object.keys(out).length > 5) for (const k of Object.keys(out).slice(5)) delete out[k];
         await store.setSlots(u, old.filter(x => !(x && x.d3)).concat({ d3: out })); return json(res, 200, { ok: true, d3: out }); }
       if (url.pathname === "/api/slots" && req.method === "PUT") { const b = await body(req), s = cleanSlots(b.slots); if (!s) return json(res, 400, { error: "Bad data." });
         // never let an older copy of a hero (a stale tab or device) overwrite a newer one already saved

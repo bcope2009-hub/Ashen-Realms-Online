@@ -14,10 +14,6 @@ const sel=document.createElement("div");sel.id="select";sel.className="sel-login
       <button id="lgGo" class="lg-btn">Log in</button>
       <div class="lg-alt"><span id="lgAlt1"></span> &middot; <button id="lgGuest" class="lg-link">Play as guest</button></div>
     </div>
-    <div id="heroes" hidden>
-      <div class="hcards" id="hcards"></div>
-      <div class="ro-play"><button id="heroEnter" class="lg-btn" disabled>Loading the world&hellip;</button><div class="ro-hint">Pick a hero, then Enter. Each hero keeps its own level, gear and talents.</div></div>
-    </div>
   </div>
   <div id="acct" hidden></div>`;document.body.appendChild(sel);
 const SRVQ=(new URLSearchParams(location.search).get("server")||"wss://ashen-realms-online.onrender.com").trim().replace(/\/+$/,""),API=SRVQ.replace(/^ws/,"http");
@@ -52,19 +48,12 @@ $("lgGo").disabled=false}
 $("lgGo").addEventListener("click",doAuth);
 $("login").addEventListener("keydown",e=>{if(e.code==="Enter"){e.preventDefault();doAuth()}});
 $("login").addEventListener("click",e=>{if(e.target.id==="lgSwap")showLogin(lgMode==="login"?"create":"login")});
-$("lgGuest").addEventListener("click",()=>{try{localStorage.setItem(GUESTK,"1")}catch(e){}guest=true;showHeroes()});
-// ---- hero select
-const INFO={Paladin:["Hybrid &middot; Melee","Mace, shield and plate. Strike, Consecrate, Holy Light."],Mage:["Caster &middot; Ranged","Cloth and staff. Fire Bolt, Frost Nova, Blink."],Rogue:["Melee &middot; Burst","Leather and daggers. Stab, Shadow Step, Fan of Knives."]};
-let curCls="Paladin";try{const c=localStorage.getItem("ashen3d_class");if(CLASSES.includes(c))curCls=c}catch(e){}
-function showHeroes(){sel.hidden=false;sel.className="sel-roster";$("login").hidden=true;$("heroes").hidden=false;showAcct();const H=$("hcards");H.innerHTML="";
-for(const c of CLASSES){let lv=1,has=false;try{const sv=JSON.parse(localStorage.getItem(keyOf(c))||"null");if(sv){lv=sv.lv||1;has=true}}catch(e){}
-const b=document.createElement("button");b.className="hc"+(c===curCls?" sel":"");b.innerHTML=`<b>${c}</b><em>${INFO[c][0]} &middot; ${has?"Level "+lv:"New hero"}</em><span>${INFO[c][1]}</span>`;
-b.onclick=()=>{if(c===curCls)return;try{localStorage.setItem("ashen3d_class",c)}catch(e){}$("heroEnter").disabled=true;$("heroEnter").textContent="Loading hero\u2026";location.reload()};H.appendChild(b)}}
+$("lgGuest").addEventListener("click",()=>{try{localStorage.setItem(GUESTK,"1")}catch(e){}guest=true;openRoster()});
+// ---- hero select: drawn by heroes.js
+function showHeroes(){sel.hidden=false;$("login").hidden=true;showAcct();if(window.__roster)window.__roster()}
 window.__showHeroes=showHeroes;
-$("heroEnter").addEventListener("click",()=>{if(window.__enter)window.__enter()});
-addEventListener("ashen-ready",()=>{const b=$("heroEnter");b.disabled=false;b.textContent="Enter Emberwatch"});
-if(window.__ashenReady){const b=$("heroEnter");b.disabled=false;b.textContent="Enter Emberwatch"}
-if(auth||guest)showHeroes();else showLogin("login");
+function openRoster(){showAcct();if(window.__roster)window.__roster();else addEventListener("ashen-heroes-ready",()=>window.__roster(),{once:true})}
+if(auth||guest)openRoster();else showLogin("login");
 // ---- the live volcano scene (from the 2D game)
 (function loginScene(){
 const cv=document.getElementById('loginBg'),g=cv.getContext('2d');let W=0,H=0,DPR=Math.min(1.5,devicePixelRatio||1),on=false,centerV=false;

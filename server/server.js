@@ -350,6 +350,7 @@ function cleanPresence(p) {
   if ("pz" in p) o.pz = num(p.pz, -3000, 3000);
   if ("pf" in p) o.pf = num(p.pf, -7, 7);
   if ("pm" in p) o.pm = p.pm ? 1 : 0;
+  if ("pa" in p) o.pa = String(p.pa).replace(/[^0-9]/g, "").slice(0, 8); // 3D game: look of the hero, one digit per option
   if ("h" in p) o.h = num(p.h, 0, 100) | 0;
   if ("s" in p) o.s = num(p.s, 0, 4095) | 0;
   if ("tk" in p) o.tk = p.tk ? 1 : 0;
