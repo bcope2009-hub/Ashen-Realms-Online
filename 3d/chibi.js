@@ -151,3 +151,109 @@ export function makeWolfModel(lv = 1) {
   const mats = [mFur, mD, mB, mEar];
   return { g, hd, tail, legs, jaw, mats };
 }
+
+// ---------------- generic creature factory: returns { g, update(t, spd, lunge, chasing), mats }
+const col = c => new THREE.Color(c);
+export function makeHuman(look = {}, o = {}) {
+  const skin = parseInt((look.skin || "#c89c78").slice(1), 16), B = rig(skin, { brow: 0x3a2418 }), x = h => parseInt((h || "#555555").slice(1), 16);
+  const tunic = x(look.tunic), pants = x(look.pants), boots = x(look.boots), trim = x(look.trim);
+  gear.pants(B, pants); gear.boots(B, boots); gear.gloves(B, boots); gear.sleeves(B, tunic, tunic); gear.shirt(B, tunic); gear.belt(B, boots, trim);
+  if (look.robe) { const pts = [[.25, .02], [.3, -.15], [.38, -.35], [.42, -.5], [.38, -.52]].map(([a, b]) => new THREE.Vector2(a, b)); add(B.pelvis, new THREE.LatheGeometry(pts, 20), T(tunic, { side: THREE.DoubleSide }), 0, .02, 0).scale.set(1, 1, .9); }
+  if (look.cape) gear.cape(B, x(look.cape));
+  if (look.armor) { const pl = add(B.chest, cap(.3, .12), T(x(look.armor))); pl.scale.set(1.13, 1.04, .86); gear.pauldrons(B, x(look.armor), trim, 1.1); }
+  const hr = look.hair; if (hr && !look.helm || look.helm === "none") { if (hr) { const h = add(B.head, sph(B.S.head * 1.01, 24, 18), T(x(hr.color)), 0, -.05, -.1); h.scale.set(1.02, .88, .92); } }
+  if (look.beard) add(B.face, sph(.17, 12, 10), T(x(look.beard.color)), 0, -.17, .02).scale.set(1.3, .8, .6);
+  const hd = look.helm;
+  if (hd === "bandana") { add(B.head, new THREE.TorusGeometry(B.S.head * 1.0, .05, 8, 28).rotateX(Math.PI / 2), T(x(look.bandana)), 0, .08, 0); const k = add(B.head, new THREE.BoxGeometry(.14, .16, .06), T(x(look.bandana)), .2, .06, -.4); k.rotation.z = .4; add(B.head, new THREE.SphereGeometry(B.S.head * 1.02, 20, 12, 0, Math.PI * 2, 0, Math.PI * .4), T(x(look.bandana)), 0, .06, 0); }
+  if (hd === "hood") { const c = x(look.hood || look.tunic); add(B.head, new THREE.SphereGeometry(B.S.head * 1.1, 24, 16, 0, Math.PI * 2, 0, Math.PI * .6), T(c), 0, .06, -.05); const pk = add(B.head, new THREE.ConeGeometry(.17, .3, 12), T(c), 0, .28, -.35); pk.rotation.x = -2.1; }
+  if (hd === "plate" || hd === "horned") { add(B.head, new THREE.SphereGeometry(B.S.head * 1.08, 24, 16, 0, Math.PI * 2, 0, Math.PI * .55), T(0x9aa4b0), 0, .04, 0); add(B.head, new THREE.BoxGeometry(.07, .2, .1), T(0x9aa4b0), 0, -.02, B.S.head * .95); if (hd === "horned") for (const sd of [-1, 1]) { const h = add(B.head, new THREE.ConeGeometry(.07, .34, 6), T(0xe8dcc0), sd * .38, .2, 0); h.rotation.z = sd * -.7; } }
+  const w = look.weapon;
+  if (w === "dagger" || w === "sword") { const d = G(B.handR); d.rotation.x = 1.3; add(d, new THREE.CylinderGeometry(.025, .025, .14, 8), T(0x4a3020), 0, 0, 0); const bl = add(d, new THREE.ConeGeometry(.05, w === "sword" ? .6 : .42, 4), T(0xd8dee6), 0, w === "sword" ? .38 : .28, 0); bl.scale.set(1, 1, .3); B.weaponG = d; }
+  if (w === "flame") { const d = G(B.handR); d.rotation.x = 1.2; add(d, new THREE.CylinderGeometry(.03, .035, .7, 8), T(0x4a3020), 0, .2, 0); add(d, sph(.1, 10, 8), T(0xff9a2a, { glow: 0xff7a1a, ei: 2 }), 0, .62, 0); B.weaponG = d; }
+  if (w === "club") { const d = G(B.handR); d.rotation.x = 1.25; add(d, new THREE.CylinderGeometry(.05, .035, .6, 8), T(0x6a4428), 0, .15, 0); add(d, sph(.11, 10, 8), T(0x6a4428), 0, .5, 0); B.weaponG = d; }
+  const g = B.root, sc = o.scale || 1; g.scale.setScalar(sc); const PEL = B.pelvis.position.y;
+  let wt = 0;
+  const update = (t, spd, lunge, chasing, dt = .016) => { const k = Math.min(1.5, spd / 4); wt += dt * (3 + spd * 1.3); const sw = Math.sin(wt);
+    B.hipL.rotation.x = -sw * .7 * k; B.hipR.rotation.x = sw * .7 * k; B.knL.rotation.x = Math.max(0, Math.sin(wt + 1.6)) * .9 * k; B.knR.rotation.x = Math.max(0, Math.sin(wt + 1.6 + Math.PI)) * .9 * k;
+    B.pelvis.position.y = PEL + Math.abs(Math.cos(wt)) * .04 * k + Math.sin(t * 1.8) * .005; B.spine.rotation.y = -sw * .1 * k;
+    B.shL.rotation.x = sw * .6 * k - .1; B.elL.rotation.x = -.3 - k * .3; B.shR.rotation.x = -sw * .6 * k - (chasing ? .4 : 0); B.elR.rotation.x = -.3 - k * .3 - (chasing ? .4 : 0);
+    if (lunge > 0) { const u = 1 - lunge / .3; B.shR.rotation.x = -2.4 * Math.sin(Math.min(1, u * 1.4) * Math.PI * .8) + .3; B.elR.rotation.x = -.6; B.spine.rotation.y = .4 * Math.sin(u * 3); }
+    if (B.weaponG) B.weaponG.rotation.x = 1.2; };
+  return { g, update, mats: [], B, h: 1.5 * sc };
+}
+const toonM = c => new THREE.MeshToonMaterial({ color: c, gradientMap: grad });
+export function makeBeast(kind, o = {}) {
+  const sc = o.scale || 1, fur = parseInt((o.fur || { wolf: "#8a8a96", boar: "#7a5a46", bear: "#6a4a32" }[kind] || "#8a8a96").replace("#", ""), 16);
+  const furC = new THREE.Color(fur), dk = furC.clone().multiplyScalar(.62).getHex(), lt = furC.clone().lerp(new THREE.Color(0xffffff), .55).getHex();
+  const mFur = toonM(fur), mD = toonM(dk), mB = toonM(kind === "boar" ? 0xb89a80 : lt), mEar = toonM(0x4a3a40), mats = [mFur, mD, mB, mEar];
+  const g = new THREE.Group(), part = (geo, m, p, x, y, z, op) => add(p, geo, m, x, y, z, op);
+  const big = kind === "bear" ? 1.25 : kind === "boar" ? .95 : 1;
+  const body = part(sph(.5, 24, 18), mFur, g, 0, .85 * big, -.05); body.scale.set(.9 * big, .8 * big, (kind === "boar" ? 1.1 : 1.35) * big);
+  part(sph(.4, 20, 14), mB, g, 0, .68 * big, .12).scale.set(.8, .6, 1.25);
+  const ruff = part(sph(.42, 20, 14), mD, g, 0, .98 * big, .55 * big); ruff.scale.set(.95 * big, .95 * big, .8);
+  if (kind !== "bear") for (let k = 0; k < 4; k++) { const sp = part(new THREE.ConeGeometry(.07, kind === "boar" ? .34 : .26, 5), mD, g, (k - 1.5) * .13, 1.2 * big, .02 - k * .06); sp.rotation.x = -.5; }
+  const hd = G(g, 0, 1.02 * big, .9 * big);
+  const skull = part(sph(kind === "bear" ? .38 : .34, 24, 18), mFur, hd, 0, 0, 0); skull.scale.set(1, .92, .95);
+  const snout = part(sph(.2, 16, 12), mB, hd, 0, -.1, .33); snout.scale.set(.9, .75, kind === "boar" ? 1.1 : 1.35);
+  part(sph(.065, 10, 8), T(0x1c1418), hd, 0, -.04, kind === "boar" ? .5 : .6, { out: false });
+  const jaw = G(hd, 0, -.2, .3); part(sph(.14, 12, 10), mD, jaw, 0, 0, .1).scale.set(.9, .45, 1.2);
+  for (const t of [-1, 1]) { const f = part(new THREE.ConeGeometry(kind === "boar" ? .06 : .03, kind === "boar" ? .26 : .09, 4), T(0xfaf6ee), hd, t * .12, kind === "boar" ? -.08 : -.17, kind === "boar" ? .45 : .5, { out: false }); f.rotation.x = kind === "boar" ? .5 : Math.PI; if (kind === "boar") f.rotation.z = t * .5; }
+  for (const sd of [-1, 1]) {
+    const ear = part(kind === "bear" ? sph(.12, 12, 10) : new THREE.ConeGeometry(.13, .34, 4), mFur, hd, sd * .24, kind === "bear" ? .3 : .34, -.06); if (kind !== "bear") { ear.rotation.z = sd * -.25; ear.rotation.x = -.15; }
+    const eye = part(sph(.07, 14, 10), new THREE.MeshBasicMaterial({ color: o.poison ? 0x8aff4a : 0xff5a28 }), hd, sd * .17, .1, .26, { out: false }); eye.scale.set(1, .85, .5);
+    part(sph(.025, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), hd, sd * .17 + .015, .12, .3, { out: false });
+    const br = part(new THREE.BoxGeometry(.14, .035, .03), mD, hd, sd * .17, .21, .3, { out: false }); br.rotation.z = sd * .5;
+  }
+  const tail = G(g, 0, .95 * big, -.6 * big); part(sph(.2, 14, 10), mFur, tail, 0, .02, -.2).scale.set(.8, .8, kind === "wolf" ? 1.7 : .8); if (kind === "wolf") part(sph(.15, 12, 10), mB, tail, 0, .05, -.55); tail.rotation.x = kind === "wolf" ? .55 : .2;
+  const legs = [[-.28, .4], [.28, .4], [-.26, -.45], [.26, -.45]].map(([lx, lz]) => { const l = G(g, lx * big, .65 * big, lz * big); part(cap(.11 * big, .22), mFur, l, 0, -.2 * big, 0); const paw = part(sph(.14 * big, 12, 10), mD, l, 0, -.62 * big, .05); paw.scale.set(1, .65, 1.3); part(cap(.085 * big, .12), mFur, l, 0, -.42 * big, 0); return l; });
+  g.scale.setScalar(sc * 1.3); let wt = Math.random() * 6;
+  const update = (t, spd, lunge, chasing, dt = .016) => { wt += dt * spd * 2.2; legs.forEach((l, i) => l.rotation.x = Math.sin(wt + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI / 2 : 0)) * .8 * Math.min(1, spd / 5)); tail.rotation.y = Math.sin(t * 4 + wt) * .3; hd.rotation.x = lunge > 0 ? .35 : Math.sin(t * 2 + wt) * .04; jaw.rotation.x = lunge > 0 ? .7 : (chasing ? .25 : 0); };
+  return { g, update, mats, h: 1.4 * sc * 1.3 };
+}
+export function makeSpider(o = {}) {
+  const sc = o.scale || 1, c = o.fur ? parseInt(o.fur.slice(1), 16) : 0x3a3040, m = toonM(c), md = toonM(new THREE.Color(c).multiplyScalar(.6).getHex()), mats = [m, md], g = new THREE.Group();
+  const ab = add(g, sph(.55, 20, 14), m, 0, .75, -.5); ab.scale.set(1, .85, 1.15); const ce = add(g, sph(.38, 18, 12), md, 0, .72, .22);
+  add(g, sph(.15, 10, 8), T(0xff3030, { glow: 0xff2020 }), -.14, .86, .54, { out: false }); add(g, sph(.15, 10, 8), T(0xff3030, { glow: 0xff2020 }), .14, .86, .54, { out: false });
+  add(g, sph(.07, 8, 6), T(0xff3030, { glow: 0xff2020 }), 0, .93, .5, { out: false });
+  for (let k = 0; k < 2; k++) { const f = add(g, new THREE.ConeGeometry(.05, .24, 5), T(0xf0e8d8), (k ? 1 : -1) * .1, .5, .55); f.rotation.x = Math.PI; }
+  add(ab, new THREE.TorusGeometry(.3, .04, 6, 16), T(0xc03030), 0, .3, -.1, { out: false }).rotation.x = 1.2;
+  const legs = [];
+  for (let k = 0; k < 8; k++) { const sd = k < 4 ? -1 : 1, i = k % 4, hip = G(g, sd * .28, .75, .3 - i * .22); hip.rotation.y = sd * (.5 + i * .25 - .9) + (sd > 0 ? 0 : 0); hip.rotation.z = sd * -.5; add(hip, cap(.045, .5), md, sd * .3, 0, 0).rotation.z = sd * -Math.PI / 2; const kn = G(hip, sd * .62, 0, 0); kn.rotation.z = sd * .9; add(kn, cap(.035, .55), md, sd * .0, -.3, 0); legs.push({ hip, i, sd, base: hip.rotation.y }); }
+  g.scale.setScalar(sc * 1.25); let wt = 0;
+  const update = (t, spd, lunge, chasing, dt = .016) => { wt += dt * (2 + spd * 2); legs.forEach(l => l.hip.rotation.y = l.base + Math.sin(wt + l.i * 1.3 + (l.sd > 0 ? Math.PI : 0)) * .35 * Math.min(1, .3 + spd / 4)); g.position.y = lunge > 0 ? .1 : 0; };
+  return { g, update, mats, h: 1.3 * sc };
+}
+export function makeBat(o = {}) {
+  const sc = o.scale || 1, c = o.fur ? parseInt(o.fur.slice(1), 16) : 0x4a3a52, m = toonM(c), md = toonM(new THREE.Color(c).multiplyScalar(.6).getHex()), mats = [m, md], g = new THREE.Group();
+  const fly = G(g, 0, 1.5, 0); const body = add(fly, sph(.28, 16, 12), m); body.scale.set(.9, .9, 1.2); add(fly, sph(.2, 14, 10), m, 0, .12, .28);
+  for (const sd of [-1, 1]) { add(fly, new THREE.ConeGeometry(.07, .18, 4), md, sd * .1, .3, .28).rotation.z = sd * -.2; add(fly, sph(.05, 8, 6), new THREE.MeshBasicMaterial({ color: o.flame ? 0xffc040 : 0xff4a30 }), sd * .09, .15, .44, { out: false }); }
+  add(fly, new THREE.ConeGeometry(.05, .14, 4), T(0xe8c050), 0, .08, .5).rotation.x = Math.PI / 2;
+  const wings = [-1, 1].map(sd => { const w = G(fly, sd * .2, .08, 0); const wm = add(w, new THREE.ConeGeometry(.3, .75, 3), md, sd * .35, 0, 0); wm.rotation.z = sd * -Math.PI / 2; wm.rotation.x = Math.PI / 2; wm.scale.set(1, 1, .18); return { w, sd }; });
+  add(fly, new THREE.ConeGeometry(.06, .3, 4), md, 0, 0, -.38).rotation.x = -Math.PI / 2;
+  if (o.flame) add(fly, sph(.14, 10, 8), T(0xff8a2a, { glow: 0xff6a10, ei: 2 }), 0, .02, -.2, { out: false });
+  g.scale.setScalar(sc * 1.2); let wt = Math.random() * 6;
+  const update = (t, spd, lunge, chasing, dt = .016) => { wt += dt * (14 + spd); const f = Math.sin(wt); wings.forEach(({ w, sd }) => w.rotation.z = sd * f * .7); fly.position.y = 1.35 + Math.sin(t * 2.2 + wt * .1) * .12 - (lunge > 0 ? .4 : 0); fly.rotation.x = chasing ? .3 : 0; };
+  return { g, update, mats, h: 2 * sc };
+}
+export function makeScarecrow(look = {}, o = {}) {
+  const g = new THREE.Group(), sc = o.scale || 1, m = T(0x7a5a38), cl = T(parseInt((look.tunic || "#8a6a3a").slice(1), 16));
+  add(g, new THREE.CylinderGeometry(.06, .07, 2.1, 8), m, 0, 1.05, 0); const arms = G(g, 0, 1.55, 0); add(arms, new THREE.CylinderGeometry(.05, .05, 1.5, 8), m).rotation.z = Math.PI / 2;
+  add(g, new THREE.CylinderGeometry(.28, .32, .8, 10), cl, 0, 1.3, 0); const hd = G(g, 0, 1.95, 0); add(hd, sph(.27, 16, 12), T(0xd8c080)); add(hd, new THREE.CylinderGeometry(.42, .42, .04, 16), T(0x4a3a28), 0, .18, 0); add(hd, new THREE.CylinderGeometry(.2, .24, .24, 12), T(0x4a3a28), 0, .3, 0);
+  for (const sd of [-1, 1]) { add(hd, sph(.05, 8, 6), T(0x1a1410), sd * .1, .02, .24, { out: false }); add(g, sph(.1, 8, 6), T(0xd8c080), sd * .75, 1.55, 0); }
+  add(hd, new THREE.BoxGeometry(.2, .03, .02), T(0x1a1410), 0, -.1, .26, { out: false });
+  g.scale.setScalar(sc * 1.0); let wt = 0;
+  const update = (t, spd, lunge, chasing, dt = .016) => { wt += dt * (4 + spd); g.rotation.z = Math.sin(wt) * .12 * Math.min(1, spd / 3 + .1); arms.rotation.z = lunge > 0 ? Math.sin(lunge * 20) * .5 : 0; g.position.y = Math.abs(Math.sin(wt * 1.2)) * .1 * Math.min(1, spd / 3); };
+  return { g, update, mats: [], h: 2.6 * sc };
+}
+// kind dispatcher for enemy definitions exported from the 2D game
+export function makeFoe(id, def) {
+  const k = def.kind, s = def.scale || 1;
+  if (id === "scarecrow" || id === "scarecrowmarrow") return makeScarecrow(def.look || {}, { scale: s });
+  if (k === "human") return makeHuman(def.look || {}, { scale: s * 1.1 });
+  if (k === "wolf") return makeBeast("wolf", { scale: s, fur: def.fur || ({ direwolf: "#4a4a5a", thornstalker: "#4a6a3a", thornmaw: "#3a4a30", mouser: "#7a6a5a", wolf: "#8a8a96" }[id]) });
+  if (k === "boar") return makeBeast("boar", { scale: s });
+  if (k === "bear") return makeBeast("bear", { scale: s, fur: id === "emberbrute" ? "#5a3a2a" : null });
+  if (k === "spider") return makeSpider({ scale: s, fur: id === "brookwidow" ? "#2a4a3a" : id === "brookspider" ? "#3a5a4a" : null });
+  if (k === "bat") return makeBat({ scale: s, fur: def.fur, flame: def.flame });
+  return makeBeast("wolf", { scale: s });
+}
