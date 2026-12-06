@@ -19,12 +19,29 @@ a{color:#e8a850}
 .bar i{display:block;height:100%;width:100%;background:linear-gradient(#5ec45a,#2f8a38);transition:width .15s}
 .bar.en i{background:linear-gradient(#e0583a,#a02a1a)} .bar.xp i{background:linear-gradient(#b48aff,#6a3ad0)}
 .bar span{position:absolute;inset:0;text-align:center;font-size:10px;line-height:12px;text-shadow:0 1px 2px #000}
-#abil{position:absolute;left:50%;bottom:68px;transform:translateX(-50%);display:flex;gap:8px}
-.ab{width:58px;height:58px;background:rgba(20,12,8,.82);border:2px solid #8a6a3a;border-radius:10px;position:relative;overflow:hidden;text-align:center}
-.ab em{position:absolute;left:5px;top:2px;font-size:12px;font-style:normal;opacity:.9}
-.ab strong{display:block;margin-top:20px;font-size:11px;font-weight:600}
-.ab u{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.7)}
-.ab.rdy{border-color:#e8b050}
+#dock{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:stretch}
+#abil{display:flex;gap:6px;justify-content:center;pointer-events:auto}
+.ab{position:relative;width:54px;height:54px;border-radius:10px;border:1px solid rgba(236,226,208,.22);background:rgba(10,8,6,.75);overflow:hidden;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.ab:hover{border-color:#c9a24c}
+.ab canvas{width:100%;height:100%;display:block}
+.ab .key{position:absolute;top:1px;left:4px;font-size:12px;font-weight:700;color:#f5e9d2;text-shadow:0 1px 2px #000,0 0 3px #000}
+.ab .count{position:absolute;bottom:1px;right:4px;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+.ab .cd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.72) var(--p,0%),transparent 0)}
+.ab .cdt{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}
+.ab.spec{border-color:rgba(200,160,255,.45)} .ab.empty canvas{filter:grayscale(.8) brightness(.55)}
+.vsep{width:2px;align-self:stretch;margin:2px 5px;border-radius:1px;background:linear-gradient(transparent,#7a5a34,transparent)}
+#xpw{height:4px;border-radius:2px;background:rgba(0,0,0,.6);overflow:hidden} #xpw i{display:block;height:100%;width:0;background:linear-gradient(#a98ae6,#7a52d6);transition:width .2s}
+.uf{position:absolute;width:290px;padding:6px 10px 8px 6px;display:flex;gap:8px;align-items:center;background:linear-gradient(#2a211b,#17120f);border:2px solid #5a4630;border-radius:40px 8px 8px 40px;box-shadow:0 6px 18px rgba(0,0,0,.45);box-sizing:border-box}
+.uf .port{position:relative;width:64px;height:64px;flex:none}
+.uf canvas.pc{width:64px;height:64px;border-radius:50%;border:3px solid #8a6a3a;display:block;box-shadow:0 0 0 1px #1a130d,inset 0 0 8px #000;background:#140f0c}
+.uf .lvlb{position:absolute;right:-6px;bottom:-4px;min-width:22px;height:22px;padding:0 3px;box-sizing:border-box;border-radius:11px;background:rgba(14,10,8,.88);border:1px solid #c9a24c;font-size:11px;font-weight:700;display:grid;place-items:center;color:#ffe2a0}
+.uf .body{flex:1;min-width:0;display:grid;gap:3px;align-content:center}
+.uf .nm{font:19px/1.05 "IM Fell English SC",Georgia,serif;color:#ffd88a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.uf .sub{font-size:11px;color:#a89a88;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uf .bar{height:14px;border-radius:7px;background:rgba(0,0,0,.6);border:0} .uf .bar.hp i{background:linear-gradient(#7ad67a,#3f9a3f 55%,#2a6a2a)}
+.uf.hostile{border-radius:8px 40px 40px 8px;padding:6px 14px 8px 10px;width:250px} .uf.hostile .bar.hp i{background:linear-gradient(#e0574a,#b3322b 60%,#7c1f1a)} .uf.hostile .nm,.uf.hostile .sub{text-align:right}
+.uf.hostile.boss{border-color:#e0b84c;box-shadow:0 0 16px rgba(224,184,76,.4),0 6px 18px rgba(0,0,0,.45)}
+#qt{background:linear-gradient(#2a211b,#17120f);border:2px solid #5a4630;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #np>div{position:absolute;transform:translate(-50%,-100%);text-align:center;font-size:12px;text-shadow:0 1px 3px #000;white-space:nowrap}
 #np .bar{width:64px;height:7px;margin:2px auto 0}
 #ft>div{position:absolute;transform:translate(-50%,-50%);font:700 20px Georgia,serif;text-shadow:0 2px 3px #000;white-space:nowrap}
@@ -40,24 +57,25 @@ a{color:#e8a850}
 
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&family=Cinzel+Decorative:wght@900&display=swap"></head><body>
 <div id="hud"><h1>Ember Hearth Fort</h1><div id="pos">3D prototype</div></div>
-<div id="ui"><div class="frame" style="left:16px;top:70px"><b id="pn">Corwin · Paladin</b><div class="bar"><i id="phb"></i><span id="pht"></span></div><div class="bar xp" style="margin-top:5px;height:8px"><i id="pxb" style="width:0"></i></div></div>
-<div class="frame" id="tf" style="left:240px;top:70px;display:none"><b id="tn"></b><div class="bar en"><i id="thb"></i><span id="tht"></span></div></div>
-<div id="cross"></div><div id="msg"></div><div id="abil"></div><div id="np"></div><div id="npn"></div><div id="qt"></div><div id="dlg"></div><div id="zn"></div><div id="ft"></div></div><div id="flash"></div>
+<div id="ui"><div class="uf" id="pf" style="left:16px;top:70px"><div class="port"><canvas class="pc" id="pfPort" width="132" height="132"></canvas><span class="lvlb" id="pLvl">1</span></div><div class="body"><div class="nm" id="pn"></div><div class="sub" id="pSub"></div><div class="bar hp"><i id="phb"></i><span id="pht"></span></div></div></div>
+<div class="uf hostile" id="tf" style="left:324px;top:70px;display:none"><div class="body"><div class="nm" id="tn"></div><div class="sub" id="tsub"></div><div class="bar hp"><i id="thb"></i><span id="tht"></span></div></div></div>
+<div id="cross"></div><div id="msg"></div><div id="dock"><div id="abil"></div><div id="xpw"><i id="pxb"></i></div></div><div id="np"></div><div id="npn"></div><div id="qt"></div><div id="dlg"></div><div id="zn"></div><div id="ft"></div></div><div id="flash"></div>
 <div id="help">WASD move · Shift run · Space jump · Mouse look · Click or 1 attack · 2 3 4 abilities · last key potion · N talents · L quests · M map · I bag · H hearth · J sound · Hold right-click block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
 <div id="start"><h2>Paused</h2><p>Click to resume</p><p style="margin-top:22px"><a id="swHero" href="#" style="font-size:18px">Switch hero or log out</a> &nbsp;·&nbsp; <a href="editor3d.html" onclick="event.stopPropagation()" style="font-size:18px">3D Map Editor</a> &nbsp;·&nbsp; <a href="../" onclick="event.stopPropagation()" style="font-size:18px">2D game</a></p></div>
-<link rel="stylesheet" href="login.css?v=1796583700"><script src="login.js?v=1796583700"></script>
+<link rel="stylesheet" href="login.css?v=1796584100"><script src="login.js?v=1796584100"></script>
 <script>addEventListener("error",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+e.message+"</p>")});addEventListener("unhandledrejection",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+(e.reason&&e.reason.message||e.reason)+"</p>")})</script>
 <script type="module">
 import * as THREE from "./three.module.min.js";
-import * as HE from "./heroes.js?v=1796583700";
-import * as RP from "./rpg.js?v=1796583700";
-import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=1796583700";
-import { createSky } from "./sky.js?v=1796583700";
-import { createMap } from "./map.js?v=1796583700";
-import { createAudio } from "./audio.js?v=1796583700";
-import { createFx } from "./fx.js?v=1796583700";
-import { createInn } from "./inn.js?v=1796583700";
-import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=1796583700";
+import * as HE from "./heroes.js?v=1796584100";
+import * as RP from "./rpg.js?v=1796584100";
+import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=1796584100";
+import { createSky } from "./sky.js?v=1796584100";
+import { createMap } from "./map.js?v=1796584100";
+import { createAudio } from "./audio.js?v=1796584100";
+import { paintAb, setSpec } from "./icons.js?v=1796584100";
+import { createFx } from "./fx.js?v=1796584100";
+import { createInn } from "./inn.js?v=1796584100";
+import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=1796584100";
 // ---- account: shares the sign-in of the 2D game; 3D heroes are kept in the account beside the 2D ones
 const SRV = (new URLSearchParams(location.search).get("server") || "wss://ashen-realms-online.onrender.com").trim().replace(/\/+$/, ""), API = SRV.replace(/^ws/, "http");
 const AUTHK = "ashen-auth-v1", CLASSES3 = ["Paladin", "Warrior", "Mage", "Priest", "Rogue", "Ranger", "Necromancer"], keyOf = c => c === "Paladin" ? "ashen3d_char_v1" : "ashen3d_char_v1_" + c;
@@ -66,7 +84,7 @@ const cloudPush = now => HE.cloudPush(API, AUTH, now); window.__cloudPush = clou
 await HE.cloudPull(API, AUTH); window.__rosterRefresh && window.__rosterRefresh();
 addEventListener("pagehide", () => cloudPush(true));
 let ZD = null; try { const o = localStorage.getItem("ashen_zone_override"); if (o) ZD = JSON.parse(o); } catch (e) {}
-if (!ZD) ZD = await (await fetch("./zone.json?v=1796583700")).json();
+if (!ZD) ZD = await (await fetch("./zone.json?v=1796584100")).json();
 migrate(ZD);
 let START = null; try { START = JSON.parse(localStorage.getItem("ashen_start") || "null"); } catch (e) {}
 const R = THREE.MathUtils;
@@ -370,7 +388,7 @@ try { const sv = JSON.parse(localStorage.getItem(SAVEK) || "null"); if (sv) { P.
 function saveChar() { RPGS.quests = Object.fromEntries(Object.entries(QS).map(([id, st]) => [id, { state: st.state, prog: st.prog }])); try { localStorage.setItem(SAVEK, JSON.stringify({ lv: P.lv, xp: P.xp, rpg: RPGS, ts: Date.now() })); } catch (e) {} cloudPush(); }
 function applyLook() { const sm = HB.slotMats; if (!sm) return; for (const s of ["head", "chest", "legs", "boots", "cloak", "weapon", "offhand"]) { const it = RPGS.equip[s], m = sm[s]; if (!m) continue; if (it) m.color.set(it.col); else m.color.copy(m.userData.def); m.emissive.setHex(it && it.rar === 4 ? 0x553300 : it && it.rar === 3 ? 0x1c0a30 : 0); } }
 const XK = ["deepW", "sudden", "wwTwice", "torrent", "burn", "splash", "multibolt", "pyroclasm", "aegisWard", "linger", "hallow", "angel", "faithUp", "unrav", "darkT", "consecUp", "consecLong", "consecHeal", "consecDmg", "roarUp", "ironBanner", "minionDmg", "minionDur", "minionLeech", "minionCap", "minionHaste", "minionBlast", "decayPow", "decayDur", "decayLeech", "spread", "necBurst", "pierce", "range", "killShot", "arrows", "trapper"];
-const TD = await (await fetch("./talents.json?v=1796583700")).json(), TREES = TD.trees[CLS] || null, TIER_REQ = [0, 3, 6, 10, 15, 20, 26], IMPL = new Set(["dr", "hpPct", "dmg", "haste", "crit", "leech", "speed", "critDmg", "potionPow", "healPow", "block", "lowDr", "lowDmg", "execute", "scd", "cdr", "retal", "lastStand", "unbr", "legionCap", "patient", "unshaken", "slip", "secondW", "ling", "kindle", ...XK]);
+const TD = await (await fetch("./talents.json?v=1796584100")).json(), TREES = TD.trees[CLS] || null, TIER_REQ = [0, 3, 6, 10, 15, 20, 26], IMPL = new Set(["dr", "hpPct", "dmg", "haste", "crit", "leech", "speed", "critDmg", "potionPow", "healPow", "block", "lowDr", "lowDmg", "execute", "scd", "cdr", "retal", "lastStand", "unbr", "legionCap", "patient", "unshaken", "slip", "secondW", "ling", "kindle", ...XK]);
 const TAL = TREES ? [] : {
   Paladin: [["zeal", "Zeal", "dmg", .04, "+4% damage"], ["fort", "Fortitude", "hp", .05, "+5% health"], ["plate", "Plate Mastery", "dr", .02, "2% less damage taken"], ["swift", "Swift Justice", "haste", .03, "3% faster abilities"], ["lay", "Lay on Hands", "leech", .02, "2% of damage healed"], ["crus", "Crusader", "crit", .02, "+2% critical chance"]],
   Mage: [["arc", "Arcane Power", "dmg", .05, "+5% damage"], ["mass", "Critical Mass", "crit", .03, "+3% critical chance"], ["quick", "Quick Cast", "haste", .04, "4% faster spells"], ["ward", "Mana Ward", "dr", .02, "2% less damage taken"], ["fleet", "Fleet", "speed", .04, "+4% move speed"], ["vamp", "Vampiric Fire", "leech", .02, "2% of damage healed"]],
@@ -389,7 +407,7 @@ recalc(); buildBar();
 { const all = Object.values(chains).flat(), sv = RPGS.quests || {}; for (const q of all) if (sv[q.id]) QS[q.id] = { state: sv[q.id].state, prog: sv[q.id].prog, q }; }
 if (!localStorage.getItem(SAVEK)) { for (const v of RP.vendorStock()) if (v.it.cls === CLS) RP.giveItem(RPGS, RP.cloneItem(v.it), 1, CLS); }
 recalc(); P.hp = P.max;
-{ const st = document.createElement("style"); st.textContent = `#gold{position:absolute;left:16px;top:142px;font-size:13px;color:#ffd65a;text-shadow:0 1px 3px #000}
+{ const st = document.createElement("style"); st.textContent = `#gold{position:absolute;left:22px;top:158px;font-size:13px;color:#ffd65a;text-shadow:0 1px 3px #000}
 #loot{position:absolute;left:16px;bottom:150px;width:300px;font-size:13px;line-height:1.4;text-shadow:0 1px 3px #000}#loot div{transition:opacity 1s}
 #inv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:640px;max-width:96vw;background:rgba(24,14,9,.95);border:2px solid #8a6a3a;border-radius:12px;padding:14px 16px;display:none;pointer-events:auto;font-size:13px}
 #inv h2{margin:0 0 8px;padding-right:30px;font:600 20px Georgia,serif;color:#e8b050;display:flex;justify-content:space-between} #inv h2 span{font-size:14px;color:#ffd65a;font-family:system-ui;margin-right:24px}
@@ -428,7 +446,7 @@ let talOpen = false;
 #tal button{background:#5a3a1a;color:#ffe9b0;border:1px solid #8a6a3a;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:13px} #tal button:disabled{opacity:.35;cursor:default} #tal .rs{margin-top:8px;width:100%;padding:6px}`; document.head.appendChild(st);
   const d = document.createElement("div"); d.id = "tal"; d.innerHTML = '<span class="x" id="talx">✕</span><h2></h2><div class="pts" id="talp"></div><div id="tall"></div><button class="rs" id="talr"></button>'; $("ui").appendChild(d); d.firstElementChild.nextSibling.textContent = CLS + " Talents"; $("talx").onclick = () => toggleTal(); }
 const respecCost = () => P.lv * 25;
-function buildBar() { const keep = {}; for (const a of ABS) keep[a.id] = a.t; ABS.length = 0; const L = [...CLSAB[CLS], ...learned().map(a => ({ id: a.id, n: a.name, cd: a.cd, spec: true })), { id: "potion", n: "Potion", cd: 20 }]; L.forEach((a, i) => ABS.push({ ...a, k: "" + (i + 1), t: keep[a.id] || 0 })); $("abil").innerHTML = ""; abEls = ABS.map(a => { const d = document.createElement("div"); d.className = "ab rdy"; d.innerHTML = `<em>${a.k}</em><strong>${a.n}</strong><u></u>`; $("abil").appendChild(d); return d; }); }
+function buildBar() { const keep = {}; for (const a of ABS) keep[a.id] = a.t; ABS.length = 0; const L = [...CLSAB[CLS], ...learned().map(a => ({ id: a.id, n: a.name, cd: a.cd, spec: true })), { id: "potion", n: "Potion", cd: 20 }]; L.forEach((a, i) => ABS.push({ ...a, k: "" + (i + 1), t: keep[a.id] || 0 })); $("abil").innerHTML = ""; let sepd = false; abEls = ABS.map((a, i) => { if (a.spec && !sepd) { sepd = true; const s = document.createElement("div"); s.className = "vsep"; $("abil").appendChild(s); } const d = document.createElement("div"); d.className = "ab" + (a.spec ? " spec" : ""); d.title = a.n; d.innerHTML = `<canvas width="80" height="80"></canvas><span class="key">${a.k}</span><div class="cd"></div><div class="cdt"></div><span class="count"></span>`; try { paintAb(d.querySelector("canvas"), a.id, CLS); } catch (e) { console.warn("icon", a.id, e); } d._cd = d.querySelector(".cd"); d._ct = d.querySelector(".cdt"); d._cn = d.querySelector(".count"); d.onclick = ev => { ev.stopPropagation(); act(i); }; $("abil").appendChild(d); return d; }); }
 function renderTal() { const left = tPoints() - tSpent(); $("talp").textContent = left + " point" + (left === 1 ? "" : "s") + " to spend · one point per level after the first" + (TREES ? " · pick one specialisation; deeper rows unlock as you spend points (level 10 reaches row 3)" : ""); const L = $("tall"); L.innerHTML = "";
   if (TREES) { $("tal").classList.add("wide"); const wrap = document.createElement("div"); wrap.className = "trees";
     for (const tr of TREES) { const sp = treeSpent(tr), off = lockedOut(tr), col = document.createElement("div"); col.className = "tree" + (off ? " off" : ""); col.innerHTML = `<h3 style="color:${tr.color}">${tr.name} <small>${tr.role} · ${sp} pts</small></h3><p>${tr.blurb}</p>`;
@@ -505,6 +523,8 @@ const AUD = createAudio({ ui: $("ui"), log, sky: SKYC, getP: () => P, fires: [[0
   zone: () => { if (INN.in) return "inn"; const i = toT(P.x, P.z).i; return i < 28 ? "town" : i > 72 ? "marsh" : "wild"; },
   surface: () => { if (INN.in) return "wood"; const t = toT(P.x, P.z), r = ZD.grid[Math.max(0, Math.min(ZD.grid.length - 1, Math.floor(t.j)))], c = r ? parseInt(r[Math.max(0, Math.min(r.length - 1, Math.floor(t.i)))] || "0", 36) : 0; return c === 10 ? "wood" : c === 12 || c === 15 ? "snow" : c === 7 || c === 3 || c === 2 ? "stone" : "grass"; },
   combatLevel: () => { for (const e of enemies) if (!e.dead && e.state === "chase" && Math.hypot(e.x - P.x, e.z - P.z) < 22) return 1; return 0; } }); window.__aud = AUD;
+try { setSpec(() => ({ id: typeof specId === "function" ? specId() : "" })); } catch (e) {}
+try { const im = new Image(); im.onload = () => { $("pfPort").getContext("2d").drawImage(im, 0, 0, 132, 132); }; im.src = HE.thumb(CLS, HERO.app, null, "bust", 132, 132); } catch (e) { console.warn("portrait", e); }
 window.__vendor = () => openVendor(); window.__hs = () => startHearth();
 // ---- multiplayer: other players in the same room (room "3d" on the game server)
 const MPS = { peers: new Map(), ws: null, id: null, tries: 0, sendT: 0, last: "", n: 0 }, myName = HERO.name.slice(0, 16);
@@ -583,7 +603,7 @@ function frame() {
   camera.lookAt(P.x, P.y + P.gy + 1.7, P.z);
   SKYC.update(dt, P); AUD.update(dt);
   // ---- abilities cooldown
-  ABS.forEach((a, i) => { a.t = Math.max(0, a.t - dt); abEls[i].querySelector("u").style.height = (a.t / (a.cur || a.cd) * 100) + "%"; abEls[i].className = "ab" + (a.t <= 0 ? " rdy" : ""); });
+  ABS.forEach((a, i) => { a.t = Math.max(0, a.t - dt); const el = abEls[i]; el._cd.style.setProperty("--p", (a.t / (a.cur || a.cd) * 100) + "%"); const ts = a.t > .05 ? (a.t >= 10 ? "" + Math.ceil(a.t) : a.t.toFixed(1)) : ""; if (el._ct.textContent !== ts) el._ct.textContent = ts; if (a.id === "potion") el.classList.toggle("empty", RPGS.potions <= 0); });
   for (let i = rings.length - 1; i >= 0; i--) { const q = rings[i]; q.t += dt; q.r.scale.setScalar((1 + (q.rad / 5 - 1)) * (1 + Math.sin(q.t * 6) * .02)); q.r.material.opacity = .85 * (1 - q.t / q.dur) + .1; q.d.material.opacity = .22 * (1 - q.t / q.dur); q.tick -= dt; if (q.tick <= 0 && q.t < q.dur) { q.tick = 1; for (const e of enemies) if (!e.dead && Math.hypot(e.x - q.x, e.z - q.z) < q.rad) hurt(e, Math.round((dmgRand(7, 10) + P.lv * 3) * (1 + MOD.consecDmg))); if (MOD.consecHeal && Math.hypot(P.x - q.x, P.z - q.z) < q.rad) healP(Math.round(P.max * .015 * (1 + MOD.consecHeal))); } if (q.t >= q.dur) { scene.remove(q.r, q.d); rings.splice(i, 1); } }
   if (P.lsT > 0) P.lsT -= dt;
   for (let i = buffs.length - 1; i >= 0; i--) if ((buffs[i].t -= dt) <= 0) buffs.splice(i, 1); msgBuf(); specTick(dt); if (P.absT > 0 && (P.absT -= dt) <= 0) P.abs = 0;
@@ -629,9 +649,9 @@ function frame() {
   for (let i = 0; i < sparkN; i++) { const s = sparkV[i]; s.t += dt * .8; if (s.t > 3) { s.t = 0; s.vx = (Math.random() - .5) * .8; s.vz = (Math.random() - .5) * .8; } sparkPos[i * 3] = s.vx * s.t * 2; sparkPos[i * 3 + 1] = 1.6 + s.t * 2.2; sparkPos[i * 3 + 2] = 3 + s.vz * s.t * 2; }
   sparkGeo.attributes.position.needsUpdate = true;
   // ---- HUD
-  $("phb").style.width = (P.hp / P.max * 100) + "%"; $("pht").textContent = Math.ceil(P.hp) + " / " + P.max; $("pn").textContent = HERO.name + " · " + CLS + " Lv " + P.lv; $("pxb").style.width = (P.lv >= 10 ? 100 : P.xp / XPN(P.lv) * 100) + "%";
-  const tg = P.target; $("tf").style.display = tg ? "block" : "none"; if (tg) { $("tn").textContent = tg.name + " · Lv " + tg.lv; $("thb").style.width = Math.max(0, tg.hp / tg.max * 100) + "%"; $("tht").textContent = Math.max(0, Math.ceil(tg.hp)) + " / " + tg.max; }
-  abEls[abEls.length - 1].querySelector("strong").textContent = "Potion x" + RPGS.potions; $("gold").textContent = RPGS.gold + " gold  ·  ilvl " + RP.avgIlvl(RPGS) + "  ·  Hearth (H) " + (hsLeft() > 0 ? Math.ceil(hsLeft() / 60) + " min" : "ready");
+  $("phb").style.width = (P.hp / P.max * 100) + "%"; $("pht").textContent = Math.ceil(P.hp) + " / " + P.max; $("pn").textContent = HERO.name; $("pSub").textContent = CLS; $("pLvl").textContent = P.lv; $("pxb").style.width = (P.lv >= 10 ? 100 : P.xp / XPN(P.lv) * 100) + "%";
+  const tg = P.target; $("tf").style.display = tg ? "flex" : "none"; if (tg) { $("tn").textContent = tg.name; $("tsub").textContent = (tg.boss ? "Boss · " : "") + "Level " + tg.lv; $("tf").classList.toggle("boss", !!tg.boss); $("thb").style.width = Math.max(0, tg.hp / tg.max * 100) + "%"; $("tht").textContent = Math.max(0, Math.ceil(tg.hp)) + " / " + tg.max; }
+  abEls[abEls.length - 1]._cn.textContent = RPGS.potions; $("gold").textContent = RPGS.gold + " gold  ·  ilvl " + RP.avgIlvl(RPGS) + "  ·  Hearth (H) " + (hsLeft() > 0 ? Math.ceil(hsLeft() / 60) + " min" : "ready");
   hsTick(dt); mpTick(dt); if (vOpen && Math.hypot(vNpc.x - P.x, vNpc.z - P.z) > 9) closeVendor();
   flashT -= dt; if (flashT <= 0) flash.style.opacity = 0; msgT -= dt; if (msgT <= 0) $("msg").style.opacity = 0;
   // nameplates

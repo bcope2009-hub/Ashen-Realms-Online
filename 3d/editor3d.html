@@ -47,8 +47,8 @@ small{opacity:.7;display:block;margin-top:6px;line-height:1.35}
 <div id="view"><canvas id="c"></canvas><div id="lbl"></div><div id="info"></div></div>
 <script type="module">
 import * as THREE from "./three.module.min.js";
-import { makeFoe, makeHuman } from "./chibi.js?v=1796583700";
-import { buildZone, toW, toT, S, migrate } from "./zone.js?v=1796583700";
+import { makeFoe, makeHuman } from "./chibi.js?v=1796584100";
+import { buildZone, toW, toT, S, migrate } from "./zone.js?v=1796584100";
 const GW = 73, GH = 57, KEY = "ashen_zone_override", SKEY = "ashen_start", $ = id => document.getElementById(id);
 const BIO = [[0,"Grass","#5f7a38"],[1,"Field","#9a8444"],[2,"Road","#8a6a44"],[3,"Plaza","#9a8a6a"],[4,"Forest","#3f5f2e"],[5,"Scorched","#4a3a32"],[6,"Dirt","#7a6248"],[7,"Stone floor","#625a52"],[8,"Void (blocked)","#1a1410"],[9,"Water (blocked)","#2f6a86"],[10,"Wood","#7a5a38"],[11,"Mire","#4a5a40"],[14,"Rock (blocked)","#6a665e"]];
 let D, G, tool = "paint", cur = 0, undo = [], sel = null, start = null, painting = false, dragging = false;
@@ -67,7 +67,7 @@ const fill = () => { D.grid = G.map(r => r.map(v => v.toString(16)).join("")); }
 const snapNow = () => JSON.stringify({ G, sp: D.spawns, ob: D.objects, nt: D.noTree, n: D.npcs, m: D.maren });
 async function load(useSaved = true) {
   let s = null; try { s = useSaved && localStorage.getItem(KEY); } catch (e) {}
-  D = s ? JSON.parse(s) : await (await fetch("./zone.json?v=1796583700")).json(); migrate(D); D.objects ||= []; D.noTree ||= []; G = g2a(D.grid);
+  D = s ? JSON.parse(s) : await (await fetch("./zone.json?v=1796584100")).json(); migrate(D); D.objects ||= []; D.noTree ||= []; G = g2a(D.grid);
   try { start = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { start = null; } if (!start) start = { i: 4, j: 16.6 };
   undo = []; sel = null; fast = false; rebuild(); rebuildMarkers();
 }

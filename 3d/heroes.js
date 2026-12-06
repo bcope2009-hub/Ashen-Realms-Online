@@ -1,10 +1,11 @@
 // Ashen Realms 3D: hero roster, character creator, live 3D preview, local + cloud storage of up to 5 heroes
 import * as THREE from "./three.module.min.js";
-import { makeChar, AP, defaultApp } from "./chibi.js?v=1796583700";
-import { avgIlvl } from "./rpg.js?v=1796583700";
+import { makeChar, AP, defaultApp } from "./chibi.js?v=1796584100";
+import { avgIlvl } from "./rpg.js?v=1796584100";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export { defaultApp };
+export { thumb };
 export const MAXH = 5, HK = "ashen3d_heroes_v1", DELK = "ashen3d_deleted_v1", CLASSES3 = ["Paladin", "Warrior", "Mage", "Priest", "Rogue", "Ranger", "Necromancer"];
 // ---------------- class information (text from the 2D game)
 export const CINFO = {
