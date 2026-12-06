@@ -54,6 +54,7 @@ import * as RP from "./rpg.js?v=1796581500";
 import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=1796581500";
 import { createSky } from "./sky.js?v=1796581500";
 import { createMap } from "./map.js?v=1796581500";
+import { createInn } from "./inn.js?v=1796581500";
 import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=1796581500";
 // ---- account: shares the sign-in of the 2D game; 3D heroes are kept in the account beside the 2D ones
 const SRV = (new URLSearchParams(location.search).get("server") || "wss://ashen-realms-online.onrender.com").trim().replace(/\/+$/, ""), API = SRV.replace(/^ws/, "http");
@@ -205,8 +206,8 @@ function questKill(type) { for (const id in QS) { const st = QS[id]; if (st.stat
 const dlg = $("dlg"); let dlgT = 0, dlgNpc = null;
 function say(n, title, body, hint) { dlg.style.display = "block"; dlg.innerHTML = `<h3></h3><div></div><small></small>`; dlg.children[0].textContent = n.name + " — " + title; dlg.children[1].textContent = body; dlg.children[2].textContent = hint; dlgT = 9; dlgNpc = n; }
 function interact() {
-  if (P.dead) return; let n = null, bd = 4.2; for (const o of npcs) { const d = Math.hypot(o.x - P.x, o.z - P.z); if (d < bd) { bd = d; n = o; } }
-  if (!n) return; if (n.vendor) { openVendor(); return; } const q = nextQ(n.id);
+  if (P.dead || INN.lock) return; { const dr = INN.door(); if (dr) { dr.go(); return; } } let n = null, bd = 4.2; for (const o of npcs) { const d = Math.hypot(o.x - P.x, o.z - P.z); if (d < bd) { bd = d; n = o; } }
+  if (!n) return; if (n.inn) { INN.talk(n); return; } if (n.vendor) { openVendor(); return; } const q = nextQ(n.id);
   if (!q) { say(n, "", n.id === "maren" ? "The first act is done, hero. More work will wait for you at Thorne's Hold." : "Safe roads, friend.", ""); return; }
   const st = QS[q.id];
   if (!st) { if (P.lv < (q.req || 1)) { say(n, q.title, "Come back when you are stronger. (Level " + q.req + " needed)", ""); return; } if (dlgNpc === n && dlg.dataset.offer === q.id && dlg.style.display === "block") { QS[q.id] = { state: "active", prog: 0, q }; dlg.style.display = "none"; msg("Quest accepted: " + q.title); return; } say(n, q.title, q.offer, "Press F to accept"); dlg.dataset.offer = q.id; return; }
@@ -225,7 +226,7 @@ function questUI(t) {
   for (const s of act) h += `<b>${s.q.title}</b>${s.state === "ready" ? "Ready to turn in" : s.q.what + ": " + s.prog + " / " + s.q.goal}`;
   const el = $("qt"); if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h || "<b>No active quests</b>Talk to NPCs marked with !"; }
   if (dlgNpc && (Math.hypot(dlgNpc.x - P.x, dlgNpc.z - P.z) > 6 || (dlgT -= .016) < 0)) { dlg.style.display = "none"; dlgNpc = null; }
-  const tt = toT(P.x, P.z), zn = P.dead ? zoneName : ZONE_NAMES(tt.i, tt.j)[0]; if (zn !== zoneName) { zoneName = zn; const z = ZONE_NAMES(tt.i, tt.j), b = $("zn"); b.innerHTML = z[0] + "<small>" + z[1] + "</small>"; b.style.opacity = 1; zoneT = 3.5; }
+  const tt = toT(P.x, P.z), zn = P.dead ? zoneName : INN.in ? "Ember Hearth Inn" : ZONE_NAMES(tt.i, tt.j)[0]; if (zn !== zoneName) { zoneName = zn; const z = INN.in ? ["Ember Hearth Inn", "Safe haven"] : ZONE_NAMES(tt.i, tt.j), b = $("zn"); b.innerHTML = z[0] + "<small>" + z[1] + "</small>"; b.style.opacity = 1; zoneT = 3.5; }
   if (zoneT > 0 && (zoneT -= .016) <= 0) $("zn").style.opacity = 0;
 }
 // ---- UI helpers
@@ -492,9 +493,10 @@ function renderVendor() { $("vg").textContent = RPGS.gold + " gold"; $("vt1").cl
 // hearthstone: 5 second cast, interrupted by movement or damage, 15 minute cooldown
 const HS_CAST = 5, HS_CD = 15 * 60 * 1000; let hs = null;
 const hsLeft = () => Math.max(0, (RPGS.hearthAt || 0) - Date.now()) / 1000;
-function startHearth() { if (P.dead || hs) return; if (hsLeft() > 0) { log(`Your hearthstone is on cooldown (${Math.ceil(hsLeft() / 60)} min).`); return; } hs = { t: 0 }; $("cast").style.display = "block"; log("Casting Hearthstone. Stand still for 5 seconds."); }
+function startHearth() { if (P.dead || hs) return; if (RPGS.home === "inn" && INN.in) { log("You are already at your home."); return; } if (hsLeft() > 0) { log(`Your hearthstone is on cooldown (${Math.ceil(hsLeft() / 60)} min).`); return; } hs = { t: 0 }; $("cast").style.display = "block"; log("Casting Hearthstone. Stand still for 5 seconds."); }
 function cancelHearth(m) { if (hs) { hs = null; $("cast").style.display = "none"; log(m); } }
-function hsTick(dt) { if (!hs) return; if (P.dead) { hs = null; $("cast").style.display = "none"; return; } if (P.sp > 1.2 || P.y > .1) { cancelHearth("Hearthstone interrupted: you moved."); return; } hs.t += dt; $("castb").style.width = hs.t / HS_CAST * 100 + "%"; if (hs.t >= HS_CAST) { hs = null; $("cast").style.display = "none"; RPGS.hearthAt = Date.now() + HS_CD; P.x = 0; P.z = 17; camPos.set(0, 4, 24); msg("Back at the fort"); saveChar(); } }
+function hsTick(dt) { if (!hs) return; if (P.dead) { hs = null; $("cast").style.display = "none"; return; } if (P.sp > 1.2 || P.y > .1) { cancelHearth("Hearthstone interrupted: you moved."); return; } hs.t += dt; $("castb").style.width = hs.t / HS_CAST * 100 + "%"; if (hs.t >= HS_CAST) { hs = null; $("cast").style.display = "none"; RPGS.hearthAt = Date.now() + HS_CD; INN.hearthTo(RPGS.home); msg(RPGS.home === "inn" ? "Welcome to the Ember Hearth Inn" : "Back at the fort"); saveChar(); } }
+const INN = createInn({ scene, mat, makeHuman, npcs, P, fireLight, hemi, sun, say, dlg, log, msg, RPGS, saveChar, ui: $("ui"), toScr, setYaw: v => { yaw = v; }, setCam: (x, y, z) => camPos.set(x, y, z), restore: () => {}, fx: () => floatText(P.x, 2.8, P.z, "Rested", "#9fe89f", 20) }); window.__inn = INN;
 window.__vendor = () => openVendor(); window.__hs = () => startHearth();
 // ---- multiplayer: other players in the same room (room "3d" on the game server)
 const MPS = { peers: new Map(), ws: null, id: null, tries: 0, sendT: 0, last: "", n: 0 }, myName = HERO.name.slice(0, 16);
@@ -512,7 +514,7 @@ function mpConnect() { let ws; try { ws = new WebSocket(SRV + "/?room=3d"); } ca
     else if (m.t === "ev" && m.topic === "chat" && m.d && m.id !== MPS.id) log(`<span style="color:#9ad0ff">${String(m.d.n || "").replace(/[<>&]/g, "")}:</span> ${String(m.d.t || "").replace(/[<>&]/g, "")}`); };
   ws.onclose = () => { for (const id of [...MPS.peers.keys()]) mpDrop(id); setTimeout(mpConnect, Math.min(20000, 1500 * Math.pow(2, MPS.tries++))); }; ws.onerror = () => {}; }
 function mpTick(dt) { const now = performance.now() / 1000;
-  MPS.sendT -= dt; if (MPS.sendT <= 0) { MPS.sendT = .25; const o = { n: myName, c: CLS, l: P.lv, px: Math.round(P.x * 10) / 10, pz: Math.round(P.z * 10) / 10, pf: Math.round(P.face * 100) / 100, pa: PA, pm: P.sp > .5 ? 1 : 0, h: Math.round(P.hp / P.max * 100) }, k = JSON.stringify(o); if (k !== MPS.last || (MPS.n = (MPS.n || 0) + 1) % 8 === 0) { MPS.last = k; mpSend({ t: "pres", p: o }); } }
+  MPS.sendT -= dt; if (MPS.sendT <= 0) { MPS.sendT = .25; const o = { n: myName, c: CLS, l: P.lv, px: INN.in ? -9 : Math.round(P.x * 10) / 10, pz: INN.in ? 20.5 : Math.round(P.z * 10) / 10, pf: Math.round(P.face * 100) / 100, pa: PA, pm: P.sp > .5 ? 1 : 0, h: Math.round(P.hp / P.max * 100) }, k = JSON.stringify(o); if (k !== MPS.last || (MPS.n = (MPS.n || 0) + 1) % 8 === 0) { MPS.last = k; mpSend({ t: "pres", p: o }); } }
   for (const q of MPS.peers.values()) { const k = 1 - Math.exp(-dt * 8); q.x += (q.tx - q.x) * k; q.z += (q.tz - q.z) * k; const da = Math.atan2(Math.sin(q.tf - q.face), Math.cos(q.tf - q.face)); q.face += da * Math.min(1, dt * 10);
     const B = q.B, mv = q.mv || Math.hypot(q.tx - q.x, q.tz - q.z) > .15, sw = mv ? Math.sin(now * 9 + q.ph) * .6 : 0; B.root.position.set(q.x, 0, q.z); B.root.rotation.y = q.face; B.hipL.rotation.x = sw; B.hipR.rotation.x = -sw; B.shL.rotation.x = -sw * .7; B.shR.rotation.x = sw * .7;
     const sp = toScr(q.x, 3.3, q.z), far = Math.hypot(q.x - P.x, q.z - P.z) > 60; if (sp && !far) { q.d.style.display = "block"; q.d.style.left = sp[0] + "px"; q.d.style.top = sp[1] + "px"; q.d.textContent = q.name + " · Lv " + q.lv; } else q.d.style.display = "none"; } }
@@ -536,7 +538,7 @@ addEventListener("wheel", e => { dist = R.clamp(dist + e.deltaY * .01, 3, 14); }
 let drag = false; renderer.domElement.addEventListener("pointerdown", () => { if (!locked) drag = true; }); addEventListener("pointerup", () => drag = false);
 addEventListener("pointermove", e => { if (drag && !locked) { yaw -= e.movementX * .005; pitch = R.clamp(pitch + e.movementY * .005, -.15, 1.2); } });
 window.__P = P; window.__set = (y, p) => { yaw = y; pitch = p; }; window.__keys = keys;
-function blocked(x, z, rr = .35) { if (!ZN.walkable(x, z)) return true; const R = maxR + rr, i0 = Math.floor((x - R) / CELL), i1 = Math.floor((x + R) / CELL), j0 = Math.floor((z - R) / CELL), j1 = Math.floor((z + R) / CELL); for (let a = i0; a <= i1; a++) for (let b = j0; b <= j1; b++) { const l = hash.get(a + "," + b); if (!l) continue; for (const c of l) { const dx = x - c.x, dz = z - c.z, r = c.r + rr; if (dx * dx + dz * dz < r * r) return true; } } return false; }
+function blocked(x, z, rr = .35) { if (x > 2500) return INN.blocked(x, z, rr); if (!ZN.walkable(x, z)) return true; const R = maxR + rr, i0 = Math.floor((x - R) / CELL), i1 = Math.floor((x + R) / CELL), j0 = Math.floor((z - R) / CELL), j1 = Math.floor((z + R) / CELL); for (let a = i0; a <= i1; a++) for (let b = j0; b <= j1; b++) { const l = hash.get(a + "," + b); if (!l) continue; for (const c of l) { const dx = x - c.x, dz = z - c.z, r = c.r + rr; if (dx * dx + dz * dz < r * r) return true; } } return false; }
 const inFort = (x, z) => Math.hypot(x, z) < 23.5 || (Math.abs(x) < 4 && z < 30);
 function playerHit(d, from) { if (P.dead) return; if (hs) cancelHearth("Hearthstone interrupted: you were hit."); d = Math.max(1, Math.round(d * (1 - MOD.dr - BUF.dr))); if (P.abs > 0) { const ab = Math.min(P.abs, d); P.abs -= ab; d -= ab; floatText(P.x, 2.6, P.z, "Absorbed " + ab, "#bfe8ff", 16); if (d <= 0) return; } if (MOD.lowDr && P.hp < P.max * .4) d = Math.round(d * (1 - MOD.lowDr)); if (!P.block && MOD.block && Math.random() < MOD.block) { floatText(P.x, 2.6, P.z, "Blocked", "#9ad0ff", 18); if (MOD.retal) near(P.x, P.z, 4, e => hurt(e, Math.round(bd() * MOD.retal))); return; } if (P.block) { d = Math.round(d * .35); floatText(P.x, 2.6, P.z, "Blocked " + d, "#9ad0ff", 16); } else { flashT = .25; flash.style.opacity = 1; } if (MOD.lastStand && P.hp - d <= 0 && P.lsT <= 0) { P.lsT = 90; P.hp = Math.round(P.max * .3); floatText(P.x, 3, P.z, "Last Stand!", "#ffd04a", 26); return; } P.hp -= d; floatText(P.x, 2.2, P.z, "-" + d, "#ff6a5a", 22); if (P.hp <= 0) { P.hp = 0; P.dead = true; P.deadT = 0; msg("You died"); } }
 const clock = new THREE.Clock(); const camPos = new THREE.Vector3(); let walkT = 0, idleT = 0;
@@ -569,7 +571,7 @@ function frame() {
   if (P.dead) { hero.rotation.x = lerp(hero.rotation.x, -1.45, dt * 4); } else hero.rotation.x = lerp(hero.rotation.x, 0, dt * 8);
   // ---- camera
   const cx = P.x + Math.sin(yaw) * Math.cos(pitch) * dist, cy = P.y + 1.9 + Math.sin(pitch) * dist, cz = P.z + Math.cos(yaw) * Math.cos(pitch) * dist;
-  camPos.lerp(new THREE.Vector3(cx, cy, cz), 1 - Math.pow(.0005, dt)); camera.position.copy(camPos); camera.position.y = Math.max(camera.position.y, .6);
+  camPos.lerp(new THREE.Vector3(cx, cy, cz), 1 - Math.pow(.0005, dt)); camera.position.copy(camPos); camera.position.y = Math.max(camera.position.y, .6); if (INN.in) INN.camClamp(camera);
   camera.lookAt(P.x, P.y + 1.7, P.z);
   SKYC.update(dt, P);
   // ---- abilities cooldown
@@ -611,7 +613,7 @@ function frame() {
   questUI(t); MAP.tick(t); { const ck = (SKYC.isNight() ? "☾ " : "☀ ") + SKYC.clock() + " · " + SKYC.weather().replace(/^\S+ /, ""); if (CLK.textContent !== ck) CLK.textContent = ck; }
   if (P.target && (P.target.dead || Math.hypot(P.target.x - P.x, P.target.z - P.z) > 40)) P.target = null;
   // ---- environment animation
-  const fl = 1 + Math.sin(t * 17) * .08 + Math.sin(t * 29) * .06; fireLight.intensity = 38 * fl; fireLight.position.set(Math.sin(t * 5) * .15, 2.4, 3);
+  const fl = 1 + Math.sin(t * 17) * .08 + Math.sin(t * 29) * .06; if (!INN.in) { fireLight.intensity = 38 * fl; fireLight.position.set(Math.sin(t * 5) * .15, 2.4, 3); } INN.tick(t, dt);
   ZN.update(t);
   flames.forEach((f, k) => { f.scale.set(1 + Math.sin(t * 9 + k) * .1, 1 + Math.sin(t * 13 + k * 2) * .14, 1 + Math.cos(t * 8 + k) * .1); f.rotation.y = t * (1 + k); });
   for (const f of torchLights) { const s = 1 + Math.sin(t * 14 + f.userData.flick) * .15; f.scale.set(s, 1 + Math.sin(t * 18 + f.userData.flick) * .2, s); if (f.userData.l) f.userData.l.intensity = 10 * s; }
