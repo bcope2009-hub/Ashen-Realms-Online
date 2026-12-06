@@ -70,6 +70,7 @@ server.on("upgrade", (req, sock) => {
   sock.on("close", () => closeClient(c)); sock.on("error", () => closeClient(c));
 });
 
+// (Room "3d" is the 3D client: its monsters run on a player's machine, so it never gets the server-side 2D world sim.)
 // The host is the lowest-numbered player who is out in the world (not in a dungeon). If they leave, the next takes over.
 // ---------- parties (up to 5 players; the leader invites and removes) ----------
 const note = (c, m) => send(c, { t: "note", m });
@@ -295,7 +296,7 @@ function gOp(c, room, m) {
   } else if (op === "gm") {
     const f = find(); if (!f || my !== 0 || f[1] === c.gm) return; f[1].r = 0; c.gm.r = 1; gNote(c.gk, f[1].n + " is the new Guild Master."); gPush(c.gk); gSave();
   } else if (op === "motd") {
-    if (my > 1) return; g.motd = str(m.t, 120); gNote(c.gk, "Guild message of the day: " + g.motd); gPush(c.gk); gSave();
+    if (my > 1) return; g.motd = str(m.text != null ? m.text : m.t, 120); gNote(c.gk, "Guild message of the day: " + g.motd); gPush(c.gk); gSave();
   } else if (op === "disband") {
     if (my !== 0) return; const key = c.gk; for (const o of gOnline(key)) { gUnbind(o, true); note(o, "The guild has been disbanded."); } guilds.delete(key); gSave();
   }
@@ -307,7 +308,7 @@ function elect(name) {
   const room = rooms.get(name); if (!room) return;
   const best = new Map();
   for (const c of room.values()) { if (!c.open) continue; const d = dom(c); if (!d) continue; const b = best.get(d); const better = !b || (c.pres.o === 1 && b.pres.o !== 1) || ((c.pres.o === 1) === (b.pres.o === 1) && c.n < b.n); if (better) best.set(d, c); }
-  for (const c of room.values()) { const d = c.open ? dom(c) : null, h = d === "world" && WORLD_SIM ? "srv" : d ? best.get(d).id : null; if (c.host !== h) { c.host = h; send(c, { t: "host", id: h }); if (h === "srv") simFor(name).sendDefs(c.id); } }
+  for (const c of room.values()) { const d = c.open ? dom(c) : null, h = d === "world" && WORLD_SIM && name !== "3d" ? "srv" : d ? best.get(d).id : null; if (c.host !== h) { c.host = h; send(c, { t: "host", id: h }); if (h === "srv") simFor(name).sendDefs(c.id); } }
 }
 function parse(c) {
   for (;;) {
