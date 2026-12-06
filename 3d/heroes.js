@@ -1,18 +1,18 @@
 // Ashen Realms 3D: hero roster, character creator, live 3D preview, local + cloud storage of up to 5 heroes
 import * as THREE from "./three.module.min.js";
-import { makeChar, AP, defaultApp } from "./chibi.js?v=1796576000";
-import { avgIlvl } from "./rpg.js?v=1796576000";
+import { makeChar, AP, defaultApp } from "./chibi.js?v=1796577000";
+import { avgIlvl } from "./rpg.js?v=1796577000";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export { defaultApp };
-export const MAXH = 5, HK = "ashen3d_heroes_v1", DELK = "ashen3d_deleted_v1", CLASSES3 = ["Paladin", "Mage", "Rogue"];
+export const MAXH = 5, HK = "ashen3d_heroes_v1", DELK = "ashen3d_deleted_v1", CLASSES3 = ["Paladin", "Warrior", "Mage", "Priest", "Rogue", "Ranger", "Necromancer"];
 // ---------------- class information (text from the 2D game)
 export const CINFO = {
-  Warrior: { col: "#f0b070", role: "Tank · Melee", lines: ["Guardian of the Emberwatch", "Sword, shield and plate"], specs: [["Bulwark", "Tank", "#6aa0e8"], ["Berserker", "Damage", "#e8643a"]], soon: true },
+  Warrior: { col: "#f0b070", role: "Tank · Melee", lines: ["Guardian of the Emberwatch", "Sword, shield and plate"], specs: [["Bulwark", "Tank", "#6aa0e8"], ["Berserker", "Damage", "#e8643a"]], abil: ["Slash", "Whirlwind", "Charge", "Battle Shout"], hp: 120 },
   Mage: { col: "#9fc4ff", role: "Caster · Ranged", lines: ["Outlawed blood magic of the south", "Fire bolts from range", "Frost Nova slows everything near you", "Blink across the battlefield"], specs: [["Bloodmage", "Healer", "#d9344a"], ["Pyromancer", "Damage", "#ff9a3c"]], abil: ["Fire Bolt", "Frost Nova", "Blink"], hp: 80 },
-  Priest: { col: "#fff0b0", role: "Healer · Caster", lines: ["Keeper of the dying Beacon", "Holy light or shadow, cloth only"], specs: [["Holy", "Healer", "#ffe27a"], ["Shadoweave", "Damage", "#a56bff"]], soon: true },
-  Ranger: { col: "#9fe08f", role: "Ranged damage", lines: ["Scout of the borderlands", "Fast arrows, quick feet"], specs: [["Deadeye", "Marksman", "#9ad06a"], ["Windrunner", "Skirmisher", "#5ad0c8"]], soon: true },
-  Necromancer: { col: "#b6f0a0", role: "Summoner · Caster", lines: ["Heretic of the Ashen Crypts", "Scythe, cloth and a grave-bound army"], specs: [["Summoner", "Summoner", "#8fe0a8"], ["Decay", "Damage", "#a8e04a"]], soon: true },
+  Priest: { col: "#fff0b0", role: "Healer · Caster", lines: ["Keeper of the dying Beacon", "Holy light or shadow, cloth only"], specs: [["Holy", "Healer", "#ffe27a"], ["Shadoweave", "Damage", "#a56bff"]], abil: ["Smite", "Holy Light", "Radiance", "Mending Shield"], hp: 85 },
+  Ranger: { col: "#9fe08f", role: "Ranged damage", lines: ["Scout of the borderlands", "Fast arrows, quick feet"], specs: [["Deadeye", "Marksman", "#9ad06a"], ["Windrunner", "Skirmisher", "#5ad0c8"]], abil: ["Quick Shot", "Volley", "Disengage", "Rapid Fire"], hp: 90 },
+  Necromancer: { col: "#b6f0a0", role: "Summoner · Caster", lines: ["Heretic of the Ashen Crypts", "Scythe, cloth and a grave-bound army"], specs: [["Summoner", "Summoner", "#8fe0a8"], ["Decay", "Damage", "#a8e04a"]], abil: ["Reap", "Raise Skeleton", "Bone Spike", "Bone Armor"], hp: 85 },
   Paladin: { col: "#ffd770", role: "Hybrid · Melee", lines: ["Sworn knight of the Last Flame", "Mace, shield and plate", "Consecrate hallows the ground: it burns foes and heals you"], specs: [["Protection", "Tank", "#e8c860"], ["Crusader", "Damage", "#ff9a3a"]], abil: ["Strike", "Consecrate", "Holy Light"], hp: 110 },
   Rogue: { col: "#c9d3c0", role: "Melee · Burst", lines: ["Blade of the back alleys", "Leather and twin daggers", "Shadow Step closes on any target", "Fan of Knives cuts down a crowd"], specs: [], abil: ["Stab", "Shadow Step", "Fan of Knives"], hp: 90 }
 };

@@ -122,6 +122,53 @@ export const OUTFITS = {
     const sc = G(B.chest, 0, .18, -.22); sc.rotation.x = .25; add(sc, new THREE.BoxGeometry(.18, .5, .03), DM, .08, -.25, 0).rotation.z = .2;
     for (const n of ["L", "R"]) { const d = G(B["hand" + n]); d.rotation.x = 1.35; add(d, new THREE.CylinderGeometry(.025, .025, .14, 8), T(strap), 0, .0, 0); add(d, new THREE.BoxGeometry(.14, .03, .04), T(0x9aa0a8), 0, .08, 0); const bl = add(d, new THREE.ConeGeometry(.045, .42, 4), T(0xd8dee6), 0, .3, 0); bl.scale.set(1, 1, .35); }
     B.tint = c => { DM.color.set(c); };
+  },
+  Warrior(B) {
+    OUTFITS.Paladin(B); const mats = B.slotMats, steel = 0x7d8aa0;
+    for (const k of ["head", "chest", "boots"]) { mats[k].userData.def.set(steel); mats[k].color.set(steel); }
+    mats.legs.userData.def.set(0x5a6578); mats.legs.color.set(0x5a6578);
+    B.weapon.visible = false; B.hat.children.forEach(c => { if (c.geometry && c.geometry.type === "ConeGeometry") c.visible = false; });
+    mats.weapon.userData.def.set(0xd4dbe6); mats.weapon.color.set(0xd4dbe6);
+    const sw = G(B.handR, 0, 0, 0); sw.rotation.x = 1.25; B.weapon = sw; add(sw, new THREE.CylinderGeometry(.03, .035, .22, 8), T(0x5a3a22), 0, .02, 0); add(sw, new THREE.BoxGeometry(.3, .05, .07), T(0xc9a24c), 0, .15, 0);
+    const bl = add(sw, new THREE.BoxGeometry(.09, .95, .025), mats.weapon, 0, .66, 0); add(sw, new THREE.ConeGeometry(.045, .14, 4).rotateY(Math.PI / 4), mats.weapon, 0, 1.2, 0).scale.set(1, 1, .3);
+    const plume = add(B.hat, new THREE.CylinderGeometry(.03, .08, .3, 8), T(0xb02a24), 0, B.S.head * 1.15, -.04); plume.rotation.x = -.5;
+    B.tintBase = B.tint; B.tint = c => { B.tintBase(c); };
+  },
+  Priest(B) {
+    const robe = 0xe8e0c8, gold = 0xe8c45a, glow = 0xffe27a; const RM = T(robe).clone(), RMd = T(robe, { side: THREE.DoubleSide }).clone();
+    gear.boots(B, 0x8a6a40); gear.sleeves(B, RM, RM); gear.shirt(B, RM); gear.pants(B, 0xcfc6ae);
+    for (const n of ["L", "R"]) add(B["el" + n], new THREE.CylinderGeometry(.11, .17, .16, 16, 1, true), RMd, 0, -.2, 0);
+    const pts = [[.25, .02], [.3, -.15], [.38, -.35], [.44, -.5], [.4, -.52]].map(([x, y]) => new THREE.Vector2(x, y));
+    const skirt = add(B.pelvis, new THREE.LatheGeometry(pts, 24), RMd, 0, .02, 0); skirt.scale.set(1, 1, .9);
+    add(B.pelvis, new THREE.TorusGeometry(.44, .025, 6, 28).rotateX(Math.PI / 2), T(gold), 0, -.49, 0).scale.set(1, 1, .9);
+    add(B.chest, new THREE.BoxGeometry(.07, .44, .04), T(gold), 0, -.02, .25); gear.belt(B, gold);
+    const hg = G(B.head, 0, 0, 0); B.hat = hg; const hood = add(hg, new THREE.SphereGeometry(B.S.head * 1.12, 32, 20, 0, Math.PI * 2, 0, Math.PI * .56), RM, 0, .05, -.07); add(hg, new THREE.TorusGeometry(B.S.head * .98, .03, 8, 28), T(gold), 0, .02, -.02).rotation.x = Math.PI / 2 - .25;
+    add(hg, new THREE.TorusGeometry(.26, .018, 8, 30), T(glow, { glow }), 0, B.S.head * 1.5, -.1).rotation.x = Math.PI / 2;
+    const sc = G(B.handR, 0, 0, 0); sc.rotation.x = 1.25; B.weapon = sc; add(sc, new THREE.CylinderGeometry(.025, .03, .8, 8), T(0xc9a24c), 0, .3, 0); add(sc, new THREE.TorusGeometry(.1, .02, 8, 16), T(gold), 0, .78, 0); add(sc, new THREE.SphereGeometry(.07, 12, 10), T(glow, { glow, ei: 2 }), 0, .78, 0);
+    B.tint = c => { RM.color.set(c); RMd.color.set(c); };
+  },
+  Ranger(B) {
+    const tun = 0x3f5a2c, lea = 0x8a6a3c, strap = 0x4a3020; const TM2 = T(tun).clone(), HM = T(0x34482a).clone();
+    gear.pants(B, 0x4b3b2a); gear.boots(B, 0x3a2a1c, lea); gear.gloves(B, strap); gear.sleeves(B, TM2, lea); gear.shirt(B, TM2);
+    const vest = add(B.chest, cap(.3, .1), T(lea)); vest.scale.set(1.12, 1, .84); gear.belt(B, strap, 0xb0b8c0);
+    const hg = G(B.head, 0, 0, 0); B.hat = hg; add(hg, new THREE.SphereGeometry(B.S.head * 1.1, 32, 20, 0, Math.PI * 2, 0, Math.PI * .5), HM, 0, .1, -.06); const pk = add(hg, new THREE.ConeGeometry(.16, .3, 12), HM, 0, .3, -.38); pk.rotation.x = -2.2;
+    const fe = add(hg, new THREE.ConeGeometry(.04, .4, 6), T(0xd24a2a), .25, .35, -.05); fe.rotation.z = -.9;
+    const qv = G(B.chest, .1, .1, -.3); qv.rotation.z = .35; add(qv, new THREE.CylinderGeometry(.09, .07, .55, 12), T(lea), 0, 0, 0); for (let k = 0; k < 4; k++) add(qv, new THREE.ConeGeometry(.025, .1, 5), T(0xd8d0b0), (k - 1.5) * .04, .32, 0);
+    const bow = G(B.handL, 0, -.02, 0); bow.rotation.x = 0; bow.rotation.z = Math.PI / 2; add(bow, new THREE.TorusGeometry(.55, .03, 8, 24, Math.PI).rotateZ(-Math.PI / 2), T(0x6a4428), 0, 0, 0); add(bow, new THREE.CylinderGeometry(.008, .008, 1.1, 4), T(0xe8e0c8), -.0, 0, 0, { out: false });
+    B.tint = c => { TM2.color.set(c); HM.color.set(c); };
+  },
+  Necromancer(B) {
+    const robe = 0x3a2a52, trim = 0x7fe08a, glow = 0x7fe08a; const RM = T(robe).clone(), RMd = T(robe, { side: THREE.DoubleSide }).clone();
+    gear.boots(B, 0x1a1420); gear.sleeves(B, RM, RM); gear.shirt(B, RM); gear.pants(B, 0x1c1626);
+    for (const n of ["L", "R"]) add(B["el" + n], new THREE.CylinderGeometry(.11, .19, .2, 16, 1, true), RMd, 0, -.2, 0);
+    const pts = [[.25, .02], [.31, -.15], [.4, -.35], [.46, -.5], [.4, -.54]].map(([x, y]) => new THREE.Vector2(x, y));
+    const skirt = add(B.pelvis, new THREE.LatheGeometry(pts, 24), RMd, 0, .02, 0); skirt.scale.set(1, 1, .9);
+    add(B.pelvis, new THREE.TorusGeometry(.45, .022, 6, 28).rotateX(Math.PI / 2), T(trim, { glow, ei: .6 }), 0, -.5, 0).scale.set(1, 1, .9);
+    gear.belt(B, 0x1a1420, 0xc8d4cc); add(B.chest, new THREE.SphereGeometry(.05, 10, 8), T(glow, { glow, ei: 2 }), 0, .02, .27);
+    const hg = G(B.head, 0, 0, 0); B.hat = hg; add(hg, new THREE.SphereGeometry(B.S.head * 1.14, 32, 20, 0, Math.PI * 2, 0, Math.PI * .58), RM, 0, .06, -.08); const pk = add(hg, new THREE.ConeGeometry(.17, .34, 12), RM, 0, .32, -.38); pk.rotation.x = -2.1;
+    const sc = G(B.root, .55, 0, .2); add(sc, new THREE.CylinderGeometry(.03, .04, 1.9, 8), T(0x3a2a1c), 0, .95, 0); const bl = add(sc, new THREE.TorusGeometry(.42, .035, 6, 22, Math.PI * .8).rotateZ(Math.PI * .6), T(0xb8c4cc), .22, 1.95, 0); add(sc, new THREE.SphereGeometry(.07, 10, 8), T(glow, { glow, ei: 2 }), 0, 1.92, 0);
+    const L = new THREE.PointLight(glow, 3, 3); L.position.y = 1.9; sc.add(L);
+    B.tint = c => { RM.color.set(c); RMd.color.set(c); };
   }
 };
 // ---------------- appearance (same tables as the 2D game's creator)
@@ -131,7 +178,7 @@ export const AP = {
   EYEC: ["#1a1210", "#3b6aa8", "#3f8a4a", "#8a5a2b", "#8a3ab0", "#c0392b"],
   OUTFIT: ["#2f4f86", "#8a1f2a", "#3a6a34", "#5a3a8a", "#a8641e", "#45505c", "#1f6a6a", "#6a645e"],
   HAIRS: ["Bald", "Short", "Long", "Mohawk", "Ponytail", "Topknot"], BEARDS: ["None", "Stubble", "Short", "Full"], MARKS: ["None", "Scar", "War paint", "Rune brand"], HELMS: ["Bare head", "Class helm"] };
-export const defaultApp = cls => ({ skin: { Paladin: 0, Mage: 0, Rogue: 2 }[cls] ?? 1, hair: 1, hairColor: { Paladin: 2, Mage: 5, Rogue: 1 }[cls] ?? 1, beard: cls === "Mage" ? 3 : 0, mark: 0, eyes: 0, outfit: { Paladin: 1, Mage: 0, Rogue: 2 }[cls] ?? 0, helm: 1 });
+export const defaultApp = cls => ({ skin: { Paladin: 0, Mage: 0, Rogue: 2, Warrior: 1, Priest: 0, Ranger: 2, Necromancer: 5 }[cls] ?? 1, hair: 1, hairColor: { Paladin: 2, Mage: 5, Rogue: 1, Warrior: 1, Priest: 3, Ranger: 2, Necromancer: 0 }[cls] ?? 1, beard: cls === "Mage" ? 3 : 0, mark: 0, eyes: 0, outfit: { Paladin: 1, Mage: 0, Rogue: 2, Warrior: 0, Priest: 7, Ranger: 2, Necromancer: 3 }[cls] ?? 0, helm: 1 });
 const hex = c => new THREE.Color(c).getHex();
 function dress(B, a) {
   const hm = T(hex(AP.HAIRC[a.hairColor])).clone(), h = B.S.head, hg = G(B.head, 0, 0, 0); B.hair = hg;
@@ -156,7 +203,7 @@ export function makeChar(cls, app) { const a = Object.assign(defaultApp(cls), ap
 export function idlePose(B, cls) {
   B.shL.rotation.x = -.15; B.shR.rotation.x = -.3; B.elR.rotation.x = -.8; B.elL.rotation.x = -.6; B.hipL.rotation.x = -.08; B.hipR.rotation.x = .1; B.knL.rotation.x = .12;
   B.head.rotation.z = .06; B.head.rotation.x = .04;
-  if (cls === "Mage") { B.shR.rotation.z = -.55; B.elR.rotation.x = -.9; B.shL.rotation.x = -.6; B.elL.rotation.x = -1.2; B.shL.rotation.z = .35; }
+  if (cls === "Mage" || cls === "Necromancer") { B.shR.rotation.z = -.55; B.elR.rotation.x = -.9; B.shL.rotation.x = -.6; B.elL.rotation.x = -1.2; B.shL.rotation.z = .35; }
   if (cls === "Rogue") { B.spine.rotation.x = .14; B.shL.rotation.x = -.8; B.elL.rotation.x = -1.1; B.shR.rotation.x = -.6; B.elR.rotation.x = -1.2; B.hipL.rotation.x = -.35; B.knL.rotation.x = .45; B.knR.rotation.x = .25; B.pelvis.position.y -= .05; B.head.rotation.x = .12; }
 }
 

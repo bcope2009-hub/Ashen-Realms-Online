@@ -50,7 +50,7 @@ function cleanSlots(s) {
   return out;
 }
 // ---------- 3D heroes: kept as one extra { d3: {Paladin:{...}, Mage:{...}, Rogue:{...}} } entry that the 2D endpoints never return ----------
-const D3_CLASSES = ["Paladin", "Mage", "Rogue"];
+const D3_CLASSES = ["Paladin", "Warrior", "Mage", "Priest", "Rogue", "Ranger", "Necromancer"];
 // 3D heroes, up to 5, keyed by hero id: { name, cls, app, lv, xp, rpg, ts }. A null value deletes that hero.
 function getD3(slots) { const e = Array.isArray(slots) && slots.find(x => x && typeof x === "object" && x.d3 && typeof x.d3 === "object"); return e ? e.d3 : null; }
 function cleanD3(d) { if (!d || typeof d !== "object") return null; const o = {}; let n = 0;

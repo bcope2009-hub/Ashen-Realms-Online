@@ -7,15 +7,15 @@ const RCOL = ["#8b8378", "#4f9a4a", "#3f7fd0", "#9a4fd0", "#e8892a"], RMETAL = [
 export const EQSLOTS = [["head", "Head"], ["cloak", "Cloak"], ["chest", "Chest"], ["legs", "Legs"], ["boots", "Boots"], ["weapon", "Weapon"], ["offhand", "Off hand"], ["ring1", "Ring"], ["ring2", "Ring"]];
 export const BAG_MAX = 20;
 const SLOTHP = { head: .9, cloak: .6, chest: 1.5, legs: 1.1, boots: .8 };
-const CLASSMAT = { Paladin: "plate", Mage: "cloth", Rogue: "leather" }, MATHP = { cloth: .85, leather: 1, plate: 1.2 };
+const CLASSMAT = { Paladin: "plate", Warrior: "plate", Mage: "cloth", Priest: "cloth", Necromancer: "cloth", Rogue: "leather", Ranger: "leather" }, MATHP = { cloth: .85, leather: 1, plate: 1.2 };
 const ARMOR = {
   cloth: { head: ["Cap", "Hood"], chest: ["Robe", "Vestment"], legs: ["Leggings", "Trousers"], boots: ["Sandals", "Slippers"] },
   leather: { head: ["Hood", "Bandana", "Cap"], chest: ["Jerkin", "Vest"], legs: ["Trousers", "Breeches"], boots: ["Boots", "Treads"] },
   plate: { head: ["Helm", "Horned Helm"], chest: ["Hauberk", "Breastplate"], legs: ["Greaves", "Cuisses"], boots: ["Sabatons", "Plated Boots"] } };
-const WEAPONS = { Paladin: [["Mace", "mace"], ["Warhammer", "hammer"]], Mage: [["Staff", "staff"]], Rogue: [["Dagger", "dagger"], ["Stiletto", "dagger"]] };
+const WEAPONS = { Paladin: [["Mace", "mace"], ["Warhammer", "hammer"]], Warrior: [["Sword", "sword"], ["Broadsword", "sword"]], Priest: [["Scepter", "scepter"], ["Rod", "scepter"]], Ranger: [["Bow", "bow"], ["Longbow", "bow"]], Necromancer: [["Scythe", "scythe"], ["Reaper", "scythe"]], Mage: [["Staff", "staff"]], Rogue: [["Dagger", "dagger"], ["Stiletto", "dagger"]] };
 const MISC = { cloak: ["Cloak", "Mantle"], ring: ["Ring", "Band", "Signet"], offhand: ["Shield"] };
 const ADJ = [["Worn", "Rusted", "Plain", "Frayed"], ["Sturdy", "Tempered", "Hardened", "Fine"], ["Gleaming", "Runed", "Blessed", "Emberforged"], ["Ashen", "Dread", "Soulbound", "Warlord's"]];
-const LEGEND = { head: "Crown of Cinders", offhand: "Bulwark of Embers", cloak: "Mantle of the Last Flame", chest: "Aegis of Emberwatch", legs: "Greaves of the Long March", boots: "Ashwalker Treads", ring: "Heart of the Beacon", weapon: { Paladin: "Dawnbreaker", Mage: "Pyre of the Sundered", Rogue: "Whisper of Ash" } };
+const LEGEND = { head: "Crown of Cinders", offhand: "Bulwark of Embers", cloak: "Mantle of the Last Flame", chest: "Aegis of Emberwatch", legs: "Greaves of the Long March", boots: "Ashwalker Treads", ring: "Heart of the Beacon", weapon: { Paladin: "Dawnbreaker", Warrior: "Edge of the Last Stand", Mage: "Pyre of the Sundered", Priest: "Beacon of Mercy", Rogue: "Whisper of Ash", Ranger: "Windpiercer", Necromancer: "Grave-Reaper" } };
 const LORE = ["Forged in the first fire, and it has not cooled.", "The ash remembers whoever carried this.", "Said to have been lost with the old garrison."];
 const AFF = { crit: { n: "Critical chance", b: .012 }, haste: { n: "Attack speed", b: .018 }, speed: { n: "Movement speed", b: .02 }, dr: { n: "Damage reduction", b: .012 }, leech: { n: "Life leech", b: .006 }, dmg: { n: "Damage", b: .015 } };
 const SUFFIX = { crit: "of Ruin", haste: "of Haste", speed: "of the Wolf", dr: "of the Bulwark", leech: "of Thirst", dmg: "of Might", hp: "of Vigor", attack: "of Striking" };
@@ -43,7 +43,7 @@ export function makeItem(slot, rar, ilvl, cls) {
 }
 export function rollRarity(boss) { const w = boss ? [0, 0, 40, 45, 7.5] : RAR.map(r => r.w); let t = w.reduce((a, c) => a + c, 0) * rnd(); for (let i = 0; i < 5; i++) { t -= w[i]; if (t <= 0) return i; } return 0; }
 export function rollDrop(level, boss, cls) {
-  const slots = ["weapon", "weapon", "head", "cloak", "chest", "legs", "boots", "ring"].concat(cls === "Paladin" ? ["offhand", "offhand"] : []);
+  const slots = ["weapon", "weapon", "head", "cloak", "chest", "legs", "boots", "ring"].concat((cls === "Paladin" || cls === "Warrior") ? ["offhand", "offhand"] : []);
   return makeItem(pick(slots), rollRarity(boss), level + (boss ? 1 : 0), cls);
 }
 export const kindText = it => it.slot === "weapon" ? it.wtype[0].toUpperCase() + it.wtype.slice(1) : it.mat ? it.mat[0].toUpperCase() + it.mat.slice(1) + " " + EQSLOTS.find(x => x[0] === it.slot)[1] : it.slot === "ring" ? "Ring" : it.slot === "offhand" ? "Shield" : "Cloak";
@@ -67,7 +67,7 @@ export function enchant(it) { if (!it.b0) it.b0 = Object.assign({}, it.st); cons
 let VS = null;
 export function vendorStock() {
   if (!VS) { const F = (slot, cls, wtype, name, st, price) => { const it = makeItem(slot, 0, 1, cls); it.name = name; it.st = st; if (wtype) it.wtype = wtype; it.req = 1; it.sell = Math.max(1, Math.floor(price / 4)); return { it, price }; };
-    VS = [F("weapon", "Paladin", "mace", "Basic Mace", { attack: 3 }, 20), F("offhand", "Paladin", null, "Basic Shield", { hp: 7, dr: .005 }, 25), F("weapon", "Mage", "staff", "Basic Staff", { attack: 3 }, 20), F("weapon", "Rogue", "dagger", "Basic Daggers", { attack: 3 }, 20)]; }
+    VS = [F("weapon", "Paladin", "mace", "Basic Mace", { attack: 3 }, 20), F("offhand", "Paladin", null, "Basic Shield", { hp: 7, dr: .005 }, 25), F("weapon", "Mage", "staff", "Basic Staff", { attack: 3 }, 20), F("weapon", "Rogue", "dagger", "Basic Daggers", { attack: 3 }, 20), F("weapon", "Warrior", "sword", "Basic Sword", { attack: 3 }, 20), F("offhand", "Warrior", null, "Basic Shield", { hp: 7, dr: .005 }, 25), F("weapon", "Priest", "scepter", "Basic Scepter", { attack: 3 }, 20), F("weapon", "Ranger", "bow", "Basic Bow", { attack: 3 }, 20), F("weapon", "Necromancer", "scythe", "Basic Scythe", { attack: 3 }, 20)]; }
   return VS;
 }
 export const cloneItem = it => { const c = JSON.parse(JSON.stringify(it)); c.id = Math.random().toString(36).slice(2, 9); return c; };
