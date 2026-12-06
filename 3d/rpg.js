@@ -23,7 +23,7 @@ export const STATN = { attack: ["Attack", 0], hp: ["Health", 0], crit: ["Critica
 export const STATORDER = ["attack", "hp", "dmg", "crit", "haste", "speed", "dr", "leech"];
 export const statStr = (k, v) => { const [n, pc] = STATN[k]; return pc ? `+${(v * 100).toFixed(1).replace(/\.0$/, "")}% ${n}` : `+${v} ${n}`; };
 const rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)], rr = (a, b) => a + rnd() * (b - a);
-export function makeItem(slot, rar, ilvl, cls) {
+export function makeItem(slot, rar, ilvl, cls, opt) {
   const R = RAR[rar], b = (4 + ilvl * 1.6) * R.m, mat = CLASSMAT[cls], isArm = slot in SLOTHP;
   const type = slot === "weapon" ? pick(WEAPONS[cls]) : null;
   const noun = slot === "weapon" ? type[0] : slot === "ring" ? pick(MISC.ring) : slot === "cloak" || slot === "offhand" ? pick(MISC[slot]) : pick(ARMOR[mat][slot]);
@@ -38,6 +38,7 @@ export function makeItem(slot, rar, ilvl, cls) {
   const best = keys[0] || (slot === "weapon" ? "attack" : "hp");
   if (rar === 4) { const L = LEGEND[slot === "ring" ? "ring" : slot]; it.name = slot === "weapon" ? L[cls] : L; it.lore = pick(LORE); }
   else it.name = `${pick(ADJ[rar])} ${noun}` + (rar >= 1 ? ` ${SUFFIX[best]}` : "");
+  if (opt && opt.name) it.name = opt.name; if (opt && opt.name) delete it.lore;
   it.sell = Math.max(1, Math.round(b * R.v * .6));
   return it;
 }
