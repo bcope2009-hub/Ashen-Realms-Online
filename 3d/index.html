@@ -52,6 +52,7 @@ import * as THREE from "./three.module.min.js";
 import * as HE from "./heroes.js?v=1796581500";
 import * as RP from "./rpg.js?v=1796581500";
 import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=1796581500";
+import { createSky } from "./sky.js?v=1796581500";
 import { createMap } from "./map.js?v=1796581500";
 import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=1796581500";
 // ---- account: shares the sign-in of the 2D game; 3D heroes are kept in the account beside the 2D ones
@@ -77,11 +78,12 @@ const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .1, 500
 addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // ---- light: dusk sun + warm hearth
-scene.add(new THREE.HemisphereLight(0xa6a8d8, 0x5a4a38, 1.5));
+const hemi = new THREE.HemisphereLight(0xa6a8d8, 0x5a4a38, 1.5); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffd8b0, 2.2); sun.position.set(-40, 50, -30); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.far = 160; sun.shadow.bias = -.0005;
 scene.add(sun, sun.target);
 const fireLight = new THREE.PointLight(0xff8a32, 38, 30, 1.8); fireLight.position.set(0, 2.2, 3); fireLight.castShadow = false; scene.add(fireLight);
+const SKYC = createSky({ scene, sun, hemi, renderer, camera, fire: fireLight }); window.__sky = SKYC;
 
 // ---- materials
 const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: .9, metalness: 0 });
@@ -456,6 +458,7 @@ function toggleQlog() { qlOpen = !qlOpen; $("qlog").style.display = qlOpen ? "bl
 window.__toggleQlog = toggleQlog;
 const MAP = createMap({ zd: ZD, toT, toW, ZONE_NAMES, P, hero, npcs, enemies, peers: { [Symbol.iterator]: () => MPS.peers.values() }, ui: $("ui"), onOpen: () => { if (invOpen) toggleInv(); if (talOpen) toggleTal(); if (qlOpen) toggleQlog(); document.exitPointerLock && document.exitPointerLock(); start.style.display = "none"; }, onClose: () => { try { renderer.domElement.requestPointerLock(); } catch (e) {} } });
 window.__toggleMap = MAP.toggle;
+const CLK = document.createElement("div"); CLK.style.cssText = "text-align:center;font:12px sans-serif;color:#cdb890;text-shadow:0 1px 3px #000"; document.getElementById("mini").appendChild(CLK);
 
 setInterval(saveChar, 10000);
 window.__rpg = RPGS; window.__RP = RP; window.__give = it => getItem(it); window.__toggleInv = toggleInv;
@@ -568,7 +571,7 @@ function frame() {
   const cx = P.x + Math.sin(yaw) * Math.cos(pitch) * dist, cy = P.y + 1.9 + Math.sin(pitch) * dist, cz = P.z + Math.cos(yaw) * Math.cos(pitch) * dist;
   camPos.lerp(new THREE.Vector3(cx, cy, cz), 1 - Math.pow(.0005, dt)); camera.position.copy(camPos); camera.position.y = Math.max(camera.position.y, .6);
   camera.lookAt(P.x, P.y + 1.7, P.z);
-  sun.position.set(P.x - 40, 50, P.z - 30); sun.target.position.set(P.x, 0, P.z);
+  SKYC.update(dt, P);
   // ---- abilities cooldown
   ABS.forEach((a, i) => { a.t = Math.max(0, a.t - dt); abEls[i].querySelector("u").style.height = (a.t / (a.cur || a.cd) * 100) + "%"; abEls[i].className = "ab" + (a.t <= 0 ? " rdy" : ""); });
   for (let i = rings.length - 1; i >= 0; i--) { const q = rings[i]; q.t += dt; q.r.scale.setScalar((1 + (q.rad / 5 - 1)) * (1 + Math.sin(q.t * 6) * .02)); q.r.material.opacity = .85 * (1 - q.t / q.dur) + .1; q.d.material.opacity = .22 * (1 - q.t / q.dur); q.tick -= dt; if (q.tick <= 0 && q.t < q.dur) { q.tick = 1; for (const e of enemies) if (!e.dead && Math.hypot(e.x - q.x, e.z - q.z) < q.rad) hurt(e, Math.round((dmgRand(7, 10) + P.lv * 3) * (1 + MOD.consecDmg))); if (MOD.consecHeal && Math.hypot(P.x - q.x, P.z - q.z) < q.rad) healP(Math.round(P.max * .015 * (1 + MOD.consecHeal))); } if (q.t >= q.dur) { scene.remove(q.r, q.d); rings.splice(i, 1); } }
@@ -605,7 +608,7 @@ function frame() {
   }
   // ---- npcs
   for (const n of npcs) { const dx = P.x - n.x, dz = P.z - n.z; n.model.update(t, 0, 0, false, dt); const want = Math.atan2(dx, dz); if (Math.hypot(dx, dz) < 9) n.g.rotation.y += Math.atan2(Math.sin(want - n.g.rotation.y), Math.cos(want - n.g.rotation.y)) * Math.min(1, dt * 5); }
-  questUI(t); MAP.tick(t);
+  questUI(t); MAP.tick(t); { const ck = (SKYC.isNight() ? "☾ " : "☀ ") + SKYC.clock(); if (CLK.textContent !== ck) CLK.textContent = ck; }
   if (P.target && (P.target.dead || Math.hypot(P.target.x - P.x, P.target.z - P.z) > 40)) P.target = null;
   // ---- environment animation
   const fl = 1 + Math.sin(t * 17) * .08 + Math.sin(t * 29) * .06; fireLight.intensity = 38 * fl; fireLight.position.set(Math.sin(t * 5) * .15, 2.4, 3);
