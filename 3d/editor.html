@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ashen Realms Map Editor</title>
+<style>
+html,body{margin:0;height:100%;background:#17100b;color:#f0e2c4;font:13px system-ui,sans-serif;display:flex}
+#side{width:250px;padding:12px;box-sizing:border-box;overflow:auto;background:#22160e;border-right:1px solid #5a3e24}
+h1{font:600 18px Georgia,serif;margin:0 0 8px;color:#e8b050} h2{font:600 13px Georgia,serif;margin:14px 0 6px;color:#e8b050;text-transform:uppercase;letter-spacing:.06em}
+button,select,input{font:inherit;background:#3a2616;color:#f0e2c4;border:1px solid #7a5a34;border-radius:6px;padding:5px 8px;cursor:pointer}
+button:hover{background:#4a3220} button.on{background:#a0642a;border-color:#e8b050}
+.row{display:flex;flex-wrap:wrap;gap:5px} .sw{display:flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid transparent;border-radius:6px;cursor:pointer;width:100%;box-sizing:border-box} .sw.on{border-color:#e8b050;background:#3a2616} .sw i{width:16px;height:16px;border-radius:3px;border:1px solid #0006}
+#wrap{flex:1;overflow:auto;position:relative} canvas{display:block;cursor:crosshair}
+#info{position:fixed;right:12px;bottom:10px;background:#22160ecc;padding:6px 10px;border-radius:8px;pointer-events:none}
+label{display:block;margin:4px 0} input[type=number]{width:60px}
+small{opacity:.7;display:block;margin-top:6px;line-height:1.35}
+</style></head><body>
+<div id="side">
+<h1>Map Editor</h1>
+<div class="row"><button id="t_paint" class="on">Paint</button><button id="t_move">Move</button><button id="t_spawn">Add camp</button><button id="t_del">Delete camp</button><button id="t_start">Start point</button></div>
+<h2>Ground</h2><div id="pal"></div>
+<label>Brush size <input id="brush" type="range" min="1" max="6" value="1"></label>
+<h2>New camp</h2>
+<label>Monster <select id="sp_type"></select></label>
+<label>Level <input id="sp_l0" type="number" min="1" max="10" value="1"> to <input id="sp_l1" type="number" min="1" max="10" value="2"></label>
+<label>Count <input id="sp_n" type="number" min="1" max="8" value="3"> Spread <input id="sp_r" type="number" min="1" max="8" value="2.5" step=".5"></label>
+<h2>Map</h2>
+<div class="row"><button id="undo">Undo</button><button id="save">Save</button><button id="play">Play here</button></div>
+<div class="row" style="margin-top:6px"><button id="exp">Export file</button><button id="imp">Import file</button><button id="reset">Reset to original</button></div>
+<input id="file" type="file" accept=".json" hidden>
+<small id="st">Edits save in this browser when you press Save. "Play here" saves, then opens the game at your start point (red flag).</small>
+<small>Paint: click and drag. Move: drag an NPC or camp. Add camp: click the map. Trees grow by themselves on forest ground; forest is dense, grass is sparse, road and dirt are clear. Blue water and black void can't be walked on. Scroll to pan, Ctrl+scroll to zoom.</small>
+</div>
+<div id="wrap"><canvas id="c"></canvas></div><div id="info"></div>
+<script>
+const GW = 73, GH = 57, KEY = "ashen_zone_override", SKEY = "ashen_start";
+const BIO = [[0,"Grass","#5f7a38"],[1,"Field","#9a8444"],[2,"Road","#8a6a44"],[3,"Plaza","#9a8a6a"],[4,"Forest","#3f5f2e"],[5,"Scorched","#4a3a32"],[6,"Dirt","#7a6248"],[7,"Stone floor","#625a52"],[8,"Void (blocked)","#1a1410"],[9,"Water (blocked)","#2f6a86"],[10,"Wood","#7a5a38"],[11,"Mire","#4a5a40"],[14,"Rock (blocked)","#6a665e"]];
+const COL = Object.fromEntries(BIO.map(b => [b[0], b[2]]));
+let D, grid, cell = 12, tool = "paint", cur = 0, undo = [], sel = null, start = null, painting = false;
+const $ = id => document.getElementById(id), cv = $("c"), cx = cv.getContext("2d");
+const g2a = () => grid.map(r => r.split("").map(ch => parseInt(ch, 16)));
+let G; // 2d array G[j][i]
+async function load(useSaved = true) {
+  let s = null; try { s = useSaved && localStorage.getItem(KEY); } catch (e) {}
+  D = s ? JSON.parse(s) : await (await fetch("./zone.json")).json();
+  grid = D.grid; G = g2a(); try { start = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { start = null; }
+  if (!start) start = { i: 4, j: 16.6 };
+  undo = []; sel = null; draw();
+}
+function fill() { D.grid = G.map(r => r.map(v => v.toString(16)).join("")); }
+function pal() { $("pal").innerHTML = ""; for (const [k, n, c] of BIO) { const d = document.createElement("div"); d.className = "sw" + (k === cur ? " on" : ""); d.innerHTML = `<i style="background:${c}"></i>${n}`; d.onclick = () => { cur = k; tool = "paint"; ui(); }; $("pal").appendChild(d); } }
+function ui() { for (const t of ["paint","move","spawn","del","start"]) $("t_" + t).className = t === tool ? "on" : ""; pal(); }
+for (const t of ["paint","move","spawn","del","start"]) $("t_" + t).onclick = () => { tool = t; ui(); };
+function size() { cv.width = GW * cell; cv.height = GH * cell; }
+const SC = { human: "#e8c060", wolf: "#c0c0d0", boar: "#c08060", bear: "#a06030", spider: "#a060c0", bat: "#e06060" };
+function draw() {
+  size(); for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { cx.fillStyle = COL[G[j][i]] || "#f0f"; cx.fillRect(i * cell, j * cell, cell, cell); }
+  cx.strokeStyle = "#0003"; cx.lineWidth = 1; if (cell >= 10) { for (let i = 0; i <= GW; i++) { cx.beginPath(); cx.moveTo(i * cell, 0); cx.lineTo(i * cell, GH * cell); cx.stroke(); } for (let j = 0; j <= GH; j++) { cx.beginPath(); cx.moveTo(0, j * cell); cx.lineTo(GW * cell, j * cell); cx.stroke(); } }
+  // fort
+  cx.strokeStyle = "#e8b050"; cx.setLineDash([6, 4]); cx.beginPath(); cx.arc(JC * cell, IC * cell, 23.5 / 2.4 * cell, 0, 6.3); cx.stroke(); cx.setLineDash([]);
+  D.spawns.forEach((s, k) => { const t = D.en[s.type]; cx.fillStyle = SC[t?.kind] || "#fff"; cx.strokeStyle = sel && sel.k === "s" && sel.i === k ? "#fff" : "#000"; cx.lineWidth = 2; cx.globalAlpha = .25; cx.beginPath(); cx.arc(s.tile[1] * cell, s.tile[0] * cell, s.r * cell, 0, 6.3); cx.fill(); cx.globalAlpha = 1; cx.beginPath(); cx.arc(s.tile[1] * cell, s.tile[0] * cell, 6, 0, 6.3); cx.fill(); cx.stroke(); cx.fillStyle = "#fff"; cx.font = "10px system-ui"; cx.fillText(s.type + " " + s.lv[0] + (s.lv[1] > s.lv[0] ? "-" + s.lv[1] : "") + " x" + s.n, s.tile[1] * cell + 8, s.tile[0] * cell + 3); });
+  const np = [...D.npcs.map(n => ({ n: n.name, t: n.tile })), { n: "Captain Maren", t: D.maren.tile }];
+  np.forEach(o => { cx.fillStyle = "#6ae06a"; cx.strokeStyle = "#000"; cx.lineWidth = 2; cx.beginPath(); cx.rect(o.t[1] * cell - 5, o.t[0] * cell - 5, 10, 10); cx.fill(); cx.stroke(); cx.fillStyle = "#fff"; cx.font = "10px system-ui"; cx.fillText(o.n, o.t[1] * cell + 8, o.t[0] * cell + 3); });
+  cx.fillStyle = "#ff3030"; cx.fillRect(start.j * cell - 1, start.i * cell - 14, 2, 14); cx.fillRect(start.j * cell, start.i * cell - 14, 9, 6);
+}
+const pos = e => { const r = cv.getBoundingClientRect(); return { i: (e.clientY - r.top) / cell, j: (e.clientX - r.left) / cell }; };
+function paintAt(p) { const b = +$("brush").value, h = (b - 1) / 2; for (let dj = -Math.floor(h); dj <= Math.ceil(h); dj++) for (let di = -Math.floor(h); di <= Math.ceil(h); di++) { const i = Math.floor(p.j) + di, j = Math.floor(p.i) + dj; if (i >= 0 && j >= 0 && i < GW && j < GH) G[j][i] = cur; } draw(); }
+function pick(p) { let best = null, bd = 1.6; D.spawns.forEach((s, k) => { const d = Math.hypot(s.tile[0] - p.i, s.tile[1] - p.j); if (d < bd) { bd = d; best = { k: "s", i: k }; } }); D.npcs.forEach((n, k) => { const d = Math.hypot(n.tile[0] - p.i, n.tile[1] - p.j); if (d < bd) { bd = d; best = { k: "n", i: k }; } }); if (Math.hypot(D.maren.tile[0] - p.i, D.maren.tile[1] - p.j) < bd) best = { k: "m" }; return best; }
+cv.onmousedown = e => { const p = pos(e); if (tool === "paint") { undo.push(JSON.stringify(G)); painting = true; paintAt(p); } else if (tool === "move") { sel = pick(p); draw(); } else if (tool === "start") { start = { i: p.i, j: p.j }; draw(); } else if (tool === "spawn") { D.spawns.push({ type: $("sp_type").value, tile: [+p.i.toFixed(1), +p.j.toFixed(1)], r: +$("sp_r").value, n: +$("sp_n").value, lv: [+$("sp_l0").value, Math.max(+$("sp_l0").value, +$("sp_l1").value)] }); draw(); } else if (tool === "del") { const k = pick(p); if (k && k.k === "s") { D.spawns.splice(k.i, 1); draw(); } } };
+cv.onmousemove = e => { const p = pos(e); $("info").textContent = "tile " + Math.floor(p.j) + ", " + Math.floor(p.i) + (G[Math.floor(p.i)] ? " · " + (BIO.find(b => b[0] === G[Math.floor(p.i)][Math.floor(p.j)]) || [0, "?"])[1] : ""); if (painting) paintAt(p); else if (tool === "move" && e.buttons && sel) { const t = sel.k === "s" ? D.spawns[sel.i].tile : sel.k === "n" ? D.npcs[sel.i].tile : D.maren.tile; t[0] = +p.i.toFixed(1); t[1] = +p.j.toFixed(1); draw(); } };
+addEventListener("mouseup", () => painting = false);
+cv.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); cell = Math.max(5, Math.min(28, cell + (e.deltaY < 0 ? 1 : -1))); draw(); }, { passive: false });
+$("undo").onclick = () => { if (undo.length) { G = JSON.parse(undo.pop()); draw(); } };
+function save(msg = "Saved in this browser.") { fill(); try { localStorage.setItem(KEY, JSON.stringify(D)); localStorage.setItem(SKEY, JSON.stringify(start)); $("st").textContent = msg; } catch (e) { $("st").textContent = "Could not save here: " + e.message; } }
+$("save").onclick = () => save();
+$("play").onclick = () => { save("Saved. Opening the game…"); location.href = "./index.html"; };
+$("exp").onclick = () => { fill(); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: "application/json" })); a.download = "zone-edited.json"; a.click(); };
+$("imp").onclick = () => $("file").click();
+$("file").onchange = async e => { const f = e.target.files[0]; if (!f) return; D = JSON.parse(await f.text()); grid = D.grid; G = g2a(); draw(); $("st").textContent = "Imported. Press Save to keep it."; };
+$("reset").onclick = async () => { if (!confirm("Throw away your edits and go back to the original map?")) return; try { localStorage.removeItem(KEY); localStorage.removeItem(SKEY); } catch (e) {} await load(false); $("st").textContent = "Back to the original map."; };
+(async () => { await load(); const d = await (await fetch("./zone.json")).json(); for (const k of Object.keys(D.en)) { const o = document.createElement("option"); o.value = k; o.textContent = D.en[k].name; $("sp_type").appendChild(o); } ui(); })();
+const JC = 16.6, IC = 6.0;
+</script></body></html>

@@ -43,13 +43,15 @@ a{color:#e8a850}
 <div id="ui"><div class="frame" style="left:16px;top:70px"><b id="pn">Corwin · Paladin</b><div class="bar"><i id="phb"></i><span id="pht"></span></div><div class="bar xp" style="margin-top:5px;height:8px"><i id="pxb" style="width:0"></i></div></div>
 <div class="frame" id="tf" style="left:240px;top:70px;display:none"><b id="tn"></b><div class="bar en"><i id="thb"></i><span id="tht"></span></div></div>
 <div id="cross"></div><div id="msg"></div><div id="abil"></div><div id="np"></div><div id="npn"></div><div id="qt"></div><div id="dlg"></div><div id="zn"></div><div id="ft"></div></div><div id="flash"></div>
-<div id="help">WASD move · Shift run · Space jump · Mouse look · Click or 1 strike · 2 Consecrate · 3 Holy Light · Hold right-click block · Tab target · F talk · <a href="../">2D game</a></div>
+<div id="help">WASD move · Shift run · Space jump · Mouse look · Click or 1 strike · 2 Consecrate · 3 Holy Light · Hold right-click block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
 <div id="start"><h2>Ember Hearth Fort</h2><p>Click to walk around in third person</p><p style="opacity:.6">WASD · Shift · Space · Mouse</p></div>
 <script type="module">
 import * as THREE from "./three.module.min.js";
 import { makeChar, T, makeFoe, makeHuman } from "./chibi.js";
 import { buildZone, toW, toT, ZONE_NAMES, S as TS } from "./zone.js";
-const ZD = await (await fetch("./zone.json")).json();
+let ZD = null; try { const o = localStorage.getItem("ashen_zone_override"); if (o) ZD = JSON.parse(o); } catch (e) {}
+if (!ZD) ZD = await (await fetch("./zone.json")).json();
+let START = null; try { START = JSON.parse(localStorage.getItem("ashen_start") || "null"); } catch (e) {}
 const R = THREE.MathUtils;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
@@ -157,7 +159,8 @@ const G = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z)
 const pelvis = HB.pelvis, torso = HB.spine, neck = HB.neck, head = HB.head, cape = HB.cape, PEL_Y = HB.pelvis.position.y;
 const AL = { sh: HB.shL, el: HB.elL, hand: HB.handL }, AR = { sh: HB.shR, el: HB.elR, hand: HB.handR }, LL = { hip: HB.hipL, kn: HB.knL }, LR = { hip: HB.hipR, kn: HB.knR };
 const weapon = HB.weapon, shield = HB.shieldG, SHIELD_POS = shield.position.clone();
-const P = { x: 0, z: 14, vy: 0, y: 0, face: Math.PI, sp: 0, hp: 100, max: 100, lv: 1, xp: 0, dead: false, deadT: 0, atkT: 9, block: false, target: null };
+const sw0 = START ? toW(START.i, START.j) : null;
+const P = { x: sw0 ? sw0.x : 0, z: sw0 ? sw0.z : 14, vy: 0, y: 0, face: Math.PI, sp: 0, hp: 100, max: 100, lv: 1, xp: 0, dead: false, deadT: 0, atkT: 9, block: false, target: null };
 // ---- enemies from the 1-10 zone
 const enemies = []; let rs = 7; const rr = () => (rs = rs * 16807 % 2147483647) / 2147483647;
 for (const g of ZD.spawns) { const def = ZD.en[g.type]; if (!def) continue; const c = toW(g.tile[0], g.tile[1]);
