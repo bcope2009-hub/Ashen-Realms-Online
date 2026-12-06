@@ -15,26 +15,30 @@ small{opacity:.7;display:block;margin-top:6px;line-height:1.35}
 </style></head><body>
 <div id="side">
 <h1>Map Editor</h1>
-<div class="row"><button id="t_paint" class="on">Paint</button><button id="t_move">Move</button><button id="t_spawn">Add camp</button><button id="t_del">Delete camp</button><button id="t_start">Start point</button></div>
+<div class="row"><button id="t_paint" class="on">Paint</button><button id="t_move">Move</button><button id="t_spawn">Add camp</button><button id="t_obj">Place object</button><button id="t_trees">Clear trees</button><button id="t_del">Delete</button><button id="t_start">Start point</button></div>
 <h2>Ground</h2><div id="pal"></div>
 <label>Brush size <input id="brush" type="range" min="1" max="6" value="1"></label>
 <h2>New camp</h2>
 <label>Monster <select id="sp_type"></select></label>
 <label>Level <input id="sp_l0" type="number" min="1" max="10" value="1"> to <input id="sp_l1" type="number" min="1" max="10" value="2"></label>
 <label>Count <input id="sp_n" type="number" min="1" max="8" value="3"> Spread <input id="sp_r" type="number" min="1" max="8" value="2.5" step=".5"></label>
+<h2>Object to place</h2>
+<label>Type <select id="ob_type"><option value="tree">Tree</option><option value="dead">Dead tree</option><option value="rock">Rock</option><option value="house">House</option><option value="tower">Tower</option><option value="stonewall">Stone wall piece</option><option value="fence">Wooden fence piece</option><option value="tent">Tent</option><option value="campfire">Campfire</option><option value="crate">Crate</option><option value="hay">Hay bale</option><option value="sign">Signpost</option></select></label>
+<label>Turn <input id="ob_r" type="range" min="0" max="360" value="0"> <span id="ob_rv">0°</span></label>
+<label>Size <input id="ob_s" type="range" min="5" max="30" value="10"> <span id="ob_sv">1.0x</span></label>
 <h2>Map</h2>
 <div class="row"><button id="undo">Undo</button><button id="save">Save</button><button id="play">Play here</button></div>
 <div class="row" style="margin-top:6px"><button id="exp">Export file</button><button id="imp">Import file</button><button id="reset">Reset to original</button></div>
 <input id="file" type="file" accept=".json" hidden>
 <small id="st">Edits save in this browser when you press Save. "Play here" saves, then opens the game at your start point (red flag).</small>
-<small>Paint: click and drag. Move: drag an NPC or camp. Add camp: click the map. Trees grow by themselves on forest ground; forest is dense, grass is sparse, road and dirt are clear. Blue water and black void can't be walked on. Scroll to pan, Ctrl+scroll to zoom.</small>
+<small>Paint: click and drag. Move: drag an NPC, camp or object (while one is selected the Turn and Size sliders change it, Delete key removes it). Place object: click the map. Clear trees: drag to wipe out trees (yellow dotted circles; the Delete tool removes one). Add camp: click the map. Trees grow by themselves on forest ground; forest is dense, grass is sparse, road and dirt are clear. Blue water and black void can't be walked on. Scroll to pan, Ctrl+scroll to zoom.</small>
 </div>
 <div id="wrap"><canvas id="c"></canvas></div><div id="info"></div>
 <script>
 const GW = 73, GH = 57, KEY = "ashen_zone_override", SKEY = "ashen_start";
 const BIO = [[0,"Grass","#5f7a38"],[1,"Field","#9a8444"],[2,"Road","#8a6a44"],[3,"Plaza","#9a8a6a"],[4,"Forest","#3f5f2e"],[5,"Scorched","#4a3a32"],[6,"Dirt","#7a6248"],[7,"Stone floor","#625a52"],[8,"Void (blocked)","#1a1410"],[9,"Water (blocked)","#2f6a86"],[10,"Wood","#7a5a38"],[11,"Mire","#4a5a40"],[14,"Rock (blocked)","#6a665e"]];
 const COL = Object.fromEntries(BIO.map(b => [b[0], b[2]]));
-let D, grid, cell = 12, tool = "paint", cur = 0, undo = [], sel = null, start = null, painting = false;
+let D, grid, snapNow = () => JSON.stringify({ G, sp: D.spawns, ob: D.objects, nt: D.noTree, n: D.npcs, m: D.maren }), cell = 12, tool = "paint", cur = 0, undo = [], sel = null, start = null, painting = false;
 const $ = id => document.getElementById(id), cv = $("c"), cx = cv.getContext("2d");
 const g2a = () => grid.map(r => r.split("").map(ch => parseInt(ch, 16)));
 let G; // 2d array G[j][i]
@@ -43,12 +47,12 @@ async function load(useSaved = true) {
   D = s ? JSON.parse(s) : await (await fetch("./zone.json")).json();
   grid = D.grid; G = g2a(); try { start = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { start = null; }
   if (!start) start = { i: 4, j: 16.6 };
-  undo = []; sel = null; draw();
+  D.objects ||= []; D.noTree ||= []; undo = []; sel = null; draw();
 }
 function fill() { D.grid = G.map(r => r.map(v => v.toString(16)).join("")); }
 function pal() { $("pal").innerHTML = ""; for (const [k, n, c] of BIO) { const d = document.createElement("div"); d.className = "sw" + (k === cur ? " on" : ""); d.innerHTML = `<i style="background:${c}"></i>${n}`; d.onclick = () => { cur = k; tool = "paint"; ui(); }; $("pal").appendChild(d); } }
-function ui() { for (const t of ["paint","move","spawn","del","start"]) $("t_" + t).className = t === tool ? "on" : ""; pal(); }
-for (const t of ["paint","move","spawn","del","start"]) $("t_" + t).onclick = () => { tool = t; ui(); };
+function ui() { for (const t of ["paint","move","spawn","del","start","obj","trees"]) $("t_" + t).className = t === tool ? "on" : ""; pal(); }
+for (const t of ["paint","move","spawn","del","start","obj","trees"]) $("t_" + t).onclick = () => { tool = t; ui(); };
 function size() { cv.width = GW * cell; cv.height = GH * cell; }
 const SC = { human: "#e8c060", wolf: "#c0c0d0", boar: "#c08060", bear: "#a06030", spider: "#a060c0", bat: "#e06060" };
 function draw() {
@@ -56,6 +60,11 @@ function draw() {
   cx.strokeStyle = "#0003"; cx.lineWidth = 1; if (cell >= 10) { for (let i = 0; i <= GW; i++) { cx.beginPath(); cx.moveTo(i * cell, 0); cx.lineTo(i * cell, GH * cell); cx.stroke(); } for (let j = 0; j <= GH; j++) { cx.beginPath(); cx.moveTo(0, j * cell); cx.lineTo(GW * cell, j * cell); cx.stroke(); } }
   // fort
   cx.strokeStyle = "#e8b050"; cx.setLineDash([6, 4]); cx.beginPath(); cx.arc(JC * cell, IC * cell, 23.5 / 2.4 * cell, 0, 6.3); cx.stroke(); cx.setLineDash([]);
+  cx.setLineDash([3, 3]); cx.strokeStyle = "#ff8"; cx.lineWidth = 1; for (const c of D.noTree) { cx.beginPath(); cx.arc(c[1] * cell, c[0] * cell, c[2] * cell, 0, 6.3); cx.stroke(); } cx.setLineDash([]);
+  const OC = { tree: "#1f4a1c", dead: "#5a4a3a", rock: "#999", house: "#c08a50", tower: "#bbb", stonewall: "#aaa", fence: "#a07040", tent: "#d07a3a", campfire: "#ff8a22", crate: "#c09050", hay: "#e8c860", sign: "#d8b070" };
+  D.objects.forEach((o, k) => { const x = o.j * cell, y = o.i * cell, sc = o.s || 1; cx.save(); cx.translate(x, y); cx.fillStyle = OC[o.t] || "#fff"; cx.strokeStyle = sel && sel.k === "o" && sel.i === k ? "#fff" : "#000"; cx.lineWidth = sel && sel.k === "o" && sel.i === k ? 3 : 1.5;
+    if (o.t === "house" || o.t === "stonewall" || o.t === "fence") { const w = (o.t === "house" ? 7 : 4) / 2.4 * cell * sc, h = (o.t === "house" ? 4.6 : o.t === "stonewall" ? 1.1 : .4) / 2.4 * cell * sc; cx.rotate(o.r || 0); cx.fillRect(-w / 2, -h / 2, w, h); cx.strokeRect(-w / 2, -h / 2, w, h); } else { cx.beginPath(); cx.arc(0, 0, (o.t === "tree" || o.t === "dead" ? 5 : o.t === "tower" ? 7 : 4) * Math.max(.6, sc), 0, 6.3); cx.fill(); cx.stroke(); }
+    cx.restore(); });
   D.spawns.forEach((s, k) => { const t = D.en[s.type]; cx.fillStyle = SC[t?.kind] || "#fff"; cx.strokeStyle = sel && sel.k === "s" && sel.i === k ? "#fff" : "#000"; cx.lineWidth = 2; cx.globalAlpha = .25; cx.beginPath(); cx.arc(s.tile[1] * cell, s.tile[0] * cell, s.r * cell, 0, 6.3); cx.fill(); cx.globalAlpha = 1; cx.beginPath(); cx.arc(s.tile[1] * cell, s.tile[0] * cell, 6, 0, 6.3); cx.fill(); cx.stroke(); cx.fillStyle = "#fff"; cx.font = "10px system-ui"; cx.fillText(s.type + " " + s.lv[0] + (s.lv[1] > s.lv[0] ? "-" + s.lv[1] : "") + " x" + s.n, s.tile[1] * cell + 8, s.tile[0] * cell + 3); });
   const np = [...D.npcs.map(n => ({ n: n.name, t: n.tile })), { n: "Captain Maren", t: D.maren.tile }];
   np.forEach(o => { cx.fillStyle = "#6ae06a"; cx.strokeStyle = "#000"; cx.lineWidth = 2; cx.beginPath(); cx.rect(o.t[1] * cell - 5, o.t[0] * cell - 5, 10, 10); cx.fill(); cx.stroke(); cx.fillStyle = "#fff"; cx.font = "10px system-ui"; cx.fillText(o.n, o.t[1] * cell + 8, o.t[0] * cell + 3); });
@@ -63,12 +72,15 @@ function draw() {
 }
 const pos = e => { const r = cv.getBoundingClientRect(); return { i: (e.clientY - r.top) / cell, j: (e.clientX - r.left) / cell }; };
 function paintAt(p) { const b = +$("brush").value, h = (b - 1) / 2; for (let dj = -Math.floor(h); dj <= Math.ceil(h); dj++) for (let di = -Math.floor(h); di <= Math.ceil(h); di++) { const i = Math.floor(p.j) + di, j = Math.floor(p.i) + dj; if (i >= 0 && j >= 0 && i < GW && j < GH) G[j][i] = cur; } draw(); }
-function pick(p) { let best = null, bd = 1.6; D.spawns.forEach((s, k) => { const d = Math.hypot(s.tile[0] - p.i, s.tile[1] - p.j); if (d < bd) { bd = d; best = { k: "s", i: k }; } }); D.npcs.forEach((n, k) => { const d = Math.hypot(n.tile[0] - p.i, n.tile[1] - p.j); if (d < bd) { bd = d; best = { k: "n", i: k }; } }); if (Math.hypot(D.maren.tile[0] - p.i, D.maren.tile[1] - p.j) < bd) best = { k: "m" }; return best; }
-cv.onmousedown = e => { const p = pos(e); if (tool === "paint") { undo.push(JSON.stringify(G)); painting = true; paintAt(p); } else if (tool === "move") { sel = pick(p); draw(); } else if (tool === "start") { start = { i: p.i, j: p.j }; draw(); } else if (tool === "spawn") { D.spawns.push({ type: $("sp_type").value, tile: [+p.i.toFixed(1), +p.j.toFixed(1)], r: +$("sp_r").value, n: +$("sp_n").value, lv: [+$("sp_l0").value, Math.max(+$("sp_l0").value, +$("sp_l1").value)] }); draw(); } else if (tool === "del") { const k = pick(p); if (k && k.k === "s") { D.spawns.splice(k.i, 1); draw(); } } };
-cv.onmousemove = e => { const p = pos(e); $("info").textContent = "tile " + Math.floor(p.j) + ", " + Math.floor(p.i) + (G[Math.floor(p.i)] ? " · " + (BIO.find(b => b[0] === G[Math.floor(p.i)][Math.floor(p.j)]) || [0, "?"])[1] : ""); if (painting) paintAt(p); else if (tool === "move" && e.buttons && sel) { const t = sel.k === "s" ? D.spawns[sel.i].tile : sel.k === "n" ? D.npcs[sel.i].tile : D.maren.tile; t[0] = +p.i.toFixed(1); t[1] = +p.j.toFixed(1); draw(); } };
+function pick(p) { let best = null, bd = 1.6; D.spawns.forEach((s, k) => { const d = Math.hypot(s.tile[0] - p.i, s.tile[1] - p.j); if (d < bd) { bd = d; best = { k: "s", i: k }; } }); D.npcs.forEach((n, k) => { const d = Math.hypot(n.tile[0] - p.i, n.tile[1] - p.j); if (d < bd) { bd = d; best = { k: "n", i: k }; } }); D.objects.forEach((o, k) => { const d = Math.hypot(o.i - p.i, o.j - p.j); if (d < bd) { bd = d; best = { k: "o", i: k }; } }); if (Math.hypot(D.maren.tile[0] - p.i, D.maren.tile[1] - p.j) < bd) best = { k: "m" }; return best; }
+cv.onmousedown = e => { const p = pos(e); if (tool === "paint") { undo.push(snapNow()); painting = true; paintAt(p); } else if (tool === "move") { undo.push(snapNow()); sel = pick(p); draw(); } else if (tool === "obj") { undo.push(snapNow()); D.objects.push({ t: $("ob_type").value, i: +p.i.toFixed(1), j: +p.j.toFixed(1), r: +($("ob_r").value * Math.PI / 180).toFixed(3), s: +($("ob_s").value / 10).toFixed(2) }); draw(); } else if (tool === "trees") { undo.push(snapNow()); painting = true; D.noTree.push([+p.i.toFixed(1), +p.j.toFixed(1), +$("brush").value * .8]); draw(); } else if (tool === "start") { start = { i: p.i, j: p.j }; draw(); } else if (tool === "spawn") { undo.push(snapNow()); D.spawns.push({ type: $("sp_type").value, tile: [+p.i.toFixed(1), +p.j.toFixed(1)], r: +$("sp_r").value, n: +$("sp_n").value, lv: [+$("sp_l0").value, Math.max(+$("sp_l0").value, +$("sp_l1").value)] }); draw(); } else if (tool === "del") { undo.push(snapNow()); const k = pick(p); if (k && k.k === "s") D.spawns.splice(k.i, 1); else if (k && k.k === "o") D.objects.splice(k.i, 1); else { const q = D.noTree.findIndex(c => Math.hypot(c[0] - p.i, c[1] - p.j) < c[2]); if (q >= 0) D.noTree.splice(q, 1); else undo.pop(); } draw(); } };
+cv.onmousemove = e => { const p = pos(e); $("info").textContent = "tile " + Math.floor(p.j) + ", " + Math.floor(p.i) + (G[Math.floor(p.i)] ? " · " + (BIO.find(b => b[0] === G[Math.floor(p.i)][Math.floor(p.j)]) || [0, "?"])[1] : ""); if (painting) { if (tool === "trees") { const l = D.noTree[D.noTree.length - 1]; if (!l || Math.hypot(l[0] - p.i, l[1] - p.j) > 1) { D.noTree.push([+p.i.toFixed(1), +p.j.toFixed(1), +$("brush").value * .8]); draw(); } } else paintAt(p); } else if (tool === "move" && e.buttons && sel) { if (sel.k === "o") { D.objects[sel.i].i = +p.i.toFixed(1); D.objects[sel.i].j = +p.j.toFixed(1); } else { const t = sel.k === "s" ? D.spawns[sel.i].tile : sel.k === "n" ? D.npcs[sel.i].tile : D.maren.tile; t[0] = +p.i.toFixed(1); t[1] = +p.j.toFixed(1); } draw(); } };
 addEventListener("mouseup", () => painting = false);
 cv.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); cell = Math.max(5, Math.min(28, cell + (e.deltaY < 0 ? 1 : -1))); draw(); }, { passive: false });
-$("undo").onclick = () => { if (undo.length) { G = JSON.parse(undo.pop()); draw(); } };
+$("undo").onclick = () => { if (!undo.length) return; const o = JSON.parse(undo.pop()); G = o.G; D.spawns = o.sp; D.objects = o.ob; D.noTree = o.nt; D.npcs = o.n; D.maren = o.m; draw(); };
+$("ob_r").oninput = () => { $("ob_rv").textContent = $("ob_r").value + "°"; if (sel && sel.k === "o") { D.objects[sel.i].r = +($("ob_r").value * Math.PI / 180).toFixed(3); draw(); } };
+$("ob_s").oninput = () => { $("ob_sv").textContent = ($("ob_s").value / 10).toFixed(1) + "x"; if (sel && sel.k === "o") { D.objects[sel.i].s = +($("ob_s").value / 10).toFixed(2); draw(); } };
+addEventListener("keydown", e => { if (e.key === "Delete" && sel && sel.k === "o") { undo.push(snapNow()); D.objects.splice(sel.i, 1); sel = null; draw(); } });
 function save(msg = "Saved in this browser.") { fill(); try { localStorage.setItem(KEY, JSON.stringify(D)); localStorage.setItem(SKEY, JSON.stringify(start)); $("st").textContent = msg; } catch (e) { $("st").textContent = "Could not save here: " + e.message; } }
 $("save").onclick = () => save();
 $("play").onclick = () => { save("Saved. Opening the game…"); location.href = "./index.html"; };

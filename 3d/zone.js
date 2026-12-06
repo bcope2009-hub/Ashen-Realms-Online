@@ -32,12 +32,14 @@ export function buildZone(scene, data, H) {
   // ---- trees (instanced)
   const clearAt = [[0, 0, 27]]; for (const n of data.npcs) { const w = toW(n.tile[0], n.tile[1]); clearAt.push([w.x, w.z, 5]); }
   const camp = toW(8, 8), kc = toW(55, 8.5), th = toW(60, 24.5); clearAt.push([kc.x, kc.z, 20], [th.x, th.z, 28]);
+  for (const c of data.noTree || []) { const w = toW(c[0], c[1]); clearAt.push([w.x, w.z, c[2] * S]); }
   const trees = [];
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
     const k = code(i, j), dens = k === 4 ? 1.25 : k === 0 ? .05 : k === 5 ? .18 : k === 11 ? .25 : k === 6 ? .08 : 0; if (!dens) continue;
     let n = Math.floor(dens) + (rnd() < dens % 1 ? 1 : 0);
     while (n--) { const a = toW(i + rnd(), j + rnd()); if (clearAt.some(([x, z, r]) => Math.hypot(a.x - x, a.z - z) < r)) continue; trees.push({ x: a.x, z: a.z, s: .8 + rnd() * .9, dead: k === 5 || k === 11, r: rnd() }); }
   }
+  for (const o of data.objects || []) if (o.t === "tree" || o.t === "dead") { const w = toW(o.i, o.j); trees.push({ x: w.x, z: w.z, s: o.s || 1, dead: o.t === "dead", r: (o.r || 0) / 6 }); }
   const N = trees.length, white = T(0xffffff);
   const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.25, .36, 2, 6), T(0x5a3a22), N);
   const f1 = new THREE.InstancedMesh(new THREE.ConeGeometry(2.2, 2.6, 7), white, N), f2 = new THREE.InstancedMesh(new THREE.ConeGeometry(1.7, 2.3, 7), white, N), f3 = new THREE.InstancedMesh(new THREE.ConeGeometry(1.15, 2.0, 7), white, N);
@@ -81,6 +83,25 @@ export function buildZone(scene, data, H) {
   // road signs
   function sign(x, z, text) { const g = G(scene, x, 0, z); add(g, new THREE.CylinderGeometry(.07, .08, 2.2, 6), T(0x4a3020), 0, 1.1, 0); add(g, new THREE.BoxGeometry(1.4, .5, .08), T(0xb08a50), 0, 2, 0); H.circ(x, z, .4); }
   { const w = toW(15, 16); sign(w.x - 3.2, w.z, ""); const w2 = toW(30, 16); sign(w2.x - 3.2, w2.z, ""); }
+  // ---- objects placed in the map editor
+  function house(x, z, ry, sc) { const g = G(scene, x, 0, z); g.rotation.y = ry; g.scale.setScalar(sc); add(g, new THREE.BoxGeometry(7, 2.8, 4.6), T(0x8c6c46), 0, 1.4, 0); const rf = add(g, new THREE.ConeGeometry(4.6, 2.6, 4), T(0xb48e40), 0, 4.1, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(1.15, 1, .75); add(g, new THREE.BoxGeometry(1, 1.8, .1), T(0x3a2616), 0, .9, 2.32); add(g, new THREE.BoxGeometry(.7, .6, .1), T(0xe8c060), 2, 1.7, 2.32);
+    for (let u = -3; u <= 3.01; u += 1.5) for (const v of [-2.2, 2.2]) H.circ(x + (u * Math.cos(ry) + v * Math.sin(ry)) * sc, z + (-u * Math.sin(ry) + v * Math.cos(ry)) * sc, 1.5 * sc); }
+  function tower(x, z, sc) { const g = G(scene, x, 0, z); g.scale.setScalar(sc); add(g, new THREE.CylinderGeometry(1.7, 1.9, 8, 12), T(0x82796c), 0, 4, 0); add(g, new THREE.CylinderGeometry(2.4, 2.4, .5, 12), T(0x6a5a46), 0, 8.2, 0); add(g, new THREE.ConeGeometry(2.8, 3.2, 12), T(0x8a3a28), 0, 10, 0); H.circ(x, z, 2.3 * sc); }
+  function wallSeg(x, z, ry, sc, stone) { const g = G(scene, x, 0, z); g.rotation.y = ry; g.scale.setScalar(sc); if (stone) add(g, new THREE.BoxGeometry(4, 2.6, 1.1), T(0x82796c), 0, 1.3, 0); else { add(g, new THREE.BoxGeometry(4, .15, .15), T(0x7a5a38), 0, 1.0, 0); add(g, new THREE.BoxGeometry(4, .15, .15), T(0x7a5a38), 0, .55, 0); for (let u = -1.8; u <= 1.81; u += .9) add(g, new THREE.BoxGeometry(.18, 1.3, .18), T(0x5a4028), u, .65, 0); }
+    for (let u = -1.8; u <= 1.81; u += 1.2) H.circ(x + u * Math.cos(ry) * sc, z - u * Math.sin(ry) * sc, (stone ? .8 : .45) * sc); }
+  for (const o of data.objects || []) { const w = toW(o.i, o.j), ry = o.r || 0, sc = o.s || 1;
+    switch (o.t) {
+      case "house": house(w.x, w.z, ry, sc); break;
+      case "tower": tower(w.x, w.z, sc); break;
+      case "stonewall": wallSeg(w.x, w.z, ry, sc, true); break;
+      case "fence": wallSeg(w.x, w.z, ry, sc, false); break;
+      case "rock": { const r = add(scene, new THREE.DodecahedronGeometry(sc, 0), T(0x7a766c), w.x, sc * .45, w.z); r.scale.y = .75; r.rotation.y = ry; H.circ(w.x, w.z, sc * .9); break; }
+      case "tent": tent(w.x, w.z, o.c || 0x8a5a34, ry, sc); break;
+      case "campfire": campfire(w.x, w.z, sc); break;
+      case "crate": crate(w.x, w.z); break;
+      case "hay": hay(w.x, w.z); break;
+      case "sign": sign(w.x, w.z, ""); break;
+    } }
   const walkable = (x, z) => { const t = toT(x, z), k = code(t.i, t.j); if (t.i < -2.5 || t.i < 0 && Math.hypot(x, z) > 24) return false; if (t.i < 0) return true; if (k < 0) return false; return k !== 9 && k !== 8 && k !== 14; };
   return { walkable, code, update(t) { for (let k = 0; k < flames.length; k++) { const f = flames[k]; f.scale.set(1 + Math.sin(t * 9 + k) * .1, 1 + Math.sin(t * 13 + k * 2) * .18, 1 + Math.cos(t * 8 + k) * .1); } }, toW, toT };
 }
