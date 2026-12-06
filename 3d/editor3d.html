@@ -48,26 +48,26 @@ small{opacity:.7;display:block;margin-top:6px;line-height:1.35}
 <script type="module">
 import * as THREE from "./three.module.min.js";
 import { makeFoe, makeHuman } from "./chibi.js?v=1796569789";
-import { buildZone, toW, toT, S } from "./zone.js?v=1796569789";
+import { buildZone, toW, toT, S, migrate } from "./zone.js?v=1796569789";
 const GW = 73, GH = 57, KEY = "ashen_zone_override", SKEY = "ashen_start", $ = id => document.getElementById(id);
 const BIO = [[0,"Grass","#5f7a38"],[1,"Field","#9a8444"],[2,"Road","#8a6a44"],[3,"Plaza","#9a8a6a"],[4,"Forest","#3f5f2e"],[5,"Scorched","#4a3a32"],[6,"Dirt","#7a6248"],[7,"Stone floor","#625a52"],[8,"Void (blocked)","#1a1410"],[9,"Water (blocked)","#2f6a86"],[10,"Wood","#7a5a38"],[11,"Mire","#4a5a40"],[14,"Rock (blocked)","#6a665e"]];
 let D, G, tool = "paint", cur = 0, undo = [], sel = null, start = null, painting = false, dragging = false;
 // ---- three setup
 const cv = $("c"), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x7a8fa6);
-const camera = new THREE.PerspectiveCamera(55, 1, .5, 800);
+const camera = new THREE.PerspectiveCamera(55, 1, 1, 3000);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a60, 1.6)); const sun = new THREE.DirectionalLight(0xfff0d0, 2); sun.position.set(-40, 80, -30); scene.add(sun);
-const base = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3a4a30 })); base.position.y = -.1; scene.add(base);
+const base = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3a4a30 })); base.position.y = -.1; scene.add(base);
 function resize() { const v = $("view"); renderer.setSize(v.clientWidth, v.clientHeight, false); camera.aspect = v.clientWidth / v.clientHeight; camera.updateProjectionMatrix(); } addEventListener("resize", resize);
-let T0 = new THREE.Vector3(0, 0, 40), yaw = Math.PI, pitch = .85, dist = 95;
-const resetCam = () => { T0.set(0, 0, 40); yaw = Math.PI; pitch = .85; dist = 95; }; $("c_reset").onclick = resetCam; $("c_top").onclick = () => { pitch = 1.5; };
+let T0 = new THREE.Vector3(0, 0, 120), yaw = Math.PI, pitch = .85, dist = 320;
+const resetCam = () => { T0.set(0, 0, 120); yaw = Math.PI; pitch = .85; dist = 320; }; $("c_reset").onclick = resetCam; $("c_top").onclick = () => { pitch = 1.5; };
 // ---- data
 const g2a = rows => rows.map(r => r.split("").map(ch => parseInt(ch, 16)));
 const fill = () => { D.grid = G.map(r => r.map(v => v.toString(16)).join("")); };
 const snapNow = () => JSON.stringify({ G, sp: D.spawns, ob: D.objects, nt: D.noTree, n: D.npcs, m: D.maren });
 async function load(useSaved = true) {
   let s = null; try { s = useSaved && localStorage.getItem(KEY); } catch (e) {}
-  D = s ? JSON.parse(s) : await (await fetch("./zone.json?v=1796569789")).json(); D.objects ||= []; D.noTree ||= []; G = g2a(D.grid);
+  D = s ? JSON.parse(s) : await (await fetch("./zone.json?v=1796569789")).json(); migrate(D); D.objects ||= []; D.noTree ||= []; G = g2a(D.grid);
   try { start = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { start = null; } if (!start) start = { i: 4, j: 16.6 };
   undo = []; sel = null; rebuild(); rebuildMarkers();
 }
@@ -87,7 +87,7 @@ function rebuildMarkers() {
     for (let k = 0; k < N; k++) { const a = k / N * 6.283, x = Math.sin(a) * 23.5, z = Math.cos(a) * 23.5; if (z > 15 && Math.abs(x) < 4.5) continue; m4.makeTranslation(x, 2, z); st.setMatrixAt(n++, m4); } st.count = n; mk.add(st);
     const fl = new THREE.Mesh(new THREE.ConeGeometry(1, 2.6, 7), new THREE.MeshBasicMaterial({ color: 0xff8a22 })); fl.position.set(0, 1.4, 3); mk.add(fl); const lb = new THREE.Object3D(); lb.position.set(0, 6, 0); mk.add(lb); label(lb, "Ember Hearth Fort (fixed)", 0, "#ffd070"); }
   D.spawns.forEach((s, k) => { const def = D.en[s.type] || {}, w = toW(s.tile[0], s.tile[1]), g = new THREE.Group(); g.position.set(w.x, 0, w.z);
-    const ring = new THREE.Mesh(new THREE.CircleGeometry(s.r * S, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: KC[def.kind] || 0xffffff, transparent: true, opacity: .28, depthWrite: false })); ring.position.y = .06; g.add(ring);
+    const ring = new THREE.Mesh(new THREE.CircleGeometry(s.r * 2.4, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: KC[def.kind] || 0xffffff, transparent: true, opacity: .28, depthWrite: false })); ring.position.y = .06; g.add(ring);
     try { const m = makeFoe(s.type, def); m.g.scale.multiplyScalar(1.1); m.g.rotation.y = s.face || 0; g.add(m.g); g.userData.h = m.h; g.userData.m = m.g; } catch (e) { g.userData.h = 2; }
     const lb = new THREE.Object3D(); lb.position.y = (g.userData.h || 2) + .6; g.add(lb); label(lb, (def.name || s.type) + " Lv" + s.lv[0] + (s.lv[1] > s.lv[0] ? "-" + s.lv[1] : "") + " x" + s.n, 0, "#ffd0a0");
     mk.add(g); campM[k] = g; });
@@ -113,10 +113,10 @@ function setCursor() {
 }
 // ---- picking helpers
 const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3(), ndc = new THREE.Vector2(); let hasHit = false;
-function updateHit(e) { const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); hasHit = !!ray.ray.intersectPlane(plane, hitP) && hitP.distanceTo(camera.position) < 600; return hasHit; }
+function updateHit(e) { const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); hasHit = !!ray.ray.intersectPlane(plane, hitP) && hitP.distanceTo(camera.position) < 3000; return hasHit; }
 const tileAt = () => toT(hitP.x, hitP.z);
 function pick() { const p = hitP; let best = null, bd = 3; const chk = (x, z, r, v) => { const d = Math.hypot(x - p.x, z - p.z) / r; if (d < bd / 3 * 3 && d < (best ? best.d : 1.0001)) best = { ...v, d }; };
-  D.spawns.forEach((s, k) => { const w = toW(s.tile[0], s.tile[1]); chk(w.x, w.z, 2.6, { k: "s", i: k }); }); D.npcs.forEach((n, k) => { const w = toW(n.tile[0], n.tile[1]); chk(w.x, w.z, 1.8, { k: "n", i: k }); }); { const w = toW(D.maren.tile[0], D.maren.tile[1]); chk(w.x, w.z, 1.8, { k: "m" }); }
+  D.spawns.forEach((s, k) => { const w = toW(s.tile[0], s.tile[1]); chk(w.x, w.z, 3.5 + D.spawns[k].r * 1.2, { k: "s", i: k }); }); D.npcs.forEach((n, k) => { const w = toW(n.tile[0], n.tile[1]); chk(w.x, w.z, 1.8, { k: "n", i: k }); }); { const w = toW(D.maren.tile[0], D.maren.tile[1]); chk(w.x, w.z, 1.8, { k: "m" }); }
   D.objects.forEach((o, k) => { const w = toW(o.i, o.j); chk(w.x, w.z, (o.t === "house" ? 3.5 : o.t === "tower" ? 2.5 : 1.8) * (o.s || 1), { k: "o", i: k }); }); return best; }
 function paintAt() { const t = tileAt(), b = +$("brush").value, h = (b - 1) / 2, ci = Math.floor(t.j), cj = Math.floor(t.i); let ch = false; for (let dj = -Math.floor(h); dj <= Math.ceil(h); dj++) for (let di = -Math.floor(h); di <= Math.ceil(h); di++) { const i = ci + di, j = cj + dj; if (i >= 0 && j >= 0 && i < GW && j < GH && G[j][i] !== cur) { G[j][i] = cur; ch = true; } } if (ch) sched(); }
 function showSel() { const p = $("selp"); if (!sel || sel.k === "o") { p.style.display = "none"; return; } p.style.display = "block";
@@ -142,7 +142,7 @@ cv.addEventListener("pointermove", e => { if (orbit) { yaw -= (e.clientX - lx) *
   $("info").textContent = "tile " + Math.floor(t.j) + ", " + Math.floor(t.i) + " · " + ((BIO.find(b => b[0] === (G[Math.floor(t.i)] && G[Math.floor(t.i)][Math.floor(t.j)])) || [0, "?"])[1]);
   if (painting) { if (tool === "paint") paintAt(); else if (tool === "trees") { const l = D.noTree[D.noTree.length - 1]; if (!l || Math.hypot(l[0] - t.i, l[1] - t.j) > 1) { D.noTree.push([+t.i.toFixed(1), +t.j.toFixed(1), +$("brush").value * .8]); sched(); } } } else if (dragging && sel) moveSel(); });
 const up = () => { orbit = false; painting = false; dragging = false; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
-cv.addEventListener("wheel", e => { e.preventDefault(); dist = Math.max(8, Math.min(260, dist * (e.deltaY > 0 ? 1.1 : .9))); }, { passive: false });
+cv.addEventListener("wheel", e => { e.preventDefault(); dist = Math.max(8, Math.min(1500, dist * (e.deltaY > 0 ? 1.1 : .9))); }, { passive: false });
 addEventListener("keydown", e => { if (/INPUT|SELECT/.test(e.target.tagName) && e.key !== "Delete") return; keys[e.code] = true; if (e.key === "Delete" && sel && sel.k === "o") { undo.push(snapNow()); D.objects.splice(sel.i, 1); sel = null; selUpdate(); sched(); } });
 addEventListener("keyup", e => keys[e.code] = false);
 // ---- ui
@@ -158,7 +158,7 @@ function save(msg = "Saved in this browser.") { fill(); try { localStorage.setIt
 $("save").onclick = () => save(); $("play").onclick = () => { save("Saved. Opening the game…"); location.href = "./index.html"; };
 $("exp").onclick = () => { fill(); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: "application/json" })); a.download = "zone-edited.json"; a.click(); };
 $("imp").onclick = () => $("file").click();
-$("file").onchange = async e => { const f = e.target.files[0]; if (!f) return; D = JSON.parse(await f.text()); D.objects ||= []; D.noTree ||= []; G = g2a(D.grid); rebuild(); rebuildMarkers(); $("st").textContent = "Imported. Press Save to keep it."; };
+$("file").onchange = async e => { const f = e.target.files[0]; if (!f) return; D = migrate(JSON.parse(await f.text())); D.objects ||= []; D.noTree ||= []; G = g2a(D.grid); rebuild(); rebuildMarkers(); $("st").textContent = "Imported. Press Save to keep it."; };
 $("reset").onclick = async () => { if (!confirm("Throw away your edits and go back to the original map?")) return; try { localStorage.removeItem(KEY); localStorage.removeItem(SKEY); } catch (e) {} await load(false); $("st").textContent = "Back to the original map."; };
 const selData = () => sel.k === "s" ? D.spawns[sel.i] : sel.k === "n" ? D.npcs[sel.i] : D.maren;
 function campEdit() { if (!sel || sel.k !== "s") return; undo.push(snapNow()); const d = D.spawns[sel.i], l0 = Math.max(1, Math.min(10, +$("sc_l0").value || 1)), l1 = Math.max(l0, Math.min(10, +$("sc_l1").value || l0)); d.type = $("sc_type").value; d.lv = [l0, l1]; d.n = Math.max(1, Math.min(12, +$("sc_n").value || 1)); d.r = Math.max(1, +$("sc_r").value || 1); const keep = sel; rebuildMarkers(); sel = keep; selUpdate(); }
@@ -172,7 +172,7 @@ function frame() { const dt = Math.min(clock.getDelta(), .05), t = clock.elapsed
   T0.x += (-Math.sin(yaw) * f + Math.cos(yaw) * r) * sp; T0.z += (-Math.cos(yaw) * f - Math.sin(yaw) * r) * sp;
   camera.position.set(T0.x + Math.sin(yaw) * Math.cos(pitch) * dist, T0.y + Math.sin(pitch) * dist, T0.z + Math.cos(yaw) * Math.cos(pitch) * dist); camera.lookAt(T0);
   if (Z) Z.update(t); if (flag) { const sw = toW(start.i, start.j); flag.position.set(sw.x, 0, sw.z); }
-  const W = $("view").clientWidth, H = $("view").clientHeight; for (const l of labels) { l.o.getWorldPosition(v3); const d = v3.distanceTo(camera.position); v3.project(camera); if (!$("showl").checked || v3.z > 1 || d > 140) { l.el.style.display = "none"; continue; } l.el.style.display = "block"; l.el.style.left = (v3.x * .5 + .5) * W + "px"; l.el.style.top = (-v3.y * .5 + .5) * H + "px"; }
+  const W = $("view").clientWidth, H = $("view").clientHeight; for (const l of labels) { l.o.getWorldPosition(v3); const d = v3.distanceTo(camera.position); v3.project(camera); if (!$("showl").checked || v3.z > 1 || d > 420) { l.el.style.display = "none"; continue; } l.el.style.display = "block"; l.el.style.left = (v3.x * .5 + .5) * W + "px"; l.el.style.top = (-v3.y * .5 + .5) * H + "px"; }
   renderer.render(scene, camera); requestAnimationFrame(frame); }
 resize(); await load(); const en = D.en; for (const k of Object.keys(en)) { const o = document.createElement("option"); o.value = k; o.textContent = en[k].name; $("sp_type").appendChild(o); $("sc_type").appendChild(o.cloneNode(true)); } ui(); frame(); window.__ed = { D: () => D, camera, setView: (y, p, d, x, z) => { yaw = y; pitch = p; dist = d; T0.set(x, 0, z); } };
 </script></body></html>

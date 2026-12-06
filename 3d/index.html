@@ -49,9 +49,10 @@ a{color:#e8a850}
 <script type="module">
 import * as THREE from "./three.module.min.js";
 import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=1796569789";
-import { buildZone, toW, toT, ZONE_NAMES, S as TS } from "./zone.js?v=1796569789";
+import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=1796569789";
 let ZD = null; try { const o = localStorage.getItem("ashen_zone_override"); if (o) ZD = JSON.parse(o); } catch (e) {}
 if (!ZD) ZD = await (await fetch("./zone.json?v=1796569789")).json();
+migrate(ZD);
 let START = null; try { START = JSON.parse(localStorage.getItem("ashen_start") || "null"); } catch (e) {}
 const R = THREE.MathUtils;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -60,8 +61,8 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
-const SKY = 0x2a2438; scene.background = new THREE.Color(SKY); scene.fog = new THREE.Fog(SKY, 40, 140);
-const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .1, 400);
+const SKY = 0x2a2438; scene.background = new THREE.Color(SKY); scene.fog = new THREE.Fog(SKY, 50, 200);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .1, 500);
 addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // ---- light: dusk sun + warm hearth
@@ -167,7 +168,7 @@ if (blocked(P.x, P.z, .5)) { let ok = false; for (let r = 1; r < 40 && !ok; r +=
 // ---- enemies from the 1-10 zone
 const enemies = []; let rs = 7; const rr = () => (rs = rs * 16807 % 2147483647) / 2147483647;
 for (const g of ZD.spawns) { const def = ZD.en[g.type]; if (!def) continue; const c = toW(g.tile[0], g.tile[1]);
-  for (let k = 0; k < g.n; k++) { let x, z, ok = false; for (let a = 0; a < 12 && !ok; a++) { const an = rr() * 6.283, r = rr() * Math.max(1.5, g.r) * TS; x = c.x + Math.cos(an) * r; z = c.z + Math.sin(an) * r; ok = !blocked(x, z, .8) && Math.hypot(x, z) > 27; }
+  for (let k = 0; k < g.n; k++) { let x, z, ok = false; for (let a = 0; a < 12 && !ok; a++) { const an = rr() * 6.283, r = rr() * Math.max(1.5, g.r) * 2.4; x = c.x + Math.cos(an) * r; z = c.z + Math.sin(an) * r; ok = !blocked(x, z, .8) && Math.hypot(x, z) > 27; }
     if (!ok) continue; const lv = g.lv[0] + Math.floor(rr() * (g.lv[1] - g.lv[0] + 1)), hp = Math.round(def.hp * (1 + (lv - g.lv[0]) * .12));
     enemies.push({ type: g.type, def, model: null, x, z, hx: x, hz: z, hp, max: hp, lv, dmg: def.damage * (1 + (lv - g.lv[0]) * .1), state: "idle", dead: false, t: 0, wt: rr() * 6, atkCd: 0, face: g.face ?? rr() * 6, tx: x, tz: z, lunge: 0, respawn: 0, flash: 0, wanderT: 0, name: def.name, boss: def.hp >= 300, spd: 0 }); } }
 function ensureModel(e) { if (e.model) return; e.model = makeFoe(e.type, e.def); e.g = e.model.g; e.g.position.set(e.x, 0, e.z); e.g.rotation.y = e.face; scene.add(e.g); }
@@ -257,7 +258,7 @@ function frame() {
   let fx = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), fz = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   if (P.dead) { fx = fz = 0; P.deadT += dt; if (P.deadT > 3.2) { P.dead = false; P.hp = P.max; P.x = 0; P.z = 17; for (const e of enemies) if (e.state !== "idle" && !e.dead) e.state = "return"; msg("Back at the fort"); } }
   const mv = Math.hypot(fx, fz);
-  if (mv) { fx /= mv; fz /= mv; const speed = P.block ? 2.5 : (keys.ShiftLeft || keys.ShiftRight ? 9 : 5.2);
+  if (mv) { fx /= mv; fz /= mv; const speed = P.block ? 2.5 : (keys.ShiftLeft || keys.ShiftRight ? 15 : 7);
     const dx = -Math.sin(yaw) * fx + Math.cos(yaw) * fz, dz = -Math.cos(yaw) * fx - Math.sin(yaw) * fz;
     const nx = P.x + dx * speed * dt, nz = P.z + dz * speed * dt; if (!blocked(nx, P.z)) P.x = nx; if (!blocked(P.x, nz)) P.z = nz;
     P.face = Math.atan2(dx, dz); P.sp = speed; } else P.sp *= .8;

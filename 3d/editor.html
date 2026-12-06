@@ -45,7 +45,7 @@ let G; // 2d array G[j][i]
 async function load(useSaved = true) {
   let s = null; try { s = useSaved && localStorage.getItem(KEY); } catch (e) {}
   D = s ? JSON.parse(s) : await (await fetch("./zone.json")).json();
-  grid = D.grid; G = g2a(); try { start = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { start = null; }
+  D.ver >= 2 || (D.ver = 2, D.spawns.forEach(g => { g.n = Math.max(1, Math.floor(g.n * .5 + .5)); g.r = +(g.r * .75).toFixed(2); })); grid = D.grid; G = g2a(); try { start = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { start = null; }
   if (!start) start = { i: 4, j: 16.6 };
   D.objects ||= []; D.noTree ||= []; undo = []; sel = null; draw();
 }
@@ -59,13 +59,13 @@ function draw() {
   size(); for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { cx.fillStyle = COL[G[j][i]] || "#f0f"; cx.fillRect(i * cell, j * cell, cell, cell); }
   cx.strokeStyle = "#0003"; cx.lineWidth = 1; if (cell >= 10) { for (let i = 0; i <= GW; i++) { cx.beginPath(); cx.moveTo(i * cell, 0); cx.lineTo(i * cell, GH * cell); cx.stroke(); } for (let j = 0; j <= GH; j++) { cx.beginPath(); cx.moveTo(0, j * cell); cx.lineTo(GW * cell, j * cell); cx.stroke(); } }
   // fort
-  cx.strokeStyle = "#e8b050"; cx.setLineDash([6, 4]); cx.beginPath(); cx.arc(JC * cell, IC * cell, 23.5 / 2.4 * cell, 0, 6.3); cx.stroke(); cx.setLineDash([]);
+  cx.strokeStyle = "#e8b050"; cx.setLineDash([6, 4]); cx.beginPath(); cx.arc(JC * cell, IC * cell, 23.5 / 12 * cell, 0, 6.3); cx.stroke(); cx.setLineDash([]);
   cx.setLineDash([3, 3]); cx.strokeStyle = "#ff8"; cx.lineWidth = 1; for (const c of D.noTree) { cx.beginPath(); cx.arc(c[1] * cell, c[0] * cell, c[2] * cell, 0, 6.3); cx.stroke(); } cx.setLineDash([]);
   const OC = { tree: "#1f4a1c", dead: "#5a4a3a", rock: "#999", house: "#c08a50", tower: "#bbb", stonewall: "#aaa", fence: "#a07040", tent: "#d07a3a", campfire: "#ff8a22", crate: "#c09050", hay: "#e8c860", sign: "#d8b070" };
   D.objects.forEach((o, k) => { const x = o.j * cell, y = o.i * cell, sc = o.s || 1; cx.save(); cx.translate(x, y); cx.fillStyle = OC[o.t] || "#fff"; cx.strokeStyle = sel && sel.k === "o" && sel.i === k ? "#fff" : "#000"; cx.lineWidth = sel && sel.k === "o" && sel.i === k ? 3 : 1.5;
     if (o.t === "house" || o.t === "stonewall" || o.t === "fence") { const w = (o.t === "house" ? 7 : 4) / 2.4 * cell * sc, h = (o.t === "house" ? 4.6 : o.t === "stonewall" ? 1.1 : .4) / 2.4 * cell * sc; cx.rotate(o.r || 0); cx.fillRect(-w / 2, -h / 2, w, h); cx.strokeRect(-w / 2, -h / 2, w, h); } else { cx.beginPath(); cx.arc(0, 0, (o.t === "tree" || o.t === "dead" ? 5 : o.t === "tower" ? 7 : 4) * Math.max(.6, sc), 0, 6.3); cx.fill(); cx.stroke(); }
     cx.restore(); });
-  D.spawns.forEach((s, k) => { const t = D.en[s.type]; cx.fillStyle = SC[t?.kind] || "#fff"; cx.strokeStyle = sel && sel.k === "s" && sel.i === k ? "#fff" : "#000"; cx.lineWidth = 2; cx.globalAlpha = .25; cx.beginPath(); cx.arc(s.tile[1] * cell, s.tile[0] * cell, s.r * cell, 0, 6.3); cx.fill(); cx.globalAlpha = 1; cx.beginPath(); cx.arc(s.tile[1] * cell, s.tile[0] * cell, 6, 0, 6.3); cx.fill(); cx.stroke(); cx.fillStyle = "#fff"; cx.font = "10px system-ui"; cx.fillText(s.type + " " + s.lv[0] + (s.lv[1] > s.lv[0] ? "-" + s.lv[1] : "") + " x" + s.n, s.tile[1] * cell + 8, s.tile[0] * cell + 3); });
+  D.spawns.forEach((s, k) => { const t = D.en[s.type]; cx.fillStyle = SC[t?.kind] || "#fff"; cx.strokeStyle = sel && sel.k === "s" && sel.i === k ? "#fff" : "#000"; cx.lineWidth = 2; cx.globalAlpha = .25; cx.beginPath(); cx.arc(s.tile[1] * cell, s.tile[0] * cell, s.r * 2.4 / 12 * cell, 0, 6.3); cx.fill(); cx.globalAlpha = 1; cx.beginPath(); cx.arc(s.tile[1] * cell, s.tile[0] * cell, 6, 0, 6.3); cx.fill(); cx.stroke(); cx.fillStyle = "#fff"; cx.font = "10px system-ui"; cx.fillText(s.type + " " + s.lv[0] + (s.lv[1] > s.lv[0] ? "-" + s.lv[1] : "") + " x" + s.n, s.tile[1] * cell + 8, s.tile[0] * cell + 3); });
   const np = [...D.npcs.map(n => ({ n: n.name, t: n.tile })), { n: "Captain Maren", t: D.maren.tile }];
   np.forEach(o => { cx.fillStyle = "#6ae06a"; cx.strokeStyle = "#000"; cx.lineWidth = 2; cx.beginPath(); cx.rect(o.t[1] * cell - 5, o.t[0] * cell - 5, 10, 10); cx.fill(); cx.stroke(); cx.fillStyle = "#fff"; cx.font = "10px system-ui"; cx.fillText(o.n, o.t[1] * cell + 8, o.t[0] * cell + 3); });
   cx.fillStyle = "#ff3030"; cx.fillRect(start.j * cell - 1, start.i * cell - 14, 2, 14); cx.fillRect(start.j * cell, start.i * cell - 14, 9, 6);
@@ -86,7 +86,7 @@ $("save").onclick = () => save();
 $("play").onclick = () => { save("Saved. Opening the game…"); location.href = "./index.html"; };
 $("exp").onclick = () => { fill(); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: "application/json" })); a.download = "zone-edited.json"; a.click(); };
 $("imp").onclick = () => $("file").click();
-$("file").onchange = async e => { const f = e.target.files[0]; if (!f) return; D = JSON.parse(await f.text()); grid = D.grid; G = g2a(); draw(); $("st").textContent = "Imported. Press Save to keep it."; };
+$("file").onchange = async e => { const f = e.target.files[0]; if (!f) return; D = JSON.parse(await f.text()); D.ver >= 2 || (D.ver = 2, D.spawns.forEach(g => { g.n = Math.max(1, Math.floor(g.n * .5 + .5)); g.r = +(g.r * .75).toFixed(2); })); grid = D.grid; G = g2a(); draw(); $("st").textContent = "Imported. Press Save to keep it."; };
 $("reset").onclick = async () => { if (!confirm("Throw away your edits and go back to the original map?")) return; try { localStorage.removeItem(KEY); localStorage.removeItem(SKEY); } catch (e) {} await load(false); $("st").textContent = "Back to the original map."; };
 (async () => { await load(); const d = await (await fetch("./zone.json")).json(); for (const k of Object.keys(D.en)) { const o = document.createElement("option"); o.value = k; o.textContent = D.en[k].name; $("sp_type").appendChild(o); } ui(); })();
 const JC = 16.6, IC = 6.0;

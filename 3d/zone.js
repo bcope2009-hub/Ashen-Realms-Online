@@ -1,9 +1,12 @@
 // Levels 1-10 zone: terrain, trees, camps and hubs built from the 2D game's biome map.
 import * as THREE from "./three.module.min.js";
 import { T, add, G } from "./chibi.js?v=1796569789";
-export const S = 2.4, IC = 6.0, JC = 16.6;
-export const toW = (i, j) => ({ x: (j - JC) * S, z: (i - IC) * S });
-export const toT = (x, z) => ({ i: z / S + IC, j: x / S + JC });
+// world scale: the map is 5x wider than the old one (S metres per tile). The fort band (tile rows below I0) keeps the old scale.
+export const S = 12, S0 = 2.4, IC = 6.0, JC = 16.6, I0 = 12.6, ZB = (I0 - IC) * S0;
+export const toW = (i, j) => ({ x: (j - JC) * S, z: i < I0 ? (i - IC) * S0 : ZB + (i - I0) * S });
+export const toT = (x, z) => ({ i: z < ZB ? z / S0 + IC : I0 + (z - ZB) / S, j: x / S + JC });
+// old saved maps: halve the monster counts and trim the spread by a quarter (done once)
+export function migrate(D) { if (D.ver >= 2) return D; D.ver = 2; for (const g of D.spawns) { g.n = Math.max(1, Math.floor(g.n * .5 + .5)); g.r = +(g.r * .75).toFixed(2); } return D; }
 const COL = { 0: 0x5f7a38, 1: 0x9a8444, 2: 0x8a6a44, 3: 0x9a8a6a, 4: 0x3f5f2e, 5: 0x4a3a32, 6: 0x7a6248, 7: 0x625a52, 8: 0x1a1410, 9: 0x2f6a86, 10: 0x7a5a38, 11: 0x4a5a40, 14: 0x6a665e };
 export const ZONE_NAMES = (i, j) => {
   if (i < 12.6) return ["Emberwatch Stronghold", "Safe haven"];
@@ -18,29 +21,30 @@ export function buildZone(scene, data, H) {
   const grid = data.grid, GW = 73, GH = 57, code = (i, j) => { i = Math.floor(i); j = Math.floor(j); if (i < 0 || j < 0 || i >= GW || j >= GH) return -1; return parseInt(grid[j][i], 16); };
   // ---- ground: one quad per tile, flat, colour by biome with a little variation
   const tr = (i, j) => { let q = (((i + 1) * 73856093) ^ ((j + 1) * 19349663)) >>> 0; q = q % 2147483646 + 1; return () => (q = q * 16807 % 2147483647) / 2147483647; };
-  const pos = [], cols = [], c = new THREE.Color(); let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
-    const k = code(i, j), base = COL[k] ?? COL[0], a = toW(i, j), b = toW(i + 1, j + 1); c.setHex(base); const v = .92 + tr(i, j)() * .16; c.multiplyScalar(v);
-    const x0 = a.x, x1 = b.x, z0 = a.z, z1 = b.z, y = k === 9 ? -.05 : 0;
-    for (const [x, z] of [[x0, z0], [x0, z1], [x1, z0], [x1, z0], [x0, z1], [x1, z1]]) { pos.push(x, y, z); cols.push(c.r, c.g, c.b); }
-  }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); geo.computeVertexNormals();
-  const ground = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: T(1).gradientMap })); ground.receiveShadow = true; ground.position.y = .0; scene.add(ground);
+  // soft painted ground: one texture across the whole map, blended at the edges, on a mesh that follows the tile rows
+  const PX = 16, cvs = document.createElement("canvas"); cvs.width = GH * PX; cvs.height = GW * PX; const cx = cvs.getContext("2d"), c = new THREE.Color();
+  for (let i = 0; i < GW; i++) for (let j = 0; j < GH; j++) { const k = code(i, j); c.setHex(COL[k] ?? COL[0]); const v = .94 + tr(i, j)() * .12; c.multiplyScalar(v); cx.fillStyle = "#" + c.getHexString(); cx.fillRect(j * PX, i * PX, PX, PX); }
+  const c2 = document.createElement("canvas"); c2.width = cvs.width; c2.height = cvs.height; const x2 = c2.getContext("2d"); x2.filter = "blur(4px)"; x2.drawImage(cvs, 0, 0); x2.filter = "none";
+  { let q = 5; const r = () => (q = q * 16807 % 2147483647) / 2147483647; for (let n = 0; n < 14000; n++) { x2.fillStyle = r() < .5 ? "rgba(0,0,0,.07)" : "rgba(255,255,220,.06)"; const sz = 2 + r() * 4; x2.fillRect(r() * c2.width, r() * c2.height, sz, sz); } }
+  const tex = new THREE.CanvasTexture(c2); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const pos = [], uv = [], idx = []; for (let i = 0; i <= GW; i++) for (let j = 0; j <= GH; j++) { const w = toW(i, j); pos.push(w.x, 0, w.z); uv.push(j / GH, i / GW); }
+  for (let i = 0; i < GW; i++) for (let j = 0; j < GH; j++) { const a = i * (GH + 1) + j, b = a + 1, d = a + GH + 1, e = d + 1; idx.push(a, d, b, b, d, e); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const ground = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ map: tex, gradientMap: T(1).gradientMap })); ground.receiveShadow = true; scene.add(ground);
   // field furrows
   const furrowM = new THREE.MeshBasicMaterial({ color: 0x6a5a2a }); const furrow = [];
-  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (code(i, j) === 1 && (i % 1 === 0)) { const a = toW(i, j); for (let r = 0; r < 3; r++) furrow.push([a.x + (r + .5) * S / 3, a.z + S / 2]); }
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (code(i, j) === 1 && (i % 1 === 0)) { const a = toW(i, j); for (let r = 0; r < 10; r++) furrow.push([a.x + (r + .5) * S / 10, a.z + S / 2]); }
   if (furrow.length) { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(.18, .05, S * .9), furrowM, furrow.length), m4 = new THREE.Matrix4(); furrow.forEach(([x, z], k) => { m4.makeTranslation(x, .03, z); im.setMatrixAt(k, m4); }); scene.add(im); }
   // ---- trees (instanced)
-  const clearAt = [[0, 0, 27]]; for (const n of data.npcs) { const w = toW(n.tile[0], n.tile[1]); clearAt.push([w.x, w.z, 5]); }
-  const camp = toW(8, 8), kc = toW(55, 8.5), th = toW(60, 24.5); clearAt.push([kc.x, kc.z, 20], [th.x, th.z, 28]);
+  const clearAt = [[0, 0, 27]]; for (const n of data.npcs) { const w = toW(n.tile[0], n.tile[1]); clearAt.push([w.x, w.z, 8]); }
+  { const mw = toW(data.maren.tile[0], data.maren.tile[1]); clearAt.push([mw.x, mw.z, 8]); }
+  const kc = toW(55, 8.5), th = toW(60, 24.5); clearAt.push([kc.x, kc.z, 22], [th.x, th.z, 30]);
   for (const c of data.noTree || []) { const w = toW(c[0], c[1]); clearAt.push([w.x, w.z, c[2] * S]); }
-  const trees = [];
-  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
-    const k = code(i, j), dens = k === 4 ? 1.25 : k === 0 ? .05 : k === 5 ? .18 : k === 11 ? .25 : k === 6 ? .08 : 0; if (!dens) continue;
-    const r2 = tr(i + 500, j + 500);
-    let n = Math.floor(dens) + (r2() < dens % 1 ? 1 : 0);
-    while (n--) { const a = toW(i + r2(), j + r2()); if (clearAt.some(([x, z, r]) => Math.hypot(a.x - x, a.z - z) < r)) continue; trees.push({ x: a.x, z: a.z, s: .8 + r2() * .9, dead: k === 5 || k === 11, r: r2() }); }
-  }
+  const trees = [], LAT = 7, wmin = toW(0, 0), wmax = toW(GW, GH);
+  for (let gx = Math.floor(wmin.x / LAT); gx * LAT < wmax.x; gx++) for (let gz = Math.floor(-30 / LAT); gz * LAT < wmax.z; gz++) {
+    const r2 = tr(gx + 4000, gz + 4000), x = (gx + .5 + (r2() - .5) * .7) * LAT, z = (gz + .5 + (r2() - .5) * .7) * LAT, t = toT(x, z), k = code(t.i, t.j);
+    const dens = k === 4 ? .65 : k === 0 ? .05 : k === 5 ? .14 : k === 11 ? .22 : k === 6 ? .06 : 0; const pick = r2(), sz = r2(), rot = r2(); if (pick > dens) continue;
+    if (clearAt.some(([cx0, cz0, r]) => Math.hypot(x - cx0, z - cz0) < r)) continue; trees.push({ x, z, s: .8 + sz * .9, dead: k === 5 || k === 11, r: rot }); }
   for (const o of data.objects || []) if (o.t === "tree" || o.t === "dead") { const w = toW(o.i, o.j); trees.push({ x: w.x, z: w.z, s: o.s || 1, dead: o.t === "dead", r: (o.r || 0) / 6 }); }
   const N = trees.length, white = T(0xffffff);
   const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.25, .36, 2, 6), T(0x5a3a22), N);
@@ -67,14 +71,14 @@ export function buildZone(scene, data, H) {
   function tent(x, z, col, ry = 0, s = 1) { const g = G(scene, x, 0, z); g.rotation.y = ry; g.scale.setScalar(s); add(g, new THREE.ConeGeometry(1.9, 2.6, 4), T(col), 0, 1.3, 0).rotation.y = Math.PI / 4; add(g, new THREE.BoxGeometry(.7, 1.2, .08), T(0x2a1c12), 0, .6, 1.34).rotation.y = 0; H.circ(x, z, 1.7 * s); }
   function crate(x, z) { add(scene, new THREE.BoxGeometry(.8, .8, .8), T(0x8a6a40), x, .4, z).rotation.y = rnd() * 3; H.circ(x, z, .6); }
   function hay(x, z) { add(scene, new THREE.CylinderGeometry(.8, .8, 1, 10), T(0xd6b45a), x, .5, z); H.circ(x, z, .9); }
-  for (const n of data.npcs) { const w = toW(n.tile[0], n.tile[1]); if (n.id === "hessa") continue; campfire(w.x + 1.8, w.z + 1.2); tent(w.x - 3, w.z - 1.5, 0x8a5a34, rnd() * 3, 1); crate(w.x + 2.5, w.z - 1.5); if (["odo", "tilda", "wen", "harn"].includes(n.id)) { hay(w.x - 1.8, w.z + 2.4); hay(w.x + 3, w.z + 2.6); } }
+  // quest NPCs stand on their own (no camp props)
   // farm fences along field edges every few tiles
   // Kindled Camp: tents around a sigil fire
   { const c0 = toW(54, 8); campfire(c0.x, c0.z, 1.6); const sg = add(scene, new THREE.RingGeometry(3.2, 3.6, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xc03018 }), c0.x, .04, c0.z, { out: false }); add(scene, new THREE.CircleGeometry(3.2, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3a1a12, transparent: true, opacity: .8 }), c0.x, .035, c0.z, { out: false });
     for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28, r = 9 + (k % 2) * 3; tent(c0.x + Math.cos(a) * r, c0.z + Math.sin(a) * r, k % 2 ? 0x8a2a1a : 0x5a2a1a, a, 1.2); }
     for (let k = 0; k < 5; k++) { const a = k / 5 * 6.28 + .4; const pl = add(scene, new THREE.CylinderGeometry(.08, .1, 4, 6), T(0x3a2418), c0.x + Math.cos(a) * 5.5, 2, c0.z + Math.sin(a) * 5.5); add(scene, new THREE.BoxGeometry(.05, 1.4, .9), T(0xa83418), c0.x + Math.cos(a) * 5.5, 3.2, c0.z + Math.sin(a) * 5.5); } }
   // Thorne's Hold: stone-walled fort with a western gate and four towers
-  { const a = toW(50, 19), b = toW(70, 30); const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), z0 = Math.min(a.z, b.z), z1 = Math.max(a.z, b.z), mid = (x0 + x1) / 2, wh = 5, thk = 1.4, st = T(0x82796c), gap = 4;
+  { const hc = toW(60, 24.5), a = { x: hc.x - 13.2, z: hc.z - 24 }, b = { x: hc.x + 13.2, z: hc.z + 24 }; const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), z0 = Math.min(a.z, b.z), z1 = Math.max(a.z, b.z), mid = (x0 + x1) / 2, wh = 5, thk = 1.4, st = T(0x82796c), gap = 4;
     const wall = (xa, xb, za, zb) => { const w = Math.abs(xb - xa) || thk, d = Math.abs(zb - za) || thk; add(scene, new THREE.BoxGeometry(w, wh, d), st, (xa + xb) / 2, wh / 2, (za + zb) / 2); for (let t = 0; t <= Math.max(w, d); t += 1.4) { const px = w > d ? xa + Math.sign(xb - xa) * t : xa, pz = d > w ? za + Math.sign(zb - za) * t : za; if (w > d ? px < Math.min(xa, xb) || px > Math.max(xa, xb) : pz < Math.min(za, zb) || pz > Math.max(za, zb)) continue; add(scene, new THREE.BoxGeometry(.8, .7, .8), st, px, wh + .35, pz, { out: false }); H.circ(px, pz, 1.1); } };
     wall(x0, x1, z1, z1); wall(x0, x0, z0, z1); wall(x1, x1, z0, z1); wall(x0, mid - gap, z0, z0); wall(mid + gap, x1, z0, z0);
     for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { add(scene, new THREE.CylinderGeometry(2.2, 2.4, 8, 12), st, x, 4, z); add(scene, new THREE.ConeGeometry(3, 3.4, 12), T(0x8a3a28), x, 9.6, z); H.circ(x, z, 2.6); }
