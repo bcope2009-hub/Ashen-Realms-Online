@@ -166,7 +166,7 @@ export const OUTFITS = {
     add(B.pelvis, new THREE.TorusGeometry(.45, .022, 6, 28).rotateX(Math.PI / 2), T(trim, { glow, ei: .6 }), 0, -.5, 0).scale.set(1, 1, .9);
     gear.belt(B, 0x1a1420, 0xc8d4cc); add(B.chest, new THREE.SphereGeometry(.05, 10, 8), T(glow, { glow, ei: 2 }), 0, .02, .27);
     const hg = G(B.head, 0, 0, 0); B.hat = hg; add(hg, new THREE.SphereGeometry(B.S.head * 1.14, 32, 20, 0, Math.PI * 2, 0, Math.PI * .58), RM, 0, .06, -.08); const pk = add(hg, new THREE.ConeGeometry(.17, .34, 12), RM, 0, .32, -.38); pk.rotation.x = -2.1;
-    const sc = G(B.root, .55, 0, .2); add(sc, new THREE.CylinderGeometry(.03, .04, 1.9, 8), T(0x3a2a1c), 0, .95, 0); const bl = add(sc, new THREE.TorusGeometry(.42, .035, 6, 22, Math.PI * .8).rotateZ(Math.PI * .6), T(0xb8c4cc), .22, 1.95, 0); add(sc, new THREE.SphereGeometry(.07, 10, 8), T(glow, { glow, ei: 2 }), 0, 1.92, 0);
+    const sc = G(B.root, .55, 0, .2); B.scytheG = sc; add(sc, new THREE.CylinderGeometry(.03, .04, 1.9, 8), T(0x3a2a1c), 0, .95, 0); const bl = add(sc, new THREE.TorusGeometry(.42, .035, 6, 22, Math.PI * .8).rotateZ(Math.PI * .6), T(0xb8c4cc), .22, 1.95, 0); add(sc, new THREE.SphereGeometry(.07, 10, 8), T(glow, { glow, ei: 2 }), 0, 1.92, 0);
     const L = new THREE.PointLight(glow, 3, 3); L.position.y = 1.9; sc.add(L);
     B.tint = c => { RM.color.set(c); RMd.color.set(c); };
   }

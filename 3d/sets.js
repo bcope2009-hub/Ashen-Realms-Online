@@ -1,5 +1,5 @@
 // Tier and dungeon armour sets, ported from the 2D game: data, tier variants (Normal/Heroic/Mythic), bonuses.
-import { makeItem } from "./rpg.js?v=179659188324053";
+import { makeItem } from "./rpg.js?v=17965924326411";
 const CLASSMAT = { Paladin: "plate", Warrior: "plate", Mage: "cloth", Priest: "cloth", Necromancer: "cloth", Rogue: "leather", Ranger: "leather" };
 const hex = c => { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
