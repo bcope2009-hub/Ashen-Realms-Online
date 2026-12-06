@@ -62,23 +62,23 @@ a{color:#e8a850}
 <div id="cross"></div><div id="msg"></div><div id="dock"><div id="abil"></div><div id="xpw"><i id="pxb"></i></div></div><div id="np"></div><div id="npn"></div><div id="qt"></div><div id="dlg"></div><div id="zn"></div><div id="ft"></div></div><div id="flash"></div>
 <div id="help">W/S move · A/D turn · Q/E strafe · Shift run · Space jump · Left-drag orbit · Right-drag steer · Both buttons run · R auto-run · Click target · Right-click NPC talk · 1 2 3 4 abilities · last key potion · N talents · L quests · M map · I bag · H hearth · J sound · Hold X block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
 <div id="start"><h2>Paused</h2><p>Click to resume</p><p style="margin-top:22px"><a id="swHero" href="#" style="font-size:18px">Switch hero or log out</a> &nbsp;·&nbsp; <a href="editor3d.html" onclick="event.stopPropagation()" style="font-size:18px">3D Map Editor</a> &nbsp;·&nbsp; <a href="../" onclick="event.stopPropagation()" style="font-size:18px">2D game</a></p></div>
-<link rel="stylesheet" href="login.css?v=179658864616962"><script src="login.js?v=179658864616962"></script>
+<link rel="stylesheet" href="login.css?v=17965886887324"><script src="login.js?v=17965886887324"></script>
 <script>addEventListener("error",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+e.message+"</p>")});addEventListener("unhandledrejection",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+(e.reason&&e.reason.message||e.reason)+"</p>")})</script>
 <script type="module">
 import * as THREE from "./three.module.min.js";
-import * as HE from "./heroes.js?v=179658864616962";
-import * as RP from "./rpg.js?v=179658864616962";
-import * as SETM from "./sets.js?v=179658864616962";
-import { createArmory } from "./armory.js?v=179658864616962";
-import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=179658864616962";
-import { createSky } from "./sky.js?v=179658864616962";
-import { createMap } from "./map.js?v=179658864616962";
-import { createAudio } from "./audio.js?v=179658864616962";
-import { paintAb, setSpec } from "./icons.js?v=179658864616962";
-import { createFx } from "./fx.js?v=179658864616962";
-import { createInn } from "./inn.js?v=179658864616962";
-import { createSocial } from "./social.js?v=179658864616962";
-import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=179658864616962";
+import * as HE from "./heroes.js?v=17965886887324";
+import * as RP from "./rpg.js?v=17965886887324";
+import * as SETM from "./sets.js?v=17965886887324";
+import { createArmory } from "./armory.js?v=17965886887324";
+import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=17965886887324";
+import { createSky } from "./sky.js?v=17965886887324";
+import { createMap } from "./map.js?v=17965886887324";
+import { createAudio } from "./audio.js?v=17965886887324";
+import { paintAb, setSpec } from "./icons.js?v=17965886887324";
+import { createFx } from "./fx.js?v=17965886887324";
+import { createInn } from "./inn.js?v=17965886887324";
+import { createSocial } from "./social.js?v=17965886887324";
+import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=17965886887324";
 // ---- account: shares the sign-in of the 2D game; 3D heroes are kept in the account beside the 2D ones
 const SRV = (new URLSearchParams(location.search).get("server") || "wss://ashen-realms-online.onrender.com").trim().replace(/\/+$/, ""), API = SRV.replace(/^ws/, "http");
 const AUTHK = "ashen-auth-v1", CLASSES3 = ["Paladin", "Warrior", "Mage", "Priest", "Rogue", "Ranger", "Necromancer"], keyOf = c => c === "Paladin" ? "ashen3d_char_v1" : "ashen3d_char_v1_" + c;
@@ -87,7 +87,7 @@ const cloudPush = now => HE.cloudPush(API, AUTH, now); window.__cloudPush = clou
 await HE.cloudPull(API, AUTH); window.__rosterRefresh && window.__rosterRefresh();
 addEventListener("pagehide", () => cloudPush(true));
 let ZD = null; try { const o = localStorage.getItem("ashen_zone_override"); if (o) ZD = JSON.parse(o); } catch (e) {}
-if (!ZD) ZD = await (await fetch("./zone.json?v=179658864616962")).json();
+if (!ZD) ZD = await (await fetch("./zone.json?v=17965886887324")).json();
 migrate(ZD);
 let START = null; try { START = JSON.parse(localStorage.getItem("ashen_start") || "null"); } catch (e) {}
 const R = THREE.MathUtils;
@@ -292,7 +292,7 @@ function healAllies(amount, range = 25, mul = .6) { if (!PT.ids.size || !(amount
 const healP = h => { P.hp = Math.min(P.max, P.hp + h); floatText(P.x, 3, P.z, "+" + h, "#6aff7a", 24); };
 const dmgRand = (a, b) => Math.round(a + Math.random() * (b - a));
 const XPN = lv => 90 + lv * 55;
-function gainXp(n) { if (P.lv >= 10) return; P.xp += n; while (P.lv < 10 && P.xp >= XPN(P.lv)) { P.xp -= XPN(P.lv); P.lv++; recalc(); P.hp = P.max; msg("Level " + P.lv + "!"); saveChar(); } if (P.lv >= 10) P.xp = 0; }
+function gainXp(n) { if (P.lv >= 10) return; P.xp += n; while (P.lv < 10 && P.xp >= XPN(P.lv)) { P.xp -= XPN(P.lv); P.lv++; recalc(); if (CLS === "Necromancer") buildBar(); P.hp = P.max; msg("Level " + P.lv + "!"); saveChar(); } if (P.lv >= 10) P.xp = 0; }
 function hurt(e, dmg, crit = false) { if (e.dead) return; if (window.__aud) __aud.hit(crit); if (crit && MOD.critDmg) dmg = Math.round(dmg * (1 + MOD.critDmg / 2)); if (MOD.execute && e.hp < e.max * .3) dmg = Math.round(dmg * (1 + MOD.execute)); if (MOD.lowDmg && P.hp < P.max * .5) dmg = Math.round(dmg * (1 + MOD.lowDmg)); if (e.mark > 0) dmg = Math.round(dmg * 1.25); specHit(e, crit); if (crit && MOD.deepW) addDot(e, dmg * MOD.deepW, 4); if (boltCtx && !inSplash) { if (MOD.burn) addDot(e, dmg * MOD.burn, 3); if (MOD.splash) { inSplash = true; near(e.x, e.z, 4, o => { if (o !== e) hurt(o, Math.round(dmg * MOD.splash)); }); inSplash = false; } } if (mpSim()) { e.hp -= dmg; (e.contrib ||= new Set()).add("me"); } else { e.hp = Math.max(1, e.hp - dmg); MPS.dq.push([e.i, Math.round(dmg)]); } if (MOD.leech) P.hp = Math.min(P.max, P.hp + dmg * MOD.leech); e.flash = .15; if (e.state === "idle") { e.state = "chase"; e.aggro = "me"; } P.target = e; floatText(e.x, e.model ? e.model.h + .6 : 2.4, e.z, "" + dmg, crit ? "#ffd04a" : "#fff", crit ? 28 : 20); if (e.hp <= 0) kill(e); }
 function kill(e) { if (e.dead) return; if (window.__aud) __aud.death(e.boss); e.dead = true; e.t = 0; e.respawn = e.boss ? 90 : 25; e.aggro = null; const who = e.contrib ? [...e.contrib] : null; e.contrib = null; const others = who ? who.filter(x => x !== "me") : [];
   if (others.length) mpSend({ t: "ev", topic: "kill", d: { i: e.i, to: others } });
@@ -436,6 +436,7 @@ function act(i) {
     case "diseng": { cdn(); const fx = Math.sin(hero.rotation.y), fz = Math.cos(hero.rotation.y); let d = 0; for (let s2 = .5; s2 <= 9; s2 += .5) { if (blocked(P.x - fx * s2, P.z - fz * s2, .5)) break; d = s2; } P.x -= fx * d; P.z -= fz * d; for (const e of enemies) if (!e.dead && t0(e) < 7) e.slow = 3; aoeRing(2.2, 0x9fe0d8); msg("Disengage"); break; }
     case "rapid": { const t = findTarget(32); if (!t) { msg("No target in range"); return; } cdn(); P.atkT = 0; for (let w = 0; w < 7; w++) setTimeout(() => { if (P.dead || t.dead) return; shoot(t, 0xffe27a, e => hit(e, 8, 12, 2.8, .1), .12); }, w * 230); msg("Rapid Fire"); break; }
     case "reap": cdn(); P.atkT = 0; setTimeout(() => { if (P.dead) return; hitCone(4.2, 1.1, e => { hit(e, 12, 18, 3.8); healP(Math.round(3 + P.lv)); }); }, 220); break;
+    case "sacrifice": { const pool = minions.filter(m => !m.gone && !m.dying && !m.big && m.rise >= 1); if (!pool.length) { msg("You have no skeleton to sacrifice"); return; } const rf = P.target && !P.target.dead ? P.target : { x: P.x, z: P.z }; pool.sort((p, q) => Math.hypot(p.x - rf.x, p.z - rf.z) - Math.hypot(q.x - rf.x, q.z - rf.z)); const m = pool[0]; cdn(); P.atkT = 0; m.life = 0; m.dying = .6; const h = MOD.harvest || 0; near(m.x, m.z, 5.5, e => { const c = critRoll(), d = Math.round(bd() * 3 * (1 + .25 * h)); hurt(e, c ? d * 2 : d, c); if (h) e.slow = Math.max(e.slow || 0, 3); }); ringAt(m.x, m.z, 5.5, 0xe6e0c8); ringAt(m.x, m.z, 3.5, 0x7fe08a); const sk = ABS.find(q => q.id === "skel"); if (sk) { sk.t = 0; sk.cur = 0; } msg("Sacrifice! Raise Skeleton is ready"); break; }
     case "skel": { cdn(); P.atkT = 0; { const mine = minions.filter(m => !m.gone && !m.dying && !m.big), cap = 2 + Math.round(MOD.minionCap); for (let k = 0; k <= mine.length - cap; k++) { const o = mine[k]; o.life = 0; o.dying = .6; } } summon(45 * (1 + MOD.minionDur), 1, 1 + MOD.minionDmg); msg("A skeleton rises to serve you"); break; }
     case "spike": { const t = findTarget(26); if (!t) { msg("No target in range"); return; } cdn(); P.atkT = 0; shoot(t, 0xe4e0cc, e => { hit(e, 20, 28, 5.4); e.slow = 3; }, .22); break; }
     case "barmor": { cdn(); P.abs = 55 + P.lv * 18; P.absT = 12; addBuff({ dr: .15 }, 12); aoeRing(2, 0xc8d4cc); msg("Bone Armor: absorbs " + P.abs); break; }
@@ -454,8 +455,8 @@ function saveChar() { RPGS.quests = Object.fromEntries(Object.entries(QS).map(([
 const HIDEK = "ashen3d_hide_" + HERO.name.toLowerCase(); let HIDE = { head: false, cloak: false }; try { HIDE = Object.assign(HIDE, JSON.parse(localStorage.getItem(HIDEK) || "{}")); } catch (e) {}
 function setHide(k, v) { HIDE[k] = !!v; try { localStorage.setItem(HIDEK, JSON.stringify(HIDE)); } catch (e) {} applyLook(); }
 function applyLook() { const sm = HB.slotMats; if (!sm) return; for (const s of ["head", "chest", "legs", "boots", "cloak", "weapon", "offhand"]) { const it = RPGS.equip[s], m = sm[s]; if (!m) continue; if (it) m.color.set(it.col); else m.color.copy(m.userData.def); if (it && it.set) m.emissive.set(it.glow || "#ffffff").multiplyScalar(.3 + (SETM.setCounts(RPGS)[it.set] || 0) * .06); else m.emissive.setHex(it && it.rar === 4 ? 0x553300 : it && it.rar === 3 ? 0x1c0a30 : 0); m.visible = !(HIDE[s] && (s === "head" || s === "cloak")); } }
-const XK = ["deepW", "sudden", "wwTwice", "torrent", "burn", "splash", "multibolt", "pyroclasm", "aegisWard", "linger", "hallow", "angel", "faithUp", "unrav", "darkT", "consecUp", "consecLong", "consecHeal", "consecDmg", "roarUp", "ironBanner", "minionDmg", "minionHp", "minionDur", "minionLeech", "minionCap", "minionHaste", "minionBlast", "decayPow", "decayDur", "decayLeech", "spread", "necBurst", "pierce", "range", "killShot", "arrows", "trapper"];
-const TD = await (await fetch("./talents.json?v=179658864616962")).json(), TREES = TD.trees[CLS] || null, TIER_REQ = [0, 3, 6, 10, 15, 20, 26], IMPL = new Set(["dr", "hpPct", "dmg", "haste", "crit", "leech", "speed", "critDmg", "potionPow", "healPow", "block", "lowDr", "lowDmg", "execute", "scd", "cdr", "retal", "lastStand", "unbr", "legionCap", "patient", "unshaken", "slip", "secondW", "ling", "kindle", ...XK]);
+const XK = ["deepW", "sudden", "wwTwice", "torrent", "burn", "splash", "multibolt", "pyroclasm", "aegisWard", "linger", "hallow", "angel", "faithUp", "unrav", "darkT", "consecUp", "consecLong", "consecHeal", "consecDmg", "roarUp", "ironBanner", "minionDmg", "harvest", "minionHp", "minionDur", "minionLeech", "minionCap", "minionHaste", "minionBlast", "decayPow", "decayDur", "decayLeech", "spread", "necBurst", "pierce", "range", "killShot", "arrows", "trapper"];
+const TD = await (await fetch("./talents.json?v=17965886887324")).json(), TREES = TD.trees[CLS] || null, TIER_REQ = [0, 3, 6, 10, 15, 20, 26], IMPL = new Set(["dr", "hpPct", "dmg", "haste", "crit", "leech", "speed", "critDmg", "potionPow", "healPow", "block", "lowDr", "lowDmg", "execute", "scd", "cdr", "retal", "lastStand", "unbr", "legionCap", "patient", "unshaken", "slip", "secondW", "ling", "kindle", ...XK]);
 const TAL = TREES ? [] : {
   Paladin: [["zeal", "Zeal", "dmg", .04, "+4% damage"], ["fort", "Fortitude", "hp", .05, "+5% health"], ["plate", "Plate Mastery", "dr", .02, "2% less damage taken"], ["swift", "Swift Justice", "haste", .03, "3% faster abilities"], ["lay", "Lay on Hands", "leech", .02, "2% of damage healed"], ["crus", "Crusader", "crit", .02, "+2% critical chance"]],
   Mage: [["arc", "Arcane Power", "dmg", .05, "+5% damage"], ["mass", "Critical Mass", "crit", .03, "+3% critical chance"], ["quick", "Quick Cast", "haste", .04, "4% faster spells"], ["ward", "Mana Ward", "dr", .02, "2% less damage taken"], ["fleet", "Fleet", "speed", .04, "+4% move speed"], ["vamp", "Vampiric Fire", "leech", .02, "2% of damage healed"]],
@@ -513,7 +514,7 @@ let talOpen = false;
 #tal button{background:#5a3a1a;color:#ffe9b0;border:1px solid #8a6a3a;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:13px} #tal button:disabled{opacity:.35;cursor:default} #tal .rs{margin-top:8px;width:100%;padding:6px}`; document.head.appendChild(st);
   const d = document.createElement("div"); d.id = "tal"; d.innerHTML = '<span class="x" id="talx">✕</span><h2></h2><div class="pts" id="talp"></div><div id="tall"></div><button class="rs" id="talr"></button>'; $("ui").appendChild(d); d.firstElementChild.nextSibling.textContent = CLS + " Talents"; $("talx").onclick = () => toggleTal(); }
 const respecCost = () => P.lv * 25;
-function buildBar() { const keep = {}; for (const a of ABS) keep[a.id] = a.t; ABS.length = 0; const L = [...CLSAB[CLS], ...learned().map(a => ({ id: a.id, n: a.name, cd: a.cd, spec: true })), { id: "potion", n: "Potion", cd: 20 }]; L.forEach((a, i) => ABS.push({ ...a, k: "" + (i + 1), t: keep[a.id] || 0 })); $("abil").innerHTML = ""; let sepd = false; abEls = ABS.map((a, i) => { if (a.spec && !sepd) { sepd = true; const s = document.createElement("div"); s.className = "vsep"; $("abil").appendChild(s); } const d = document.createElement("div"); d.className = "ab" + (a.spec ? " spec" : ""); d.title = a.n; d.innerHTML = `<canvas width="80" height="80"></canvas><span class="key">${a.k}</span><div class="cd"></div><div class="cdt"></div><span class="count"></span>`; try { paintAb(d.querySelector("canvas"), a.id, CLS); } catch (e) { console.warn("icon", a.id, e); } d._cd = d.querySelector(".cd"); d._ct = d.querySelector(".cdt"); d._cn = d.querySelector(".count"); d.onclick = ev => { ev.stopPropagation(); act(i); }; $("abil").appendChild(d); return d; }); }
+function buildBar() { const keep = {}; for (const a of ABS) keep[a.id] = a.t; ABS.length = 0; const L = [...CLSAB[CLS], ...(CLS === "Necromancer" && specId() === "summoner" && P.lv >= 3 ? [{ id: "sacrifice", n: "Sacrifice", cd: 10, spec: true }] : []), ...learned().map(a => ({ id: a.id, n: a.name, cd: a.cd, spec: true })), { id: "potion", n: "Potion", cd: 20 }]; L.forEach((a, i) => ABS.push({ ...a, k: "" + (i + 1), t: keep[a.id] || 0 })); $("abil").innerHTML = ""; let sepd = false; abEls = ABS.map((a, i) => { if (a.spec && !sepd) { sepd = true; const s = document.createElement("div"); s.className = "vsep"; $("abil").appendChild(s); } const d = document.createElement("div"); d.className = "ab" + (a.spec ? " spec" : ""); d.title = a.n; d.innerHTML = `<canvas width="80" height="80"></canvas><span class="key">${a.k}</span><div class="cd"></div><div class="cdt"></div><span class="count"></span>`; try { paintAb(d.querySelector("canvas"), a.id, CLS); } catch (e) { console.warn("icon", a.id, e); } d._cd = d.querySelector(".cd"); d._ct = d.querySelector(".cdt"); d._cn = d.querySelector(".count"); d.onclick = ev => { ev.stopPropagation(); act(i); }; $("abil").appendChild(d); return d; }); }
 function renderTal() { const left = tPoints() - tSpent(); $("talp").textContent = left + " point" + (left === 1 ? "" : "s") + " to spend · one point per level after the first" + (TREES ? " · pick one specialisation; deeper rows unlock as you spend points (level 10 reaches row 3)" : ""); const L = $("tall"); L.innerHTML = "";
   if (TREES) { $("tal").classList.add("wide"); const wrap = document.createElement("div"); wrap.className = "trees";
     for (const tr of TREES) { const sp = treeSpent(tr), off = lockedOut(tr), col = document.createElement("div"); col.className = "tree" + (off ? " off" : ""); col.innerHTML = `<h3 style="color:${tr.color}">${tr.name} <small>${tr.role} · ${sp} pts</small></h3><p>${tr.blurb}</p>`;
@@ -784,4 +785,4 @@ function frame() {
 }
 frame(); window.__ready = true;
 </script>
-<script type="module" src="hud.js?v=179658864616962"></script></body></html>
+<script type="module" src="hud.js?v=17965886887324"></script></body></html>
