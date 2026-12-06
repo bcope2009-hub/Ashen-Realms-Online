@@ -1,7 +1,7 @@
 // Ashen Realms 3D bows: the 2D game's 25 bows (5 rarities x 5 looks) as toon meshes, plus 2D-style icons.
 // makeBow(rarity, look) -> { g, update(t), name }. Grip at the origin, limbs along +-Y, belly toward +X, string on the -X side.
 import * as THREE from "./three.module.min.js";
-import { GEAR } from "./swords.js?v=179659289123378";
+import { GEAR } from "./swords.js?v=179659351319489";
 const { toon, flat, OUT, solid, glowTexture } = GEAR;
 // ---- data copied from the 2D game
 export const RB = [

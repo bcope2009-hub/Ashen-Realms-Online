@@ -1,7 +1,7 @@
 // Ashen Realms 3D staves (Mage) and scepters (Priest): the 2D game's 50 looks (5 rarities x 5 heads per family) as toon meshes.
 // makeStaff(rarity, look 0-9, 0-4 mage / 5-9 priest) -> { g, update(t), name, orbCol, top }. Upright: base at origin, head up +Y (~2.3 tall).
 import * as THREE from "./three.module.min.js";
-import { GEAR } from "./swords.js?v=179659289123378";
+import { GEAR } from "./swords.js?v=179659351319489";
 const { toon, flat, OUT, solid, glowTexture } = GEAR;
 const RT = [{ n: "Common", c: "#8b8378", glow: 0 }, { n: "Uncommon", c: "#4f9a4a", glow: 0 }, { n: "Rare", c: "#3f7fd0", glow: 1 }, { n: "Epic", c: "#9a4fd0", glow: 2 }, { n: "Legendary", c: "#e8892a", glow: 3 }];
 export { RT };
