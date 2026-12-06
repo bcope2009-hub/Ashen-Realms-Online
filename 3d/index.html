@@ -48,10 +48,11 @@ a{color:#e8a850}
 <script>addEventListener("error",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+e.message+"</p>")});addEventListener("unhandledrejection",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+(e.reason&&e.reason.message||e.reason)+"</p>")})</script>
 <script type="module">
 import * as THREE from "./three.module.min.js";
-import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=1796569789";
-import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=1796569789";
+import * as RP from "./rpg.js?v=1796573035";
+import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=1796573035";
+import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=1796573035";
 let ZD = null; try { const o = localStorage.getItem("ashen_zone_override"); if (o) ZD = JSON.parse(o); } catch (e) {}
-if (!ZD) ZD = await (await fetch("./zone.json?v=1796569789")).json();
+if (!ZD) ZD = await (await fetch("./zone.json?v=1796573035")).json();
 migrate(ZD);
 let START = null; try { START = JSON.parse(localStorage.getItem("ashen_start") || "null"); } catch (e) {}
 const R = THREE.MathUtils;
@@ -218,28 +219,68 @@ function floatText(x, y, z, text, col = "#fff", size = 20) { const d = document.
 let msgT = 0; function msg(t) { const m = $("msg"); m.textContent = t; m.style.opacity = 1; msgT = 2.2; }
 const flash = $("flash"); let flashT = 0;
 // abilities
-const ABS = [{ k: "1", n: "Strike", cd: .75, t: 0 }, { k: "2", n: "Consecrate", cd: 8, t: 0 }, { k: "3", n: "Holy Light", cd: 10, t: 0 }];
+const ABS = [{ k: "1", n: "Strike", cd: .75, t: 0 }, { k: "2", n: "Consecrate", cd: 8, t: 0 }, { k: "3", n: "Holy Light", cd: 10, t: 0 }, { k: "4", n: "Potion", cd: 20, t: 0 }];
 const abEls = ABS.map(a => { const d = document.createElement("div"); d.className = "ab rdy"; d.innerHTML = `<em>${a.k}</em><strong>${a.n}</strong><u></u>`; $("abil").appendChild(d); return d; });
 const rings = [], beams = [];
 const dmgRand = (a, b) => Math.round(a + Math.random() * (b - a));
 const XPN = lv => 90 + lv * 55;
-function gainXp(n) { if (P.lv >= 10) return; P.xp += n; while (P.lv < 10 && P.xp >= XPN(P.lv)) { P.xp -= XPN(P.lv); P.lv++; P.max = 100 + (P.lv - 1) * 25; P.hp = P.max; msg("Level " + P.lv + "!"); } if (P.lv >= 10) P.xp = 0; }
-function hurt(e, dmg, crit = false) { if (e.dead) return; e.hp -= dmg; e.flash = .15; if (e.state === "idle") e.state = "chase"; P.target = e; floatText(e.x, e.model ? e.model.h + .6 : 2.4, e.z, "" + dmg, crit ? "#ffd04a" : "#fff", crit ? 28 : 20); if (e.hp <= 0) kill(e); }
-function kill(e) { e.dead = true; e.t = 0; e.respawn = e.boss ? 90 : 25; const xp = Math.round(e.def.xp * (e.lv >= P.lv ? 1 : Math.max(.2, 1 - (P.lv - e.lv) * .2))); gainXp(xp); floatText(e.x, 3, e.z, "+" + xp + " XP", "#c9a0ff", 16); questKill(e.type); }
+function gainXp(n) { if (P.lv >= 10) return; P.xp += n; while (P.lv < 10 && P.xp >= XPN(P.lv)) { P.xp -= XPN(P.lv); P.lv++; recalc(); P.hp = P.max; msg("Level " + P.lv + "!"); saveChar(); } if (P.lv >= 10) P.xp = 0; }
+function hurt(e, dmg, crit = false) { if (e.dead) return; e.hp -= dmg; if (MOD.leech) P.hp = Math.min(P.max, P.hp + dmg * MOD.leech); e.flash = .15; if (e.state === "idle") e.state = "chase"; P.target = e; floatText(e.x, e.model ? e.model.h + .6 : 2.4, e.z, "" + dmg, crit ? "#ffd04a" : "#fff", crit ? 28 : 20); if (e.hp <= 0) kill(e); }
+function kill(e) { e.dead = true; e.t = 0; e.respawn = e.boss ? 90 : 25; const xp = Math.round(e.def.xp * (e.lv >= P.lv ? 1 : Math.max(.2, 1 - (P.lv - e.lv) * .2))); gainXp(xp); floatText(e.x, 3, e.z, "+" + xp + " XP", "#c9a0ff", 16); questKill(e.type); dropLoot(e); saveChar(); }
 const cone = (e, range, ang) => { const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz); if (d > range) return false; const fa = Math.atan2(dx, dz), da = Math.atan2(Math.sin(fa - hero.rotation.y), Math.cos(fa - hero.rotation.y)); return Math.abs(da) < ang || d < 1.3; };
 function act(i) {
   if (P.dead) return; const a = ABS[i]; if (a.t > 0) return;
-  if (i === 0) { P.atkT = 0; a.t = a.cd; setTimeout(() => { if (P.dead) return; for (const e of enemies) if (!e.dead && cone(e, 3.6, .9)) { const crit = Math.random() < .15 + (P.lv - 1) * .02, dmg = dmgRand(13, 19) + (P.lv - 1) * 4; hurt(e, crit ? dmg * 2 : dmg, crit); e.x += Math.sin(Math.atan2(e.x - P.x, e.z - P.z)) * .5; e.z += Math.cos(Math.atan2(e.x - P.x, e.z - P.z)) * .5; } }, 210); }
-  if (i === 1) { a.t = a.cd; const r = new THREE.Mesh(new THREE.RingGeometry(4.2, 5, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd060, transparent: true, opacity: .8, side: THREE.DoubleSide })); const d = new THREE.Mesh(new THREE.CircleGeometry(4.2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc050, transparent: true, opacity: .22 })); r.position.set(P.x, .06, P.z); d.position.set(P.x, .05, P.z); scene.add(r, d); rings.push({ r, d, x: P.x, z: P.z, t: 0, tick: 0 }); P.atkT = 0; msg("Consecrate"); }
-  if (i === 2) { a.t = a.cd; const h = 30 + P.lv * 12; P.hp = Math.min(P.max, P.hp + h); floatText(P.x, 3, P.z, "+" + h, "#6aff7a", 24); for (let k = 0; k < 8; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 3, 6), new THREE.MeshBasicMaterial({ color: 0xfff0a0, transparent: true, opacity: .8 })); const an = k / 8 * 6.283; b.position.set(P.x + Math.cos(an) * .8, 1.5, P.z + Math.sin(an) * .8); scene.add(b); beams.push({ b, t: 0, an }); } }
+  if (i === 0) { P.atkT = 0; a.t = a.cur = a.cd * (1 - MOD.haste); setTimeout(() => { if (P.dead) return; for (const e of enemies) if (!e.dead && cone(e, 3.6, .9)) { const crit = Math.random() < .15 + (P.lv - 1) * .02 + MOD.crit, dmg = Math.round((dmgRand(13, 19) + (P.lv - 1) * 4 + GA) * (1 + MOD.dmg)); hurt(e, crit ? dmg * 2 : dmg, crit); e.x += Math.sin(Math.atan2(e.x - P.x, e.z - P.z)) * .5; e.z += Math.cos(Math.atan2(e.x - P.x, e.z - P.z)) * .5; } }, 210); }
+  if (i === 1) { a.t = a.cur = a.cd * (1 - MOD.haste); const r = new THREE.Mesh(new THREE.RingGeometry(4.2, 5, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd060, transparent: true, opacity: .8, side: THREE.DoubleSide })); const d = new THREE.Mesh(new THREE.CircleGeometry(4.2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc050, transparent: true, opacity: .22 })); r.position.set(P.x, .06, P.z); d.position.set(P.x, .05, P.z); scene.add(r, d); rings.push({ r, d, x: P.x, z: P.z, t: 0, tick: 0 }); P.atkT = 0; msg("Consecrate"); }
+  if (i === 3) { if (RPGS.potions <= 0) { msg("No potions"); return; } RPGS.potions--; a.t = a.cur = a.cd; const h = Math.round(P.max * .4); P.hp = Math.min(P.max, P.hp + h); floatText(P.x, 3, P.z, "+" + h, "#6aff7a", 24); saveChar(); return; }
+  if (i === 2) { a.t = a.cur = a.cd * (1 - MOD.haste); const h = 30 + P.lv * 12; P.hp = Math.min(P.max, P.hp + h); floatText(P.x, 3, P.z, "+" + h, "#6aff7a", 24); for (let k = 0; k < 8; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 3, 6), new THREE.MeshBasicMaterial({ color: 0xfff0a0, transparent: true, opacity: .8 })); const an = k / 8 * 6.283; b.position.set(P.x + Math.cos(an) * .8, 1.5, P.z + Math.sin(an) * .8); scene.add(b); beams.push({ b, t: 0, an }); } }
 }
 window.act = act; window.__enemies = enemies; window.__ABS = ABS;
+
+// ---- RPG: gear, loot, bag, gold (rules live in rpg.js)
+const CLS = "Paladin", SAVEK = "ashen3d_char_v1", RPGS = RP.newRpg(); let MOD = { crit: 0, haste: 0, speed: 0, dr: 0, leech: 0, dmg: 0 }, GA = 0, invOpen = false;
+try { const sv = JSON.parse(localStorage.getItem(SAVEK) || "null"); if (sv) { P.lv = Math.min(10, sv.lv || 1); P.xp = sv.xp || 0; Object.assign(RPGS, sv.rpg || {}); } } catch (e) {}
+function saveChar() { try { localStorage.setItem(SAVEK, JSON.stringify({ lv: P.lv, xp: P.xp, rpg: RPGS })); } catch (e) {} }
+function applyLook() { const sm = HB.slotMats; if (!sm) return; for (const s of ["head", "chest", "legs", "boots", "cloak", "weapon", "offhand"]) { const it = RPGS.equip[s], m = sm[s]; if (!m) continue; if (it) m.color.set(it.col); else m.color.copy(m.userData.def); m.emissive.setHex(it && it.rar === 4 ? 0x553300 : it && it.rar === 3 ? 0x1c0a30 : 0); } }
+function recalc() { const G = RP.gearStats(RPGS); const r = P.max ? P.hp / P.max : 1; P.max = Math.round(100 + (P.lv - 1) * 25 + (G.hp || 0)); P.hp = Math.max(1, Math.min(P.max, Math.round(P.max * r))); GA = G.attack || 0; MOD = { crit: G.crit || 0, haste: Math.min(.6, G.haste || 0), speed: Math.min(.5, G.speed || 0), dr: Math.min(.6, G.dr || 0), leech: G.leech || 0, dmg: G.dmg || 0 }; applyLook(); }
+recalc(); P.hp = P.max;
+{ const st = document.createElement("style"); st.textContent = `#gold{position:absolute;left:16px;top:142px;font-size:13px;color:#ffd65a;text-shadow:0 1px 3px #000}
+#loot{position:absolute;left:16px;bottom:150px;width:300px;font-size:13px;line-height:1.4;text-shadow:0 1px 3px #000}#loot div{transition:opacity 1s}
+#inv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:640px;max-width:96vw;background:rgba(24,14,9,.95);border:2px solid #8a6a3a;border-radius:12px;padding:14px 16px;display:none;pointer-events:auto;font-size:13px}
+#inv h2{margin:0 0 8px;font:600 20px Georgia,serif;color:#e8b050;display:flex;justify-content:space-between} #inv h2 span{font-size:14px;color:#ffd65a;font-family:system-ui;margin-right:24px}
+#inv .cols{display:flex;gap:16px} #inv .eq{flex:1} #inv .bagw{width:268px}
+#inv .row{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border:1px solid #4a3220;border-radius:6px;margin-bottom:4px;cursor:pointer;background:#2a1a10} #inv .row:hover{border-color:#e8b050}
+#inv .row i{font-style:normal;opacity:.6;font-size:11px}
+#inv .grid{display:grid;grid-template-columns:repeat(5,48px);gap:6px} #inv .cell{width:48px;height:48px;border:2px solid #4a3220;border-radius:8px;background:#2a1a10;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;text-align:center;line-height:1.1;white-space:pre} #inv .cell:hover{border-color:#fff}
+#inv .sum{margin-top:10px;opacity:.85;font-size:12px;line-height:1.5} #inv .x{position:absolute;right:12px;top:10px;cursor:pointer;opacity:.7;font-size:18px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:rgba(14,8,5,.97);border:1px solid #8a6a3a;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.45;max-width:240px;display:none}`; document.head.appendChild(st);
+  const g = document.createElement("div"); g.id = "gold"; $("ui").appendChild(g); const l = document.createElement("div"); l.id = "loot"; $("ui").appendChild(l);
+  const iv = document.createElement("div"); iv.id = "inv"; iv.innerHTML = '<span class="x" id="invx">✕</span><h2>Character <span id="invg"></span></h2><div class="cols"><div class="eq" id="inveq"></div><div class="bagw"><div class="grid" id="invbag"></div></div></div><div class="sum" id="invsum"></div>'; $("ui").appendChild(iv);
+  const tp = document.createElement("div"); tp.id = "tip"; document.body.appendChild(tp); $("invx").onclick = () => toggleInv(); }
+function log(html) { const d = document.createElement("div"); d.innerHTML = html; const L = $("loot"); L.appendChild(d); while (L.children.length > 7) L.firstChild.remove(); setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 1000); }, 9000); }
+const link = it => `<span style="color:${RP.RAR[it.rar].c}">[${it.name}]</span>`;
+function getItem(it) { const r = RP.giveItem(RPGS, it, P.lv, CLS); if (!r) { log("Your bags are full: " + link(it) + " was lost."); return; } log((r === "equipped" ? "Equipped " : "Looted ") + link(it)); if (it.rar >= 3) floatText(P.x, 3.4, P.z, it.name, RP.RAR[it.rar].c, 22); recalc(); saveChar(); if (invOpen) renderInv(); }
+function dropLoot(e) { const d = e.def, ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); let g = ri(1, 4) * e.lv; if (e.boss) g += ri(6, 10) * e.lv; RPGS.gold += g; log(`<span style="color:#ffd65a">+${g} gold</span>`); floatText(e.x, 2.4, e.z, "+" + g + " gold", "#ffd65a", 15);
+  if (Math.random() < (e.boss ? .4 : .1)) { RPGS.potions++; log("Looted Health Potion"); }
+  if (Math.random() < Math.min(1, (d.gear || .06) * 1.7)) getItem(RP.rollDrop(e.lv, e.boss, CLS)); if (e.boss) getItem(RP.rollDrop(e.lv, true, CLS)); }
+const SLOTAB = { head: "Hd", cloak: "Cl", chest: "Ch", legs: "Lg", boots: "Bt", weapon: "Wp", offhand: "Sh", ring: "Rg" };
+function tipHtml(it, eq) { let h = `<b style="color:${RP.RAR[it.rar].c};font-size:13px">${it.name}</b><br><span style="opacity:.7">${RP.RAR[it.rar].n} ${RP.kindText(it)} · ilvl ${it.ilvl}</span>`; for (const k of RP.STATORDER) if (it.st[k]) { let diff = ""; if (eq) { const dv = it.st[k] - (eq.st[k] || 0); diff = dv ? ` <span style="color:${dv > 0 ? "#6aff7a" : "#ff6a5a"}">(${dv > 0 ? "+" : ""}${RP.STATN[k][1] ? (dv * 100).toFixed(1) + "%" : dv})</span>` : ""; } h += `<br><span style="color:#9fd08a">${RP.statStr(k, it.st[k])}</span>${diff}`; }
+  h += `<br><span style="color:${P.lv < it.req ? "#ff6a5a" : "#cfc0a0"}">Requires level ${it.req}</span>`; if (!RP.canWear(it, CLS)) h += `<br><span style="color:#ff6a5a">Cannot be used by ${CLS}s</span>`; if (it.lore) h += `<br><i style="opacity:.7">${it.lore}</i>`; return h + `<br><span style="color:#ffd65a">Sells for ${it.sell} gold</span>`; }
+function showTip(ev, it, eq) { const t = $("tip"); t.innerHTML = tipHtml(it, eq); t.style.display = "block"; const w = t.offsetWidth, h = t.offsetHeight; t.style.left = Math.min(innerWidth - w - 8, ev.clientX + 14) + "px"; t.style.top = Math.min(innerHeight - h - 8, ev.clientY + 14) + "px"; }
+const hideTip = () => $("tip").style.display = "none";
+function renderInv() { const eq = $("inveq"); eq.innerHTML = ""; $("invg").textContent = RPGS.gold + " gold";
+  for (const [s, n] of RP.EQSLOTS) { const it = RPGS.equip[s], r = document.createElement("div"); r.className = "row"; r.innerHTML = `<span>${n}</span><span></span>`; const v = r.lastChild; if (it) { v.innerHTML = `<span style="color:${RP.RAR[it.rar].c}">${it.name}</span>`; r.onmousemove = ev => showTip(ev, it); r.onmouseleave = hideTip; r.onclick = () => { hideTip(); const m = RP.unequip(RPGS, s); if (m) log(m); recalc(); saveChar(); renderInv(); }; } else v.innerHTML = "<i>empty</i>"; eq.appendChild(r); }
+  const bag = $("invbag"); bag.innerHTML = ""; for (let k = 0; k < RP.BAG_MAX; k++) { const it = RPGS.bag[k], c = document.createElement("div"); c.className = "cell"; if (it) { c.style.borderColor = RP.RAR[it.rar].c; c.style.color = RP.RAR[it.rar].c; c.textContent = SLOTAB[it.slot] + "\n" + it.ilvl; const cmp = RPGS.equip[it.slot === "ring" ? "ring1" : it.slot]; c.onmousemove = ev => showTip(ev, it, cmp); c.onmouseleave = hideTip; c.onclick = () => { hideTip(); const m = RP.equipFromBag(RPGS, k, P.lv, CLS); if (m) log(m); recalc(); saveChar(); renderInv(); }; c.oncontextmenu = ev => { ev.preventDefault(); hideTip(); if (window.sellItem) window.sellItem(k); }; } bag.appendChild(c); }
+  $("invsum").innerHTML = `Level ${P.lv} ${CLS} · Health ${P.max} · Attack +${GA} · Crit ${(15 + (P.lv - 1) * 2 + MOD.crit * 100).toFixed(1)}% · Haste ${(MOD.haste * 100).toFixed(1)}% · Speed ${(MOD.speed * 100).toFixed(1)}% · Armor ${(MOD.dr * 100).toFixed(1)}% · Leech ${(MOD.leech * 100).toFixed(1)}% · Damage +${(MOD.dmg * 100).toFixed(1)}%<br><i style="opacity:.7">Click a bag item to equip it, click equipped gear to take it off. Press I to close.</i>`; }
+function toggleInv() { invOpen = !invOpen; $("inv").style.display = invOpen ? "block" : "none"; hideTip(); if (invOpen) { document.exitPointerLock && document.exitPointerLock(); start.style.display = "none"; renderInv(); } else { try { renderer.domElement.requestPointerLock(); } catch (e) {} } }
+setInterval(saveChar, 10000);
+window.__rpg = RPGS; window.__RP = RP; window.__give = it => getItem(it); window.__toggleInv = toggleInv;
 // ---- controls
-const keys = {}; addEventListener("keydown", e => { if (e.repeat) return; keys[e.code] = true; if (e.code === "Space") e.preventDefault(); if (e.code === "Digit1") act(0); if (e.code === "Digit2") act(1); if (e.code === "Digit3") act(2); if (e.code === "KeyF") interact(); if (e.code === "Tab") { e.preventDefault(); cycle(); } }); addEventListener("keyup", e => keys[e.code] = false);
+const keys = {}; addEventListener("keydown", e => { if (e.repeat) return; keys[e.code] = true; if (e.code === "Space") e.preventDefault(); if (e.code === "Digit1") act(0); if (e.code === "Digit2") act(1); if (e.code === "Digit3") act(2); if (e.code === "Digit4") act(3); if (e.code === "KeyI" || e.code === "KeyB") toggleInv(); if (e.code === "Escape" && invOpen) toggleInv(); if (e.code === "KeyF") interact(); if (e.code === "Tab") { e.preventDefault(); cycle(); } }); addEventListener("keyup", e => keys[e.code] = false);
 function cycle() { const l = enemies.filter(e => !e.dead && Math.hypot(e.x - P.x, e.z - P.z) < 30).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); if (!l.length) return; const i = l.indexOf(P.target); P.target = l[(i + 1) % l.length]; }
 let yaw = 0, pitch = .28, dist = 7.5, locked = false;
 const start = $("start"); start.onclick = () => renderer.domElement.requestPointerLock();
-document.addEventListener("pointerlockchange", () => { locked = document.pointerLockElement === renderer.domElement; start.style.display = locked ? "none" : "flex"; });
+document.addEventListener("pointerlockchange", () => { locked = document.pointerLockElement === renderer.domElement; start.style.display = locked || invOpen ? "none" : "flex"; });
 addEventListener("mousemove", e => { if (!locked) return; yaw -= e.movementX * .0028; pitch = R.clamp(pitch + e.movementY * .0028, -.15, 1.2); });
 addEventListener("mousedown", e => { if (!locked) return; if (e.button === 0) act(0); if (e.button === 2) P.block = true; });
 addEventListener("mouseup", e => { if (e.button === 2) P.block = false; }); addEventListener("contextmenu", e => e.preventDefault());
@@ -249,7 +290,7 @@ addEventListener("pointermove", e => { if (drag && !locked) { yaw -= e.movementX
 window.__P = P; window.__set = (y, p) => { yaw = y; pitch = p; }; window.__keys = keys;
 function blocked(x, z, rr = .35) { if (!ZN.walkable(x, z)) return true; const R = maxR + rr, i0 = Math.floor((x - R) / CELL), i1 = Math.floor((x + R) / CELL), j0 = Math.floor((z - R) / CELL), j1 = Math.floor((z + R) / CELL); for (let a = i0; a <= i1; a++) for (let b = j0; b <= j1; b++) { const l = hash.get(a + "," + b); if (!l) continue; for (const c of l) { const dx = x - c.x, dz = z - c.z, r = c.r + rr; if (dx * dx + dz * dz < r * r) return true; } } return false; }
 const inFort = (x, z) => Math.hypot(x, z) < 23.5 || (Math.abs(x) < 4 && z < 30);
-function playerHit(d, from) { if (P.dead) return; if (P.block) { d = Math.round(d * .35); floatText(P.x, 2.6, P.z, "Blocked " + d, "#9ad0ff", 16); } else { flashT = .25; flash.style.opacity = 1; } P.hp -= d; floatText(P.x, 2.2, P.z, "-" + d, "#ff6a5a", 22); if (P.hp <= 0) { P.hp = 0; P.dead = true; P.deadT = 0; msg("You died"); } }
+function playerHit(d, from) { if (P.dead) return; d = Math.max(1, Math.round(d * (1 - MOD.dr))); if (P.block) { d = Math.round(d * .35); floatText(P.x, 2.6, P.z, "Blocked " + d, "#9ad0ff", 16); } else { flashT = .25; flash.style.opacity = 1; } P.hp -= d; floatText(P.x, 2.2, P.z, "-" + d, "#ff6a5a", 22); if (P.hp <= 0) { P.hp = 0; P.dead = true; P.deadT = 0; msg("You died"); } }
 const clock = new THREE.Clock(); const camPos = new THREE.Vector3(); let walkT = 0, idleT = 0;
 const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 function frame() {
@@ -258,7 +299,7 @@ function frame() {
   let fx = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), fz = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   if (P.dead) { fx = fz = 0; P.deadT += dt; if (P.deadT > 3.2) { P.dead = false; P.hp = P.max; P.x = 0; P.z = 17; for (const e of enemies) if (e.state !== "idle" && !e.dead) e.state = "return"; msg("Back at the fort"); } }
   const mv = Math.hypot(fx, fz);
-  if (mv) { fx /= mv; fz /= mv; const speed = P.block ? 2.5 : (keys.ShiftLeft || keys.ShiftRight ? 15 : 7);
+  if (mv) { fx /= mv; fz /= mv; const speed = P.block ? 2.5 : (keys.ShiftLeft || keys.ShiftRight ? 15 : 7) * (1 + MOD.speed);
     const dx = -Math.sin(yaw) * fx + Math.cos(yaw) * fz, dz = -Math.cos(yaw) * fx - Math.sin(yaw) * fz;
     const nx = P.x + dx * speed * dt, nz = P.z + dz * speed * dt; if (!blocked(nx, P.z)) P.x = nx; if (!blocked(P.x, nz)) P.z = nz;
     P.face = Math.atan2(dx, dz); P.sp = speed; } else P.sp *= .8;
@@ -284,7 +325,7 @@ function frame() {
   camera.lookAt(P.x, P.y + 1.7, P.z);
   sun.position.set(P.x - 40, 50, P.z - 30); sun.target.position.set(P.x, 0, P.z);
   // ---- abilities cooldown
-  ABS.forEach((a, i) => { a.t = Math.max(0, a.t - dt); abEls[i].querySelector("u").style.height = (a.t / a.cd * 100) + "%"; abEls[i].className = "ab" + (a.t <= 0 ? " rdy" : ""); });
+  ABS.forEach((a, i) => { a.t = Math.max(0, a.t - dt); abEls[i].querySelector("u").style.height = (a.t / (a.cur || a.cd) * 100) + "%"; abEls[i].className = "ab" + (a.t <= 0 ? " rdy" : ""); });
   for (let i = rings.length - 1; i >= 0; i--) { const q = rings[i]; q.t += dt; q.r.scale.setScalar(1 + Math.sin(q.t * 6) * .02); q.r.material.opacity = .85 * (1 - q.t / 5) + .1; q.d.material.opacity = .22 * (1 - q.t / 5); q.tick -= dt; if (q.tick <= 0 && q.t < 5) { q.tick = 1; for (const e of enemies) if (!e.dead && Math.hypot(e.x - q.x, e.z - q.z) < 5) hurt(e, dmgRand(7, 10) + P.lv * 3); } if (q.t >= 5) { scene.remove(q.r, q.d); rings.splice(i, 1); } }
   for (let i = beams.length - 1; i >= 0; i--) { const q = beams[i]; q.t += dt; q.b.position.set(P.x + Math.cos(q.an + q.t * 3) * .8, 1 + q.t * 2, P.z + Math.sin(q.an + q.t * 3) * .8); q.b.material.opacity = .8 * (1 - q.t / 1); if (q.t >= 1) { scene.remove(q.b); beams.splice(i, 1); } }
   // ---- enemies
@@ -322,6 +363,7 @@ function frame() {
   // ---- HUD
   $("phb").style.width = (P.hp / P.max * 100) + "%"; $("pht").textContent = Math.ceil(P.hp) + " / " + P.max; $("pn").textContent = "Corwin · Paladin Lv " + P.lv; $("pxb").style.width = (P.lv >= 10 ? 100 : P.xp / XPN(P.lv) * 100) + "%";
   const tg = P.target; $("tf").style.display = tg ? "block" : "none"; if (tg) { $("tn").textContent = tg.name + " · Lv " + tg.lv; $("thb").style.width = Math.max(0, tg.hp / tg.max * 100) + "%"; $("tht").textContent = Math.max(0, Math.ceil(tg.hp)) + " / " + tg.max; }
+  abEls[3].querySelector("strong").textContent = "Potion x" + RPGS.potions; $("gold").textContent = RPGS.gold + " gold  ·  ilvl " + RP.avgIlvl(RPGS);
   flashT -= dt; if (flashT <= 0) flash.style.opacity = 0; msgT -= dt; if (msgT <= 0) $("msg").style.opacity = 0;
   // nameplates
   const need = enemies.filter(e => !e.dead && e.model && Math.hypot(e.x - P.x, e.z - P.z) < 28); while (NP.children.length < need.length) NP.appendChild(document.createElement("div")); 

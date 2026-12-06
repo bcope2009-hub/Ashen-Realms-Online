@@ -48,36 +48,39 @@ export function rig(skinC, opt = {}) {
   return B;
 }
 // ---------------- gear pieces any outfit can use
+const TM = c => (c && c.isMaterial) ? c : T(c);
 export const gear = {
-  boots(B, col, cuff) { for (const n of ["L", "R"]) { const f = B["foot" + n]; const b = add(f, sph(.13, 18, 12), T(col), 0, -.02, .05); b.scale.set(.95, .65, 1.35); add(f, cap(.115, .1), T(col), 0, .08, 0); if (cuff) add(f, new THREE.TorusGeometry(.12, .035, 8, 18).rotateX(Math.PI / 2), T(cuff), 0, .17, 0); } },
-  gloves(B, col, cuff) { for (const n of ["L", "R"]) { const h = B["hand" + n]; const g = add(h, sph(B.S.hand * 1.08, 16, 12), T(col)); g.scale.set(1, 1.05, .88); if (cuff) add(h, new THREE.CylinderGeometry(.1, .085, .1, 14), T(cuff), 0, .1, 0); } },
-  sleeves(B, col, fcol) { for (const n of ["L", "R"]) { add(B["sh" + n], cap(B.S.armR * 1.18, B.S.uArm - B.S.armR), T(col), 0, -B.S.uArm * .5, 0); add(B["el" + n], new THREE.CylinderGeometry(B.S.armR * 1.35, B.S.armR * 1.15, B.S.fArm * .7, 14), T(fcol ?? col), 0, -B.S.fArm * .45, 0); } },
-  pants(B, col) { for (const n of ["L", "R"]) { add(B["hip" + n], cap(B.S.legR * 1.2, B.S.thigh - B.S.legR), T(col), 0, -B.S.thigh * .5, 0); add(B["kn" + n], cap(B.S.legR * 1.12, B.S.shin * .5), T(col), 0, -B.S.shin * .35, 0); } },
-  shirt(B, col) { const t = add(B.chest, cap(.29, .12), T(col)); t.scale.set(1.12, 1.02, .82); add(B.spine, sph(.28), T(col)).scale.set(1.05, .72, .84); add(B.pelvis, sph(.27), T(col), 0, -.04, 0).scale.set(1.05, .6, .84); },
-  belt(B, col, buckle) { add(B.spine, new THREE.TorusGeometry(.27, .045, 8, 28).rotateX(Math.PI / 2), T(col), 0, -.06, 0).scale.set(1.05, 1, .84); if (buckle) add(B.spine, new THREE.BoxGeometry(.1, .08, .04), T(buckle), 0, -.06, .24); },
-  pauldrons(B, col, rim, size = 1) { for (const [n, sd] of [["L", -1], ["R", 1]]) { const p = add(B["sh" + n], new THREE.SphereGeometry(.17 * size, 20, 14, 0, Math.PI * 2, 0, Math.PI * .58), T(col), sd * .02, .03, 0); p.scale.set(1.05, .85, 1); if (rim) add(B["sh" + n], new THREE.TorusGeometry(.16 * size, .025, 8, 22).rotateX(Math.PI / 2), T(rim), sd * .02, .0, 0); } },
-  cape(B, col, len = .95) { const c = G(B.chest, 0, .2, -.2); c.rotation.x = .14; const g = new THREE.CylinderGeometry(.3, .42, len, 20, 1, true, Math.PI * .62, Math.PI * .76); const m = add(c, g, T(col, { side: THREE.DoubleSide }), 0, -len / 2, .2); B.cape = c; return c; },
+  boots(B, col, cuff) { for (const n of ["L", "R"]) { const f = B["foot" + n]; const b = add(f, sph(.13, 18, 12), TM(col), 0, -.02, .05); b.scale.set(.95, .65, 1.35); add(f, cap(.115, .1), TM(col), 0, .08, 0); if (cuff) add(f, new THREE.TorusGeometry(.12, .035, 8, 18).rotateX(Math.PI / 2), T(cuff), 0, .17, 0); } },
+  gloves(B, col, cuff) { for (const n of ["L", "R"]) { const h = B["hand" + n]; const g = add(h, sph(B.S.hand * 1.08, 16, 12), TM(col)); g.scale.set(1, 1.05, .88); if (cuff) add(h, new THREE.CylinderGeometry(.1, .085, .1, 14), T(cuff), 0, .1, 0); } },
+  sleeves(B, col, fcol) { for (const n of ["L", "R"]) { add(B["sh" + n], cap(B.S.armR * 1.18, B.S.uArm - B.S.armR), TM(col), 0, -B.S.uArm * .5, 0); add(B["el" + n], new THREE.CylinderGeometry(B.S.armR * 1.35, B.S.armR * 1.15, B.S.fArm * .7, 14), TM(fcol ?? col), 0, -B.S.fArm * .45, 0); } },
+  pants(B, col) { for (const n of ["L", "R"]) { add(B["hip" + n], cap(B.S.legR * 1.2, B.S.thigh - B.S.legR), TM(col), 0, -B.S.thigh * .5, 0); add(B["kn" + n], cap(B.S.legR * 1.12, B.S.shin * .5), TM(col), 0, -B.S.shin * .35, 0); } },
+  shirt(B, col) { const t = add(B.chest, cap(.29, .12), TM(col)); t.scale.set(1.12, 1.02, .82); add(B.spine, sph(.28), TM(col)).scale.set(1.05, .72, .84); add(B.pelvis, sph(.27), TM(col), 0, -.04, 0).scale.set(1.05, .6, .84); },
+  belt(B, col, buckle) { add(B.spine, new THREE.TorusGeometry(.27, .045, 8, 28).rotateX(Math.PI / 2), TM(col), 0, -.06, 0).scale.set(1.05, 1, .84); if (buckle) add(B.spine, new THREE.BoxGeometry(.1, .08, .04), T(buckle), 0, -.06, .24); },
+  pauldrons(B, col, rim, size = 1) { for (const [n, sd] of [["L", -1], ["R", 1]]) { const p = add(B["sh" + n], new THREE.SphereGeometry(.17 * size, 20, 14, 0, Math.PI * 2, 0, Math.PI * .58), TM(col), sd * .02, .03, 0); p.scale.set(1.05, .85, 1); if (rim) add(B["sh" + n], new THREE.TorusGeometry(.16 * size, .025, 8, 22).rotateX(Math.PI / 2), T(rim), sd * .02, .0, 0); } },
+  cape(B, col, len = .95) { const c = G(B.chest, 0, .2, -.2); c.rotation.x = .14; const g = new THREE.CylinderGeometry(.3, .42, len, 20, 1, true, Math.PI * .62, Math.PI * .76); const m = add(c, g, (col && col.isMaterial ? col : T(col, { side: THREE.DoubleSide })), 0, -len / 2, .2); B.cape = c; return c; },
 };
 // ---------------- class outfits
 export const OUTFITS = {
   Paladin(B) {
     const steel = 0xb4c0ce, gold = 0xf0c04a, red = 0xb02a24;
-    gear.pants(B, 0x8a919c); gear.boots(B, steel, gold); gear.gloves(B, steel, gold); gear.sleeves(B, 0x8a919c, steel);
-    const pl = add(B.chest, cap(.3, .12), T(steel)); pl.scale.set(1.13, 1.04, .86);
-    add(B.spine, sph(.285), T(steel)).scale.set(1.06, .72, .86);
+    const SM = (c, o) => { const m = T(c, o).clone(); m.userData.def = new THREE.Color(c); return m; };
+    const mats = B.slotMats = { head: SM(steel), chest: SM(steel), legs: SM(0x8a919c), boots: SM(steel), cloak: SM(red, { side: THREE.DoubleSide }), weapon: SM(gold), offhand: SM(red) };
+    gear.pants(B, mats.legs); gear.boots(B, mats.boots, gold); gear.gloves(B, steel, gold); gear.sleeves(B, 0x8a919c, steel);
+    const pl = add(B.chest, cap(.3, .12), mats.chest); pl.scale.set(1.13, 1.04, .86);
+    add(B.spine, sph(.285), mats.chest).scale.set(1.06, .72, .86);
     const tab = add(B.chest, new THREE.CylinderGeometry(.17, .21, .62, 16, 1, true, -.7, 1.4), T(red, { side: THREE.DoubleSide }), 0, -.22, .02); tab.scale.set(1, 1, 1.18);
     const sun = add(B.chest, new THREE.CylinderGeometry(.065, .065, .02, 16).rotateX(Math.PI / 2), T(gold), 0, .02, .27);
-    gear.belt(B, 0x5a3a22, gold); gear.pauldrons(B, steel, gold, 1.25); gear.cape(B, red);
+    gear.belt(B, 0x5a3a22, gold); gear.pauldrons(B, mats.chest, gold, 1.25); gear.cape(B, mats.cloak);
     // helm: open-face dome with gold crest and small wings
-    const h = add(B.head, new THREE.SphereGeometry(B.S.head * 1.08, 32, 20, 0, Math.PI * 2, 0, Math.PI * .5), T(steel), 0, .02, 0);
+    const h = add(B.head, new THREE.SphereGeometry(B.S.head * 1.08, 32, 20, 0, Math.PI * 2, 0, Math.PI * .5), mats.head, 0, .02, 0);
     add(B.head, new THREE.TorusGeometry(B.S.head * 1.06, .03, 8, 32).rotateX(Math.PI / 2), T(gold), 0, .02, 0);
     for (const sd of [-1, 1]) { const ch = add(B.head, new THREE.BoxGeometry(.08, .22, .2), T(steel), sd * B.S.head * .95, -.1, .06); ch.rotation.z = sd * .12; const w = add(B.head, new THREE.ConeGeometry(.07, .3, 4), T(gold), sd * B.S.head * 1.02, .22, -.05); w.rotation.z = sd * -1.0; w.rotation.x = -.3; }
     add(B.head, new THREE.BoxGeometry(.06, .16, .5), T(gold), 0, B.S.head * 1.04, -.04);
     const hair = add(B.head, sph(B.S.head * 1.0, 24, 18), T(0x7a4a26), 0, -.06, -.1); hair.scale.set(1.02, .86, .9);
     // mace + shield
-    const mace = G(B.handR, 0, 0, 0); mace.rotation.x = 1.25; B.weapon = mace; add(mace, new THREE.CylinderGeometry(.03, .035, .62, 8), T(0x6a4428), 0, .12, 0); const hd = add(mace, sph(.12, 14, 10), T(gold), 0, .48, 0); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; const f = add(mace, new THREE.BoxGeometry(.03, .14, .1), T(gold), Math.cos(a) * .1, .48, Math.sin(a) * .1, { ow: .1 }); f.rotation.y = -a; }
+    const mace = G(B.handR, 0, 0, 0); mace.rotation.x = 1.25; B.weapon = mace; add(mace, new THREE.CylinderGeometry(.03, .035, .62, 8), T(0x6a4428), 0, .12, 0); const hd = add(mace, sph(.12, 14, 10), mats.weapon, 0, .48, 0); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; const f = add(mace, new THREE.BoxGeometry(.03, .14, .1), T(gold), Math.cos(a) * .1, .48, Math.sin(a) * .1, { ow: .1 }); f.rotation.y = -a; }
     const sh = G(B.elL, -.16, -.13, .07); B.shieldG = sh; sh.rotation.z = Math.PI / 2; sh.rotation.x = .1;
-    add(sh, new THREE.CylinderGeometry(.3, .3, .06, 28), T(red)); add(sh, new THREE.TorusGeometry(.3, .03, 8, 28).rotateX(Math.PI / 2), T(gold), 0, .0, 0);
+    add(sh, new THREE.CylinderGeometry(.3, .3, .06, 28), mats.offhand); add(sh, new THREE.TorusGeometry(.3, .03, 8, 28).rotateX(Math.PI / 2), T(gold), 0, .0, 0);
     add(sh, new THREE.CylinderGeometry(.1, .1, .08, 16), T(gold), 0, -.02, 0); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; const r = add(sh, new THREE.ConeGeometry(.035, .12, 4), T(gold), Math.cos(a) * .16, -.035, Math.sin(a) * .16, { out: false }); r.rotation.x = Math.PI / 2; r.rotation.z = -a + Math.PI / 2; r.rotation.order = "ZXY"; }
   },
   Mage(B) {

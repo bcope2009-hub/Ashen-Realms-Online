@@ -1,0 +1,60 @@
+// RPG rules shared by the 3D game: items, loot, bag, equipment, stats (ported from the 2D game).
+export const RAR = [
+  { n: "Common", c: "#b9b2a6", m: 1, aff: 0, v: 1, w: 60 }, { n: "Uncommon", c: "#5fd15f", m: 1.2, aff: 1, v: 2.2, w: 28 },
+  { n: "Rare", c: "#4aa3ff", m: 1.45, aff: 2, v: 5, w: 9 }, { n: "Epic", c: "#b66bff", m: 1.75, aff: 3, v: 12, w: 2.5 },
+  { n: "Legendary", c: "#ff9a2e", m: 2.2, aff: 3, v: 40, w: .25 }];
+const RCOL = ["#8b8378", "#4f9a4a", "#3f7fd0", "#9a4fd0", "#e8892a"], RMETAL = ["#8a8f96", "#a9b8a2", "#9fb8dc", "#c3aee0", "#ecc878"];
+export const EQSLOTS = [["head", "Head"], ["cloak", "Cloak"], ["chest", "Chest"], ["legs", "Legs"], ["boots", "Boots"], ["weapon", "Weapon"], ["offhand", "Off hand"], ["ring1", "Ring"], ["ring2", "Ring"]];
+export const BAG_MAX = 20;
+const SLOTHP = { head: .9, cloak: .6, chest: 1.5, legs: 1.1, boots: .8 };
+const CLASSMAT = { Paladin: "plate", Mage: "cloth", Rogue: "leather" }, MATHP = { cloth: .85, leather: 1, plate: 1.2 };
+const ARMOR = {
+  cloth: { head: ["Cap", "Hood"], chest: ["Robe", "Vestment"], legs: ["Leggings", "Trousers"], boots: ["Sandals", "Slippers"] },
+  leather: { head: ["Hood", "Bandana", "Cap"], chest: ["Jerkin", "Vest"], legs: ["Trousers", "Breeches"], boots: ["Boots", "Treads"] },
+  plate: { head: ["Helm", "Horned Helm"], chest: ["Hauberk", "Breastplate"], legs: ["Greaves", "Cuisses"], boots: ["Sabatons", "Plated Boots"] } };
+const WEAPONS = { Paladin: [["Mace", "mace"], ["Warhammer", "hammer"]], Mage: [["Staff", "staff"]], Rogue: [["Dagger", "dagger"], ["Stiletto", "dagger"]] };
+const MISC = { cloak: ["Cloak", "Mantle"], ring: ["Ring", "Band", "Signet"], offhand: ["Shield"] };
+const ADJ = [["Worn", "Rusted", "Plain", "Frayed"], ["Sturdy", "Tempered", "Hardened", "Fine"], ["Gleaming", "Runed", "Blessed", "Emberforged"], ["Ashen", "Dread", "Soulbound", "Warlord's"]];
+const LEGEND = { head: "Crown of Cinders", offhand: "Bulwark of Embers", cloak: "Mantle of the Last Flame", chest: "Aegis of Emberwatch", legs: "Greaves of the Long March", boots: "Ashwalker Treads", ring: "Heart of the Beacon", weapon: { Paladin: "Dawnbreaker", Mage: "Pyre of the Sundered", Rogue: "Whisper of Ash" } };
+const LORE = ["Forged in the first fire, and it has not cooled.", "The ash remembers whoever carried this.", "Said to have been lost with the old garrison."];
+const AFF = { crit: { n: "Critical chance", b: .012 }, haste: { n: "Attack speed", b: .018 }, speed: { n: "Movement speed", b: .02 }, dr: { n: "Damage reduction", b: .012 }, leech: { n: "Life leech", b: .006 }, dmg: { n: "Damage", b: .015 } };
+const SUFFIX = { crit: "of Ruin", haste: "of Haste", speed: "of the Wolf", dr: "of the Bulwark", leech: "of Thirst", dmg: "of Might", hp: "of Vigor", attack: "of Striking" };
+export const STATN = { attack: ["Attack", 0], hp: ["Health", 0], crit: ["Critical chance", 1], haste: ["Attack speed", 1], speed: ["Movement speed", 1], dr: ["Damage reduction", 1], leech: ["Life leech", 1], dmg: ["Damage", 1] };
+export const STATORDER = ["attack", "hp", "dmg", "crit", "haste", "speed", "dr", "leech"];
+export const statStr = (k, v) => { const [n, pc] = STATN[k]; return pc ? `+${(v * 100).toFixed(1).replace(/\.0$/, "")}% ${n}` : `+${v} ${n}`; };
+const rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)], rr = (a, b) => a + rnd() * (b - a);
+export function makeItem(slot, rar, ilvl, cls) {
+  const R = RAR[rar], b = (4 + ilvl * 1.6) * R.m, mat = CLASSMAT[cls], isArm = slot in SLOTHP;
+  const type = slot === "weapon" ? pick(WEAPONS[cls]) : null;
+  const noun = slot === "weapon" ? type[0] : slot === "ring" ? pick(MISC.ring) : slot === "cloak" || slot === "offhand" ? pick(MISC[slot]) : pick(ARMOR[mat][slot]);
+  const it = { id: Math.random().toString(36).slice(2, 9), slot, rar, ilvl, req: Math.max(1, ilvl - 2), st: {}, mat: isArm ? mat : null, cls: slot === "weapon" || slot === "offhand" ? cls : null, wtype: type ? type[1] : null };
+  if (slot === "weapon") it.st.attack = Math.max(1, Math.round(b * .45));
+  else if (slot === "offhand") { it.st.hp = Math.max(2, Math.round(b * .8 / 2)); it.st.dr = Math.round((.01 + ilvl * .002) * R.m * 500) / 1000; }
+  else if (slot === "ring") { it.st.attack = Math.max(1, Math.round(b * .12)); it.st.hp = Math.max(1, Math.round(b * .35)); }
+  else it.st.hp = Math.max(1, Math.round(b * SLOTHP[slot] * (isArm ? MATHP[mat] : 1) / (slot === "cloak" ? 1 : 2)));
+  const keys = Object.keys(AFF).sort(() => rnd() - .5).slice(0, R.aff); if (rar === 4 && !keys.includes("dmg")) keys.push("dmg");
+  for (const k of keys) it.st[k] = Math.round(AFF[k].b * (1 + ilvl * .12) * R.m * rr(.8, 1.2) * ((isArm && slot !== "cloak") ? .5 : 1) * 1000) / 1000;
+  it.col = slot === "weapon" ? RMETAL[rar] : slot === "offhand" ? RCOL[rar] : slot === "ring" ? RMETAL[rar] : RCOL[rar];
+  const best = keys[0] || (slot === "weapon" ? "attack" : "hp");
+  if (rar === 4) { const L = LEGEND[slot === "ring" ? "ring" : slot]; it.name = slot === "weapon" ? L[cls] : L; it.lore = pick(LORE); }
+  else it.name = `${pick(ADJ[rar])} ${noun}` + (rar >= 1 ? ` ${SUFFIX[best]}` : "");
+  it.sell = Math.max(1, Math.round(b * R.v * .6));
+  return it;
+}
+export function rollRarity(boss) { const w = boss ? [0, 0, 40, 45, 7.5] : RAR.map(r => r.w); let t = w.reduce((a, c) => a + c, 0) * rnd(); for (let i = 0; i < 5; i++) { t -= w[i]; if (t <= 0) return i; } return 0; }
+export function rollDrop(level, boss, cls) {
+  const slots = ["weapon", "weapon", "head", "cloak", "chest", "legs", "boots", "ring"].concat(cls === "Paladin" ? ["offhand", "offhand"] : []);
+  return makeItem(pick(slots), rollRarity(boss), level + (boss ? 1 : 0), cls);
+}
+export const kindText = it => it.slot === "weapon" ? it.wtype[0].toUpperCase() + it.wtype.slice(1) : it.mat ? it.mat[0].toUpperCase() + it.mat.slice(1) + " " + EQSLOTS.find(x => x[0] === it.slot)[1] : it.slot === "ring" ? "Ring" : it.slot === "offhand" ? "Shield" : "Cloak";
+export const goldAmt = n => Math.max(1, Math.round(n));
+// ---- the character's RPG state
+export function newRpg() { return { gold: 0, bag: [], equip: {}, potions: 1, talents: {}, hearthT: 0 }; }
+export function canWear(it, cls) { return (!it.mat || it.mat === CLASSMAT[cls]) && (!it.cls || it.cls === cls); }
+export function autoSlot(r, it, lv, cls) { if (lv < it.req || !canWear(it, cls)) return null; if (it.slot === "ring") return !r.equip.ring1 ? "ring1" : !r.equip.ring2 ? "ring2" : null; return r.equip[it.slot] ? null : it.slot; }
+export function giveItem(r, it, lv, cls) { const s = autoSlot(r, it, lv, cls); if (s) { r.equip[s] = it; return "equipped"; } if (r.bag.length < BAG_MAX) { r.bag.push(it); return "bag"; } return null; }
+export function equipFromBag(r, idx, lv, cls) { const it = r.bag[idx]; if (!it) return "No item."; if (lv < it.req) return `${it.name} needs level ${it.req}.`; if (!canWear(it, cls)) return `${cls}s cannot use that.`; let s = it.slot; if (s === "ring") s = !r.equip.ring1 ? "ring1" : !r.equip.ring2 ? "ring2" : "ring1"; const old = r.equip[s]; r.equip[s] = it; if (old) r.bag.splice(idx, 1, old); else r.bag.splice(idx, 1); return ""; }
+export function unequip(r, slot) { const it = r.equip[slot]; if (!it) return ""; if (r.bag.length >= BAG_MAX) return "Your bags are full."; r.bag.push(it); delete r.equip[slot]; return ""; }
+// totals of every equipped item
+export function gearStats(r) { const G = {}; for (const it of Object.values(r.equip)) if (it) for (const [k, v] of Object.entries(it.st)) G[k] = (G[k] || 0) + v; return G; }
+export function avgIlvl(r) { const l = Object.values(r.equip).filter(Boolean); return l.length ? Math.round(l.reduce((a, i) => a + i.ilvl, 0) / l.length) : 0; }
