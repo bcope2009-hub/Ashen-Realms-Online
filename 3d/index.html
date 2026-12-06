@@ -56,29 +56,29 @@ a{color:#e8a850}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,235,190,.55)}
 
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&family=Cinzel+Decorative:wght@900&display=swap"></head><body>
-<div id="hud"><h1>Ember Hearth Fort</h1><div id="pos">3D prototype</div></div>
+<div id="hud" hidden><h1>Ember Hearth Fort</h1><div id="pos">3D prototype</div></div>
 <div id="ui"><div class="uf" id="pf" style="left:16px;top:70px"><div class="port"><canvas class="pc" id="pfPort" width="132" height="132"></canvas><span class="lvlb" id="pLvl">1</span></div><div class="body"><div class="nm" id="pn"></div><div class="sub" id="pSub"></div><div class="bar hp"><i id="phb"></i><span id="pht"></span></div></div></div>
 <div class="uf hostile" id="tf" style="left:324px;top:70px;display:none"><div class="body"><div class="nm" id="tn"></div><div class="sub" id="tsub"></div><div class="bar hp"><i id="thb"></i><span id="tht"></span></div></div></div>
 <div id="cross"></div><div id="msg"></div><div id="dock"><div id="abil"></div><div id="xpw"><i id="pxb"></i></div></div><div id="np"></div><div id="npn"></div><div id="qt"></div><div id="dlg"></div><div id="zn"></div><div id="ft"></div></div><div id="flash"></div>
 <div id="help">W/S move · A/D turn · Q/E strafe · Shift run · Space jump · Left-drag orbit · Right-drag steer · Both buttons run · R auto-run · Click target · Right-click NPC talk · 1 2 3 4 abilities · last key potion · N talents · L quests · M map · I bag · H hearth · J sound · Hold X block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
 <div id="start"><h2>Paused</h2><p>Click to resume</p><p style="margin-top:22px"><a id="swHero" href="#" style="font-size:18px">Switch hero or log out</a> &nbsp;·&nbsp; <a href="editor3d.html" onclick="event.stopPropagation()" style="font-size:18px">3D Map Editor</a> &nbsp;·&nbsp; <a href="../" onclick="event.stopPropagation()" style="font-size:18px">2D game</a></p></div>
-<link rel="stylesheet" href="login.css?v=17965869347"><script src="login.js?v=17965869347"></script>
+<link rel="stylesheet" href="login.css?v=17965882007194"><script src="login.js?v=17965882007194"></script>
 <script>addEventListener("error",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+e.message+"</p>")});addEventListener("unhandledrejection",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+(e.reason&&e.reason.message||e.reason)+"</p>")})</script>
 <script type="module">
 import * as THREE from "./three.module.min.js";
-import * as HE from "./heroes.js?v=17965869347";
-import * as RP from "./rpg.js?v=17965869347";
-import * as SETM from "./sets.js?v=17965869347";
-import { createArmory } from "./armory.js?v=17965869347";
-import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=17965869347";
-import { createSky } from "./sky.js?v=17965869347";
-import { createMap } from "./map.js?v=17965869347";
-import { createAudio } from "./audio.js?v=17965869347";
-import { paintAb, setSpec } from "./icons.js?v=17965869347";
-import { createFx } from "./fx.js?v=17965869347";
-import { createInn } from "./inn.js?v=17965869347";
-import { createSocial } from "./social.js?v=17965869347";
-import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=17965869347";
+import * as HE from "./heroes.js?v=17965882007194";
+import * as RP from "./rpg.js?v=17965882007194";
+import * as SETM from "./sets.js?v=17965882007194";
+import { createArmory } from "./armory.js?v=17965882007194";
+import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=17965882007194";
+import { createSky } from "./sky.js?v=17965882007194";
+import { createMap } from "./map.js?v=17965882007194";
+import { createAudio } from "./audio.js?v=17965882007194";
+import { paintAb, setSpec } from "./icons.js?v=17965882007194";
+import { createFx } from "./fx.js?v=17965882007194";
+import { createInn } from "./inn.js?v=17965882007194";
+import { createSocial } from "./social.js?v=17965882007194";
+import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=17965882007194";
 // ---- account: shares the sign-in of the 2D game; 3D heroes are kept in the account beside the 2D ones
 const SRV = (new URLSearchParams(location.search).get("server") || "wss://ashen-realms-online.onrender.com").trim().replace(/\/+$/, ""), API = SRV.replace(/^ws/, "http");
 const AUTHK = "ashen-auth-v1", CLASSES3 = ["Paladin", "Warrior", "Mage", "Priest", "Rogue", "Ranger", "Necromancer"], keyOf = c => c === "Paladin" ? "ashen3d_char_v1" : "ashen3d_char_v1_" + c;
@@ -87,7 +87,7 @@ const cloudPush = now => HE.cloudPush(API, AUTH, now); window.__cloudPush = clou
 await HE.cloudPull(API, AUTH); window.__rosterRefresh && window.__rosterRefresh();
 addEventListener("pagehide", () => cloudPush(true));
 let ZD = null; try { const o = localStorage.getItem("ashen_zone_override"); if (o) ZD = JSON.parse(o); } catch (e) {}
-if (!ZD) ZD = await (await fetch("./zone.json?v=17965869347")).json();
+if (!ZD) ZD = await (await fetch("./zone.json?v=17965882007194")).json();
 migrate(ZD);
 let START = null; try { START = JSON.parse(localStorage.getItem("ashen_start") || "null"); } catch (e) {}
 const R = THREE.MathUtils;
@@ -399,7 +399,7 @@ const HIDEK = "ashen3d_hide_" + HERO.name.toLowerCase(); let HIDE = { head: fals
 function setHide(k, v) { HIDE[k] = !!v; try { localStorage.setItem(HIDEK, JSON.stringify(HIDE)); } catch (e) {} applyLook(); }
 function applyLook() { const sm = HB.slotMats; if (!sm) return; for (const s of ["head", "chest", "legs", "boots", "cloak", "weapon", "offhand"]) { const it = RPGS.equip[s], m = sm[s]; if (!m) continue; if (it) m.color.set(it.col); else m.color.copy(m.userData.def); if (it && it.set) m.emissive.set(it.glow || "#ffffff").multiplyScalar(.3 + (SETM.setCounts(RPGS)[it.set] || 0) * .06); else m.emissive.setHex(it && it.rar === 4 ? 0x553300 : it && it.rar === 3 ? 0x1c0a30 : 0); m.visible = !(HIDE[s] && (s === "head" || s === "cloak")); } }
 const XK = ["deepW", "sudden", "wwTwice", "torrent", "burn", "splash", "multibolt", "pyroclasm", "aegisWard", "linger", "hallow", "angel", "faithUp", "unrav", "darkT", "consecUp", "consecLong", "consecHeal", "consecDmg", "roarUp", "ironBanner", "minionDmg", "minionDur", "minionLeech", "minionCap", "minionHaste", "minionBlast", "decayPow", "decayDur", "decayLeech", "spread", "necBurst", "pierce", "range", "killShot", "arrows", "trapper"];
-const TD = await (await fetch("./talents.json?v=17965869347")).json(), TREES = TD.trees[CLS] || null, TIER_REQ = [0, 3, 6, 10, 15, 20, 26], IMPL = new Set(["dr", "hpPct", "dmg", "haste", "crit", "leech", "speed", "critDmg", "potionPow", "healPow", "block", "lowDr", "lowDmg", "execute", "scd", "cdr", "retal", "lastStand", "unbr", "legionCap", "patient", "unshaken", "slip", "secondW", "ling", "kindle", ...XK]);
+const TD = await (await fetch("./talents.json?v=17965882007194")).json(), TREES = TD.trees[CLS] || null, TIER_REQ = [0, 3, 6, 10, 15, 20, 26], IMPL = new Set(["dr", "hpPct", "dmg", "haste", "crit", "leech", "speed", "critDmg", "potionPow", "healPow", "block", "lowDr", "lowDmg", "execute", "scd", "cdr", "retal", "lastStand", "unbr", "legionCap", "patient", "unshaken", "slip", "secondW", "ling", "kindle", ...XK]);
 const TAL = TREES ? [] : {
   Paladin: [["zeal", "Zeal", "dmg", .04, "+4% damage"], ["fort", "Fortitude", "hp", .05, "+5% health"], ["plate", "Plate Mastery", "dr", .02, "2% less damage taken"], ["swift", "Swift Justice", "haste", .03, "3% faster abilities"], ["lay", "Lay on Hands", "leech", .02, "2% of damage healed"], ["crus", "Crusader", "crit", .02, "+2% critical chance"]],
   Mage: [["arc", "Arcane Power", "dmg", .05, "+5% damage"], ["mass", "Critical Mass", "crit", .03, "+3% critical chance"], ["quick", "Quick Cast", "haste", .04, "4% faster spells"], ["ward", "Mana Ward", "dr", .02, "2% less damage taken"], ["fleet", "Fleet", "speed", .04, "+4% move speed"], ["vamp", "Vampiric Fire", "leech", .02, "2% of damage healed"]],
@@ -714,7 +714,7 @@ function frame() {
   // ---- HUD
   $("phb").style.width = (P.hp / P.max * 100) + "%"; $("pht").textContent = Math.ceil(P.hp) + " / " + P.max; $("pn").textContent = HERO.name; $("pSub").textContent = CLS; $("pLvl").textContent = P.lv; $("pxb").style.width = (P.lv >= 10 ? 100 : P.xp / XPN(P.lv) * 100) + "%";
   const tg = P.target; $("tf").style.display = tg ? "flex" : "none"; if (tg) { $("tn").textContent = tg.name; $("tsub").textContent = (tg.boss ? "Boss · " : "") + "Level " + tg.lv; $("tf").classList.toggle("boss", !!tg.boss); $("thb").style.width = Math.max(0, tg.hp / tg.max * 100) + "%"; $("tht").textContent = Math.max(0, Math.ceil(tg.hp)) + " / " + tg.max; }
-  abEls[abEls.length - 1]._cn.textContent = RPGS.potions; $("gold").textContent = RPGS.gold + " gold  ·  ilvl " + RP.avgIlvl(RPGS) + "  ·  Hearth (H) " + (hsLeft() > 0 ? Math.ceil(hsLeft() / 60) + " min" : "ready");
+  abEls[abEls.length - 1]._cn.textContent = RPGS.potions; { const g = $("gold"), hv = RPGS.gold + "|" + RP.avgIlvl(RPGS); if (g.dataset.v !== hv) { g.dataset.v = hv; g.innerHTML = "<b>●</b> " + RPGS.gold + "<br>Item lvl " + RP.avgIlvl(RPGS); } g.dataset.hs = hsLeft() > 0 ? Math.ceil(hsLeft() / 60) + "m" : ""; }
   hsTick(dt); mpTick(dt); if (vOpen && Math.hypot(vNpc.x - P.x, vNpc.z - P.z) > 9) closeVendor();
   flashT -= dt; if (flashT <= 0) flash.style.opacity = 0; msgT -= dt; if (msgT <= 0) $("msg").style.opacity = 0;
   // nameplates
@@ -725,4 +725,5 @@ function frame() {
   if (FX) { FX.update(SKYC.getTime(), SKYC.state().kind, INN.in); FX.render(); } else renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 frame(); window.__ready = true;
-</script></body></html>
+</script>
+<script type="module" src="hud.js?v=17965882007194"></script></body></html>
