@@ -169,16 +169,16 @@ const enemies = []; let rs = 7; const rr = () => (rs = rs * 16807 % 2147483647) 
 for (const g of ZD.spawns) { const def = ZD.en[g.type]; if (!def) continue; const c = toW(g.tile[0], g.tile[1]);
   for (let k = 0; k < g.n; k++) { let x, z, ok = false; for (let a = 0; a < 12 && !ok; a++) { const an = rr() * 6.283, r = rr() * Math.max(1.5, g.r) * TS; x = c.x + Math.cos(an) * r; z = c.z + Math.sin(an) * r; ok = !blocked(x, z, .8) && Math.hypot(x, z) > 27; }
     if (!ok) continue; const lv = g.lv[0] + Math.floor(rr() * (g.lv[1] - g.lv[0] + 1)), hp = Math.round(def.hp * (1 + (lv - g.lv[0]) * .12));
-    enemies.push({ type: g.type, def, model: null, x, z, hx: x, hz: z, hp, max: hp, lv, dmg: def.damage * (1 + (lv - g.lv[0]) * .1), state: "idle", dead: false, t: 0, wt: rr() * 6, atkCd: 0, face: rr() * 6, tx: x, tz: z, lunge: 0, respawn: 0, flash: 0, wanderT: 0, name: def.name, boss: def.hp >= 300, spd: 0 }); } }
+    enemies.push({ type: g.type, def, model: null, x, z, hx: x, hz: z, hp, max: hp, lv, dmg: def.damage * (1 + (lv - g.lv[0]) * .1), state: "idle", dead: false, t: 0, wt: rr() * 6, atkCd: 0, face: g.face ?? rr() * 6, tx: x, tz: z, lunge: 0, respawn: 0, flash: 0, wanderT: 0, name: def.name, boss: def.hp >= 300, spd: 0 }); } }
 function ensureModel(e) { if (e.model) return; e.model = makeFoe(e.type, e.def); e.g = e.model.g; e.g.position.set(e.x, 0, e.z); e.g.rotation.y = e.face; scene.add(e.g); }
 function dropModel(e) { if (!e.model) return; scene.remove(e.g); e.model = null; e.g = null; }
 const $ = id => document.getElementById(id);
 // ---- NPCs and quests
 const npcs = [];
-{ const mk = (id, name, tile, look) => { const m = makeHuman(look, { scale: 1.1 }), w = toW(tile[0], tile[1]); scene.add(m.g); m.g.position.set(w.x, 0, w.z); m.g.rotation.y = Math.PI / 2; circ(w.x, w.z, .7);
+{ const mk = (id, name, tile, look, face) => { const m = makeHuman(look, { scale: 1.1 }), w = toW(tile[0], tile[1]); scene.add(m.g); m.g.position.set(w.x, 0, w.z); m.g.rotation.y = face ?? Math.PI / 2; circ(w.x, w.z, .7);
     const d = document.createElement("div"); $("npn").appendChild(d); npcs.push({ id, name, x: w.x, z: w.z, model: m, g: m.g, d, mark: "" }); };
-  for (const n of ZD.npcs) mk(n.id, n.name, n.tile, n.look);
-  mk("maren", "Captain Maren", ZD.maren.tile, { skin: "#d8a888", tunic: "#7a2a22", trim: "#d0b060", pants: "#3a2e24", boots: "#241b15", helm: "none", hair: { style: 4, color: "#4a2a1a" }, cape: "#8a2a22" }); }
+  for (const n of ZD.npcs) mk(n.id, n.name, n.tile, n.look, n.face);
+  mk("maren", "Captain Maren", ZD.maren.tile, { skin: "#d8a888", tunic: "#7a2a22", trim: "#d0b060", pants: "#3a2e24", boots: "#241b15", helm: "none", hair: { style: 4, color: "#4a2a1a" }, cape: "#8a2a22" }, ZD.maren.face); }
 const npcById = Object.fromEntries(npcs.map(n => [n.id, n]));
 // quest lists per giver, in order; main chain from Maren
 const chains = { maren: ZD.quests.map((q, i) => ({ id: "main" + i, npc: "maren", req: 1, goal: q.goal, type: q.type, ...q })) };

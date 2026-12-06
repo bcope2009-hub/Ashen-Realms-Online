@@ -18,6 +18,11 @@ small{opacity:.7;display:block;margin-top:6px;line-height:1.35}
 <div id="side">
 <h1>3D Map Editor</h1>
 <div class="row"><button id="t_paint" class="on">Paint</button><button id="t_move">Move</button><button id="t_spawn">Add camp</button><button id="t_obj">Place object</button><button id="t_trees">Clear trees</button><button id="t_del">Delete</button><button id="t_start">Start point</button></div>
+<div id="selp" style="display:none"><h2 id="selh">Selected</h2>
+<div id="selcamp"><label>Monster <select id="sc_type"></select></label>
+<label>Level <input id="sc_l0" type="number" min="1" max="10"> to <input id="sc_l1" type="number" min="1" max="10"></label>
+<label>How many <input id="sc_n" type="number" min="1" max="12"> Spread <input id="sc_r" type="number" min="1" max="8" step=".5"></label></div>
+<label id="selface">Turn <input id="sc_f" type="range" min="0" max="360" value="0"> <span id="sc_fv">0°</span></label></div>
 <h2>Ground</h2><div id="pal"></div>
 <label>Brush size <input id="brush" type="range" min="1" max="6" value="2"></label>
 <h2>New camp</h2>
@@ -36,7 +41,7 @@ small{opacity:.7;display:block;margin-top:6px;line-height:1.35}
 <div class="row" style="margin-top:6px"><button id="exp">Export file</button><button id="imp">Import file</button><button id="reset">Reset to original</button></div>
 <input id="file" type="file" accept=".json" hidden>
 <small id="st">Edits save in this browser when you press Save. "Play here" saves, then opens the game at your start point (red flag).</small>
-<small><b>Camera:</b> hold right mouse and drag to look around, scroll to zoom, WASD or arrows to fly (Shift = fast). <b>Left mouse</b> uses the chosen tool right on the ground: paint, place, move (drag a camp, NPC or object), delete. Delete key removes the selected object.</small>
+<small><b>Camera:</b> hold right mouse and drag to look around, scroll to zoom, WASD or arrows to fly (Shift = fast). <b>Left mouse</b> uses the chosen tool right on the ground: paint, place, move (drag a camp, NPC or object), delete. Delete key removes the selected object. Click a camp with the Move tool to change its monster, levels, count and spread; click an NPC or camp to turn it with the Turn slider.</small>
 <p><a href="editor.html" style="color:#e8a850">Flat map editor</a> · <a href="index.html" style="color:#e8a850">Game</a></p>
 </div>
 <div id="view"><canvas id="c"></canvas><div id="lbl"></div><div id="info"></div></div>
@@ -83,11 +88,11 @@ function rebuildMarkers() {
     const fl = new THREE.Mesh(new THREE.ConeGeometry(1, 2.6, 7), new THREE.MeshBasicMaterial({ color: 0xff8a22 })); fl.position.set(0, 1.4, 3); mk.add(fl); const lb = new THREE.Object3D(); lb.position.set(0, 6, 0); mk.add(lb); label(lb, "Ember Hearth Fort (fixed)", 0, "#ffd070"); }
   D.spawns.forEach((s, k) => { const def = D.en[s.type] || {}, w = toW(s.tile[0], s.tile[1]), g = new THREE.Group(); g.position.set(w.x, 0, w.z);
     const ring = new THREE.Mesh(new THREE.CircleGeometry(s.r * S, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: KC[def.kind] || 0xffffff, transparent: true, opacity: .28, depthWrite: false })); ring.position.y = .06; g.add(ring);
-    try { const m = makeFoe(s.type, def); m.g.scale.multiplyScalar(1.1); g.add(m.g); g.userData.h = m.h; } catch (e) { g.userData.h = 2; }
+    try { const m = makeFoe(s.type, def); m.g.scale.multiplyScalar(1.1); m.g.rotation.y = s.face || 0; g.add(m.g); g.userData.h = m.h; g.userData.m = m.g; } catch (e) { g.userData.h = 2; }
     const lb = new THREE.Object3D(); lb.position.y = (g.userData.h || 2) + .6; g.add(lb); label(lb, (def.name || s.type) + " Lv" + s.lv[0] + (s.lv[1] > s.lv[0] ? "-" + s.lv[1] : "") + " x" + s.n, 0, "#ffd0a0");
     mk.add(g); campM[k] = g; });
-  const addNpc = (n, name, look, tile) => { const w = toW(tile[0], tile[1]), m = makeHuman(look, { scale: 1.1 }); m.g.position.set(w.x, 0, w.z); mk.add(m.g); const lb = new THREE.Object3D(); lb.position.y = 2.6; m.g.add(lb); label(lb, name, 0, "#8fe08a"); return m.g; };
-  D.npcs.forEach((n, k) => { npcM[k] = addNpc(n, n.name, n.look, n.tile); }); npcM[D.npcs.length] = addNpc(null, "Captain Maren", { skin: "#d8a888", tunic: "#7a2a22", trim: "#d0b060", pants: "#3a2e24", boots: "#241b15", helm: "none", hair: { style: 4, color: "#4a2a1a" }, cape: "#8a2a22" }, D.maren.tile);
+  const addNpc = (n, name, look, tile, face) => { const w = toW(tile[0], tile[1]), m = makeHuman(look, { scale: 1.1 }); m.g.position.set(w.x, 0, w.z); m.g.rotation.y = face ?? Math.PI / 2; mk.add(m.g); const lb = new THREE.Object3D(); lb.position.y = 2.6; m.g.add(lb); label(lb, name, 0, "#8fe08a"); return m.g; };
+  D.npcs.forEach((n, k) => { npcM[k] = addNpc(n, n.name, n.look, n.tile, n.face); }); npcM[D.npcs.length] = addNpc(null, "Captain Maren", { skin: "#d8a888", tunic: "#7a2a22", trim: "#d0b060", pants: "#3a2e24", boots: "#241b15", helm: "none", hair: { style: 4, color: "#4a2a1a" }, cape: "#8a2a22" }, D.maren.tile, D.maren.face);
   // start flag
   const sw = toW(start.i, start.j); const f = new THREE.Group(); f.position.set(sw.x, 0, sw.z); const pole = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); pole.position.y = 2; const cl = new THREE.Mesh(new THREE.BoxGeometry(1.6, .9, .05), new THREE.MeshBasicMaterial({ color: 0xff2a2a })); cl.position.set(.8, 3.5, 0); f.add(pole, cl); mk.add(f); flag = f;
   const lb = new THREE.Object3D(); lb.position.y = 4.6; f.add(lb); label(lb, "Start", 0, "#ff8080");
@@ -114,7 +119,11 @@ function pick() { const p = hitP; let best = null, bd = 3; const chk = (x, z, r,
   D.spawns.forEach((s, k) => { const w = toW(s.tile[0], s.tile[1]); chk(w.x, w.z, 2.6, { k: "s", i: k }); }); D.npcs.forEach((n, k) => { const w = toW(n.tile[0], n.tile[1]); chk(w.x, w.z, 1.8, { k: "n", i: k }); }); { const w = toW(D.maren.tile[0], D.maren.tile[1]); chk(w.x, w.z, 1.8, { k: "m" }); }
   D.objects.forEach((o, k) => { const w = toW(o.i, o.j); chk(w.x, w.z, (o.t === "house" ? 3.5 : o.t === "tower" ? 2.5 : 1.8) * (o.s || 1), { k: "o", i: k }); }); return best; }
 function paintAt() { const t = tileAt(), b = +$("brush").value, h = (b - 1) / 2, ci = Math.floor(t.j), cj = Math.floor(t.i); let ch = false; for (let dj = -Math.floor(h); dj <= Math.ceil(h); dj++) for (let di = -Math.floor(h); di <= Math.ceil(h); di++) { const i = ci + di, j = cj + dj; if (i >= 0 && j >= 0 && i < GW && j < GH && G[j][i] !== cur) { G[j][i] = cur; ch = true; } } if (ch) sched(); }
-function selUpdate() { if (!sel) { selRing.visible = false; return; } let w; if (sel.k === "s") w = toW(...D.spawns[sel.i].tile); else if (sel.k === "n") w = toW(...D.npcs[sel.i].tile); else if (sel.k === "m") w = toW(...D.maren.tile); else w = toW(D.objects[sel.i].i, D.objects[sel.i].j); selRing.position.set(w.x, .15, w.z); selRing.visible = true; }
+function showSel() { const p = $("selp"); if (!sel || sel.k === "o") { p.style.display = "none"; return; } p.style.display = "block";
+  const camp = sel.k === "s", d = camp ? D.spawns[sel.i] : sel.k === "n" ? D.npcs[sel.i] : D.maren; $("selh").textContent = camp ? "Selected camp" : "Selected: " + (sel.k === "m" ? "Captain Maren" : d.name); $("selcamp").style.display = camp ? "block" : "none";
+  if (camp) { $("sc_type").value = d.type; $("sc_l0").value = d.lv[0]; $("sc_l1").value = d.lv[1]; $("sc_n").value = d.n; $("sc_r").value = d.r; }
+  const f = Math.round((d.face || (camp ? 0 : Math.PI / 2)) * 180 / Math.PI) % 360; $("sc_f").value = f; $("sc_fv").textContent = f + "°"; }
+function selUpdate() { showSel(); if (!sel) { selRing.visible = false; return; } let w; if (sel.k === "s") w = toW(...D.spawns[sel.i].tile); else if (sel.k === "n") w = toW(...D.npcs[sel.i].tile); else if (sel.k === "m") w = toW(...D.maren.tile); else w = toW(D.objects[sel.i].i, D.objects[sel.i].j); selRing.position.set(w.x, .15, w.z); selRing.visible = true; }
 function moveSel() { const t = tileAt(), a = +t.i.toFixed(1), b = +t.j.toFixed(1); if (sel.k === "o") { D.objects[sel.i].i = a; D.objects[sel.i].j = b; sched(); } else { const tile = sel.k === "s" ? D.spawns[sel.i].tile : sel.k === "n" ? D.npcs[sel.i].tile : D.maren.tile; tile[0] = a; tile[1] = b; const w = toW(a, b), g = sel.k === "s" ? campM[sel.i] : npcM[sel.k === "n" ? sel.i : D.npcs.length]; g.position.set(w.x, 0, w.z); } selUpdate(); }
 // ---- input
 let orbit = false, lx = 0, ly = 0; const keys = {};
@@ -151,6 +160,11 @@ $("exp").onclick = () => { fill(); const a = document.createElement("a"); a.href
 $("imp").onclick = () => $("file").click();
 $("file").onchange = async e => { const f = e.target.files[0]; if (!f) return; D = JSON.parse(await f.text()); D.objects ||= []; D.noTree ||= []; G = g2a(D.grid); rebuild(); rebuildMarkers(); $("st").textContent = "Imported. Press Save to keep it."; };
 $("reset").onclick = async () => { if (!confirm("Throw away your edits and go back to the original map?")) return; try { localStorage.removeItem(KEY); localStorage.removeItem(SKEY); } catch (e) {} await load(false); $("st").textContent = "Back to the original map."; };
+const selData = () => sel.k === "s" ? D.spawns[sel.i] : sel.k === "n" ? D.npcs[sel.i] : D.maren;
+function campEdit() { if (!sel || sel.k !== "s") return; undo.push(snapNow()); const d = D.spawns[sel.i], l0 = Math.max(1, Math.min(10, +$("sc_l0").value || 1)), l1 = Math.max(l0, Math.min(10, +$("sc_l1").value || l0)); d.type = $("sc_type").value; d.lv = [l0, l1]; d.n = Math.max(1, Math.min(12, +$("sc_n").value || 1)); d.r = Math.max(1, +$("sc_r").value || 1); const keep = sel; rebuildMarkers(); sel = keep; selUpdate(); }
+for (const id of ["sc_type", "sc_l0", "sc_l1", "sc_n", "sc_r"]) $(id).onchange = campEdit;
+$("sc_f").oninput = () => { if (!sel || sel.k === "o") return; const a = +($("sc_f").value * Math.PI / 180).toFixed(3); $("sc_fv").textContent = $("sc_f").value + "°"; const d = selData(); d.face = a; if (sel.k === "s") { const m = campM[sel.i].userData.m; if (m) m.rotation.y = a; } else (sel.k === "n" ? npcM[sel.i] : npcM[D.npcs.length]).rotation.y = a; };
+$("sc_f").onpointerdown = () => { if (sel) undo.push(snapNow()); };
 // ---- loop
 const clock = new THREE.Clock(), v3 = new THREE.Vector3();
 function frame() { const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime, sp = (keys.ShiftLeft ? 90 : 36) * dt * Math.max(.4, dist / 80);
@@ -160,5 +174,5 @@ function frame() { const dt = Math.min(clock.getDelta(), .05), t = clock.elapsed
   if (Z) Z.update(t); if (flag) { const sw = toW(start.i, start.j); flag.position.set(sw.x, 0, sw.z); }
   const W = $("view").clientWidth, H = $("view").clientHeight; for (const l of labels) { l.o.getWorldPosition(v3); const d = v3.distanceTo(camera.position); v3.project(camera); if (!$("showl").checked || v3.z > 1 || d > 140) { l.el.style.display = "none"; continue; } l.el.style.display = "block"; l.el.style.left = (v3.x * .5 + .5) * W + "px"; l.el.style.top = (-v3.y * .5 + .5) * H + "px"; }
   renderer.render(scene, camera); requestAnimationFrame(frame); }
-resize(); await load(); const en = D.en; for (const k of Object.keys(en)) { const o = document.createElement("option"); o.value = k; o.textContent = en[k].name; $("sp_type").appendChild(o); } ui(); frame(); window.__ed = { D: () => D, camera, setView: (y, p, d, x, z) => { yaw = y; pitch = p; dist = d; T0.set(x, 0, z); } };
+resize(); await load(); const en = D.en; for (const k of Object.keys(en)) { const o = document.createElement("option"); o.value = k; o.textContent = en[k].name; $("sp_type").appendChild(o); $("sc_type").appendChild(o.cloneNode(true)); } ui(); frame(); window.__ed = { D: () => D, camera, setView: (y, p, d, x, z) => { yaw = y; pitch = p; dist = d; T0.set(x, 0, z); } };
 </script></body></html>
