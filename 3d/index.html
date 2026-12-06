@@ -162,6 +162,8 @@ const AL = { sh: HB.shL, el: HB.elL, hand: HB.handL }, AR = { sh: HB.shR, el: HB
 const weapon = HB.weapon, shield = HB.shieldG, SHIELD_POS = shield.position.clone();
 const sw0 = START ? toW(START.i, START.j) : null;
 const P = { x: sw0 ? sw0.x : 0, z: sw0 ? sw0.z : 14, vy: 0, y: 0, face: Math.PI, sp: 0, hp: 100, max: 100, lv: 1, xp: 0, dead: false, deadT: 0, atkT: 9, block: false, target: null };
+// never start inside a building or tree: nudge to the nearest free spot
+if (blocked(P.x, P.z, .5)) { let ok = false; for (let r = 1; r < 40 && !ok; r += 1) for (let k = 0; k < 16 && !ok; k++) { const x = P.x + Math.cos(k / 16 * 6.283) * r, z = P.z + Math.sin(k / 16 * 6.283) * r; if (!blocked(x, z, .5)) { P.x = x; P.z = z; ok = true; } } }
 // ---- enemies from the 1-10 zone
 const enemies = []; let rs = 7; const rr = () => (rs = rs * 16807 % 2147483647) / 2147483647;
 for (const g of ZD.spawns) { const def = ZD.en[g.type]; if (!def) continue; const c = toW(g.tile[0], g.tile[1]);
