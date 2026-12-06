@@ -60,25 +60,25 @@ a{color:#e8a850}
 <div id="ui"><div class="uf" id="pf" style="left:16px;top:70px"><div class="port"><canvas class="pc" id="pfPort" width="132" height="132"></canvas><span class="lvlb" id="pLvl">1</span></div><div class="body"><div class="nm" id="pn"></div><div class="sub" id="pSub"></div><div class="bar hp"><i id="phb"></i><span id="pht"></span></div></div></div>
 <div class="uf hostile" id="tf" style="left:324px;top:70px;display:none"><div class="body"><div class="nm" id="tn"></div><div class="sub" id="tsub"></div><div class="bar hp"><i id="thb"></i><span id="tht"></span></div></div></div>
 <div id="cross"></div><div id="msg"></div><div id="dock"><div id="abil"></div><div id="xpw"><i id="pxb"></i></div></div><div id="np"></div><div id="npn"></div><div id="qt"></div><div id="dlg"></div><div id="zn"></div><div id="ft"></div></div><div id="flash"></div>
-<div id="help">WASD move · Shift run · Space jump · Mouse look · Click or 1 attack · 2 3 4 abilities · last key potion · N talents · L quests · M map · I bag · H hearth · J sound · Hold right-click block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
+<div id="help">W/S move · A/D turn · Q/E strafe · Shift run · Space jump · Left-drag orbit · Right-drag steer · Both buttons run · R auto-run · Click target · Right-click NPC talk · 1 2 3 4 abilities · last key potion · N talents · L quests · M map · I bag · H hearth · J sound · Hold X block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
 <div id="start"><h2>Paused</h2><p>Click to resume</p><p style="margin-top:22px"><a id="swHero" href="#" style="font-size:18px">Switch hero or log out</a> &nbsp;·&nbsp; <a href="editor3d.html" onclick="event.stopPropagation()" style="font-size:18px">3D Map Editor</a> &nbsp;·&nbsp; <a href="../" onclick="event.stopPropagation()" style="font-size:18px">2D game</a></p></div>
-<link rel="stylesheet" href="login.css?v=17965864735"><script src="login.js?v=17965864735"></script>
+<link rel="stylesheet" href="login.css?v=17965869347"><script src="login.js?v=17965869347"></script>
 <script>addEventListener("error",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+e.message+"</p>")});addEventListener("unhandledrejection",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+(e.reason&&e.reason.message||e.reason)+"</p>")})</script>
 <script type="module">
 import * as THREE from "./three.module.min.js";
-import * as HE from "./heroes.js?v=17965864735";
-import * as RP from "./rpg.js?v=17965864735";
-import * as SETM from "./sets.js?v=17965864735";
-import { createArmory } from "./armory.js?v=17965864735";
-import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=17965864735";
-import { createSky } from "./sky.js?v=17965864735";
-import { createMap } from "./map.js?v=17965864735";
-import { createAudio } from "./audio.js?v=17965864735";
-import { paintAb, setSpec } from "./icons.js?v=17965864735";
-import { createFx } from "./fx.js?v=17965864735";
-import { createInn } from "./inn.js?v=17965864735";
-import { createSocial } from "./social.js?v=17965864735";
-import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=17965864735";
+import * as HE from "./heroes.js?v=17965869347";
+import * as RP from "./rpg.js?v=17965869347";
+import * as SETM from "./sets.js?v=17965869347";
+import { createArmory } from "./armory.js?v=17965869347";
+import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=17965869347";
+import { createSky } from "./sky.js?v=17965869347";
+import { createMap } from "./map.js?v=17965869347";
+import { createAudio } from "./audio.js?v=17965869347";
+import { paintAb, setSpec } from "./icons.js?v=17965869347";
+import { createFx } from "./fx.js?v=17965869347";
+import { createInn } from "./inn.js?v=17965869347";
+import { createSocial } from "./social.js?v=17965869347";
+import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=17965869347";
 // ---- account: shares the sign-in of the 2D game; 3D heroes are kept in the account beside the 2D ones
 const SRV = (new URLSearchParams(location.search).get("server") || "wss://ashen-realms-online.onrender.com").trim().replace(/\/+$/, ""), API = SRV.replace(/^ws/, "http");
 const AUTHK = "ashen-auth-v1", CLASSES3 = ["Paladin", "Warrior", "Mage", "Priest", "Rogue", "Ranger", "Necromancer"], keyOf = c => c === "Paladin" ? "ashen3d_char_v1" : "ashen3d_char_v1_" + c;
@@ -87,7 +87,7 @@ const cloudPush = now => HE.cloudPush(API, AUTH, now); window.__cloudPush = clou
 await HE.cloudPull(API, AUTH); window.__rosterRefresh && window.__rosterRefresh();
 addEventListener("pagehide", () => cloudPush(true));
 let ZD = null; try { const o = localStorage.getItem("ashen_zone_override"); if (o) ZD = JSON.parse(o); } catch (e) {}
-if (!ZD) ZD = await (await fetch("./zone.json?v=17965864735")).json();
+if (!ZD) ZD = await (await fetch("./zone.json?v=17965869347")).json();
 migrate(ZD);
 let START = null; try { START = JSON.parse(localStorage.getItem("ashen_start") || "null"); } catch (e) {}
 const R = THREE.MathUtils;
@@ -399,7 +399,7 @@ const HIDEK = "ashen3d_hide_" + HERO.name.toLowerCase(); let HIDE = { head: fals
 function setHide(k, v) { HIDE[k] = !!v; try { localStorage.setItem(HIDEK, JSON.stringify(HIDE)); } catch (e) {} applyLook(); }
 function applyLook() { const sm = HB.slotMats; if (!sm) return; for (const s of ["head", "chest", "legs", "boots", "cloak", "weapon", "offhand"]) { const it = RPGS.equip[s], m = sm[s]; if (!m) continue; if (it) m.color.set(it.col); else m.color.copy(m.userData.def); if (it && it.set) m.emissive.set(it.glow || "#ffffff").multiplyScalar(.3 + (SETM.setCounts(RPGS)[it.set] || 0) * .06); else m.emissive.setHex(it && it.rar === 4 ? 0x553300 : it && it.rar === 3 ? 0x1c0a30 : 0); m.visible = !(HIDE[s] && (s === "head" || s === "cloak")); } }
 const XK = ["deepW", "sudden", "wwTwice", "torrent", "burn", "splash", "multibolt", "pyroclasm", "aegisWard", "linger", "hallow", "angel", "faithUp", "unrav", "darkT", "consecUp", "consecLong", "consecHeal", "consecDmg", "roarUp", "ironBanner", "minionDmg", "minionDur", "minionLeech", "minionCap", "minionHaste", "minionBlast", "decayPow", "decayDur", "decayLeech", "spread", "necBurst", "pierce", "range", "killShot", "arrows", "trapper"];
-const TD = await (await fetch("./talents.json?v=17965864735")).json(), TREES = TD.trees[CLS] || null, TIER_REQ = [0, 3, 6, 10, 15, 20, 26], IMPL = new Set(["dr", "hpPct", "dmg", "haste", "crit", "leech", "speed", "critDmg", "potionPow", "healPow", "block", "lowDr", "lowDmg", "execute", "scd", "cdr", "retal", "lastStand", "unbr", "legionCap", "patient", "unshaken", "slip", "secondW", "ling", "kindle", ...XK]);
+const TD = await (await fetch("./talents.json?v=17965869347")).json(), TREES = TD.trees[CLS] || null, TIER_REQ = [0, 3, 6, 10, 15, 20, 26], IMPL = new Set(["dr", "hpPct", "dmg", "haste", "crit", "leech", "speed", "critDmg", "potionPow", "healPow", "block", "lowDr", "lowDmg", "execute", "scd", "cdr", "retal", "lastStand", "unbr", "legionCap", "patient", "unshaken", "slip", "secondW", "ling", "kindle", ...XK]);
 const TAL = TREES ? [] : {
   Paladin: [["zeal", "Zeal", "dmg", .04, "+4% damage"], ["fort", "Fortitude", "hp", .05, "+5% health"], ["plate", "Plate Mastery", "dr", .02, "2% less damage taken"], ["swift", "Swift Justice", "haste", .03, "3% faster abilities"], ["lay", "Lay on Hands", "leech", .02, "2% of damage healed"], ["crus", "Crusader", "crit", .02, "+2% critical chance"]],
   Mage: [["arc", "Arcane Power", "dmg", .05, "+5% damage"], ["mass", "Critical Mass", "crit", .03, "+3% critical chance"], ["quick", "Quick Cast", "haste", .04, "4% faster spells"], ["ward", "Mana Ward", "dr", .02, "2% less damage taken"], ["fleet", "Fleet", "speed", .04, "+4% move speed"], ["vamp", "Vampiric Fire", "leech", .02, "2% of damage healed"]],
@@ -529,7 +529,7 @@ const hsLeft = () => Math.max(0, (RPGS.hearthAt || 0) - Date.now()) / 1000;
 function startHearth() { if (P.dead || hs) return; if (RPGS.home === "inn" && INN.in) { log("You are already at your home."); return; } if (hsLeft() > 0) { log(`Your hearthstone is on cooldown (${Math.ceil(hsLeft() / 60)} min).`); return; } hs = { t: 0 }; $("cast").style.display = "block"; log("Casting Hearthstone. Stand still for 5 seconds."); }
 function cancelHearth(m) { if (hs) { hs = null; $("cast").style.display = "none"; log(m); } }
 function hsTick(dt) { if (!hs) return; if (P.dead) { hs = null; $("cast").style.display = "none"; return; } if (P.sp > 1.2 || P.y > .1) { cancelHearth("Hearthstone interrupted: you moved."); return; } hs.t += dt; $("castb").style.width = hs.t / HS_CAST * 100 + "%"; if (hs.t >= HS_CAST) { hs = null; $("cast").style.display = "none"; RPGS.hearthAt = Date.now() + HS_CD; INN.hearthTo(RPGS.home); msg(RPGS.home === "inn" ? "Welcome to the Ember Hearth Inn" : "Back at the fort"); saveChar(); } }
-const INN = createInn({ scene, mat, makeHuman, npcs, P, fireLight, hemi, sun, say, dlg, log, msg, RPGS, saveChar, ui: $("ui"), toScr, setYaw: v => { yaw = v; }, setCam: (x, y, z) => camPos.set(x, y, z), restore: () => {}, fx: () => floatText(P.x, 2.8, P.z, "Rested", "#9fe89f", 20) }); window.__inn = INN;
+const INN = createInn({ scene, mat, makeHuman, npcs, P, fireLight, hemi, sun, say, dlg, log, msg, RPGS, saveChar, ui: $("ui"), toScr, setYaw: v => { yaw = v; P.face = v + Math.PI; }, setCam: (x, y, z) => camPos.set(x, y, z), restore: () => {}, fx: () => floatText(P.x, 2.8, P.z, "Rested", "#9fe89f", 20) }); window.__inn = INN;
 const AUD = createAudio({ ui: $("ui"), log, sky: SKYC, getP: () => P, fires: [[0, 3], [-3, 20], [3, 20], [-8, 4], [8, 4], [-14, -6], [14, -6], [0, -2]],
   zone: () => { if (INN.in) return "inn"; const i = toT(P.x, P.z).i; return i < 28 ? "town" : i > 72 ? "marsh" : "wild"; },
   surface: () => { if (INN.in) return "wood"; const t = toT(P.x, P.z), r = ZD.grid[Math.max(0, Math.min(ZD.grid.length - 1, Math.floor(t.j)))], c = r ? parseInt(r[Math.max(0, Math.min(r.length - 1, Math.floor(t.i)))] || "0", 36) : 0; return c === 10 ? "wood" : c === 12 || c === 15 ? "snow" : c === 7 || c === 3 || c === 2 ? "stone" : "grass"; },
@@ -584,20 +584,33 @@ mpConnect(); window.__mp = MPS; window.__soc = SOC;
 // ---- controls
 const ARM = createArmory({ makeChar, ui: $("ui"), RPGS, getCls: () => CLS, getApp: () => HERO.app, isImpl: k => IMPL.has(k) || k === "hpPct", hideState: () => HIDE, setHide });
 window.__arm = ARM; window.__giveSet = (id, tier, slots) => { for (const sl of slots || SETM.SETSLOTS) { const it = SETM.makeSetPieceOf(id, sl, 30, tier | 0); it.req = 1; it.mat = null; RPGS.equip[sl] = it; } recalc(); };
-const keys = {}; addEventListener("keydown", e => { if (e.target && e.target.tagName === "INPUT") return; if (e.repeat) return; keys[e.code] = true; if (e.code === "Space") e.preventDefault(); { const dm = /^Digit([1-9])$/.exec(e.code); if (dm) act(+dm[1] - 1); } if (e.code === "KeyI" || e.code === "KeyB") { closeVendor(); toggleInv(); } if (e.code === "KeyH") startHearth(); if (e.code === "KeyN") toggleTal(); if (e.code === "KeyL") toggleQlog(); if (e.code === "KeyM") MAP.toggle(); if (e.code === "KeyG") SOC.toggleGuild(); if (e.code === "KeyO") { if (ARM.toggle()) { document.exitPointerLock && document.exitPointerLock(); start.style.display = "none"; } else { try { renderer.domElement.requestPointerLock(); } catch (x) {} } } if (e.code === "Escape") { if (ARM.isOpen()) ARM.toggle(false); if (SOC.guildOpen()) SOC.toggleGuild(); if (MAP.isOpen()) MAP.toggle(); if (qlOpen) toggleQlog(); if (talOpen) toggleTal(); if (invOpen) toggleInv(); if (vOpen) closeVendor(); } if (e.code === "KeyF") interact(); if (e.code === "Tab") { e.preventDefault(); cycle(); } }); addEventListener("keyup", e => { if (!(e.target && e.target.tagName === "INPUT")) keys[e.code] = false; });
+const keys = {}; addEventListener("keydown", e => { if (e.target && e.target.tagName === "INPUT") return; if (e.repeat) return; keys[e.code] = true; if (e.code === "Space") e.preventDefault(); { const dm = /^Digit([1-9])$/.exec(e.code); if (dm) act(+dm[1] - 1); } if (e.code === "KeyI" || e.code === "KeyB") { closeVendor(); toggleInv(); } if (e.code === "KeyH") startHearth(); if (e.code === "KeyN") toggleTal(); if (e.code === "KeyL") toggleQlog(); if (e.code === "KeyM") MAP.toggle(); if (e.code === "KeyG") SOC.toggleGuild(); if (e.code === "KeyO") { if (ARM.toggle()) { document.exitPointerLock && document.exitPointerLock(); start.style.display = "none"; } else { try { renderer.domElement.requestPointerLock(); } catch (x) {} } } if (e.code === "Escape") { if (ARM.isOpen()) ARM.toggle(false); if (SOC.guildOpen()) SOC.toggleGuild(); if (MAP.isOpen()) MAP.toggle(); if (qlOpen) toggleQlog(); if (talOpen) toggleTal(); if (invOpen) toggleInv(); if (vOpen) closeVendor(); } if (e.code === "KeyF") interact(); if (e.code === "KeyR") AUTORUN = !AUTORUN; if (e.code === "KeyX") P.block = true; if (e.code === "Tab") { e.preventDefault(); cycle(); } }); addEventListener("keyup", e => { if (!(e.target && e.target.tagName === "INPUT")) keys[e.code] = false; if (e.code === "KeyX") P.block = false; });
 function cycle() { const l = enemies.filter(e => !e.dead && Math.hypot(e.x - P.x, e.z - P.z) < 30).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); if (!l.length) return; const i = l.indexOf(P.target); P.target = l[(i + 1) % l.length]; }
 let yaw = 0, pitch = .28, dist = 7.5, locked = false;
-const start = $("start"); start.onclick = () => renderer.domElement.requestPointerLock();
+// ---- World of Warcraft style camera and mouse: free cursor; left-drag orbits the camera; right-drag turns you with the camera;
+// both buttons run forward; A/D turn, Q/E strafe; click to target, right-click an NPC to talk; R auto-run; hold X to block.
+const start = $("start"); start.style.display = "none"; start.onclick = () => {};
+renderer.domElement.requestPointerLock = () => {};
 $("swHero").onclick = ev => { ev.preventDefault(); ev.stopPropagation(); saveChar(); cloudPush(true); window.__showHeroes && window.__showHeroes(); };
-window.__enter = () => { $("select").hidden = true; try { renderer.domElement.requestPointerLock(); } catch (e) {} };
+window.__enter = () => { $("select").hidden = true; };
 window.__ashenReady = true; dispatchEvent(new Event("ashen-ready"));
-document.addEventListener("pointerlockchange", () => { locked = document.pointerLockElement === renderer.domElement; start.style.display = locked || invOpen || vOpen || talOpen || qlOpen || MAP.isOpen() || ARM.isOpen() || SOC.guildOpen() || (document.activeElement && document.activeElement.id === "chat") ? "none" : "flex"; });
-addEventListener("mousemove", e => { if (!locked) return; yaw -= e.movementX * .0028; pitch = R.clamp(pitch + e.movementY * .0028, -.15, 1.2); });
-addEventListener("mousedown", e => { if (!locked) return; if (e.button === 0) act(0); if (e.button === 2) P.block = true; });
-addEventListener("mouseup", e => { if (e.button === 2) P.block = false; }); addEventListener("contextmenu", e => e.preventDefault());
-addEventListener("wheel", e => { dist = R.clamp(dist + e.deltaY * .01, 3, 14); });
-let drag = false; renderer.domElement.addEventListener("pointerdown", () => { if (!locked) drag = true; }); addEventListener("pointerup", () => drag = false);
-addEventListener("pointermove", e => { if (drag && !locked) { yaw -= e.movementX * .005; pitch = R.clamp(pitch + e.movementY * .005, -.15, 1.2); } });
+window.__MB0 = 0;
+const MB = { l: false, r: false, dx: 0, lock: false, sx: 0, sy: 0, moved: 0 }, wrapA = a => Math.atan2(Math.sin(a), Math.cos(a)); let AUTORUN = false;
+const cv = renderer.domElement, rawLock = Element.prototype.requestPointerLock;
+function pickAt(cx, cy) { let best = null, bd = 46; for (const e of enemies) { if (e.dead || !e.model) continue; const d3 = Math.hypot(e.x - P.x, e.z - P.z); if (d3 > 70) continue; const sp = toScr(e.x, e.model.h * .55, e.z); if (!sp) continue; const d = Math.hypot(sp[0] - cx, sp[1] - cy); if (d < bd) { bd = d; best = { e }; } }
+  for (const n of npcs) { const sp = Math.hypot(n.x - P.x, n.z - P.z) < 60 ? toScr(n.x, 1.4, n.z) : null; if (!sp) continue; const d = Math.hypot(sp[0] - cx, sp[1] - cy); if (d < bd) { bd = d; best = { n }; } } return best; }
+window.__pick = pickAt; window.__toScr = toScr;
+cv.addEventListener("mousedown", e => { if (e.button > 2) return; if (e.button === 0) MB.l = true; if (e.button === 2) { MB.r = true; try { rawLock.call(cv); } catch (x) {} } MB.sx = e.clientX; MB.sy = e.clientY; MB.moved = 0; if (document.activeElement && document.activeElement.tagName === "INPUT") document.activeElement.blur(); });
+addEventListener("mousemove", e => { if (!(MB.l || MB.r)) return; const mx = e.movementX || 0, my = e.movementY || 0; MB.moved += Math.abs(mx) + Math.abs(my); if (P.dead && !MB.l) return; yaw -= mx * (MB.r ? .0032 : .005); pitch = R.clamp(pitch + my * (MB.r ? .0032 : .005), -.35, 1.35); });
+addEventListener("mouseup", e => {
+  const was = e.button === 0 ? MB.l : e.button === 2 ? MB.r : false; if (e.button === 0) MB.l = false; if (e.button === 2) { MB.r = false; if (document.pointerLockElement === cv) document.exitPointerLock(); }
+  if (!was || MB.moved > 5 || e.target !== cv) return;
+  const hit = pickAt(e.clientX, e.clientY);
+  if (e.button === 0) { if (hit && hit.e) P.target = hit.e; else if (hit && hit.n) { /* NPC selected: right-click or F to talk */ } else if (!hit) P.target = null; }
+  else if (e.button === 2 && hit) { if (hit.e) { P.target = hit.e; act(0); } else if (hit.n) { if (Math.hypot(hit.n.x - P.x, hit.n.z - P.z) < 4.2) { interact(); } else msg("Too far away"); } } });
+addEventListener("blur", () => { MB.l = MB.r = false; });
+addEventListener("contextmenu", e => e.preventDefault());
+addEventListener("wheel", e => { if (e.target !== cv) return; dist = R.clamp(dist + e.deltaY * .01, 1.6, 16); });
 window.__P = P; window.__set = (y, p) => { yaw = y; pitch = p; }; window.__keys = keys;
 function blocked(x, z, rr = .35) { if (x > 2500) return INN.blocked(x, z, rr); if (!ZN.walkable(x, z)) return true; const R = maxR + rr, i0 = Math.floor((x - R) / CELL), i1 = Math.floor((x + R) / CELL), j0 = Math.floor((z - R) / CELL), j1 = Math.floor((z + R) / CELL); for (let a = i0; a <= i1; a++) for (let b = j0; b <= j1; b++) { const l = hash.get(a + "," + b); if (!l) continue; for (const c of l) { const dx = x - c.x, dz = z - c.z, r = c.r + rr; if (dx * dx + dz * dz < r * r) return true; } } return false; }
 const inFort = (x, z) => Math.hypot(x, z) < 23.5 || (Math.abs(x) < 4 && z < 30);
@@ -607,13 +620,19 @@ const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a,
 function frame() {
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
   // ---- player movement
-  let fx = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), fz = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-  if (P.dead) { fx = fz = 0; P.deadT += dt; if (P.deadT > 3.2) { P.dead = false; P.hp = P.max; P.x = 0; P.z = 17; for (const e of enemies) if (e.state !== "idle" && !e.dead) e.state = "return"; msg("Back at the fort"); } }
-  const mv = Math.hypot(fx, fz);
-  if (mv) { fx /= mv; fz /= mv; const speed = P.block ? 2.5 : (keys.ShiftLeft || keys.ShiftRight ? 15 : 7) * (1 + MOD.speed + BUF.speed);
-    const dx = -Math.sin(yaw) * fx + Math.cos(yaw) * fz, dz = -Math.cos(yaw) * fx - Math.sin(yaw) * fz;
+  const kW = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), kA = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0), steer = MB.r && !P.dead;
+  let fwd = kW, str = (keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0), turn = kA;
+  if (steer) { str -= kA; turn = 0; }
+  if (MB.l && MB.r) fwd = 1; if (AUTORUN) { if (kW) AUTORUN = false; else fwd = 1; }
+  if (P.dead) { fwd = str = turn = 0; AUTORUN = false; P.deadT += dt; if (P.deadT > 3.2) { P.dead = false; P.hp = P.max; P.x = 0; P.z = 17; for (const e of enemies) if (e.state !== "idle" && !e.dead) e.state = "return"; msg("Back at the fort"); } }
+  if (turn) { const d = turn * 2.9 * dt; P.face += d; yaw += d; }
+  if (steer) P.face = yaw + Math.PI;
+  const mv = Math.hypot(fwd, str);
+  if (mv) { const nf = fwd / mv, ns = str / mv, speed = P.block ? 2.5 : (keys.ShiftLeft || keys.ShiftRight ? 15 : 7) * (1 + MOD.speed + BUF.speed) * (nf < 0 && !ns ? .65 : 1);
+    const dx = Math.sin(P.face) * nf - Math.cos(P.face) * ns, dz = Math.cos(P.face) * nf + Math.sin(P.face) * ns;
     const nx = P.x + dx * speed * dt, nz = P.z + dz * speed * dt; if (!blocked(nx, P.z)) P.x = nx; if (!blocked(P.x, nz)) P.z = nz;
-    P.face = Math.atan2(dx, dz); P.sp = speed; } else P.sp *= .8;
+    if (fwd > 0 && !MB.l && !MB.r) yaw += wrapA(P.face + Math.PI - yaw) * Math.min(1, dt * 3.5);
+    P.sp = speed; } else P.sp *= .8;
   if (P.atkT < .5 || P.block) { const lf = P.target && !P.target.dead ? Math.atan2(P.target.x - P.x, P.target.z - P.z) : null; if (P.atkT < .3 && lf != null && Math.hypot(P.target.x - P.x, P.target.z - P.z) < 6) P.face = lf; else if (P.atkT < .3 && !mv) P.face = Math.atan2(-Math.sin(yaw), -Math.cos(yaw)); if (P.block && !mv) P.face = Math.atan2(-Math.sin(yaw), -Math.cos(yaw)); }
   const dA = Math.atan2(Math.sin(P.face - hero.rotation.y), Math.cos(P.face - hero.rotation.y)); hero.rotation.y += dA * Math.min(1, dt * 13);
   if (keys.Space && P.y <= .001 && !P.dead) P.vy = 6.5; P.vy -= 18 * dt; P.y = Math.max(0, P.y + P.vy * dt); if (P.y === 0 && P.vy < 0) P.vy = 0;
