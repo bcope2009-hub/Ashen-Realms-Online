@@ -62,27 +62,28 @@ a{color:#e8a850}
 <div id="cross"></div><div id="msg"></div><div id="dock"><div id="abil"></div><div id="xpw"><i id="pxb"></i></div></div><div id="np"></div><div id="npn"></div><div id="qt"></div><div id="dlg"></div><div id="zn"></div><div id="ft"></div></div><div id="flash"></div>
 <div id="help">W/S move · A/D turn · Q/E strafe · Shift run · Space jump · Left-drag orbit · Right-drag steer · Both buttons run · R auto-run · Click target · Right-click NPC talk · 1 2 3 4 abilities · last key potion · N talents · L quests · M map · I bag · H hearth · J sound · Hold X block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
 <div id="start"><h2>Paused</h2><p>Click to resume</p><p style="margin-top:22px"><a id="swHero" href="#" style="font-size:18px">Switch hero or log out</a> &nbsp;·&nbsp; <a href="editor3d.html" onclick="event.stopPropagation()" style="font-size:18px">3D Map Editor</a> &nbsp;·&nbsp; <a href="../" onclick="event.stopPropagation()" style="font-size:18px">2D game</a></p></div>
-<link rel="stylesheet" href="login.css?v=17965924326411"><script src="login.js?v=17965924326411"></script>
+<link rel="stylesheet" href="login.css?v=179659289123378"><script src="login.js?v=179659289123378"></script>
 <script>addEventListener("error",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+e.message+"</p>")});addEventListener("unhandledrejection",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+(e.reason&&e.reason.message||e.reason)+"</p>")})</script>
 <script type="module">
 import * as THREE from "./three.module.min.js";
-import * as HE from "./heroes.js?v=17965924326411";
-import * as RP from "./rpg.js?v=17965924326411";
-import { makeSword, swordIcon, swordLook } from "./swords.js?v=17965924326411";
-import { makeShield, shieldIcon, shieldLook } from "./shields.js?v=17965924326411";
-import { makeStaff, staffIcon, staffLook } from "./staves.js?v=17965924326411";
-import { makeScythe, scytheIcon, scytheLook } from "./scythes.js?v=17965924326411";
-import * as SETM from "./sets.js?v=17965924326411";
-import { createArmory } from "./armory.js?v=17965924326411";
-import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=17965924326411";
-import { createSky } from "./sky.js?v=17965924326411";
-import { createMap } from "./map.js?v=17965924326411";
-import { createAudio } from "./audio.js?v=17965924326411";
-import { paintAb, setSpec } from "./icons.js?v=17965924326411";
-import { createFx } from "./fx.js?v=17965924326411";
-import { createInn } from "./inn.js?v=17965924326411";
-import { createSocial } from "./social.js?v=17965924326411";
-import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=17965924326411";
+import * as HE from "./heroes.js?v=179659289123378";
+import * as RP from "./rpg.js?v=179659289123378";
+import { makeSword, swordIcon, swordLook } from "./swords.js?v=179659289123378";
+import { makeShield, shieldIcon, shieldLook } from "./shields.js?v=179659289123378";
+import { makeStaff, staffIcon, staffLook } from "./staves.js?v=179659289123378";
+import { makeScythe, scytheIcon, scytheLook } from "./scythes.js?v=179659289123378";
+import { makeBow, bowIcon, bowLook } from "./bows.js?v=179659289123378";
+import * as SETM from "./sets.js?v=179659289123378";
+import { createArmory } from "./armory.js?v=179659289123378";
+import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=179659289123378";
+import { createSky } from "./sky.js?v=179659289123378";
+import { createMap } from "./map.js?v=179659289123378";
+import { createAudio } from "./audio.js?v=179659289123378";
+import { paintAb, setSpec } from "./icons.js?v=179659289123378";
+import { createFx } from "./fx.js?v=179659289123378";
+import { createInn } from "./inn.js?v=179659289123378";
+import { createSocial } from "./social.js?v=179659289123378";
+import { buildZone, toW, toT, ZONE_NAMES, S as TS, migrate } from "./zone.js?v=179659289123378";
 // ---- account: shares the sign-in of the 2D game; 3D heroes are kept in the account beside the 2D ones
 const SRV = (new URLSearchParams(location.search).get("server") || "wss://ashen-realms-online.onrender.com").trim().replace(/\/+$/, ""), API = SRV.replace(/^ws/, "http");
 const AUTHK = "ashen-auth-v1", CLASSES3 = ["Paladin", "Warrior", "Mage", "Priest", "Rogue", "Ranger", "Necromancer"], keyOf = c => c === "Paladin" ? "ashen3d_char_v1" : "ashen3d_char_v1_" + c;
@@ -91,7 +92,7 @@ const cloudPush = now => HE.cloudPush(API, AUTH, now); window.__cloudPush = clou
 await HE.cloudPull(API, AUTH); window.__rosterRefresh && window.__rosterRefresh();
 addEventListener("pagehide", () => cloudPush(true));
 let ZD = null; try { const o = localStorage.getItem("ashen_zone_override"); if (o) ZD = JSON.parse(o); } catch (e) {}
-if (!ZD) ZD = await (await fetch("./zone.json?v=17965924326411")).json();
+if (!ZD) ZD = await (await fetch("./zone.json?v=179659289123378")).json();
 migrate(ZD);
 let START = null; try { START = JSON.parse(localStorage.getItem("ashen_start") || "null"); } catch (e) {}
 const R = THREE.MathUtils;
@@ -479,9 +480,14 @@ function applyScythe() { const host = HB.scytheG; if (!host) return; const it = 
   if (!host.userData.old) host.userData.old = [...host.children]; for (const c of host.userData.old) c.visible = false; if (SCD) host.remove(SCD.g);
   SCD = makeScythe(r, v); host.add(SCD.g); }
 window.__scd = () => SCD && SCD.name;
-function applyLook() { applySword(); applyShield(); applyStaff(); applyScythe(); const sm = HB.slotMats; if (!sm) return; for (const s of ["head", "chest", "legs", "boots", "cloak", "weapon", "offhand"]) { const it = RPGS.equip[s], m = sm[s]; if (!m) continue; if (it) m.color.set(it.col); else m.color.copy(m.userData.def); if (it && it.set) m.emissive.set(it.glow || "#ffffff").multiplyScalar(.3 + (SETM.setCounts(RPGS)[it.set] || 0) * .06); else m.emissive.setHex(it && it.rar === 4 ? 0x553300 : it && it.rar === 3 ? 0x1c0a30 : 0); m.visible = !(HIDE[s] && (s === "head" || s === "cloak")); } }
+let BWD = null, BWK = "";
+function applyBow() { const host = HB.bowG; if (!host) return; const it = RPGS.equip.weapon, ok = it && it.wtype === "bow", r = ok ? it.rar : 0, v = ok ? bowLook(it) : 0, k = r + "_" + v; if (k === BWK) return; BWK = k;
+  if (!host.userData.old) host.userData.old = [...host.children]; for (const c of host.userData.old) c.visible = false; if (BWD) host.remove(BWD.g);
+  BWD = makeBow(r, v); BWD.g.scale.setScalar(1.1); host.add(BWD.g); }
+window.__bwd = () => BWD && BWD.name;
+function applyLook() { applySword(); applyShield(); applyStaff(); applyScythe(); applyBow(); const sm = HB.slotMats; if (!sm) return; for (const s of ["head", "chest", "legs", "boots", "cloak", "weapon", "offhand"]) { const it = RPGS.equip[s], m = sm[s]; if (!m) continue; if (it) m.color.set(it.col); else m.color.copy(m.userData.def); if (it && it.set) m.emissive.set(it.glow || "#ffffff").multiplyScalar(.3 + (SETM.setCounts(RPGS)[it.set] || 0) * .06); else m.emissive.setHex(it && it.rar === 4 ? 0x553300 : it && it.rar === 3 ? 0x1c0a30 : 0); m.visible = !(HIDE[s] && (s === "head" || s === "cloak")); } }
 const XK = ["deepW", "sudden", "wwTwice", "torrent", "burn", "splash", "multibolt", "pyroclasm", "aegisWard", "linger", "hallow", "angel", "faithUp", "unrav", "darkT", "consecUp", "consecLong", "consecHeal", "consecDmg", "roarUp", "ironBanner", "minionDmg", "harvest", "minionHp", "minionDur", "minionLeech", "minionCap", "minionHaste", "minionBlast", "decayPow", "decayDur", "decayLeech", "spread", "necBurst", "pierce", "range", "killShot", "arrows", "trapper"];
-const TD = await (await fetch("./talents.json?v=17965924326411")).json(), TREES = TD.trees[CLS] || null, TIER_REQ = [0, 3, 6, 10, 15, 20, 26], IMPL = new Set(["dr", "hpPct", "dmg", "haste", "crit", "leech", "speed", "critDmg", "potionPow", "healPow", "block", "lowDr", "lowDmg", "execute", "scd", "cdr", "retal", "lastStand", "unbr", "legionCap", "patient", "unshaken", "slip", "secondW", "ling", "kindle", ...XK]);
+const TD = await (await fetch("./talents.json?v=179659289123378")).json(), TREES = TD.trees[CLS] || null, TIER_REQ = [0, 3, 6, 10, 15, 20, 26], IMPL = new Set(["dr", "hpPct", "dmg", "haste", "crit", "leech", "speed", "critDmg", "potionPow", "healPow", "block", "lowDr", "lowDmg", "execute", "scd", "cdr", "retal", "lastStand", "unbr", "legionCap", "patient", "unshaken", "slip", "secondW", "ling", "kindle", ...XK]);
 const TAL = TREES ? [] : {
   Paladin: [["zeal", "Zeal", "dmg", .04, "+4% damage"], ["fort", "Fortitude", "hp", .05, "+5% health"], ["plate", "Plate Mastery", "dr", .02, "2% less damage taken"], ["swift", "Swift Justice", "haste", .03, "3% faster abilities"], ["lay", "Lay on Hands", "leech", .02, "2% of damage healed"], ["crus", "Crusader", "crit", .02, "+2% critical chance"]],
   Mage: [["arc", "Arcane Power", "dmg", .05, "+5% damage"], ["mass", "Critical Mass", "crit", .03, "+3% critical chance"], ["quick", "Quick Cast", "haste", .04, "4% faster spells"], ["ward", "Mana Ward", "dr", .02, "2% less damage taken"], ["fleet", "Fleet", "speed", .04, "+4% move speed"], ["vamp", "Vampiric Fire", "leech", .02, "2% of damage healed"]],
@@ -520,13 +526,13 @@ function dropLoot(e) { const d = e.def, ri = (a, b) => a + Math.floor(Math.rando
   if (Math.random() < (e.boss ? .4 : .1)) { RPGS.potions++; log("Looted Health Potion"); }
   if (Math.random() < Math.min(1, (d.gear || .06) * 1.7)) getItem(RP.rollDrop(e.lv, e.boss, CLS)); if (e.boss) getItem(RP.rollDrop(e.lv, true, CLS)); }
 const SLOTAB = { head: "Hd", cloak: "Cl", chest: "Ch", legs: "Lg", boots: "Bt", weapon: "Wp", offhand: "Sh", ring: "Rg" };
-function tipHtml(it, eq) { let h = (it.wtype === "sword" ? `<img src="${swordIcon(it.rar, swordLook(it))}" style="display:block;width:180px;margin:-2px auto 4px">` : it.slot === "offhand" ? `<img src="${shieldIcon(it.rar, shieldLook(it))}" style="display:block;width:84px;margin:-2px auto 4px">` : it.wtype === "staff" || it.wtype === "scepter" ? `<img src="${staffIcon(it.rar, staffLook(it))}" style="display:block;width:190px;margin:-2px auto 4px">` : it.wtype === "scythe" ? `<img src="${scytheIcon(it.rar, scytheLook(it))}" style="display:block;width:150px;margin:-2px auto 4px">` : "") + `<b style="color:${RP.RAR[it.rar].c};font-size:13px">${it.name}</b><br><span style="opacity:.7">${RP.RAR[it.rar].n} ${RP.kindText(it)} · ilvl ${it.ilvl}</span>`; for (const k of RP.STATORDER) if (it.st[k]) { let diff = ""; if (eq) { const dv = it.st[k] - (eq.st[k] || 0); diff = dv ? ` <span style="color:${dv > 0 ? "#6aff7a" : "#ff6a5a"}">(${dv > 0 ? "+" : ""}${RP.STATN[k][1] ? (dv * 100).toFixed(1) + "%" : dv})</span>` : ""; } h += `<br><span style="color:#9fd08a">${RP.statStr(k, it.st[k])}</span>${diff}`; }
+function tipHtml(it, eq) { let h = (it.wtype === "sword" ? `<img src="${swordIcon(it.rar, swordLook(it))}" style="display:block;width:180px;margin:-2px auto 4px">` : it.slot === "offhand" ? `<img src="${shieldIcon(it.rar, shieldLook(it))}" style="display:block;width:84px;margin:-2px auto 4px">` : it.wtype === "staff" || it.wtype === "scepter" ? `<img src="${staffIcon(it.rar, staffLook(it))}" style="display:block;width:190px;margin:-2px auto 4px">` : it.wtype === "scythe" ? `<img src="${scytheIcon(it.rar, scytheLook(it))}" style="display:block;width:150px;margin:-2px auto 4px">` : it.wtype === "bow" ? `<img src="${bowIcon(it.rar, bowLook(it))}" style="display:block;width:80px;margin:-2px auto 4px">` : "") + `<b style="color:${RP.RAR[it.rar].c};font-size:13px">${it.name}</b><br><span style="opacity:.7">${RP.RAR[it.rar].n} ${RP.kindText(it)} · ilvl ${it.ilvl}</span>`; for (const k of RP.STATORDER) if (it.st[k]) { let diff = ""; if (eq) { const dv = it.st[k] - (eq.st[k] || 0); diff = dv ? ` <span style="color:${dv > 0 ? "#6aff7a" : "#ff6a5a"}">(${dv > 0 ? "+" : ""}${RP.STATN[k][1] ? (dv * 100).toFixed(1) + "%" : dv})</span>` : ""; } h += `<br><span style="color:#9fd08a">${RP.statStr(k, it.st[k])}</span>${diff}`; }
   h += `<br><span style="color:${P.lv < it.req ? "#ff6a5a" : "#cfc0a0"}">Requires level ${it.req}</span>`; if (!RP.canWear(it, CLS)) h += `<br><span style="color:#ff6a5a">Cannot be used by ${CLS}s</span>`; if (it.lore) h += `<br><i style="opacity:.7">${it.lore}</i>`; if (it.set) { const S = SETM.SETS[it.set], n = SETM.setCounts(RPGS)[it.set] || 0; h += `<br><span style="color:${S.glow}">${S.name} (${n}/5)</span>`; for (const [need, , txt] of S.bon) h += `<br><span style="color:${n >= need ? '#9fe58a' : '#8f8573'}">(${need}) ${txt}</span>`; } return h + `<br><span style="color:#ffd65a">Sells for ${it.sell} gold</span>`; }
 function showTip(ev, it, eq) { const t = $("tip"); t.innerHTML = tipHtml(it, eq); t.style.display = "block"; const w = t.offsetWidth, h = t.offsetHeight; t.style.left = Math.min(innerWidth - w - 8, ev.clientX + 14) + "px"; t.style.top = Math.min(innerHeight - h - 8, ev.clientY + 14) + "px"; }
 const hideTip = () => $("tip").style.display = "none";
 function renderInv() { const eq = $("inveq"); eq.innerHTML = ""; $("invg").textContent = RPGS.gold + " gold";
   for (const [s, n] of RP.EQSLOTS) { const it = RPGS.equip[s], r = document.createElement("div"); r.className = "row"; r.innerHTML = `<span>${n}</span><span></span>`; const v = r.lastChild; if (it) { v.innerHTML = `<span style="color:${RP.RAR[it.rar].c}">${it.name}</span>`; r.onmousemove = ev => showTip(ev, it); r.onmouseleave = hideTip; r.onclick = () => { hideTip(); const m = RP.unequip(RPGS, s); if (m) log(m); recalc(); saveChar(); renderInv(); }; } else v.innerHTML = "<i>empty</i>"; eq.appendChild(r); }
-  const bag = $("invbag"); bag.innerHTML = ""; for (let k = 0; k < RP.BAG_MAX; k++) { const it = RPGS.bag[k], c = document.createElement("div"); c.className = "cell"; if (it) { c.style.borderColor = RP.RAR[it.rar].c; c.style.color = RP.RAR[it.rar].c; if (it.wtype === "sword" || it.wtype === "staff" || it.wtype === "scepter" || it.wtype === "scythe" || it.slot === "offhand") { c.style.backgroundImage = `url("${it.slot === "offhand" ? shieldIcon(it.rar, shieldLook(it)) : it.wtype === "scythe" ? scytheIcon(it.rar, scytheLook(it)) : it.wtype === "sword" ? swordIcon(it.rar, swordLook(it), 1) : staffIcon(it.rar, staffLook(it), 1)}")`; c.style.backgroundSize = "100% 100%"; c.style.backgroundPosition = "center"; c.style.backgroundRepeat = "no-repeat"; c.style.transform = "none"; c.innerHTML = `<span style="position:absolute;right:3px;bottom:1px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000">${it.ilvl}</span>`; c.style.position = "relative"; } else c.textContent = SLOTAB[it.slot] + "\n" + it.ilvl; const cmp = RPGS.equip[it.slot === "ring" ? "ring1" : it.slot]; c.onmousemove = ev => showTip(ev, it, cmp); c.onmouseleave = hideTip; c.onclick = () => { hideTip(); const m = RP.equipFromBag(RPGS, k, P.lv, CLS); if (m) log(m); recalc(); saveChar(); renderInv(); }; c.oncontextmenu = ev => { ev.preventDefault(); hideTip(); if (window.sellItem) window.sellItem(k); }; } bag.appendChild(c); }
+  const bag = $("invbag"); bag.innerHTML = ""; for (let k = 0; k < RP.BAG_MAX; k++) { const it = RPGS.bag[k], c = document.createElement("div"); c.className = "cell"; if (it) { c.style.borderColor = RP.RAR[it.rar].c; c.style.color = RP.RAR[it.rar].c; if (it.wtype === "sword" || it.wtype === "staff" || it.wtype === "scepter" || it.wtype === "scythe" || it.wtype === "bow" || it.slot === "offhand") { c.style.backgroundImage = `url("${it.slot === "offhand" ? shieldIcon(it.rar, shieldLook(it)) : it.wtype === "bow" ? bowIcon(it.rar, bowLook(it)) : it.wtype === "scythe" ? scytheIcon(it.rar, scytheLook(it)) : it.wtype === "sword" ? swordIcon(it.rar, swordLook(it), 1) : staffIcon(it.rar, staffLook(it), 1)}")`; c.style.backgroundSize = "100% 100%"; c.style.backgroundPosition = "center"; c.style.backgroundRepeat = "no-repeat"; c.style.transform = "none"; c.innerHTML = `<span style="position:absolute;right:3px;bottom:1px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000">${it.ilvl}</span>`; c.style.position = "relative"; } else c.textContent = SLOTAB[it.slot] + "\n" + it.ilvl; const cmp = RPGS.equip[it.slot === "ring" ? "ring1" : it.slot]; c.onmousemove = ev => showTip(ev, it, cmp); c.onmouseleave = hideTip; c.onclick = () => { hideTip(); const m = RP.equipFromBag(RPGS, k, P.lv, CLS); if (m) log(m); recalc(); saveChar(); renderInv(); }; c.oncontextmenu = ev => { ev.preventDefault(); hideTip(); if (window.sellItem) window.sellItem(k); }; } bag.appendChild(c); }
   $("invsum").innerHTML = `Level ${P.lv} ${CLS} · Health ${P.max} · Attack +${GA} · Crit ${(15 + (P.lv - 1) * 2 + MOD.crit * 100).toFixed(1)}% · Haste ${(MOD.haste * 100).toFixed(1)}% · Speed ${(MOD.speed * 100).toFixed(1)}% · Armor ${(MOD.dr * 100).toFixed(1)}% · Leech ${(MOD.leech * 100).toFixed(1)}% · Damage +${(MOD.dmg * 100).toFixed(1)}%<br><i style="opacity:.7">Click a bag item to equip it, click equipped gear to take it off. Press I to close.</i>`; }
 function toggleInv() { invOpen = !invOpen; $("inv").style.display = invOpen ? "block" : "none"; hideTip(); if (invOpen) { document.exitPointerLock && document.exitPointerLock(); start.style.display = "none"; renderInv(); } else { try { renderer.domElement.requestPointerLock(); } catch (e) {} } }
 let talOpen = false;
@@ -806,9 +812,9 @@ function frame() {
   Array.from(NP.children).forEach((d, i) => { const e = need[i]; if (!e) { d.style.display = "none"; return; } const sp = toScr(e.x, e.model.h + .5, e.z); if (!sp) { d.style.display = "none"; return; } d.style.display = "block"; d.style.left = sp[0] + "px"; d.style.top = sp[1] + "px"; if (d.dataset.k !== "1") { d.dataset.k = "1"; d.innerHTML = '<div class="nm"></div><div class="bar en"><i></i></div>'; } d.firstChild.textContent = (P.target === e ? "▼ " : "") + e.name + " " + e.lv; d.firstChild.style.color = e.state === "idle" ? "#f0e2c4" : "#ff8a70"; d.querySelector("i").style.width = (e.hp / e.max * 100) + "%"; });
   for (const n of npcs) { const sp = Math.hypot(n.x - P.x, n.z - P.z) < 40 ? toScr(n.x, 2.7, n.z) : null; if (!sp) { n.d.style.display = "none"; continue; } n.d.style.display = "block"; n.d.style.left = sp[0] + "px"; n.d.style.top = sp[1] + "px"; if (n.d.dataset.m !== n.mark) { n.d.dataset.m = n.mark; n.d.innerHTML = "<i>" + n.mark + "</i><span></span>"; n.d.lastChild.textContent = n.name; } }
   for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i]; f.t += dt; const sp = toScr(f.x, f.y + f.t * 1.4, f.z); if (sp) { f.d.style.left = sp[0] + "px"; f.d.style.top = sp[1] + "px"; } f.d.style.opacity = 1 - f.t / 1.1; if (f.t > 1.1) { f.d.remove(); floaters.splice(i, 1); } }
-  applySword(); applyShield(); applyStaff(); applyScythe(); if (SCD) SCD.update(t); if (SWD) SWD.update(t); if (SHD) SHD.update(t); if (STD) STD.update(t);
+  applySword(); applyShield(); applyStaff(); applyScythe(); applyBow(); if (BWD) BWD.update(t); if (SCD) SCD.update(t); if (SWD) SWD.update(t); if (SHD) SHD.update(t); if (STD) STD.update(t);
   if (FX) { FX.update(SKYC.getTime(), SKYC.state().kind, INN.in); FX.render(); } else renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 frame(); window.__ready = true;
 </script>
-<script type="module" src="hud.js?v=17965924326411"></script></body></html>
+<script type="module" src="hud.js?v=179659289123378"></script></body></html>

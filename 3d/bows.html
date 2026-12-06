@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ashen Realms 3D Bows</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#120d09;color:#f3d9b0;font-family:"Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+canvas{display:block}
+#top{position:fixed;left:24px;top:16px;pointer-events:none}
+#top h1{margin:0;font:30px "IM Fell English SC",Georgia,serif;text-shadow:0 2px 6px #000}
+#top p{margin:2px 0 0;color:#cbbfae;font-size:14px}
+#lab{position:fixed;inset:0;pointer-events:none}
+#lab .n{position:absolute;transform:translate(-50%,0);text-align:center;font-size:14px;font-weight:500;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap}
+#lab .n small{display:block;font-size:11.5px;color:#a89a88;font-weight:400}
+#lab .r{position:absolute;left:24px;transform:translateY(-50%);width:170px;text-shadow:0 1px 3px #000}
+#lab .r b{display:block;font:20px "IM Fell English SC",Georgia,serif}
+#lab .r span{font-size:12px;color:#a89a88;line-height:1.3;display:block}
+#tip{position:fixed;right:20px;bottom:16px;color:#a89a88;font-size:13px}
+</style></head><body>
+<div id="top"><h1>Bows</h1><p>The 25 bows from the 2D game, rebuilt in 3D · drag to turn · click a bow to inspect · Esc back</p></div>
+<div id="lab"></div><div id="tip"></div>
+<script type="module">
+import * as THREE from "./three.module.min.js";
+import { EffectComposer } from "./fx/EffectComposer.js";
+import { RenderPass } from "./fx/RenderPass.js";
+import { UnrealBloomPass } from "./fx/UnrealBloomPass.js";
+import { OutputPass } from "./fx/OutputPass.js";
+import { makeBow as makeSword, BV as SV, RB as RS } from "./bows.js?v=1";
+const R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(innerWidth, innerHeight); document.body.prepend(R.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x120d09);
+const cam = new THREE.PerspectiveCamera(28, innerWidth / innerHeight, .1, 100);
+scene.add(new THREE.HemisphereLight(0xfff0dc, 0x2a1c14, 1.6)); const sun = new THREE.DirectionalLight(0xfff2e0, 2.2); sun.position.set(2, 4, 5); scene.add(sun); const rim = new THREE.DirectionalLight(0x9fb8ff, 1); rim.position.set(-3, -1, -4); scene.add(rim);
+const comp = new EffectComposer(R); comp.addPass(new RenderPass(scene, cam)); const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .4, .45, .9); comp.addPass(bloom); comp.addPass(new OutputPass());
+const CW = 1.0, RH = .9, list = [], lab = document.getElementById("lab");
+const root = new THREE.Group(); scene.add(root);
+for (let r = 0; r < 5; r++) {
+  const rd = document.createElement("div"); rd.className = "r"; rd.innerHTML = `<b style="color:${RS[r].c}">${RS[r].n}</b><span>${RS[r].sub}</span>`; lab.appendChild(rd);
+  for (let v = 0; v < 5; v++) {
+    const s = makeSword(r, v), pv = new THREE.Group(); pv.add(s.g); s.g.scale.setScalar(.6);
+    pv.position.set((v - 2) * CW + .3, (2 - r) * RH, 0); root.add(pv);
+    const d = document.createElement("div"); d.className = "n"; d.innerHTML = `<span style="color:${RS[r].c}">${SV[r][v][0]}</span><small>${SV[r][v][1]}</small>`; lab.appendChild(d);
+    list.push({ s, pv, d, rd: v === 0 ? rd : null, ph: r * 1.3 + v * .7 });
+  }
+}
+let focus = null, dragY = 0, dragX = 0, down = null;
+function fit() { const a = innerWidth / innerHeight, w = 5 * CW + 2.6, h = 5 * RH + .5; const d = Math.max(h / 2 / Math.tan(14 * Math.PI / 180), w / a / 2 / Math.tan(14 * Math.PI / 180)); cam.aspect = a; cam.updateProjectionMatrix(); return d; }
+addEventListener("resize", () => { R.setSize(innerWidth, innerHeight); comp.setSize(innerWidth, innerHeight); });
+addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+addEventListener("pointermove", e => { if (!down) return; dragY += (e.movementX || 0) * .01; dragX += (e.movementY || 0) * .01; });
+addEventListener("pointerup", e => { const moved = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5; down = null; if (moved) return;
+  if (focus) return; let best = null, bd = 60; for (const o of list) { const p = o.pv.getWorldPosition(new THREE.Vector3()).project(cam), x = (p.x * .5 + .5) * innerWidth, y = (-p.y * .5 + .5) * innerHeight; const dd = Math.hypot(x - e.clientX, y - e.clientY); if (dd < bd + 80) { if (dd < bd + 80 && (!best || dd < best.d)) best = { o, d: dd }; } }
+  if (best) { focus = best.o; dragX = dragY = 0; } });
+addEventListener("keydown", e => { if (e.key === "Escape") { focus = null; dragX = dragY = 0; } });
+window.__focus = (r, v) => { focus = list[r * 5 + v]; dragX = dragY = 0; };
+const clock = new THREE.Clock(), tmp = new THREE.Vector3();
+function frame() {
+  const t = clock.getElapsedTime(), dist = fit();
+  for (const o of list) {
+    o.s.update(t); const f = focus === o;
+    o.pv.rotation.y = (f ? t * .5 : Math.sin(t * .5 + o.ph) * .7) + dragY; o.pv.rotation.x = dragX;
+    o.pv.visible = !focus || f; o.d.style.display = o.pv.visible ? "block" : "none"; if (o.rd) o.rd.style.display = focus ? "none" : "block";
+    if (f) { o.pv.scale.setScalar(2.3); o.pv.position.set(0, 0, 0); } else { o.pv.scale.setScalar(1); o.pv.position.set((o.s.look - 2) * CW + .3, (2 - o.s.rar) * RH, 0); }
+    tmp.set(o.pv.position.x, o.pv.position.y - (f ? .9 : .4), 0).project(cam); o.d.style.left = (tmp.x * .5 + .5) * innerWidth + "px"; o.d.style.top = (-tmp.y * .5 + .5) * innerHeight + "px";
+    if (o.rd) { tmp.set(0, o.pv.position.y, 0).project(cam); o.rd.style.top = (-tmp.y * .5 + .5) * innerHeight + "px"; }
+  }
+  cam.position.set(0, 0, focus ? 4.8 : dist); cam.lookAt(0, 0, 0);
+  document.getElementById("tip").textContent = focus ? "Esc or click outside to go back" : "";
+  comp.render(); requestAnimationFrame(frame);
+}
+frame(); window.__ready = true;
+</script></body></html>

@@ -154,7 +154,7 @@ export const OUTFITS = {
     const hg = G(B.head, 0, 0, 0); B.hat = hg; add(hg, new THREE.SphereGeometry(B.S.head * 1.1, 32, 20, 0, Math.PI * 2, 0, Math.PI * .5), HM, 0, .1, -.06); const pk = add(hg, new THREE.ConeGeometry(.16, .3, 12), HM, 0, .3, -.38); pk.rotation.x = -2.2;
     const fe = add(hg, new THREE.ConeGeometry(.04, .4, 6), T(0xd24a2a), .25, .35, -.05); fe.rotation.z = -.9;
     const qv = G(B.chest, .1, .1, -.3); qv.rotation.z = .35; add(qv, new THREE.CylinderGeometry(.09, .07, .55, 12), T(lea), 0, 0, 0); for (let k = 0; k < 4; k++) add(qv, new THREE.ConeGeometry(.025, .1, 5), T(0xd8d0b0), (k - 1.5) * .04, .32, 0);
-    const bow = G(B.handL, 0, -.02, 0); bow.rotation.x = 0; bow.rotation.z = Math.PI / 2; add(bow, new THREE.TorusGeometry(.55, .03, 8, 24, Math.PI).rotateZ(-Math.PI / 2), T(0x6a4428), 0, 0, 0); add(bow, new THREE.CylinderGeometry(.008, .008, 1.1, 4), T(0xe8e0c8), -.0, 0, 0, { out: false });
+    const bow = G(B.handL, 0, -.02, 0); bow.rotation.x = 0; bow.rotation.z = Math.PI / 2; B.bowG = bow; add(bow, new THREE.TorusGeometry(.55, .03, 8, 24, Math.PI).rotateZ(-Math.PI / 2), T(0x6a4428), 0, 0, 0); add(bow, new THREE.CylinderGeometry(.008, .008, 1.1, 4), T(0xe8e0c8), -.0, 0, 0, { out: false });
     B.tint = c => { TM2.color.set(c); HM.color.set(c); };
   },
   Necromancer(B) {
