@@ -1,6 +1,6 @@
 // The Armory (O): browse every armour set, its bonuses and its look on a turning character.
 import * as THREE from "./three.module.min.js";
-import { SETS, SETIDS, SETSLOTS, DTIER, SETSRC, srcOf, tierSet, setCounts, setTier, setPieceColor } from "./sets.js?v=17965903046502";
+import { SETS, SETIDS, SETSLOTS, DTIER, SETSRC, srcOf, tierSet, setCounts, setTier, setPieceColor } from "./sets.js?v=17965907374540";
 const SLOTN = { head: "Head", chest: "Chest", legs: "Legs", boots: "Boots", cloak: "Cloak" };
 const esc = s => String(s == null ? "" : s).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
 const BN = { hpPct: "max health", dr: "less damage taken", dmg: "damage", crit: "crit chance", haste: "haste", speed: "move speed", cdr: "cooldown", scd: "cooldown", healPow: "healing", leech: "leech", critDmg: "crit damage" };

@@ -197,3 +197,5 @@ export function swordIcon(r, v, sq) { r = Math.max(0, Math.min(4, r | 0)); v = M
   return (iconCache[k] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)); }
 // which of the 5 looks an item uses: stored on new items, derived from the id for older ones (same as 2D)
 export const swordLook = it => it && it.vis && it.vis.v != null ? Math.max(0, Math.min(4, it.vis.v | 0)) : (([...String(it && it.id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 11) >>> 0) % 5);
+// shared helpers for the other gear modules (shields.js ...)
+export const GEAR = { toon, flat, OUT, solid, extrude, glowTexture };

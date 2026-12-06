@@ -1,7 +1,7 @@
 // Levels 1-10 zone: terrain, trees, camps and hubs built from the 2D game's biome map.
 import * as THREE from "./three.module.min.js";
-import { T, add, G } from "./chibi.js?v=17965903046502";
-import { createGrass } from "./grass.js?v=17965903046502";
+import { T, add, G } from "./chibi.js?v=17965907374540";
+import { createGrass } from "./grass.js?v=17965907374540";
 // world scale: the map is 5x wider than the old one (S metres per tile). The fort band (tile rows below I0) keeps the old scale.
 export const S = 12, S0 = 2.4, IC = 6.0, JC = 16.6, I0 = 12.6, ZB = (I0 - IC) * S0;
 export const toW = (i, j) => ({ x: (j - JC) * S, z: i < I0 ? (i - IC) * S0 : ZB + (i - I0) * S });
