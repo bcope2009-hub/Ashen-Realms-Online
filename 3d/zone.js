@@ -1,6 +1,6 @@
 // Levels 1-10 zone: terrain, trees, camps and hubs built from the 2D game's biome map.
 import * as THREE from "./three.module.min.js";
-import { T, add, G } from "./chibi.js";
+import { T, add, G } from "./chibi.js?v=1796569789";
 export const S = 2.4, IC = 6.0, JC = 16.6;
 export const toW = (i, j) => ({ x: (j - JC) * S, z: (i - IC) * S });
 export const toT = (x, z) => ({ i: z / S + IC, j: x / S + JC });

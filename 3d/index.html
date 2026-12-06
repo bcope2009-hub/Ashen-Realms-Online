@@ -45,12 +45,13 @@ a{color:#e8a850}
 <div id="cross"></div><div id="msg"></div><div id="abil"></div><div id="np"></div><div id="npn"></div><div id="qt"></div><div id="dlg"></div><div id="zn"></div><div id="ft"></div></div><div id="flash"></div>
 <div id="help">WASD move · Shift run · Space jump · Mouse look · Click or 1 strike · 2 Consecrate · 3 Holy Light · Hold right-click block · Tab target · F talk · <a href="../">2D game</a> · <a href="editor.html">Map editor</a></div>
 <div id="start"><h2>Ember Hearth Fort</h2><p>Click to walk around in third person</p><p style="opacity:.6">WASD · Shift · Space · Mouse</p></div>
+<script>addEventListener("error",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+e.message+"</p>")});addEventListener("unhandledrejection",e=>{const s=document.getElementById("start");if(s)s.insertAdjacentHTML("beforeend","<p style='color:#f88;max-width:700px'>Error: "+(e.reason&&e.reason.message||e.reason)+"</p>")})</script>
 <script type="module">
 import * as THREE from "./three.module.min.js";
-import { makeChar, T, makeFoe, makeHuman } from "./chibi.js";
-import { buildZone, toW, toT, ZONE_NAMES, S as TS } from "./zone.js";
+import { makeChar, T, makeFoe, makeHuman } from "./chibi.js?v=1796569789";
+import { buildZone, toW, toT, ZONE_NAMES, S as TS } from "./zone.js?v=1796569789";
 let ZD = null; try { const o = localStorage.getItem("ashen_zone_override"); if (o) ZD = JSON.parse(o); } catch (e) {}
-if (!ZD) ZD = await (await fetch("./zone.json")).json();
+if (!ZD) ZD = await (await fetch("./zone.json?v=1796569789")).json();
 let START = null; try { START = JSON.parse(localStorage.getItem("ashen_start") || "null"); } catch (e) {}
 const R = THREE.MathUtils;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
