@@ -1,7 +1,7 @@
 // Ashen Realms 3D shields: the 2D game's 25 shields (5 rarities x 5 shapes) as toon meshes, plus 2D-style icons.
 // makeShield(rarity, look) -> { g, update(t), name }. Front face points +Z, top is +Y, centred on the boss, ~0.65 tall.
 import * as THREE from "./three.module.min.js";
-import { GEAR } from "./swords.js?v=17965907374540";
+import { GEAR } from "./swords.js?v=179659188324053";
 const { toon, flat, OUT, solid, glowTexture } = GEAR;
 
 export const RR = [{ n: "Common", c: "#8b8378", G: 0 }, { n: "Uncommon", c: "#4f9a4a", G: 0 }, { n: "Rare", c: "#3f7fd0", G: 1 }, { n: "Epic", c: "#9a4fd0", G: 2 }, { n: "Legendary", c: "#e8892a", G: 3 }];

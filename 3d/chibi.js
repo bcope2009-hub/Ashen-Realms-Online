@@ -104,7 +104,7 @@ export const OUTFITS = {
     // staff (held upright beside the body)
     const st = G(B.root, .55, 0, .2); add(st, new THREE.CylinderGeometry(.035, .045, 1.85, 8), T(0x6a4428), 0, .93, 0);
     for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283; const p = add(st, new THREE.ConeGeometry(.03, .3, 5), T(0x6a4428), Math.cos(a) * .08, 1.9, Math.sin(a) * .08); p.rotation.z = Math.cos(a) * .4; p.rotation.x = -Math.sin(a) * .4; }
-    add(st, new THREE.OctahedronGeometry(.13), T(glow, { glow: glow, ei: 2 }), 0, 2.0, 0); const L = new THREE.PointLight(glow, 4, 3); L.position.y = 2.0; st.add(L);
+    add(st, new THREE.OctahedronGeometry(.13), T(glow, { glow: glow, ei: 2 }), 0, 2.0, 0); const L = new THREE.PointLight(glow, 4, 3); L.position.y = 2.0; st.add(L); B.staffG = st; B.staffLight = L;
   
     B.tint = c => { RM.color.set(c); RMd.color.set(c); };
   },
